@@ -1,7 +1,7 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v1";
-const CORE = ["./", "./index.html"];
+const V = "amar-kaj-v2";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
