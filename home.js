@@ -1,11 +1,13 @@
-/* আমার কাজ · home.js — হোম পাতা: আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ; পরের ধাপে কার্ড বাছাই এখানে আসবে) */
+/* আমার কাজ · home.js — হোম পাতা: আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ), কোন কার্ড থাকবে তা বাছা */
 function homeDraw(){
 var root=document.getElementById("hmRoot");if(!root)return;
 var td=ymd(new Date()),L=occs(),t=0,dn=0,late=0;
 L.forEach(function(k){if(k.d===td){t++;if(k.done)dn++}else if(k.d<td&&!k.done)late++});
 var left=t-dn;
 root.textContent="";
+var any=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+if(homeOn("work")){any=1;
 var a=el("a","card hm");a.href="#today";
 var top=el("div","hm-top");
 top.appendChild(el("b",null,"আজকের কাজ"));
@@ -21,13 +23,31 @@ a.appendChild(el("small",null,"নতুন কাজ যোগ করতে ন
 }
 root.appendChild(a);
 if(late){var l=el("a","hm-late","আগের "+Bn(late)+"টি কাজ জমে আছে");l.href="#pending";root.appendChild(l)}
-var mb=el("div");mb.id="hmMoney";root.appendChild(mb);homeMoney();
+}
+if(homeOn("money")){any=1;var mb=el("div");mb.id="hmMoney";root.appendChild(mb);homeMoney()}
+homeSet(root,any);
 }
 
+/* হোম সাজান: কোন কার্ড হোমে দেখাবে তা চালু/বন্ধ করা, পছন্দ ফোনে সংরক্ষিত থাকে। বন্ধ থাকা টাকার কার্ড শিট থেকে কিছু আনেও না */
+function homeSet(root,any){
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+if(!any){var em=el("div","card hm");em.appendChild(el("b",null,"হোমে কোনো কার্ড নেই"));em.appendChild(el("small",null,"নিচের “হোম সাজান” থেকে যে কার্ড চান চালু করুন।"));root.appendChild(em)}
+var ob=el("button","hm-opt",HM.ed?"বন্ধ করুন":"হোম সাজান");ob.type="button";ob.setAttribute("aria-expanded",String(!!HM.ed));
+ob.onclick=function(){HM.ed=HM.ed?0:1;homeDraw()};root.appendChild(ob);
+if(!HM.ed)return;
+var c=el("div","card hm hm-set");c.appendChild(el("b",null,"হোমে কোন কার্ড দেখাবেন"));
+var sg=el("div","seg");
+HCARDS.forEach(function(x){var on=homeOn(x[0]),b=el("button",null,x[1]);b.type="button";b.setAttribute("aria-pressed",String(on));
+b.onclick=function(){var i=HM.off.indexOf(x[0]);if(i<0)HM.off.push(x[0]);else HM.off.splice(i,1);homeSave();homeDraw();if(i>=0&&x[0]==="money")homeOpen()};sg.appendChild(b)});
+c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামের কার্ডগুলো হোমে দেখাচ্ছে। চাপলে চালু বা বন্ধ হবে। পছন্দ এই ফোনে সংরক্ষিত থাকে।"));
+root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
-var homeMW=0,HM={hide:0,lvl:0,opt:0};
-try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0}catch(e){}
-function homeSave(){try{localStorage.setItem("amarKajHome",JSON.stringify({hide:HM.hide,lvl:HM.lvl}))}catch(e){logErr("হোমের পছন্দ",e)}}
+/* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
+var HCARDS=[["work","আজকের কাজ"],["money","এখন টাকা আছে"]];
+var homeMW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
+try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
+function homeOn(id){return HM.off.indexOf(id)<0}
+function homeSave(){try{localStorage.setItem("amarKajHome",JSON.stringify({hide:HM.hide,lvl:HM.lvl,off:HM.off}))}catch(e){logErr("হোমের পছন্দ",e)}}
 function homeMoneyCard(href,title,sub){
 var a=E("a","card hm hm-money");a.href=href;
 var t=E("div","hm-top");t.appendChild(E("b",null,title));a.appendChild(t);
@@ -66,5 +86,5 @@ box.appendChild(a)}
 /* হিসাব পাতার হালনাগাদ হলেই (শিট থেকে আনা, নতুন এন্ট্রি, মুছে ফেলা) হোমের টাকার কার্ডও নতুন হয় */
 (function(){if(typeof hsDraw!=="function")return;var f=hsDraw;hsDraw=function(){var r=f.apply(this,arguments);try{homeMoney()}catch(e){logErr("হোমের টাকা",e)}return r}})();
 /* হোম খুললে ফোনের কপি আগে দেখায়, তারপর (২ মিনিটের বেশি পুরোনো হলে) শিট থেকে নতুন আনে */
-function homeOpen(){if(typeof hsInit!=="function")return;hsInit(function(){homeMoney();hsFetch(false)})}
+function homeOpen(){if(!homeOn("money")||typeof hsInit!=="function")return;hsInit(function(){homeMoney();hsFetch(false)})}
 homeOpen();
