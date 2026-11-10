@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v19";
+const V = "amar-kaj-v21";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -44,4 +44,24 @@ self.addEventListener("fetch", (e) => {
       return hit || net;
     })
   );
+});
+
+// সার্ভার থেকে আসা পুশ (ধাপ ৪৬)। আইফোনে প্রতিটি পুশে নোটিফিকেশন দেখাতেই হয়, তাই সবসময় একটা দেখানো হয়।
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { try { d = { body: e.data.text() }; } catch (__) {} }
+  const title = (typeof d.title === "string" && d.title) || "আমার কাজ";
+  const body = typeof d.body === "string" ? d.body : "";
+  const tag = typeof d.tag === "string" && d.tag ? d.tag : "server-push";
+  e.waitUntil(self.registration.showNotification(title, { body, tag, silent: true, requireInteraction: false, icon: "icon-192.png", data: { url: typeof d.url === "string" ? d.url : "./" } }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  let u = self.registration.scope;
+  try { const t = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope); if (t.origin === location.origin) u = t.href; } catch (_) {}
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ("focus" in c) return c.focus(); }
+    return clients.openWindow(u);
+  }));
 });
