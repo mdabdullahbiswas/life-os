@@ -132,10 +132,11 @@
 <div class="lbl">সেক্টর</div>
 <div class="chips" id="chips"></div>
 <div class="lbl">পুনরাবৃত্তি</div>
-<div class="seg" id="repSeg"><button type="button" data-r="once">একবার</button><button type="button" data-r="daily">প্রতিদিন</button><button type="button" data-r="weekly">সাপ্তাহিক</button><button type="button" data-r="monthly">মাসিক</button><button type="button" data-r="yearly">বিশেষ দিন</button><button type="button" data-r="dates">নির্দিষ্ট দিন</button></div>
+<div class="seg" id="repSeg"><button type="button" data-r="once">একবার</button><button type="button" data-r="daily">প্রতিদিন</button><button type="button" data-r="weekly">সাপ্তাহিক</button><button type="button" data-r="monthly">মাসিক</button><button type="button" data-r="yearly">বিশেষ দিন</button><button type="button" data-r="dates">নির্দিষ্ট দিন</button><button type="button" data-r="every">কয়েক দিন পর পর</button></div>
 <div id="mBox" hidden><label for="mday">মাসের কোন দিন</label><select id="mday"></select></div>
 <div id="dsBox" hidden><div class="lbl">কোন কোন তারিখে</div><div class="chips" id="dsList"></div><div class="trow"><input type="date" id="dsIn"><button type="button" id="dsAdd">যোগ</button></div><small>যত খুশি তারিখ যোগ করুন। শুধু ওই তারিখগুলোতেই কাজটি আসবে।</small></div>
-<div id="wdBox" hidden><div class="lbl">কোন কোন বার</div><div class="chips" id="wdChips"></div></div>
+<div id="wdBox" hidden><div class="lbl">কোন কোন বার</div><div class="chips" id="wdChips"></div><label for="wk">কত সপ্তাহ পর পর</label><select id="wk"><option value="1">প্রতি সপ্তাহে</option><option value="2">২ সপ্তাহ পর পর (মাঝের সপ্তাহ বাদ)</option><option value="3">৩ সপ্তাহ পর পর</option><option value="4">৪ সপ্তাহ পর পর</option></select><small>শুরুর দিন যে সপ্তাহে পড়ে, সেটাই প্রথম সপ্তাহ।</small></div>
+<div id="ivBox" hidden><label for="ivN">কত দিন পর পর</label><input type="number" id="ivN" min="2" max="365" inputmode="numeric" value="2"><small>যেমন ৩ দিলে শুরুর দিন, তার ৩ দিন পর, আবার ৩ দিন পর...</small></div>
 <label for="day" id="dayL">দিন</label>
 <input type="date" id="day">
 <label for="tm">সময় (ঐচ্ছিক)</label>
