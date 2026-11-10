@@ -30,3 +30,70 @@
 .hm-rec .hrow:first-of-type{margin-top:6px}
 .hm-more{display:block;margin:10px 0 0;text-align:center;color:var(--muted);font-size:13px;text-decoration:underline}
 #hmRecent{margin-top:12px}#hmRecent:empty{margin:0}#hmRoot>#hmRecent:first-child{margin-top:0}
+
+/* ===== হোম পাতার নতুন চেহারা (প্রিমিয়াম, রঙিন) ===== */
+#home{--g1:#7c5cf0;--g2:#c04fd8;--g3:#ff6fa5;--gold:#ffd98a}
+#hmRoot{display:flex;flex-direction:column;gap:14px}
+#hmRoot>*{margin-top:0!important}
+#home .card.hm{border-radius:24px;padding:18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 30px -12px rgba(88,60,200,.28),0 2px 6px rgba(60,40,120,.06);position:relative;overflow:hidden;animation:hmIn .5s cubic-bezier(.2,.8,.2,1) both}
+#hmMoney .hm-prem{animation-delay:.08s}#hmRecent .hm-rec{animation-delay:.16s}
+@keyframes hmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#home .card.hm{animation:none}}
+/* আজকের কাজ: রঙিন গ্রেডিয়েন্ট কার্ড */
+#home .hm-work{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);color:#fff;border:0;box-shadow:0 16px 34px -14px rgba(160,60,200,.65)}
+#home .hm-work::before,#home .hm-work::after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.12)}
+#home .hm-work::before{width:150px;height:150px;right:-40px;top:-60px}
+#home .hm-work::after{width:90px;height:90px;left:-30px;bottom:-40px;background:rgba(255,255,255,.08)}
+#home .hm-work>*{position:relative;z-index:1}
+#home .hm-work .hm-top b{font-size:19px;letter-spacing:.2px;color:#fff}
+#home .hm-work .hm-top small,#home .hm-work>small{color:#fff;background:rgba(255,255,255,.2);padding:3px 11px;border-radius:99px;font-size:12px;backdrop-filter:blur(6px)}
+#home .hm-work>small{display:block;background:none;padding:10px 0 0;font-size:14px;opacity:.95}
+#home .hm-work .hm-n{gap:10px;margin-top:16px}
+#home .hm-work .hm-n div{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:12px 4px;backdrop-filter:blur(8px)}
+#home .hm-work .hm-n strong{color:#fff;font-size:28px}#home .hm-work .hm-n strong.pos{color:#c9ffe0}
+#home .hm-work .hm-n small{color:rgba(255,255,255,.9);font-size:12px}
+#home .hm-work .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:16px}
+#home .hm-work .bar i{background:linear-gradient(90deg,#fff,#ffe9a8);border-radius:99px;box-shadow:0 0 12px rgba(255,255,255,.7)}
+#home .hm-late{display:flex;align-items:center;gap:8px;margin:-4px 0 0;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,rgba(255,170,60,.22),rgba(255,110,90,.16));border:1px solid rgba(240,138,36,.35);font-weight:600;font-size:14px}
+#home .hm-late::before{content:"⏳";font-size:16px}
+/* এখন টাকা আছে: গাঢ় প্রিমিয়াম কার্ড */
+#home .hm-prem{background:radial-gradient(120% 140% at 100% 0%,#5b3fd1 0%,#2a1d6b 45%,#140f3a 100%);color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 38px -14px rgba(30,15,100,.75)}
+#home .hm-prem::before{content:"";position:absolute;right:-50px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,217,138,.35),transparent 68%);pointer-events:none}
+#home .hm-prem::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,217,138,.9),transparent)}
+#home .hm-prem>*{position:relative;z-index:1}
+#home .hm-prem .hm-top b{color:rgba(255,255,255,.85);font-size:14px;font-weight:600;letter-spacing:.4px}
+#home .hm-prem .hm-eye{background:rgba(255,255,255,.14);border-radius:50%;width:38px;height:38px;padding:9px;margin:-6px -4px -6px 0}
+#home .hm-prem .hm-go{color:#fff}
+#home .hm-prem .hm-amt{font-size:38px;letter-spacing:.5px;margin-top:8px;background:linear-gradient(180deg,#fff 20%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#home .hm-prem .hm-amt.neg{background:linear-gradient(180deg,#fff,#ffb4b8);-webkit-background-clip:text;background-clip:text}
+#home .hm-prem .hm-go small{color:rgba(255,255,255,.62)}
+#home .hm-prem .hm-n div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px}
+#home .hm-prem .hm-n strong{color:#fff}#home .hm-prem .hm-n strong.pos{color:#6df0a8}#home .hm-prem .hm-n strong.neg{color:#ff9aa2}
+#home .hm-prem .hm-n small{color:rgba(255,255,255,.65)}
+#home .hm-prem .hm-opt{color:var(--gold);text-decoration:none;background:rgba(255,217,138,.12);border:1px solid rgba(255,217,138,.3);padding:6px 14px;border-radius:99px;margin-top:14px;display:inline-block}
+#home .hm-prem .seg button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+#home .hm-prem .seg button[aria-pressed="true"]{background:linear-gradient(135deg,#ffd98a,#ffb35c);border-color:transparent;color:#2a1d6b;font-weight:600}
+/* নির্দেশের কার্ড (লগইন বা শিট নেই) */
+#home .hm-money:not(.hm-prem){background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),var(--surface));border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+#home .hm-money:not(.hm-prem) b{color:var(--accent)}
+/* সাম্প্রতিক এন্ট্রি */
+#home .hm-rec .hm-top b{font-size:16px}
+#home .hm-rec .hrow{align-items:center;justify-content:flex-start;padding:11px 0}
+#home .hm-rec .hrow>span{flex:1;min-width:0}
+#home .hm-rec .hrow::before{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff}
+#home .hm-rec .hrow.in::before{content:"↓";background:linear-gradient(135deg,#34d399,#16a34a);box-shadow:0 6px 14px -6px #16a34a}
+#home .hm-rec .hrow.out::before{content:"↑";background:linear-gradient(135deg,#ff8a8f,#e5484d);box-shadow:0 6px 14px -6px #e5484d}
+#home .hm-rec .hrow em{font-size:15px}
+#home .hm-more{display:block;text-decoration:none;color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:9px;border-radius:12px;margin-top:12px}
+/* হোম সাজান */
+#hmRoot>.hm-opt{align-self:center;text-decoration:none;color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:9px 20px;border-radius:99px;margin:2px 0 0!important}
+#home .hm-set .seg button{border-radius:99px}
+#home .hm-set .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent}
+/* নিচের মেনু ও + বোতাম */
+nav{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+nav a[aria-current="page"] svg{filter:drop-shadow(0 4px 6px rgba(107,79,216,.35))}
+nav a[aria-current="page"]::after{width:28px;background:linear-gradient(90deg,#7c5cf0,#ff6fa5)}
+#add{background:linear-gradient(135deg,#7c5cf0,#c04fd8 60%,#ff6fa5)!important;box-shadow:0 12px 26px -8px rgba(160,60,200,.7),inset 0 1px 0 rgba(255,255,255,.4)!important}
+/* ওপরের শিরোনাম */
+body:has(#home.on) header h1{background:linear-gradient(90deg,var(--accent),#d9468f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-size:30px}
+body:has(#home.on){background-image:radial-gradient(70% 260px at 95% 0,color-mix(in srgb,var(--accent) 14%,transparent),transparent);background-repeat:no-repeat}

@@ -8,14 +8,14 @@ root.textContent="";
 var any=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 if(homeOn("work")){any=1;
-var a=el("a","card hm");a.href="#today";
+var a=el("a","card hm hm-work");a.href="#today";
 var top=el("div","hm-top");
 top.appendChild(el("b",null,"আজকের কাজ"));
 top.appendChild(el("small",null,!t?"কোনো কাজ নেই":!left?"সব সম্পন্ন":Bn(left)+"টি বাকি"));
 a.appendChild(top);
 if(t){
 var g=el("div","hm-n");
-[[t,"মোট",""],[dn,"সম্পন্ন","pos"],[left,"বাকি",""]].forEach(function(x){var d=el("div");d.appendChild(el("strong",x[2],Bn(x[0])));d.appendChild(el("small",null,x[1]));g.appendChild(d)});
+[[t,"মোট","k1"],[dn,"সম্পন্ন","pos k2"],[left,"বাকি","k3"]].forEach(function(x){var d=el("div",x[2].split(" ").pop());d.appendChild(el("strong",x[2],Bn(x[0])));d.appendChild(el("small",null,x[1]));g.appendChild(d)});
 a.appendChild(g);
 var bar=el("div","bar"),bi=document.createElement("i");bi.style.width=(dn*100/t)+"%";bar.appendChild(bi);a.appendChild(bar);
 }else{
@@ -63,10 +63,10 @@ if(typeof au==="undefined"||!au){box.appendChild(homeMoneyCard("#more","টা�
 if(!HS.u){box.appendChild(homeMoneyCard("#money","গুগল শিট যুক্ত করুন","হিসাব পাতায় গিয়ে শিটের Web app ঠিকানা বসালে এখানে টাকা দেখা যাবে।"));return}
 if(!HS.d){box.appendChild(homeMoneyCard("#money","এখন টাকা আছে",HS.busy?"শিট থেকে আনা হচ্ছে…":HS.err?HS.err:navigator.onLine?"হিসাব এখনও আসেনি।":"অফলাইন, আর ফোনে কোনো কপি নেই। ইন্টারনেট এলে আনুন।"));return}
 var A=hsCalc(hsData()),bal=A.inn-A.out,hd=HM.hide,mo=A.mon[ymNow()]||{j:0,k:0};
-var a=E("div","card hm hm-money");
+var a=E("div","card hm hm-money hm-prem");
 var t=E("div","hm-top");t.appendChild(E("b",null,"এখন টাকা আছে"));
 var eye=E("button","hm-eye");eye.type="button";eye.setAttribute("aria-label",hd?"টাকা দেখান":"টাকা লুকান");eye.setAttribute("aria-pressed",String(!!hd));
-eye.innerHTML=hd?'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="#e8e1ff" stroke="#6b4fd8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#6b4fd8"/><path d="M6 26L26 6" stroke="#e5484d" stroke-width="2.8" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="#e8e1ff" stroke="#6b4fd8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#6b4fd8"/></svg>';
+eye.innerHTML=hd?'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#fff"/><path d="M6 26L26 6" stroke="#ffb4b8" stroke-width="2.8" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#fff"/></svg>';
 eye.onclick=function(){HM.hide=HM.hide?0:1;homeSave();homeMoney();homeRecent()};t.appendChild(eye);a.appendChild(t);
 var up="";
 if(HS.busy)up="হালনাগাদ হচ্ছে…";
@@ -104,10 +104,9 @@ rows=rows.slice(0,HREC);
 var hd=HM.hide,a=E("div","card hm hm-rec"),t=E("div","hm-top");t.appendChild(E("b",null,"সাম্প্রতিক এন্ট্রি"));a.appendChild(t);
 if(!rows.length)a.appendChild(E("small",null,"এখনও কোনো এন্ট্রি নেই। নিচের + থেকে যোগ করুন।"));
 rows.forEach(function(x){
-var r=E("div","hrow"),l=E("span",null,x.b==="*"?"দান":(x.b||"—"));
+var net=x.j-x.k,r=E("div","hrow "+(net<0?"out":"in")),l=E("span",null,x.b==="*"?"দান":(x.b||"—"));
 l.appendChild(E("small",null,[dName(x.d),x.t?tName(x.t):"",x.pend?"শিটে যায়নি এখনও":""].filter(Boolean).join(" · ")));
 r.appendChild(l);
-var net=x.j-x.k;
 r.appendChild(E("em",hd?"":net<0?"neg":"pos",hd?"৳ ••••":(net<0?"−":"+")+mny(Math.abs(x.j&&x.k?net:(x.j||x.k)))));
 a.appendChild(r)});
 var more=E("a","hm-more","সব এন্ট্রি দেখুন");more.href="#money";a.appendChild(more);
