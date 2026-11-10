@@ -1,7 +1,45 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v23";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const V = "amar-kaj-v24";
+// অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
+const CODE = [
+  "./index.html", "./styles.css", "./manifest.webmanifest",
+  "./js/core.js",
+  "./js/schedule.js",
+  "./js/find-stats.js",
+  "./js/calendar.js",
+  "./js/sectors.js",
+  "./js/task-form.js",
+  "./js/storage.js",
+  "./js/account.js",
+  "./js/pull.js",
+  "./js/hisab.js",
+  "./js/hisab-entry.js",
+  "./js/hisab-search.js",
+  "./js/app.js"
+];
+const ASSETS = ["./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./fonts/inter-400.woff", "./fonts/inter-600.woff"];
+const CORE = ["./"].concat(CODE, ASSETS);
+const NET_MS = 4000; // নেট ধীর হলে এর বেশি অপেক্ষা না করে ক্যাশের কপি দেখানো
+
+// কোড ও পাতা: আগে ইন্টারনেট (সব ফাইল একই সংস্করণের পাওয়া যায়), নেট না থাকলে বা ৪ সেকেন্ডে না এলে ক্যাশ
+function netFirst(r, key) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (res) => { if (!done) { done = true; resolve(res); } };
+    const cached = () => caches.match(key || r);
+    const timer = setTimeout(() => { cached().then((hit) => { if (hit) finish(hit); }); }, NET_MS);
+    fetch(r).then((res) => {
+      clearTimeout(timer);
+      if (res && res.ok) {
+        const cp = res.clone(); caches.open(V).then((c) => c.put(key || r, cp));
+        finish(res);
+      } else {
+        cached().then((hit) => finish(hit || res));
+      }
+    }).catch(() => { clearTimeout(timer); cached().then((hit) => finish(hit || Response.error())); });
+  });
+}
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -24,15 +62,17 @@ self.addEventListener("fetch", (e) => {
 
   // পাতা খোলা: আগে ইন্টারনেট, না থাকলে ক্যাশ
   if (r.mode === "navigate") {
-    e.respondWith(
-      fetch(r)
-        .then((res) => { const cp = res.clone(); caches.open(V).then((c) => c.put("./index.html", cp)); return res; })
-        .catch(() => caches.match("./index.html"))
-    );
+    e.respondWith(netFirst(r, "./index.html"));
     return;
   }
 
-  // ফন্ট ও অন্য ফাইল: ক্যাশ থেকে দ্রুত দেখিয়ে আড়ালে নতুনটা এনে রাখা
+  // নিজের কোড (js, css, html, manifest): আগে ইন্টারনেট, না থাকলে ক্যাশ
+  if (u.origin === location.origin && /\.(js|css|html|webmanifest)$/.test(u.pathname)) {
+    e.respondWith(netFirst(r));
+    return;
+  }
+
+  // ফন্ট, আইকন ও অন্য ফাইল: ক্যাশ থেকে দ্রুত দেখিয়ে আড়ালে নতুনটা এনে রাখা
   e.respondWith(
     caches.match(r).then((hit) => {
       const net = fetch(r)
