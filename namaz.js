@@ -1,26 +1,30 @@
-/* আমার কাজ · namaz.js — নামাজ পাতা (#namaz): আজকের পাঁচ ওয়াক্ত
+/* আমার কাজ · namaz.js — নামাজ পাতা (#namaz)
+   পাঁচ ওয়াক্ত, সেহরি-ইফতার, নিষিদ্ধ সময়; তারিখ বদলে আগামী বা আগের দিনের সময়ও দেখা যায়।
    prayer.js ও prayer-set.js-এর পরে লোড হয়। শুধু দেখানোর কাজ, গণনা ওই দুই ফাইলে।
-   আজ ছাড়া অন্য দিন, সেহরি-ইফতার, নিষিদ্ধ সময় আসবে পরের ধাপগুলোতে। */
+   কাউন্টডাউন ও "এখন চলছে" শুধু আজকের দিনে দেখায়। */
 
 var NZ_FARZ=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
-var nzTimer=null,nzT=null;
+var nzTimer=null,nzT=null,nzOff=0;
 
 function nzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function nzDay(off){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+off)}
 
-/* পাতা খোলা: আঁকা + প্রতি সেকেন্ডে কাউন্টডাউন হালনাগাদ */
+/* পাতা খোলা: সব সময় আজ থেকে শুরু + প্রতি সেকেন্ডে কাউন্টডাউন হালনাগাদ */
 function nzOpen(){
-nzDraw();
+nzOff=0;nzDraw();
 clearInterval(nzTimer);
 nzTimer=setInterval(function(){
 var v=document.getElementById("namaz");
 if(!v||!v.classList.contains("on")){clearInterval(nzTimer);nzTimer=null;return}
 nzTick()},1000)}
 
+function nzGo(n){nzOff=Math.max(-400,Math.min(400,nzOff+n));nzDraw()}
+
 function nzDraw(){
 var R=document.getElementById("nzRoot");if(!R)return;
 if(typeof prNowSet!=="function"){R.textContent="";R.appendChild(nzEl("div","empty","নামাজের হিসাব ফাইল লোড হয়নি। পাতাটি নতুন করে খুলুন।"));return}
 R.textContent="";
-var d=prDistrictFind(PR_SET.dist),tz=PR_DEF.tz;
+var d=prDistrictFind(PR_SET.dist),tz=PR_DEF.tz,day=nzDay(nzOff),today=nzOff===0;
 
 /* জেলা বাছাই */
 var top=nzEl("div","nz-top"),lab=nzEl("label",null,"জেলা");lab.setAttribute("for","nzDist");
@@ -30,7 +34,19 @@ sel.onchange=function(){prSetDistrict(+sel.value);nzDraw()};
 top.appendChild(lab);top.appendChild(sel);R.appendChild(top);
 if(!PR_SET.chosen){R.appendChild(nzEl("small","nz-hint","এখন "+d.bn+" ধরে সময় দেখানো হচ্ছে। আপনার জেলা বেছে নিন।"))}
 
-/* চলমান ওয়াক্ত ও কাউন্টডাউন */
+/* তারিখ বদল: আগের দিন / আগামী দিন */
+var nav=nzEl("div","mnav nz-nav"),pv=nzEl("button",null,"‹"),nx=nzEl("button",null,"›"),mid=nzEl("div","nz-day");
+pv.type="button";nx.type="button";pv.setAttribute("aria-label","আগের দিন");nx.setAttribute("aria-label","আগামী দিন");
+pv.onclick=function(){nzGo(-1)};nx.onclick=function(){nzGo(1)};
+mid.appendChild(nzEl("b",null,day.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
+mid.appendChild(nzEl("small",null,today?"আজ":nzOff===1?"আগামীকাল":nzOff===-1?"গতকাল":prBn(Math.abs(nzOff))+" দিন "+(nzOff>0?"পরে":"আগে")));
+nav.appendChild(pv);nav.appendChild(mid);nav.appendChild(nx);R.appendChild(nav);
+if(!today){var bk=nzEl("button","rs nz-back","আজকে ফিরুন");bk.type="button";bk.onclick=function(){nzOff=0;nzDraw()};R.appendChild(bk)}
+
+var T=prTimesSet(day),P=prPeriods(T,prTimesSet(nzDay(nzOff+1)));nzT=T;
+
+/* চলমান ওয়াক্ত ও কাউন্টডাউন (শুধু আজ) */
+if(today){
 var hero=nzEl("div","card nz-hero");hero.id="nzHero";
 hero.appendChild(nzEl("small","nz-k","")).id="nzK";
 hero.appendChild(nzEl("b","nz-n","")).id="nzN";
@@ -38,11 +54,12 @@ hero.appendChild(nzEl("div","nz-c","")).id="nzC";
 hero.appendChild(nzEl("small","nz-s","")).id="nzS";
 var bar=nzEl("div","bar");bar.appendChild(document.createElement("i"));bar.id="nzBar";
 hero.appendChild(bar);
-R.appendChild(hero);
+var w=nzEl("div","nz-warn","");w.id="nzW";w.hidden=true;hero.appendChild(w);
+R.appendChild(hero)}
 
 /* পাঁচ ওয়াক্তের তালিকা */
-R.appendChild(nzEl("h2",null,"আজকের নামাজের সময়"));
-var T=prTimesSet(new Date()),P=prPeriods(T,prTimesSet(new Date(T.date.getFullYear(),T.date.getMonth(),T.date.getDate()+1))),list=nzEl("div","nz-list");list.id="nzList";
+R.appendChild(nzEl("h2",null,today?"আজকের নামাজের সময়":"নামাজের সময়"));
+var list=nzEl("div","nz-list");list.id="nzList";
 NZ_FARZ.forEach(function(f){
 var p=P.filter(function(x){return x.key===f[0]})[0];
 var r=nzEl("div","nz-row");r.dataset.k=f[0];
@@ -53,14 +70,12 @@ t.appendChild(nzEl("small",null,p?"শেষ "+prFmt(p.end,tz):""));
 r.appendChild(t);list.appendChild(r)});
 R.appendChild(list);
 
-/* সূর্যোদয় (ফজরের শেষ সীমা বোঝাতে) */
 var sr=nzEl("div","nz-sun");
 sr.appendChild(nzEl("span",null,"সূর্যোদয়"));
 sr.appendChild(nzEl("em",null,prFmt(T.sunrise,tz)));
 R.appendChild(sr);
 
 /* সেহরি শেষ (= ফজর শুরু) ও ইফতার (= মাগরিব) */
-nzT=T;
 R.appendChild(nzEl("h2",null,"সেহরি ও ইফতার"));
 var fg=nzEl("div","nz-fast");
 [["sehri","সেহরি শেষ",T.sehriEnd],["iftar","ইফতার",T.iftar]].forEach(function(f){
@@ -68,16 +83,30 @@ var c=nzEl("div","card nz-fc");c.appendChild(nzEl("small",null,f[1]));c.appendCh
 var l=nzEl("small","nz-fl","");l.id="nzF_"+f[0];c.appendChild(l);fg.appendChild(c)});
 R.appendChild(fg);
 
+/* নিষিদ্ধ সময়: এই সময়ে নফল নামাজ পড়া নিষেধ। (ওই দিনের তিনটি) */
+R.appendChild(nzEl("h2",null,"নিষিদ্ধ সময়"));
+var fb=nzEl("div","nz-list");
+T.forbidden.forEach(function(x){
+var r=nzEl("div","nz-row nz-fb");r.id="nzFb_"+x.key;
+var l=nzEl("span");l.appendChild(nzEl("b",null,x.name));
+l.appendChild(nzEl("small",null,prBn(Math.round((x.to.getTime()-x.from.getTime())/60000))+" মিনিট"));
+r.appendChild(l);
+var t=nzEl("span","nz-t");t.appendChild(nzEl("em",null,prFmt(x.from,tz)+" – "+prFmt(x.to,tz)));
+r.appendChild(t);fb.appendChild(r)});
+R.appendChild(fb);
+R.appendChild(nzEl("small","nz-foot","এই তিন সময়ে নামাজ শুরু করা নিষেধ। সূর্যাস্তের আগে সেদিনের আসর তখনও না পড়া থাকলে পড়ে নেওয়া যায়।"));
+
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
 nzTick()}
 
-/* প্রতি সেকেন্ডে: চলমান ওয়াক্ত, বাকি সময়, রঙিন সারি */
+/* প্রতি সেকেন্ডে: চলমান ওয়াক্ত, বাকি সময়, রঙিন সারি, নিষিদ্ধ সময় (শুধু আজ) */
 function nzTick(){
-var K=document.getElementById("nzK");if(!K||typeof prNowSet!=="function")return;
 var now=new Date();
-if(nzT&&now.getDate()!==nzT.date.getDate()){nzDraw();return}
+if(nzOff!==0||!nzT||typeof prNowSet!=="function")return;
+if(now.getDate()!==nzT.date.getDate()){nzDraw();return}
+var K=document.getElementById("nzK");if(!K)return;
 var N=prNowSet(now),tz=PR_DEF.tz,
-n=document.getElementById("nzN"),c=document.getElementById("nzC"),s=document.getElementById("nzS"),b=document.getElementById("nzBar");
+n=document.getElementById("nzN"),c=document.getElementById("nzC"),s=document.getElementById("nzS"),b=document.getElementById("nzBar"),w=document.getElementById("nzW");
 var key=N.cur?N.cur.key:null;
 if(N.cur){
 K.textContent="এখন চলছে";
@@ -92,13 +121,19 @@ n.textContent=N.next?"পরের নামাজ: "+N.next.name:"";
 c.textContent=prLeft(N.toNext,true);
 s.textContent=N.next?"শুরু "+prFmt(N.next.start,tz):"";
 b.firstChild.style.width="0%"}
-[["sehri",nzT&&nzT.sehriEnd],["iftar",nzT&&nzT.iftar]].forEach(function(f){
+/* নিষিদ্ধ সময় চললে কার্ডে সতর্কতা */
+w.hidden=!N.forbidden;
+if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
+var hero=document.getElementById("nzHero");hero.classList.toggle("nz-forb",!!N.forbidden);
+[["sehri",nzT.sehriEnd],["iftar",nzT.iftar]].forEach(function(f){
 var e=document.getElementById("nzF_"+f[0]);if(!e||!f[1])return;
 var ms=f[1].getTime()-now.getTime();
 e.textContent=ms>0?"বাকি "+prLeft(ms,true):"আজকের সময় পার হয়েছে"});
 document.querySelectorAll("#nzList .nz-row").forEach(function(r){
 r.classList.toggle("now",r.dataset.k===key);
-r.classList.toggle("nxt",!key&&N.next&&r.dataset.k===N.next.key)})}
+r.classList.toggle("nxt",!key&&N.next&&r.dataset.k===N.next.key)});
+nzT.forbidden.forEach(function(x){
+var r=document.getElementById("nzFb_"+x.key);if(r)r.classList.toggle("now-fb",!!(N.forbidden&&N.forbidden.key===x.key))})}
 
 /* সরাসরি #namaz লিংকে খুললে (core.js আগে চলে, তখন এই ফাইল ছিল না) */
 if(location.hash==="#namaz")nzOpen();
