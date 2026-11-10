@@ -96,6 +96,7 @@ r.appendChild(t);fb.appendChild(r)});
 R.appendChild(fb);
 R.appendChild(nzEl("small","nz-foot","এই তিন সময়ে নামাজ শুরু করা নিষেধ। সূর্যাস্তের আগে সেদিনের আসর তখনও না পড়া থাকলে পড়ে নেওয়া যায়।"));
 
+if(typeof nfDraw==="function")nfDraw(R,day,nzOff,T);
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
 nzTick()}
 
@@ -133,7 +134,8 @@ document.querySelectorAll("#nzList .nz-row").forEach(function(r){
 r.classList.toggle("now",r.dataset.k===key);
 r.classList.toggle("nxt",!key&&N.next&&r.dataset.k===N.next.key)});
 nzT.forbidden.forEach(function(x){
-var r=document.getElementById("nzFb_"+x.key);if(r)r.classList.toggle("now-fb",!!(N.forbidden&&N.forbidden.key===x.key))})}
+var r=document.getElementById("nzFb_"+x.key);if(r)r.classList.toggle("now-fb",!!(N.forbidden&&N.forbidden.key===x.key))});
+if(typeof nfTick==="function")nfTick(now,N)}
 
 /* সরাসরি #namaz লিংকে খুললে (core.js আগে চলে, তখন এই ফাইল ছিল না) */
 if(location.hash==="#namaz")nzOpen();
