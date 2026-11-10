@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="styles.css">
+<script defer src="errlog.js"></script>
 <script defer src="core.js"></script>
 <script defer src="schedule.js"></script>
 <script defer src="find-stats.js"></script>
@@ -28,6 +29,7 @@
 <script defer src="hisab.js"></script>
 <script defer src="hisab-entry.js"></script>
 <script defer src="hisab-search.js"></script>
+<script defer src="checklist.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body class="loading">
@@ -97,10 +99,14 @@
 </div>
 <small id="amNote"></small>
 </div>
+<h2>পরীক্ষা ও ত্রুটি</h2>
+<a class="card hsl" href="#check"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="25" rx="5" fill="#dcfce7"/><path d="M10 12l2.5 2.5L18 9M10 21l2.5 2.5L18 18" fill="none" stroke="#22a55b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13h3M21 22h3" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/></svg><span><b>পরীক্ষার তালিকা</b><small>ফোন ও কম্পিউটারে সব ফিচার একে একে মিলিয়ে দেখুন</small></span></a>
+<div class="card" id="erCard" style="margin-top:12px"></div>
 </section>
 <section class="view" id="money"><div id="hsRoot"></div></section>
 <section class="view" id="find"><div id="fdRoot"></div></section>
 <section class="view" id="stats"><div id="stRoot"></div></section>
+<section class="view" id="check"><div id="ckRoot"></div></section>
 </main>
 </div>
 
