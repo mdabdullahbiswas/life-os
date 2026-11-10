@@ -31,6 +31,7 @@
 <script defer src="hisab-search.js"></script>
 <script defer src="checklist.js"></script>
 <script defer src="health.js"></script>
+<script defer src="home.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body class="loading">
@@ -41,10 +42,8 @@
 </header>
 <main>
 <section class="view on" id="home">
-<div class="empty" id="hmEmpty">
-<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#e8e1ff"/><path d="M18 32l14-12 14 12v13a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2z" fill="#fff" stroke="#6b4fd8" stroke-width="3" stroke-linejoin="round"/><path d="M28 47V37h8v10" fill="none" stroke="#6b4fd8" stroke-width="3" stroke-linejoin="round"/><circle cx="9" cy="14" r="3" fill="#c4b5fd"/><circle cx="56" cy="10" r="2.5" fill="#f9a8d4"/><path d="M54 48l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fbbf24"/></svg>
-<b>হোম পাতা তৈরি হচ্ছে</b>আজকের কাজ আর হাতে থাকা টাকার কার্ড পরের ধাপে এখানে আসবে। আপাতত নিচের "আজ" ট্যাবে সব আগের মতোই আছে।
-</div>
+<div class="skel" aria-hidden="true"><i></i><i></i></div>
+<div id="hmRoot"></div>
 </section>
 <section class="view" id="today">
 <div class="banner" id="ntBan" hidden><p>কাজের কথা মনে করিয়ে দিতে নোটিফিকেশন চালু করবেন? দিনে একটি সারসংক্ষেপ আসবে, কোনো শব্দ ছাড়া।</p><div class="acts"><button type="button" class="ghost" id="ntNo">পরে</button><button type="button" class="primary" id="ntYes">চালু করুন</button></div></div>
