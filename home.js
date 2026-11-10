@@ -1,4 +1,4 @@
-/* আমার কাজ · home.js — হোম পাতা: আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ), সাম্প্রতিক এন্ট্রি, কোন কার্ড থাকবে তা বাছা */
+/* আমার কাজ · home.js — হোম পাতা: চলমান নামাজের ওয়াক্তের কার্ড, আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ), সাম্প্রতিক এন্ট্রি, কোন কার্ড থাকবে তা বাছা */
 function homeDraw(){
 var root=document.getElementById("hmRoot");if(!root)return;
 var td=ymd(new Date()),L=occs(),t=0,dn=0,late=0;
@@ -7,6 +7,17 @@ var left=t-dn;
 root.textContent="";
 var any=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+if(homeOn("namaz")&&typeof prNowSet==="function"){any=1;
+var nz=el("a","card hm hm-nz");nz.href="#namaz";nz.id="hmNz";
+var nt=el("div","hm-top");nt.appendChild(el("small",null,"")).id="hmNzK";nt.appendChild(el("small",null,"")).id="hmNzD";nz.appendChild(nt);
+nz.appendChild(el("b","hm-nz-n","")).id="hmNzN";
+nz.appendChild(el("div","hm-nz-c","")).id="hmNzC";
+nz.appendChild(el("small","hm-nz-s","")).id="hmNzS";
+var nb=el("div","bar");nb.id="hmNzBar";nb.appendChild(document.createElement("i"));nz.appendChild(nb);
+var nw=el("div","hm-nz-w","");nw.id="hmNzW";nw.hidden=true;nz.appendChild(nw);
+var nx=el("div","hm-nz-x","");nx.id="hmNzX";nz.appendChild(nx);
+root.appendChild(nz);
+homeNzTick();homeNzStart()}
 if(homeOn("work")){any=1;
 var a=el("a","card hm hm-work");a.href="#today";
 var top=el("div","hm-top");
@@ -44,7 +55,7 @@ c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামে
 root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
 /* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
-var HCARDS=[["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"]];
+var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"]];
 var homeMW=0,homeRW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
 try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
 function homeOn(id){return HM.off.indexOf(id)<0}
@@ -115,4 +126,44 @@ box.appendChild(a)}
 (function(){if(typeof hsDraw!=="function")return;var f=hsDraw;hsDraw=function(){var r=f.apply(this,arguments);try{homeMoney();homeRecent()}catch(e){logErr("হোমের টাকা",e)}return r}})();
 /* হোম খুললে ফোনের কপি আগে দেখায়, তারপর (২ মিনিটের বেশি পুরোনো হলে) শিট থেকে নতুন আনে */
 function homeOpen(){if(!(homeOn("money")||homeOn("recent"))||typeof hsInit!=="function")return;hsInit(function(){homeMoney();homeRecent();hsFetch(false)})}
+/* চলমান নামাজের ওয়াক্ত: প্রতি সেকেন্ডে হালনাগাদ। গণনা prayer.js-এ (prNowSet), এখানে শুধু দেখানো।
+   কার্ডের উপাদান homeDraw একবার আঁকে, এই ফাংশন শুধু লেখা ও রং বদলায়। হোম পাতা খোলা না থাকলে কিছু করে না */
+var homeNzTimer=null;
+function homeNzStart(){
+if(homeNzTimer)return;
+homeNzTimer=setInterval(function(){
+var h=document.getElementById("home");
+if(!h||!h.classList.contains("on"))return;
+homeNzTick()},1000)}
+function homeNzTick(){
+var card=document.getElementById("hmNz");if(!card)return;
+if(typeof prNowSet!=="function")return;
+try{
+var now=new Date(),N=prNowSet(now),tz=PR_DEF.tz,
+K=document.getElementById("hmNzK"),D=document.getElementById("hmNzD"),n=document.getElementById("hmNzN"),
+c=document.getElementById("hmNzC"),s=document.getElementById("hmNzS"),b=document.getElementById("hmNzBar"),
+w=document.getElementById("hmNzW"),x=document.getElementById("hmNzX");
+if(!K||!n||!c||!s||!b||!w||!x)return;
+var d=prDistrictFind(PR_SET.dist);
+D.textContent=d?d.bn:"";
+if(N.cur){
+K.textContent="এখন চলছে";
+n.textContent=N.cur.name+" ওয়াক্ত";
+c.textContent=prLeft(N.toEnd,true);
+s.textContent="শেষ হতে বাকি · শেষ "+prFmt(N.cur.end,tz);
+var tot=N.cur.end.getTime()-N.cur.start.getTime(),pass=now.getTime()-N.cur.start.getTime();
+b.firstChild.style.width=Math.max(0,Math.min(100,pass/tot*100))+"%";
+x.textContent=N.next?"পরের নামাজ: "+N.next.name+" · "+prFmt(N.next.start,tz)+" · বাকি "+prLeft(N.toNext,false):""}
+else{
+K.textContent="এখন ফরজ ওয়াক্ত নেই";
+n.textContent=N.next?"পরের নামাজ: "+N.next.name:"";
+c.textContent=prLeft(N.toNext,true);
+s.textContent=N.next?"শুরু হতে বাকি · শুরু "+prFmt(N.next.start,tz):"";
+b.firstChild.style.width="0%";
+x.textContent=""}
+x.hidden=!x.textContent;
+w.hidden=!N.forbidden;
+if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
+card.classList.toggle("hm-nz-forb",!!N.forbidden)
+}catch(e){logErr("হোমের নামাজ কার্ড",e)}}
 homeOpen();
