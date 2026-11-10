@@ -1,0 +1,23 @@
+# আমার কাজ: Supabase-এর বিনামূল্যের প্রকল্প যাতে এক সপ্তাহ নিষ্ক্রিয় থেকে বিরতিতে (paused) না যায়।
+# প্রতি ৩ দিনে ডেটাবেসে একটি ছোট প্রশ্ন পাঠায়। সার্ভার সাড়া না দিলে কাজটি লাল হয় এবং GitHub আপনাকে ইমেইল করে।
+# URL ও key নতুন কিছু নয়: দুটোই account.js-এ প্রকাশ্যে আছে (publishable key গোপন রাখার জিনিস নয়)।
+name: Supabase keepalive
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          URL="https://emwmqsnejngayqmmtxzx.supabase.co"
+          KEY="sb_publishable_Zs3Fb5nbrCLyUHlWn2mCbA_pwr0_PYJ"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+            -H "apikey: $KEY" "$URL/rest/v1/tasks?select=id&limit=1" || echo 000)
+          echo "HTTP $CODE"
+          if [ "$CODE" -ge 500 ] || [ "$CODE" = "000" ]; then
+            echo "সার্ভার সাড়া দিচ্ছে না। Supabase dashboard-এ প্রকল্প বিরতিতে আছে কিনা দেখুন।"
+            exit 1
+          fi
