@@ -63,12 +63,14 @@ var list=nzEl("div","nz-list");list.id="nzList";
 NZ_FARZ.forEach(function(f){
 var p=P.filter(function(x){return x.key===f[0]})[0];
 var r=nzEl("div","nz-row");r.dataset.k=f[0];
+if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],f[1],nzOff,p.start);
 r.appendChild(nzEl("b",null,f[1]));
 var t=nzEl("span","nz-t");
 t.appendChild(nzEl("em",null,p?prFmt(p.start,tz):"—"));
 t.appendChild(nzEl("small",null,p?"শেষ "+prFmt(p.end,tz):""));
 r.appendChild(t);list.appendChild(r)});
 R.appendChild(list);
+if(typeof trSum==="function")trSum(R,ymd(day),today);
 
 var sr=nzEl("div","nz-sun");
 sr.appendChild(nzEl("span",null,"সূর্যোদয়"));
@@ -135,6 +137,7 @@ r.classList.toggle("now",r.dataset.k===key);
 r.classList.toggle("nxt",!key&&N.next&&r.dataset.k===N.next.key)});
 nzT.forbidden.forEach(function(x){
 var r=document.getElementById("nzFb_"+x.key);if(r)r.classList.toggle("now-fb",!!(N.forbidden&&N.forbidden.key===x.key))});
+if(typeof trTick==="function")trTick(now);
 if(typeof nfTick==="function")nfTick(now,N)}
 
 /* সরাসরি #namaz লিংকে খুললে (core.js আগে চলে, তখন এই ফাইল ছিল না) */
