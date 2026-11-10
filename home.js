@@ -1,4 +1,4 @@
-/* আমার কাজ · home.js — হোম পাতা: আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ), কোন কার্ড থাকবে তা বাছা */
+/* আমার কাজ · home.js — হোম পাতা: আজকের কাজের কার্ড, "এখন কত টাকা আছে" কার্ড (টাকা লুকানো ও মাত্রা বাছা সহ), সাম্প্রতিক এন্ট্রি, কোন কার্ড থাকবে তা বাছা */
 function homeDraw(){
 var root=document.getElementById("hmRoot");if(!root)return;
 var td=ymd(new Date()),L=occs(),t=0,dn=0,late=0;
@@ -25,6 +25,7 @@ root.appendChild(a);
 if(late){var l=el("a","hm-late","আগের "+Bn(late)+"টি কাজ জমে আছে");l.href="#pending";root.appendChild(l)}
 }
 if(homeOn("money")){any=1;var mb=el("div");mb.id="hmMoney";root.appendChild(mb);homeMoney()}
+if(homeOn("recent")){any=1;var rb=el("div");rb.id="hmRecent";root.appendChild(rb);homeRecent()}
 homeSet(root,any);
 }
 
@@ -38,13 +39,13 @@ if(!HM.ed)return;
 var c=el("div","card hm hm-set");c.appendChild(el("b",null,"হোমে কোন কার্ড দেখাবেন"));
 var sg=el("div","seg");
 HCARDS.forEach(function(x){var on=homeOn(x[0]),b=el("button",null,x[1]);b.type="button";b.setAttribute("aria-pressed",String(on));
-b.onclick=function(){var i=HM.off.indexOf(x[0]);if(i<0)HM.off.push(x[0]);else HM.off.splice(i,1);homeSave();homeDraw();if(i>=0&&x[0]==="money")homeOpen()};sg.appendChild(b)});
+b.onclick=function(){var i=HM.off.indexOf(x[0]);if(i<0)HM.off.push(x[0]);else HM.off.splice(i,1);homeSave();homeDraw();if(i>=0&&(x[0]==="money"||x[0]==="recent"))homeOpen()};sg.appendChild(b)});
 c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামের কার্ডগুলো হোমে দেখাচ্ছে। চাপলে চালু বা বন্ধ হবে। পছন্দ এই ফোনে সংরক্ষিত থাকে।"));
 root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
 /* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
-var HCARDS=[["work","আজকের কাজ"],["money","এখন টাকা আছে"]];
-var homeMW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
+var HCARDS=[["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"]];
+var homeMW=0,homeRW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
 try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
 function homeOn(id){return HM.off.indexOf(id)<0}
 function homeSave(){try{localStorage.setItem("amarKajHome",JSON.stringify({hide:HM.hide,lvl:HM.lvl,off:HM.off}))}catch(e){logErr("হোমের পছন্দ",e)}}
@@ -66,7 +67,7 @@ var a=E("div","card hm hm-money");
 var t=E("div","hm-top");t.appendChild(E("b",null,"এখন টাকা আছে"));
 var eye=E("button","hm-eye");eye.type="button";eye.setAttribute("aria-label",hd?"টাকা দেখান":"টাকা লুকান");eye.setAttribute("aria-pressed",String(!!hd));
 eye.innerHTML=hd?'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="#e8e1ff" stroke="#6b4fd8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#6b4fd8"/><path d="M6 26L26 6" stroke="#e5484d" stroke-width="2.8" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16s4.5-8 12-8 12 8 12 8-4.5 8-12 8S4 16 4 16z" fill="#e8e1ff" stroke="#6b4fd8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#6b4fd8"/></svg>';
-eye.onclick=function(){HM.hide=HM.hide?0:1;homeSave();homeMoney()};t.appendChild(eye);a.appendChild(t);
+eye.onclick=function(){HM.hide=HM.hide?0:1;homeSave();homeMoney();homeRecent()};t.appendChild(eye);a.appendChild(t);
 var up="";
 if(HS.busy)up="হালনাগাদ হচ্ছে…";
 else if(HS.at){var d=new Date(HS.at),td=ymd(new Date()),tm=d.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"});up="শেষ হালনাগাদ: "+(ymd(d)===td?"":d.toLocaleDateString("bn-BD",{day:"numeric",month:"short"})+", ")+tm+(navigator.onLine?"":" (অফলাইন কপি)")}
@@ -83,8 +84,36 @@ a.appendChild(go);
 var ob=E("button","hm-opt",HM.opt?"বন্ধ করুন":"কী কী দেখাবেন");ob.type="button";ob.onclick=function(){HM.opt=HM.opt?0:1;homeMoney()};a.appendChild(ob);
 if(HM.opt){var sg=E("div","seg");[["শুধু টাকা",0],["+ এ মাসের জমা-খরচ",1],["+ পাওনা-দেনা",2]].forEach(function(o){var b=E("button",null,o[0]);b.type="button";b.setAttribute("aria-pressed",String(HM.lvl===o[1]));b.onclick=function(){HM.lvl=o[1];homeSave();homeMoney()};sg.appendChild(b)});a.appendChild(sg)}
 box.appendChild(a)}
+/* সাম্প্রতিক এন্ট্রি: দৈনন্দিনের শেষ ৫টি (ধার-আদায়, পড়াশোনা, চাকরির এন্ট্রিও দৈনন্দিনে আসে, তাই সবই এক তালিকায়)। বাতিল সারি বাদ। অপেক্ষায় থাকা এন্ট্রিও দেখায়। টাকা লুকানো থাকলে অঙ্ক ঢাকা থাকে */
+var HREC=5;
+function homeRecent(){
+var box=document.getElementById("hmRecent");if(!box)return;
+if(typeof HS==="undefined"||typeof hsInit!=="function")return;
+if(!HS.ready){if(!homeRW){homeRW=1;hsInit(function(){homeRW=0;homeRecent()})}return}
+box.textContent="";
+/* লগইন, শিট বা ডেটা না থাকলে নির্দেশ টাকার কার্ড আগেই দেখায়, দুবার দেখাই না। টাকার কার্ড বন্ধ থাকলে এখানে দেখাই */
+if(typeof au==="undefined"||!au||!HS.u||!HS.d){
+if(homeOn("money"))return;
+if(typeof au==="undefined"||!au)box.appendChild(homeMoneyCard("#more","সাম্প্রতিক এন্ট্রি দেখতে লগইন করুন","“আরও” পাতার অ্যাকাউন্ট অংশ থেকে লগইন হয়।"));
+else if(!HS.u)box.appendChild(homeMoneyCard("#money","গুগল শিট যুক্ত করুন","হিসাব পাতায় গিয়ে শিটের Web app ঠিকানা বসালে এখানে এন্ট্রি দেখা যাবে।"));
+else box.appendChild(homeMoneyCard("#money","সাম্প্রতিক এন্ট্রি",HS.busy?"শিট থেকে আনা হচ্ছে…":navigator.onLine?"হিসাব এখনও আসেনি।":"অফলাইন, আর ফোনে কোনো কপি নেই।"));
+return}
+var rows=(hsData().daily||[]).filter(function(x){return x.d&&!hsIsCan(x)});
+rows.sort(function(a,b){if(a.d!==b.d)return a.d<b.d?1:-1;var at=a.t||"",bt=b.t||"";if(at!==bt)return at<bt?1:-1;return b.r-a.r});
+rows=rows.slice(0,HREC);
+var hd=HM.hide,a=E("div","card hm hm-rec"),t=E("div","hm-top");t.appendChild(E("b",null,"সাম্প্রতিক এন্ট্রি"));a.appendChild(t);
+if(!rows.length)a.appendChild(E("small",null,"এখনও কোনো এন্ট্রি নেই। নিচের + থেকে যোগ করুন।"));
+rows.forEach(function(x){
+var r=E("div","hrow"),l=E("span",null,x.b==="*"?"দান":(x.b||"—"));
+l.appendChild(E("small",null,[dName(x.d),x.t?tName(x.t):"",x.pend?"শিটে যায়নি এখনও":""].filter(Boolean).join(" · ")));
+r.appendChild(l);
+var net=x.j-x.k;
+r.appendChild(E("em",hd?"":net<0?"neg":"pos",hd?"৳ ••••":(net<0?"−":"+")+mny(Math.abs(x.j&&x.k?net:(x.j||x.k)))));
+a.appendChild(r)});
+var more=E("a","hm-more","সব এন্ট্রি দেখুন");more.href="#money";a.appendChild(more);
+box.appendChild(a)}
 /* হিসাব পাতার হালনাগাদ হলেই (শিট থেকে আনা, নতুন এন্ট্রি, মুছে ফেলা) হোমের টাকার কার্ডও নতুন হয় */
-(function(){if(typeof hsDraw!=="function")return;var f=hsDraw;hsDraw=function(){var r=f.apply(this,arguments);try{homeMoney()}catch(e){logErr("হোমের টাকা",e)}return r}})();
+(function(){if(typeof hsDraw!=="function")return;var f=hsDraw;hsDraw=function(){var r=f.apply(this,arguments);try{homeMoney();homeRecent()}catch(e){logErr("হোমের টাকা",e)}return r}})();
 /* হোম খুললে ফোনের কপি আগে দেখায়, তারপর (২ মিনিটের বেশি পুরোনো হলে) শিট থেকে নতুন আনে */
-function homeOpen(){if(!homeOn("money")||typeof hsInit!=="function")return;hsInit(function(){homeMoney();hsFetch(false)})}
+function homeOpen(){if(!(homeOn("money")||homeOn("recent"))||typeof hsInit!=="function")return;hsInit(function(){homeMoney();homeRecent();hsFetch(false)})}
 homeOpen();
