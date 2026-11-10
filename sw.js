@@ -1,24 +1,24 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v24";
+const V = "amar-kaj-v25";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
-  "./js/core.js",
-  "./js/schedule.js",
-  "./js/find-stats.js",
-  "./js/calendar.js",
-  "./js/sectors.js",
-  "./js/task-form.js",
-  "./js/storage.js",
-  "./js/account.js",
-  "./js/pull.js",
-  "./js/hisab.js",
-  "./js/hisab-entry.js",
-  "./js/hisab-search.js",
-  "./js/app.js"
+  "./core.js",
+  "./schedule.js",
+  "./find-stats.js",
+  "./calendar.js",
+  "./sectors.js",
+  "./task-form.js",
+  "./storage.js",
+  "./account.js",
+  "./pull.js",
+  "./hisab.js",
+  "./hisab-entry.js",
+  "./hisab-search.js",
+  "./app.js"
 ];
-const ASSETS = ["./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./fonts/inter-400.woff", "./fonts/inter-600.woff"];
+const ASSETS = ["./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter-400.woff", "./inter-600.woff"];
 const CORE = ["./"].concat(CODE, ASSETS);
 const NET_MS = 4000; // নেট ধীর হলে এর বেশি অপেক্ষা না করে ক্যাশের কপি দেখানো
 
