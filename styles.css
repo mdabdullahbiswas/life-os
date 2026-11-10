@@ -24,3 +24,4 @@
 .ckn{display:block;margin:0 4px 6px;color:var(--muted);font-size:13px}
 #ckRoot .acts{margin-bottom:8px}
 .hm{display:block;color:var(--text);text-decoration:none}.hm-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hm-top b{font-size:17px}.hm-top small{margin:0}.hm-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}.hm-n div{background:var(--bg);border-radius:14px;padding:10px 4px}.hm-n strong{display:block;font-size:24px;line-height:1.3}.hm-n small{margin:0;font-size:12px}.hm .bar{margin:12px 0 0}.hm-late{display:block;margin:10px 4px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--s-edu) 14%,transparent);color:var(--text);text-decoration:none;font-size:14px}
+#hmMoney{margin-top:12px}#hmMoney:empty{margin:0}.hm-amt{display:block;margin-top:6px;font-size:32px;font-weight:600;line-height:1.3}.hm-money>small{margin-top:6px}

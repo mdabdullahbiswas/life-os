@@ -10,7 +10,7 @@ if(a.dataset.v===v||((v==="pending"||v==="money"||v==="find"||v==="stats"||v==="
 });
 document.getElementById("title").textContent=titles[v];
 window.scrollTo(0,0);
-if(v==="money"&&typeof hisabOpen==="function"&&typeof HS!=="undefined")hisabOpen();if(v==="find"&&typeof fdOpen==="function")fdOpen();if(v==="stats"&&typeof stDraw==="function")stDraw();if(v==="check"&&typeof ckDraw==="function")ckDraw();if(v==="upcoming"&&typeof calDraw==="function")calDraw();
+if(v==="money"&&typeof hisabOpen==="function"&&typeof HS!=="undefined")hisabOpen();if(v==="find"&&typeof fdOpen==="function")fdOpen();if(v==="stats"&&typeof stDraw==="function")stDraw();if(v==="check"&&typeof ckDraw==="function")ckDraw();if(v==="upcoming"&&typeof calDraw==="function")calDraw();if(v==="home"&&typeof homeOpen==="function")homeOpen();
 }
 window.addEventListener("hashchange",show);show();
 document.getElementById("date").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"});
