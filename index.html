@@ -40,7 +40,13 @@
 <h1 id="title">আজকের কাজ</h1>
 </header>
 <main>
-<section class="view on" id="today">
+<section class="view on" id="home">
+<div class="empty" id="hmEmpty">
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#e8e1ff"/><path d="M18 32l14-12 14 12v13a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2z" fill="#fff" stroke="#6b4fd8" stroke-width="3" stroke-linejoin="round"/><path d="M28 47V37h8v10" fill="none" stroke="#6b4fd8" stroke-width="3" stroke-linejoin="round"/><circle cx="9" cy="14" r="3" fill="#c4b5fd"/><circle cx="56" cy="10" r="2.5" fill="#f9a8d4"/><path d="M54 48l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fbbf24"/></svg>
+<b>হোম পাতা তৈরি হচ্ছে</b>আজকের কাজ আর হাতে থাকা টাকার কার্ড পরের ধাপে এখানে আসবে। আপাতত নিচের "আজ" ট্যাবে সব আগের মতোই আছে।
+</div>
+</section>
+<section class="view" id="today">
 <div class="banner" id="ntBan" hidden><p>কাজের কথা মনে করিয়ে দিতে নোটিফিকেশন চালু করবেন? দিনে একটি সারসংক্ষেপ আসবে, কোনো শব্দ ছাড়া।</p><div class="acts"><button type="button" class="ghost" id="ntNo">পরে</button><button type="button" class="primary" id="ntYes">চালু করুন</button></div></div>
 <div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="empty">
@@ -64,7 +70,8 @@
 </div>
 </section>
 <section class="view" id="more">
-<a class="card hsl" href="#money"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="5" fill="#22a55b"/><circle cx="16" cy="17" r="5" fill="#bbf7d0"/><path d="M16 14.5v5M14.3 16h3.4" stroke="#14804a" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>হিসাব</b><small>গুগল শিটের দৈনন্দিন, দেনা-পাওনা, পড়াশোনা ও চাকরির খরচ</small></span></a>
+<a class="card hsl" href="#pending"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fde7c8"/><path d="M16 9v8l5 3" fill="none" stroke="#f08a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>বাকি কাজ</b><small>যে কাজ সময়মতো হয়নি, নীরবে জমে থাকা</small></span></a>
+<a class="card hsl" href="#money" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="5" fill="#22a55b"/><circle cx="16" cy="17" r="5" fill="#bbf7d0"/><path d="M16 14.5v5M14.3 16h3.4" stroke="#14804a" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>হিসাব</b><small>গুগল শিটের দৈনন্দিন, দেনা-পাওনা, পড়াশোনা ও চাকরির খরচ</small></span></a>
 <a class="card hsl" href="#find" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="#e0e7ff" stroke="#6b4fd8" stroke-width="2.5"/><path d="M20 20l7 7" stroke="#6b4fd8" stroke-width="3" stroke-linecap="round"/></svg><span><b>খুঁজুন</b><small>নাম দিয়ে কাজ খোঁজা, সেক্টর ও পুনরাবৃত্তি অনুযায়ী ছাঁকা</small></span></a>
 <a class="card hsl" href="#stats" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="11" rx="2" fill="#a78bfa"/><rect x="13" y="8" width="6" height="19" rx="2" fill="#6b4fd8"/><rect x="22" y="12" width="6" height="15" rx="2" fill="#c4b5fd"/></svg><span><b>পরিসংখ্যান ও ইতিহাস</b><small>সম্পন্ন কাজ, টানা কত দিন, সপ্তাহের সারসংক্ষেপ</small></span></a>
 <h2>সেক্টর</h2>
@@ -114,13 +121,13 @@
 </div>
 
 <nav aria-label="প্রধান মেনু"><div class="in">
+<a href="#home" data-v="home">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15.5L16 6l11 9.5V26a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#e8e1ff" stroke="#6b4fd8" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 28v-8h6v8" fill="none" stroke="#6b4fd8" stroke-width="2.5" stroke-linejoin="round"/></svg>হোম</a>
 <a href="#today" data-v="today">
 <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#e8e1ff"/><path d="M10 16.5l4 4 8-9" fill="none" stroke="#6b4fd8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>আজ</a>
 <a href="#upcoming" data-v="upcoming">
 <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="5" fill="#dbeafe"/><rect x="4" y="6" width="24" height="8" rx="4" fill="#3b82f6"/><circle cx="11" cy="21" r="2" fill="#3b82f6"/><circle cx="17" cy="21" r="2" fill="#93c5fd"/><circle cx="23" cy="21" r="2" fill="#93c5fd"/></svg>সামনে</a>
 <button class="add" id="add" aria-label="নতুন কাজ যোগ করুন"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></button>
-<a href="#pending" data-v="pending">
-<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fde7c8"/><path d="M16 9v8l5 3" fill="none" stroke="#f08a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>বাকি</a>
 <a href="#more" data-v="more">
 <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="3" fill="#ec4899"/><rect x="18" y="4" width="10" height="10" rx="3" fill="#22a55b"/><rect x="4" y="18" width="10" height="10" rx="3" fill="#3b82f6"/><rect x="18" y="18" width="10" height="10" rx="3" fill="#f08a24"/></svg>আরও</a>
 </div></nav>
