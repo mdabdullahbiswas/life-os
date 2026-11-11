@@ -14,6 +14,9 @@
      wipe()   অন্য অ্যাকাউন্টে গেলে ফোনের এই ধরনের তথ্য মোছা
      watch    যে localStorage চাবিগুলো বদলালে নিজে থেকে মিলিয়ে দেখতে হবে (তালিকা)
      redraw() স্ক্রিন ও মেমরির কপি নতুন করে পড়া
+   সংখ্যা মেলানো (ঐচ্ছিক): numRe দিলে যে চাবিগুলো তার সঙ্গে মেলে (যেমন /^cnt\./) সেগুলো টিক নয়, সংখ্যা (১ বা তার বেশি, পূর্ণসংখ্যা)।
+     state()-তে সেই চাবির মান হবে সংখ্যাটি; write(d,m,x)-এ x[চাবি] = এখনকার সংখ্যা। সংখ্যা বদলালে চাবির সময়-ছাপ নতুন হয় (নতুন সংখ্যা জেতে);
+     সংখ্যা ০ বা মোছা হলে টিক তোলার মতোই "তোলা হয়েছে" চিহ্ন যায়। max = সংখ্যার সীমা (ডিফল্ট ১০ লক্ষ)। numRe না দিলে আচরণ আগের মতোই (শুধু টিক)।
    মেলানোর নিয়ম: প্রতিটি টিকের নিজস্ব সময়-ছাপ। দুই ডিভাইসে আলাদা টিক দিলে দুটোই থাকে; একই টিক দুই জায়গায় বদলালে নতুনটি থাকে।
    টিক তোলা হলে "তোলা হয়েছে" চিহ্ন (ঋণাত্মক সময়-ছাপ) জমা থাকে, যাতে অন্য ডিভাইসেও উঠে যায়।
    সেটিংয়ের প্রতিটি ঘরের নিজস্ব সময়-ছাপ, তাই এক ঘর বদলালে অন্য ঘরের মান হারায় না।
@@ -25,8 +28,11 @@ function dsLs(k){try{var o=JSON.parse(localStorage.getItem(k)||"{}");return o&&t
 function dsCut(n){return ymd(new Date(Date.now()-n*86400000))}
 
 function dsMake(C){
-var FD=C.fd||{},E={i:0,m:{},v:{},fg:{},ft:{},sv:0,q:0},tm=null,rd=null,SID=C.id+"s",DID=C.id+"-";
+var FD=C.fd||{},E={i:0,m:{},v:{},x:{},fg:{},ft:{},sv:0,q:0},NUM=C.numRe||null,MAX=C.max>0?C.max:1000000,tm=null,rd=null,SID=C.id+"s",DID=C.id+"-";
 function err(w,e){if(typeof logErr==="function")logErr(C.name+" "+w,e)}
+function isN(k){return !!NUM&&NUM.test(k)}
+/* চাবির মান যাচাই: টিকের জন্য সবসময় ১; সংখ্যার জন্য ১..MAX পূর্ণসংখ্যা, নইলে ০ (মানে নেই) */
+function nv(k,v){if(!isN(k))return 1;v=Math.floor(+v);return v>=1?Math.min(v,MAX):0}
 function fd(){var o={};Object.keys(FD).forEach(function(f){o[f]=FD[f]});return o}
 E.fg=fd();
 
@@ -34,10 +40,13 @@ function load(){try{var o=JSON.parse(localStorage.getItem(C.st)||"{}");if(!o||ty
 E.i=o.i?1:0;E.m=o.m&&typeof o.m==="object"&&!Array.isArray(o.m)?o.m:{};E.v=o.v&&typeof o.v==="object"&&!Array.isArray(o.v)?o.v:{};
 if(o.fg&&typeof o.fg==="object")Object.keys(FD).forEach(function(f){if(typeof o.fg[f]==="string")E.fg[f]=o.fg[f]});
 if(o.ft&&typeof o.ft==="object")Object.keys(FD).forEach(function(f){if(+o.ft[f]>0)E.ft[f]=+o.ft[f]});
-E.sv=+o.sv||0}catch(e){err("সিঙ্কের ছাপ পড়া",e)}}
-function put(){try{localStorage.setItem(C.st,JSON.stringify({i:E.i,m:E.m,v:E.v,fg:E.fg,ft:E.ft,sv:E.sv}))}catch(e){err("সিঙ্কের ছাপ সংরক্ষণ",e)}}
+E.sv=+o.sv||0;
+if(NUM)E.x=o.x&&typeof o.x==="object"&&!Array.isArray(o.x)?o.x:{}}catch(e){err("সিঙ্কের ছাপ পড়া",e)}}
+function put(){try{var o={i:E.i,m:E.m,v:E.v,fg:E.fg,ft:E.ft,sv:E.sv};if(NUM)o.x=E.x;localStorage.setItem(C.st,JSON.stringify(o))}catch(e){err("সিঙ্কের ছাপ সংরক্ষণ",e)}}
 
-function doc(d){var l={},m=E.m[d]||{};Object.keys(m).forEach(function(k){l[k]=m[k]});return{d:d,l:l}}
+function doc(d){var l={},m=E.m[d]||{},o={d:d,l:l};Object.keys(m).forEach(function(k){l[k]=m[k]});
+if(NUM){var n={},xd=E.x[d]||{};Object.keys(m).forEach(function(k){if(m[k]>0&&isN(k)&&xd[k]>=1)n[k]=xd[k]});o.n=n}
+return o}
 /* অপেক্ষা-তালিকায় দিনের পুরো তথ্য তোলা; সময় সবসময় সার্ভারের শেষ সময়ের চেয়ে বেশি রাখা হয় */
 function queue(d,ts){if(!Object.keys(E.m[d]||{}).length)return;
 addOp({id:DID+d,ts:ts||Math.max(Date.now(),(E.v[d]||0)+1),type:"upsert",task:doc(d)})}
@@ -61,11 +70,14 @@ return ch}
 E.scan=function(){
 var s=C.state(),now=Date.now(),ts=E.i?now:1,dirty={},cut=dsCut(300),any=false;
 Object.keys(s).forEach(function(d){var m=E.m[d]||(E.m[d]={});
-Object.keys(s[d]).forEach(function(k){if(!(m[k]>0)){m[k]=Math.max(ts,Math.abs(m[k]||0)+1);dirty[d]=1}})});
+Object.keys(s[d]).forEach(function(k){var v=nv(k,s[d][k]);if(!v)return;
+if(!(m[k]>0)){m[k]=Math.max(ts,Math.abs(m[k]||0)+1);dirty[d]=1}
+else if(isN(k)&&(E.x[d]||{})[k]!==v){m[k]=Math.max(ts,m[k]+1);dirty[d]=1} /* সংখ্যা বদলেছে */
+if(isN(k))(E.x[d]=E.x[d]||{})[k]=v})});
 Object.keys(E.m).forEach(function(d){
-if(d<cut){delete E.m[d];delete E.v[d];return}
+if(d<cut){delete E.m[d];delete E.v[d];delete E.x[d];return}
 var m=E.m[d];
-Object.keys(m).forEach(function(k){if(m[k]>0&&!(s[d]&&s[d][k])){m[k]=-Math.max(now,m[k]+1);dirty[d]=1}})});
+Object.keys(m).forEach(function(k){if(m[k]>0&&!(s[d]&&s[d][k]&&nv(k,s[d][k]))){m[k]=-Math.max(now,m[k]+1);if(E.x[d])delete E.x[d][k];dirty[d]=1}})});
 Object.keys(dirty).forEach(function(d){queue(d);any=true});
 if(scanSet())any=true;
 var first=!E.i;E.i=1;
@@ -83,7 +95,7 @@ if(Object.keys(FD).length)queueSet(C.fields())};
 E.reset=function(){
 E.q=1;
 try{C.wipe()}catch(e){err("তথ্য মোছা",e)}
-E.i=1;E.m={};E.v={};E.sv=0;E.fg=fd();E.ft={};
+E.i=1;E.m={};E.v={};E.x={};E.sv=0;E.fg=fd();E.ft={};
 if(Object.keys(FD).length){var cur=C.fields();
 Object.keys(FD).forEach(function(f){var sg=JSON.stringify(cur[f]);if(sg!==FD[f]){E.fg[f]=sg;E.ft[f]=1}})}
 put();E.q=0;redraw()};
@@ -96,10 +108,15 @@ if(++n>80||!C.keyRe.test(k))return;
 var v=l[k];if(typeof v==="number"&&isFinite(v)&&v!==0)o[k]=v});
 return o}
 
+function cleanN(n){
+var o={},c=0;if(!n||typeof n!=="object"||Array.isArray(n))return o;
+Object.keys(n).forEach(function(k){if(++c>80||!isN(k)||!C.keyRe.test(k))return;var v=nv(k,n[k]);if(v)o[k]=v});
+return o}
+
 /* সময়-ছাপ অনুযায়ী ফোনের টিক বসানো (শুধু এই একটি দিন) */
 function write(d){
 E.q=1;
-try{C.write(d,E.m[d]||{})}catch(e){err("টিক সিঙ্ক",e)}
+try{C.write(d,E.m[d]||{},E.x[d]||{})}catch(e){err("টিক সিঙ্ক",e)}
 E.q=0}
 
 /* স্ক্রিন ও মেমরির কপি নতুন করে পড়া */
@@ -114,7 +131,10 @@ if(r.deleted||!r.data||!dsDayOk(d)||r.data.d!==d||d<dsCut(400))return false;
 var rl=clean(r.data.l);if(!rl)return false;
 var m=E.m[d]||(E.m[d]={}),ch=false,push=false,k,ru=+r.updated_at||0;
 E.v[d]=Math.max(E.v[d]||0,ru);
-for(k in rl)if(Math.abs(rl[k])>Math.abs(m[k]||0)){m[k]=rl[k];ch=true}
+var rn=NUM?cleanN(r.data.n):{};
+for(k in rl)if(Math.abs(rl[k])>Math.abs(m[k]||0)){
+if(isN(k)){if(rl[k]>0){if(!(rn[k]>=1))continue;(E.x[d]=E.x[d]||{})[k]=rn[k]}else if(E.x[d])delete E.x[d][k]}
+m[k]=rl[k];ch=true}
 for(k in m)if(Math.abs(m[k])>Math.abs(rl[k]||0))push=true;
 if(ch)write(d);
 if(push)queue(d,Math.max(Date.now(),ru+1));
