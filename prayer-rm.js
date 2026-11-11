@@ -14,7 +14,7 @@
    prmCheck()      → এখন সময় হয়েছে এমন রিমাইন্ডার দেখায় (প্রতি ৩০ সেকেন্ডে ও অ্যাপ সামনে এলে চলে)
 
    সেটিং localStorage-এর amarKajPrayerRm-এ, দেখানো হয়ে গেছে এমন রিমাইন্ডারের তালিকা amarKajPrayerFired-এ (৩ দিন পর মুছে যায়)।
-   সীমা: অ্যাপ পুরো বন্ধ থাকলে ব্রাউজার নিজে জেগে রিমাইন্ডার দিতে পারে না, সেটা পুশ (পরের ধাপ) ছাড়া হবে না। */
+   অ্যাপ পুরো বন্ধ থাকলে ব্রাউজার নিজে জেগে রিমাইন্ডার দিতে পারে না; তখনকার জন্য prayer-push.js (ধাপ ৮) সময়সূচি সার্ভারে পাঠায়। */
 
 var PRM_KEY="amarKajPrayerRm",PRM_FIRED="amarKajPrayerFired";
 var PRM_FARZ=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
@@ -154,6 +154,7 @@ tries++;
 if(Notification.permission!=="default"||tries>60){clearInterval(iv);prmFill(body,sub)}},500)};
 st.appendChild(ab)}
 body.appendChild(st);
+if(typeof prsLine==="function")body.appendChild(prsLine());
 
 /* ফরজ */
 body.appendChild(prmEl("div","prm-h","ফরজ ওয়াক্ত"));
@@ -179,7 +180,7 @@ var t=document.createElement("input");t.type="time";t.value=c.t;
 t.onchange=function(){if(/^([01]\d|2[0-3]):[0-5]\d$/.test(t.value)){c.t=t.value;prmSave()}else t.value=c.t};
 o.appendChild(prmOpt("প্রতিদিন",t))})});
 
-body.appendChild(prmEl("small","nz-foot","ওই ওয়াক্ত বা নফলে টিক দেওয়া থাকলে রিমাইন্ডার আসে না। নফলের সময় নিজে ঠিক করুন, ঋতুভেদে ওয়াক্ত বদলায়। অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে রিমাইন্ডার আসবে, পুরো বন্ধ থাকলে আসবে না; সেটা পরের ধাপে (পুশ) হবে।"))}
+body.appendChild(prmEl("small","nz-foot","ওই ওয়াক্ত বা নফলে টিক দেওয়া থাকলে রিমাইন্ডার আসে না। নফলের সময় নিজে ঠিক করুন, ঋতুভেদে ওয়াক্ত বদলায়। অ্যাপ পুরো বন্ধ থাকলে সার্ভারের পুশে আসে, ওপরের লাইনে তার অবস্থা দেখুন।"))}
 
 function prmDraw(R){
 R.appendChild(prmEl("h2",null,"রিমাইন্ডার"));
