@@ -61,3 +61,19 @@ function zkAdd(d,id,n){
 n=Math.floor(+n);
 if(!zkOk(d,id)||!isFinite(n))return null;
 return zkSet(d,id,((zkLoad()[d]||{})[id]||0)+n)}
+
+/* ───── ধাপ ১.৪: হিসাব ─────
+   সব ফাংশনে শেষে ঐচ্ছিক id দিলে শুধু সেই জিকিরের হিসাব, না দিলে সব জিকির মিলিয়ে (লুকানো ও নিজের যোগ করাগুলোসহ)।
+   zkAgo(n)            আজ থেকে n দিন আগের তারিখ (০ = আজ)
+   zkTotal(দিন, id?)    একটি দিনের মোট
+   zkSum(n, id?)       আজসহ শেষ n দিনের যোগফল (৭ দিন = আজ ও আগের ৬ দিন)
+   zkStreak(id?)       টানা কত দিন অন্তত একবার জিকির হয়েছে। আজ এখনো কিছু না হলে আজকে ধরা হয় না, তাই দিন শেষ না হওয়া পর্যন্ত ধারা ভাঙে না
+   zkStats(id?)        {today, d7, d30, streak} একসঙ্গে (একবারই ফোনের তথ্য পড়ে) */
+function zkAgo(n){var b=new Date();return ymd(new Date(b.getFullYear(),b.getMonth(),b.getDate()-n))}
+function zkDayN(all,d,id){var x=all[d];if(!x)return 0;if(id)return x[id]||0;var t=0;Object.keys(x).forEach(function(k){t+=x[k]});return t}
+function zkSumIn(all,n,id){var t=0,i;for(i=0;i<n;i++)t+=zkDayN(all,zkAgo(i),id);return t}
+function zkStreakIn(all,id){var i=zkDayN(all,zkAgo(0),id)>0?0:1,c=0;while(i<=ZK_DAYS&&zkDayN(all,zkAgo(i),id)>0){c++;i++}return c}
+function zkTotal(d,id){return zkDayN(zkLoad(),d,id)}
+function zkSum(n,id){return zkSumIn(zkLoad(),Math.max(0,Math.min(ZK_DAYS,Math.floor(+n)||0)),id)}
+function zkStreak(id){return zkStreakIn(zkLoad(),id)}
+function zkStats(id){var a=zkLoad();return{today:zkDayN(a,zkAgo(0),id),d7:zkSumIn(a,7,id),d30:zkSumIn(a,30,id),streak:zkStreakIn(a,id)}}
