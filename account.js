@@ -2,7 +2,7 @@
 var SB={url:"https://emwmqsnejngayqmmtxzx.supabase.co",key:"sb_publishable_Zs3Fb5nbrCLyUHlWn2mCbA_pwr0_PYJ"};
 var au=null,acBusy=false,acEm="",rfP=null,rv=null,rvB=0,acCf=0,acWipe=false;
 function sbOk(){return SB.url.indexOf("YOUR-PROJECT")<0}
-var VAPID_PUB="BK86Ue8Ow-qu1XwRCBpTzuLVdmx0eChvG4gTWIblDrhwq0kKlIEGUbN6OMM6wz9QucbmmhuoJrhq78HNlhFxE-s";
+var VAPID_PUB="BBvMPYPjSYKuEQtBfRI2O66BsgT_8SGNBQl0h8i9Isu66Nyt2FgoK73-c1CA9BJ9JsENNupY1SwkRDNR_ncgauU";
 var ps={st:"",t:0,busy:false};
 function u8(b){var p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length),i;for(i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function sameKey(a,b){if(!a||!b)return false;var x=new Uint8Array(a),i;if(x.length!==b.length)return false;for(i=0;i<x.length;i++)if(x[i]!==b[i])return false;return true}
