@@ -39,3 +39,25 @@ function zkDayOf(d){var x=zkLoad()[d]||{},r={};Object.keys(x).forEach(function(k
 
 /* সব ডিভাইসে মেলানো: রো "__zk-দিন"। অন্য ডিভাইস থেকে কিছু এলে জিকিরের পাতা (zkDraw, ১.৫-এ আসবে) নতুন করে আঁকা হয় */
 dsReg({id:"zk",name:"জিকির",ls:ZK_LS,num:true,max:ZK_MAX,days:ZK_DAYS,redraw:function(){if(typeof zkDraw==="function")zkDraw()}});
+
+/* ───── ধাপ ১.৩: সংখ্যা যোগ ও সরাসরি বসানো ─────
+   zkAdd(দিন, id, n)  এখনকার সংখ্যায় n যোগ (n ঋণাত্মক হলে বিয়োগ, যেমন ভুলে চাপা +১০ ফেরানো); ০-এর নিচে যাবে না, ZK_MAX-এর ওপরে যাবে না
+   zkSet(দিন, id, n)  সংখ্যা সরাসরি n বসানো (n ≤ ০ হলে সেই জিকির ওই দিন থেকে মুছে যায়)
+   দুটোই নতুন সংখ্যা ফেরত দেয় (০ হতে পারে)। দিন বা id ভুল, দিন ভবিষ্যতের বা ZK_DAYS-এর চেয়ে পুরোনো, n সংখ্যা নয়, বা সংরক্ষণ ব্যর্থ হলে null (কিছু বদলায় না)।
+   n দশমিক হলে নিচের পূর্ণসংখ্যা ধরা হয়। সংখ্যা না বদলালে ফাইলে কিছু লেখা হয় না। */
+function zkToday(){return ymd(new Date())}
+function zkReal(d){var p=d.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]))===d} /* ২০২৬-০২-৩১ এর মতো অবাস্তব তারিখ বাদ */
+function zkOk(d,id){return dsDayOk(d)&&dsKeyOk(id)&&zkReal(d)&&d<=zkToday()&&d>=dsCut(ZK_DAYS)}
+function zkSet(d,id,n){
+n=Math.floor(+n);
+if(!zkOk(d,id)||!isFinite(n))return null;
+n=zkCnt(n);
+var all=zkLoad(),cur=(all[d]||{})[id]||0;
+if(n===cur)return cur;
+if(n>0)(all[d]=all[d]||{})[id]=n;
+else if(all[d]){delete all[d][id];if(!Object.keys(all[d]).length)delete all[d]}
+return zkSave(all)?n:null}
+function zkAdd(d,id,n){
+n=Math.floor(+n);
+if(!zkOk(d,id)||!isFinite(n))return null;
+return zkSet(d,id,((zkLoad()[d]||{})[id]||0)+n)}
