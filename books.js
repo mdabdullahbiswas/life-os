@@ -1,7 +1,7 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। পরের ধাপে এখানেই যোগের ফর্ম, তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
-   এই ধাপে শুধু ডেটার গঠন, যাচাই, পড়া ও সংরক্ষণ। পাতা, ফর্ম বা সিঙ্ক এখনো নেই, তাই ফাইলটি index.html ও sw.js-এ জোড়া হয়নি। */
+   ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, কিন্তু পাতার ঘর (#bkRoot) ৪.৩-এ আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
 /* ───── ধাপ ৪.১: ডেটার গঠন ─────
    ফোনের localStorage-এর চাবি amarKajBooks: {"b":[বই, বই, ...]}
@@ -88,3 +88,109 @@ function kbGet(id){
 var a=kbLoad();
 for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];
 return null}
+
+
+/* ───── ধাপ ৪.২: বই যোগের ফর্ম ─────
+   শুধু নাম আবশ্যক; লেখক, মোট পৃষ্ঠা, কোথায় আছে, অবস্থা, শুরু ও শেষের তারিখ ঐচ্ছিক। রেটিং আর নোট ৪.৬-এ ("শেষ করেছি" চাপলে) নেওয়া হবে, এখানে নেই।
+   অবস্থা না বাছলে "পড়ব"। "পড়ছি" বাছলে শুরুর তারিখে আজ বসে (বদলানো বা মুছে ফেলা যায়), "শেষ করেছি" বাছলে শেষের তারিখের ঘরও আসে (ফাঁকা থাকলে আজ)।
+   kbFormParse(f): ফর্মের লেখা যাচাই (DOM লাগে না)। f = {n,a,t,w,st,s,e} সব লেখা। খারাপ হলে {err}, ঠিক হলে {book} (id ও u ছাড়া, kbAdd এ দুটি বসায়)।
+     নাম ফাঁকা বা KB_TITLE-র বেশি লম্বা হলে ভুল (নীরবে কাটা হয় না, কারণ নাম কাটলে অন্য বই হয়ে যায়)। লেখক, কোথায় বেশি লম্বা হলেও ভুল।
+     মোট পৃষ্ঠা ফাঁকা = জানা নেই; থাকলে ১..KB_PAGES_MAX পূর্ণসংখ্যা (বাংলা ও আরবি অঙ্কও চলে)।
+     তারিখ বাস্তব হতে হবে; শেষ তারিখ শুরুর আগে হবে না; শুরুর তারিখ আজ থেকে এক বছরের বেশি ভবিষ্যতে নয়।
+     "পড়ব" অবস্থায় তারিখ দেওয়া থাকলেও রাখা হয় না (শুরুর তারিখ ৪.৪-এ প্রথম পৃষ্ঠা পড়লে বা অবস্থা "পড়ছি" হলে বসবে)।
+   kbAdd(f): kbFormParse করে, KB_MAX ছাড়ালে না, নতুন id বানিয়ে শেষে যোগ করে সংরক্ষণ। সফল হলে নতুন বই, নইলে {err}।
+     একই নামের আরেকটি বই থাকলেও যোগ হয় (একই বইয়ের দুই খণ্ড বা দুই ছাপ থাকতেই পারে), ফর্ম শুধু জানিয়ে দেয়। */
+var KB_DATE_AHEAD=366;
+function kbEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function kbBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
+function kbAscii(s){return String(s).replace(/[\u09E6-\u09EF]/g,function(c){return c.charCodeAt(0)-0x09E6}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x0660})}
+function kbToday(){return ymd(new Date())}
+function kbAddDays(d,n){var p=d.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]+n))}
+/* ঘরের লেখা থেকে মোট পৃষ্ঠা: ফাঁকা = 0 (জানা নেই), ভুল = -1 */
+function kbPagesRaw(raw){var t=kbAscii(raw==null?"":raw).replace(/[\s,\u060C]/g,"");if(t==="")return 0;if(!/^\d{1,5}$/.test(t))return-1;var n=+t;return n>=1&&n<=KB_PAGES_MAX?n:-1}
+function kbFormParse(f){
+f=f||{};
+var n=kbStr(f.n,100000);
+if(!n)return{err:"বইয়ের নাম লিখুন"};
+if(n.length>KB_TITLE)return{err:"নাম সর্বোচ্চ "+kbBn(KB_TITLE)+" অক্ষরের হতে পারে"};
+var b={n:n},a=kbStr(f.a,100000);
+if(a.length>KB_AUTHOR)return{err:"লেখকের নাম সর্বোচ্চ "+kbBn(KB_AUTHOR)+" অক্ষরের হতে পারে"};
+if(a)b.a=a;
+var w=kbStr(f.w,100000);
+if(w.length>KB_WHERE)return{err:"\"কোথায় আছে\" সর্বোচ্চ "+kbBn(KB_WHERE)+" অক্ষরের হতে পারে"};
+if(w)b.w=w;
+var t=kbPagesRaw(f.t);
+if(t<0)return{err:"মোট পৃষ্ঠা ১ থেকে "+kbBn(KB_PAGES_MAX)+"-এর মধ্যে লিখুন, না জানলে ফাঁকা রাখুন"};
+if(t)b.t=t;
+var st=f.st==null||f.st===""?"want":f.st;
+if(!kbStateOk(st))return{err:"অবস্থা বাছুন"};
+b.st=st;
+var s=typeof f.s==="string"?f.s:"",e=typeof f.e==="string"?f.e:"";
+if(st!=="want"){
+if(s){
+if(!kbReal(s))return{err:"শুরুর তারিখ ঠিক নয়"};
+if(s>kbAddDays(kbToday(),KB_DATE_AHEAD))return{err:"শুরুর তারিখ এক বছরের বেশি দূরে হতে পারে না"};
+b.s=s}
+if(st==="done"&&e){
+if(!kbReal(e))return{err:"শেষের তারিখ ঠিক নয়"};
+if(b.s&&e<b.s)return{err:"শেষের তারিখ শুরুর আগে হতে পারে না"};
+b.e=e}}
+return{book:b}}
+function kbAdd(f){
+var r=kbFormParse(f);
+if(r.err)return r;
+var all=kbLoad();
+if(all.length>=KB_MAX)return{err:"সর্বোচ্চ "+kbBn(KB_MAX)+"টি বই রাখা যায়"};
+var b=r.book;
+b.id=kbNewId();b.u=Date.now();
+b=kbCleanBook(b,dsCut(KB_LOG_DAYS));
+if(!b)return{err:"বই যোগ করা যায়নি"};
+all.push(b);
+if(!kbSave(all))return{err:"সংরক্ষণ করা যায়নি"};
+return b}
+/* নামের মিল দেখতে: ছোট হাতের, ফাঁকা বাদ। একই নামের বই থাকলে তার সংখ্যা */
+function kbSameName(n){
+var k=kbStr(n,KB_TITLE).toLowerCase().replace(/\s+/g,""),c=0;
+if(!k)return 0;
+kbLoad().forEach(function(b){if(b.n.toLowerCase().replace(/\s+/g,"")===k)c++});
+return c}
+
+/* ফর্মের DOM। onAdd(বই) বই যোগ হলে ডাকা হয় (৪.৩-এর তালিকা এটি দিয়ে নতুন করে আঁকবে)। ফর্ম নিজে খালি হয়ে আবার যোগের জন্য তৈরি থাকে। */
+var KB_ST_LABEL={want:"পড়ব",now:"পড়ছি",done:"শেষ করেছি"};
+function kbField(lab,id,inp){var w=kbEl("div","zk-f"),l=kbEl("label",null,lab);l.setAttribute("for",id);inp.id=id;w.appendChild(l);w.appendChild(inp);return w}
+function kbText(max,ph){var i=document.createElement("input");i.type="text";i.maxLength=max;i.autocomplete="off";if(ph)i.placeholder=ph;return i}
+function kbAddForm(onAdd){
+var card=kbEl("div","card kb-form"),st="want";
+card.appendChild(kbEl("h2",null,"নতুন বই"));
+var ni=kbText(KB_TITLE,"বইয়ের নাম (আবশ্যক)");card.appendChild(kbField("নাম","kbN",ni));
+var ai=kbText(KB_AUTHOR,"ঐচ্ছিক");card.appendChild(kbField("লেখক","kbA",ai));
+var ti=kbText(8,"ঐচ্ছিক, যেমন: ২৫৬");ti.inputMode="numeric";card.appendChild(kbField("মোট পৃষ্ঠা","kbT",ti));
+var wi=kbText(KB_WHERE,"যেমন: তাকে, বন্ধুর কাছে, ই-বুক");card.appendChild(kbField("কোথায় আছে","kbW",wi));
+card.appendChild(kbEl("div","lbl","অবস্থা"));
+var seg=kbEl("div","seg kb-st"),sb={};
+var si=document.createElement("input");si.type="date";si.max=kbAddDays(kbToday(),KB_DATE_AHEAD);
+var ei=document.createElement("input");ei.type="date";ei.max=kbAddDays(kbToday(),KB_DATE_AHEAD);
+var sw=kbField("শুরুর তারিখ","kbS",si),ew=kbField("শেষের তারিখ","kbE",ei);
+card.appendChild(seg);card.appendChild(sw);card.appendChild(ew);
+function setSt(x){
+var was=st;st=x;
+KB_STATES.forEach(function(y){sb[y].setAttribute("aria-pressed",y===st?"true":"false")});
+sw.hidden=st==="want";ew.hidden=st!=="done";
+/* বাছাইয়ের সময় তারিখ আপনা-আপনি: আগে ফাঁকা থাকলে আজ; "পড়ব"-এ গেলে মুছে যায় */
+if(st==="want"){si.value="";ei.value=""}
+else if(was==="want"&&!si.value)si.value=kbToday();
+if(st==="done"&&!ei.value)ei.value=kbToday();
+if(st!=="done")ei.value=""}
+KB_STATES.forEach(function(x){var b=kbEl("button",null,KB_ST_LABEL[x]);b.type="button";sb[x]=b;b.onclick=function(){setSt(x)};seg.appendChild(b)});
+var nt=kbEl("small","kb-note","");card.appendChild(nt);
+var acts=kbEl("div","acts"),go=kbEl("button","primary","বই যোগ করুন");go.type="button";acts.appendChild(go);card.appendChild(acts);
+ni.oninput=function(){var c=kbSameName(ni.value);nt.textContent=c?"এই নামে "+kbBn(c)+"টি বই আগে থেকেই আছে (তবু যোগ করা যাবে)":""};
+function reset(){ni.value=ai.value=ti.value=wi.value="";nt.textContent="";setSt("want")}
+function submit(){
+var r=kbAdd({n:ni.value,a:ai.value,t:ti.value,w:wi.value,st:st,s:si.value,e:ei.value});
+if(r.err){toast(r.err);if(!kbStr(ni.value,KB_TITLE)){ni.focus()}return}
+toast("\""+r.n+"\" যোগ হয়েছে");reset();
+if(typeof onAdd==="function")onAdd(r)}
+go.onclick=submit;
+ni.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
+setSt("want");return card}
