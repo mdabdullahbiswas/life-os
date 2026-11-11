@@ -39,12 +39,14 @@ var nav=nzEl("div","mnav nz-nav"),pv=nzEl("button",null,"‹"),nx=nzEl("button",
 pv.type="button";nx.type="button";pv.setAttribute("aria-label","আগের দিন");nx.setAttribute("aria-label","আগামী দিন");
 pv.onclick=function(){nzGo(-1)};nx.onclick=function(){nzGo(1)};
 mid.appendChild(nzEl("b",null,day.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
-mid.appendChild(nzEl("small",null,today?"আজ":nzOff===1?"আগামীকাল":nzOff===-1?"গতকাল":prBn(Math.abs(nzOff))+" দিন "+(nzOff>0?"পরে":"আগে")));
+mid.appendChild(nzEl("small",null,(today?"আজ":nzOff===1?"আগামীকাল":nzOff===-1?"গতকাল":prBn(Math.abs(nzOff))+" দিন "+(nzOff>0?"পরে":"আগে"))+(typeof pxHj==="function"?" · "+pxHj(day,today):"")));
 nav.appendChild(pv);nav.appendChild(mid);nav.appendChild(nx);R.appendChild(nav);
 if(!today){var bk=nzEl("button","rs nz-back","আজকে ফিরুন");bk.type="button";bk.onclick=function(){nzOff=0;nzDraw()};R.appendChild(bk)}
 
 var T=prTimesSet(day),P=prPeriods(T,prTimesSet(nzDay(nzOff+1)));nzT=T;
 
+var PXT=typeof pxTop==="function"?pxTop(day,today):{};
+if(PXT.rz)R.appendChild(PXT.rz);
 /* চলমান ওয়াক্ত ও কাউন্টডাউন (শুধু আজ) */
 if(today){
 var hero=nzEl("div","card nz-hero pz-sky");hero.id="nzHero";
@@ -57,6 +59,7 @@ hero.appendChild(rg.box);
 hero.appendChild(nzEl("small","nz-s","")).id="nzS";
 var w=nzEl("div","nz-warn","");w.id="nzW";w.hidden=true;hero.appendChild(w);
 R.appendChild(hero)}
+if(PXT.jm)R.appendChild(PXT.jm);
 
 /* পাঁচ ওয়াক্তের তালিকা */
 R.appendChild(nzEl("h2",null,today?"আজকের নামাজের সময়":"নামাজের সময়"));
@@ -101,6 +104,7 @@ R.appendChild(nzEl("small","nz-foot","এই তিন সময়ে নাম
 
 if(typeof nfDraw==="function")nfDraw(R,day,nzOff,T);
 if(typeof prmDraw==="function")prmDraw(R);
+if(typeof pxBottom==="function")pxBottom(R,day,nzDraw);
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
 nzTick()}
 
@@ -141,7 +145,8 @@ r.classList.toggle("nxt",!key&&N.next&&r.dataset.k===N.next.key)});
 nzT.forbidden.forEach(function(x){
 var r=document.getElementById("nzFb_"+x.key);if(r)r.classList.toggle("now-fb",!!(N.forbidden&&N.forbidden.key===x.key))});
 if(typeof trTick==="function")trTick(now);
-if(typeof nfTick==="function")nfTick(now,N)}
+if(typeof nfTick==="function")nfTick(now,N);
+if(typeof pxTick==="function")pxTick(now)}
 
 /* সরাসরি #namaz লিংকে খুললে (core.js আগে চলে, তখন এই ফাইল ছিল না) */
 if(location.hash==="#namaz")nzOpen();

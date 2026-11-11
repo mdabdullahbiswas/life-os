@@ -7,6 +7,8 @@ var left=t-dn;
 root.textContent="";
 var any=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var PXH=typeof pxHome==="function"?pxHome():{};
+if(PXH.rz){any=1;root.appendChild(PXH.rz)}
 if(homeOn("namaz")&&typeof prNowSet==="function"){any=1;
 var nz=el("a","card hm hm-nz pz-sky");nz.href="#namaz";nz.id="hmNz";
 var nt=el("div","hm-top");nt.appendChild(el("small",null,"")).id="hmNzK";nt.appendChild(el("small",null,"")).id="hmNzD";nz.appendChild(nt);
@@ -20,6 +22,7 @@ var nw=el("div","hm-nz-w","");nw.id="hmNzW";nw.hidden=true;nz.appendChild(nw);
 var nx=el("div","hm-nz-x","");nx.id="hmNzX";nz.appendChild(nx);
 root.appendChild(nz);
 homeNzTick();homeNzStart()}
+if(PXH.jm){any=1;root.appendChild(PXH.jm)}
 if(homeOn("work")){any=1;
 var a=el("a","card hm hm-work");a.href="#today";
 var top=el("div","hm-top");
@@ -39,6 +42,7 @@ if(late){var l=el("a","hm-late","আগের "+Bn(late)+"টি কাজ জ�
 }
 if(homeOn("money")){any=1;var mb=el("div");mb.id="hmMoney";root.appendChild(mb);homeMoney()}
 if(homeOn("recent")){any=1;var rb=el("div");rb.id="hmRecent";root.appendChild(rb);homeRecent()}
+if(homeOn("dua")&&typeof pxDuaCard==="function"){any=1;root.appendChild(pxDuaCard())}
 homeSet(root,any);
 }
 
@@ -57,7 +61,7 @@ c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামে
 root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
 /* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
-var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"]];
+var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"],["ramadan","রমজান সেহরি-ইফতার"],["jumah","জুমার কার্ড"],["dua","আজকের দোয়া/আয়াত"]];
 var homeMW=0,homeRW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
 try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
 function homeOn(id){return HM.off.indexOf(id)<0}
@@ -147,7 +151,7 @@ c=document.getElementById("hmNzC"),s=document.getElementById("hmNzS"),rg=documen
 w=document.getElementById("hmNzW"),x=document.getElementById("hmNzX");
 if(!K||!n||!c||!s||!rg||!w||!x)return;
 var d=prDistrictFind(PR_SET.dist);
-D.textContent=d?d.bn:"";
+D.textContent=typeof pxHj==="function"?pxHj(new Date(now.getFullYear(),now.getMonth(),now.getDate()),true):(d?d.bn:"");
 if(N.cur){
 K.textContent="এখন চলছে";
 n.textContent=N.cur.name+" ওয়াক্ত";
@@ -167,5 +171,6 @@ card.classList.toggle("hm-nz-forb",!!N.forbidden);
 var key=pzKey(N),fr=pzFrac(N,now);
 pzSkin(card,key,fr,!!N.forbidden);pzRingSet(rg,fr);
 if(ic&&ic.dataset.k!==key){ic.dataset.k=key;ic.textContent="";ic.appendChild(pzIcon(key))}
+if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
 homeOpen();

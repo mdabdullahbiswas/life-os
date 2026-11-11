@@ -193,3 +193,52 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 :root[data-lite] .card.pz-sky{box-shadow:none}
 :root[data-lite] .pz-sky::before{display:none}
 :root[data-lite] .pz-ring::before{display:none}
+
+/* ===== ধাপ ১০: হিজরি, রমজান, জুমা, কিবলা, দোয়া (prayer-extra.js) ===== */
+.pz-sky[data-wk="rz"]{--g1:#1c1f52;--g2:#3d2b78;--g3:#c98a2b}
+.pz-sky[data-wk="jm"]{--g1:#0f9f7a;--g2:#0d7a68;--g3:#c9a23a}
+.pz-rz,.pz-jm{margin-bottom:14px;padding:18px 16px}
+#home .pz-rz,#home .pz-jm{margin-bottom:0}
+.pz-rz .hm-top,.pz-jm .hm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pz-rz .hm-top small,.pz-jm .hm-top small{display:inline-block;margin:0;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.2);font-size:12px;backdrop-filter:blur(6px);color:#fff}
+.pz-lab{display:block;font-size:13px;font-weight:600;line-height:1.35;text-align:center;color:#fff;margin:2px 0 0;padding:0 6px}
+.pz-cnt{font-size:25px;line-height:1.3;font-weight:600;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 0 16px rgba(255,255,255,.4)}
+.pz-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pz-tile{padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.pz-tile small{display:block;margin:0;font-size:12px}.pz-tile b{display:block;font-size:20px;line-height:1.5;font-variant-numeric:tabular-nums}
+.pz-dua{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.18)}
+.pz-dua small{display:block;margin:4px 0 0;font-size:12px}.pz-dua small:first-child{margin:0 0 4px}
+.pz-ar{display:block;font-size:19px;line-height:1.9;font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif}
+.pz-jt{display:block;margin-top:12px;font-size:24px;font-family:"Noto Serif Bengali","SolaimanLipi",Inter,serif;color:#fff}
+.pz-jm .pz-cnt{margin-top:6px}
+.pz-js{display:block;margin:4px 0 0!important;font-size:13px}
+.pz-sum{margin:12px auto 0;display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.2);font-size:13px;color:#fff}
+.pz-jl{display:flex;flex-direction:column;gap:6px;margin-top:12px;text-align:left}
+.pz-jr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;text-align:left;cursor:pointer;transition:background .2s,transform .15s var(--ease)}
+.pz-jr:active{transform:scale(.98)}
+.pz-jck{position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #fff}
+.pz-jr[aria-pressed="true"]{background:rgba(255,255,255,.26)}
+.pz-jr[aria-pressed="true"] .pz-jck{background:#fff}
+.pz-jr[aria-pressed="true"] .pz-jck::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #0d7a68;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pz-jr[aria-pressed="true"] span{opacity:.85}
+/* আজকের দোয়া */
+.pz-duacard{border:1px solid color-mix(in srgb,var(--s-ibadat) 30%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--s-ibadat) 9%,var(--surface)),var(--surface) 70%)}
+#home .pz-duacard{margin-top:0}
+.pz-ar2{margin:12px 0 6px;font-size:24px;line-height:2;text-align:center;font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif;color:var(--text)}
+.pz-mn{margin:0;text-align:center;font-size:15px;color:var(--muted)}
+.pz-duacard .acts{margin-top:12px}.pz-duacard .acts button{padding:10px;font-size:14px}
+/* কিবলা */
+.pz-qb{text-align:center}.pz-qb>b{display:block;font-size:17px}
+.pz-cmp{width:min(280px,82%);margin:12px auto 4px}.pz-cmp svg{display:block;width:100%;overflow:visible}
+.pz-dial{transition:transform .25s linear}
+.pz-c1{fill:var(--bg);stroke:var(--line);stroke-width:2}.pz-c2{fill:none;stroke:var(--line);stroke-width:1}
+.pz-tk{stroke:var(--muted);stroke-width:1.2;opacity:.7}
+.pz-n{fill:var(--s-health);font-size:15px;font-weight:700}.pz-w{fill:var(--muted);font-size:13px}
+.pz-ql{stroke:var(--s-ibadat);stroke-width:2.5;stroke-dasharray:4 4}.pz-kb{fill:#1b1b1f;stroke:#d9b24a;stroke-width:1}
+.pz-mk{fill:var(--accent)}
+.pz-qs{min-height:42px;margin:4px 2px 10px;font-size:13px;color:var(--muted)}
+.pz-qb.pz-hit{border:2px solid var(--s-ibadat);box-shadow:0 0 0 4px color-mix(in srgb,var(--s-ibadat) 22%,transparent)}.pz-qb.pz-hit .pz-qs{color:var(--s-ibadat);font-weight:600}
+/* সেটিং */
+.pz-set small{display:block;margin:10px 0 6px;font-size:13px;color:var(--muted)}.pz-set .seg{margin-top:4px}.pz-set .seg button{padding:9px 4px;font-size:13px}
+:root[data-lite] .pz-dial{transition:none}
+@media (prefers-reduced-motion:reduce){.pz-dial,.pz-jr{transition:none}}
