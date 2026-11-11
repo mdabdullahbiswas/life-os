@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। পরের ধাপে এখানেই "শেষ করেছি" চাপার কাজ, বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। পরের ধাপে বছরের লক্ষ্য আর খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -231,7 +231,7 @@ if(meta.length)L.appendChild(kbEl("small",null,meta.join(" · ")));
 if(b.c)L.appendChild(kbEl("small","kb-c",b.c.length>80?b.c.slice(0,80).trim()+"…":b.c));
 if(b.st==="now"&&b.t)L.appendChild(kbBar(kbProgCalc(b,kbToday()))); /* ৪.৫ */
 row.appendChild(L);
-var R=kbEl("em",null,b.r?kbStars(b.r):b.p?"পড়া "+kbBn(b.p)+(b.t?"/"+kbBn(b.t):""):"");
+var R=kbEl("em",null,b.r?kbStars(b.r):b.st!=="done"&&b.p?"পড়া "+kbBn(b.p)+(b.t?"/"+kbBn(b.t):""):"");
 if(b.r){R.setAttribute("aria-label","রেটিং "+kbBn(b.r)+"/৫")}
 row.appendChild(R);
 if(typeof kbRowClick==="function"){row.style.cursor="pointer";row.onclick=function(){kbRowClick(b.id)}}
@@ -331,6 +331,7 @@ var pr=b.st==="done"?null:kbProgCalc(b,day);
 if(pr&&pr.known)box.appendChild(kbBar(pr)); /* ৪.৫ */
 var tot=kbEl("small","kb-tot",kbTotText(b));box.appendChild(tot);
 if(pr){var est=kbPaceText(pr);if(est)box.appendChild(kbEl("small","kb-est",est))}
+box.appendChild(kbFinishBox(b)); /* ৪.৬ */
 function apply(c){
 if(!c){toast("সংরক্ষণ করা যায়নি");return}
 var msg=kbReadMsg(c,c.book);
@@ -398,3 +399,76 @@ fill.style.width=pr.pct+"%";bar.appendChild(fill);
 bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","পড়ার অগ্রগতি");
 bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(pr.pct));
 return bar}
+
+
+/* ───── ধাপ ৪.৬: "শেষ করেছি" চাপলে তারিখ বসা ও রেটিং-নোট নেওয়া ─────
+   বইয়ের প্যানেলের নিচে বোতাম: "শেষ করেছি" (পড়ব/পড়ছি বইয়ে) বা "রেটিং ও নোট বদলান" (আগে থেকেই শেষ-করা বইয়ে)। চাপলে ছোট ফর্ম খোলে: শেষের তারিখ (আগে থেকে আজ), ১–৫ তারা (আবার একই তারায় চাপলে রেটিং উঠে যায়), ছোট নোট। তিনটিই ঐচ্ছিক।
+   kbFinishCalc(বই, {e,r,c}, আজ, এখন): বিশুদ্ধ হিসাব (ফাইল পড়ে না, বই বদলায় না)। ফেরত {book: নতুন বই} বা {err}।
+     st="done" হয়, e বসে। e ফাঁকা থাকলে আজ; বাস্তব তারিখ হতে হবে, আজকের পরে নয়, শুরুর তারিখের (s) আগেও নয়।
+     r ফাঁকা বা ০ = রেটিং নেই (আগের রেটিং থাকলে উঠে যায়), নইলে ১..৫। নোট (c) KB_NOTE-এর বেশি হলে ভুল (নীরবে কাটা হয় না); ফাঁকা হলে আগের নোট উঠে যায়।
+     মোট পৃষ্ঠা (t) জানা থাকলে এ পর্যন্ত পড়া (p) = t হয় (শেষ করা বইয়ের পড়া পুরো)। t জানা না থাকলে p যা ছিল তা-ই থাকে। দিনলিপি (l) বদলায় না, কারণ কোন দিন কত পড়া হয়েছে তা বানিয়ে লেখা হবে না।
+     শুরুর তারিখ (s) না থাকলে নতুন করে বসানো হয় না (আন্দাজে তারিখ বসে না)।
+   kbFinish(id, f): বই খুঁজে kbFinishCalc করে সংরক্ষণ। সফল হলে {book, was: আগের অবস্থা}, ভুল হলে {err}, বই না পেলে বা সংরক্ষণ ব্যর্থ হলে {err}। */
+function kbFinishCalc(b,f,today,now){
+f=f||{};
+var e=typeof f.e==="string"&&f.e?f.e:today;
+if(!kbReal(e))return{err:"শেষের তারিখ ঠিক নয়"};
+if(e>today)return{err:"শেষের তারিখ আজকের পরে হতে পারে না"};
+if(b.s&&e<b.s)return{err:"শেষের তারিখ শুরুর ("+kbBn(b.s)+") আগে হতে পারে না"};
+var r=0;
+if(f.r!=null&&f.r!==""){r=Math.floor(+f.r);if(!(r>=0&&r<=5))return{err:"রেটিং ১ থেকে ৫-এর মধ্যে হতে হবে"}}
+var c=kbStr(f.c,100000);
+if(c.length>KB_NOTE)return{err:"নোট সর্বোচ্চ "+kbBn(KB_NOTE)+" অক্ষরের হতে পারে"};
+var o={id:b.id,n:b.n,st:"done",e:e,u:now};
+["a","t","w","s"].forEach(function(k){if(b[k]!=null)o[k]=b[k]});
+if(r)o.r=r;
+if(c)o.c=c;
+var p=b.t?b.t:b.p;if(p)o.p=p;
+if(b.l)o.l=b.l;
+return{book:o}}
+function kbFinish(id,f){
+var all=kbLoad(),i=-1;
+for(var k=0;k<all.length;k++)if(all[k].id===id){i=k;break}
+if(i<0)return{err:"বইটি পাওয়া যায়নি"};
+var c=kbFinishCalc(all[i],f,kbToday(),Date.now());
+if(c.err)return c;
+var nb=kbCleanBook(c.book,dsCut(KB_LOG_DAYS));
+if(!nb)return{err:"সংরক্ষণ করা যায়নি"};
+var was=all[i].st;
+all[i]=nb;
+if(!kbSave(all))return{err:"সংরক্ষণ করা যায়নি"};
+return{book:nb,was:was}}
+
+/* প্যানেলের নিচের অংশ: বোতাম + লুকানো ফর্ম। ফর্ম খুললে/বন্ধ করলে তালিকা নতুন করে আঁকা হয় না, তাই ঘরে লেখা হারায় না। */
+function kbFinishBox(b){
+var wrap=kbEl("div","kb-fin"),isDone=b.st==="done",today=kbToday();
+var open=kbEl("button","rs kb-finbtn",isDone?"রেটিং ও নোট বদলান":"শেষ করেছি");open.type="button";
+var form=kbEl("div","kb-finform");form.hidden=true;
+var di=document.createElement("input");di.type="date";di.max=today;if(b.s)di.min=b.s;di.value=isDone&&b.e?b.e:today;
+form.appendChild(kbField("শেষের তারিখ","kbFE"+b.id,di));
+form.appendChild(kbEl("div","lbl","রেটিং (ঐচ্ছিক)"));
+var rate=b.r||0,stars=kbEl("div","kb-stars"),sb=[];
+stars.setAttribute("role","group");stars.setAttribute("aria-label","রেটিং");
+function paintStars(){sb.forEach(function(x,i){x.setAttribute("aria-pressed",i<rate?"true":"false");x.textContent=i<rate?"★":"☆"})}
+for(var i=1;i<=5;i++)(function(v){
+var x=kbEl("button",null,"☆");x.type="button";x.setAttribute("aria-label","রেটিং "+kbBn(v)+" তারা");
+x.onclick=function(ev){ev.stopPropagation();rate=rate===v?0:v;paintStars()};
+sb.push(x);stars.appendChild(x)})(i);
+paintStars();form.appendChild(stars);
+var ci=kbText(KB_NOTE,"বইটি কেমন লাগল, ছোট নোট");ci.value=b.c||"";
+form.appendChild(kbField("নোট (ঐচ্ছিক)","kbFC"+b.id,ci));
+var acts=kbEl("div","acts"),no=kbEl("button","ghost","বাতিল"),go=kbEl("button","primary",isDone?"সংরক্ষণ করুন":"শেষ হয়েছে");
+no.type=go.type="button";acts.appendChild(no);acts.appendChild(go);form.appendChild(acts);
+open.onclick=function(ev){ev.stopPropagation();form.hidden=!form.hidden;open.setAttribute("aria-expanded",form.hidden?"false":"true");if(!form.hidden)di.focus()};
+open.setAttribute("aria-expanded","false");
+no.onclick=function(ev){ev.stopPropagation();form.hidden=true;open.setAttribute("aria-expanded","false")};
+function submit(){
+var r=kbFinish(b.id,{e:di.value,r:rate,c:ci.value});
+if(r.err){toast(r.err);return}
+kbTab="done";kbOpenId="";
+toast(r.was==="done"?"বদলানো হয়েছে":"\""+r.book.n+"\" শেষ করা বইয়ের তালিকায় গেছে");
+kbPaintBody()}
+go.onclick=function(ev){ev.stopPropagation();submit()};
+ci.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
+wrap.appendChild(open);wrap.appendChild(form);
+return wrap}
