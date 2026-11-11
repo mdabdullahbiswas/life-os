@@ -78,23 +78,106 @@ function zkSum(n,id){return zkSumIn(zkLoad(),Math.max(0,Math.min(ZK_DAYS,Math.fl
 function zkStreak(id){return zkStreakIn(zkLoad(),id)}
 function zkStats(id){var a=zkLoad();return{today:zkDayN(a,zkAgo(0),id),d7:zkSumIn(a,7,id),d30:zkSumIn(a,30,id),streak:zkStreakIn(a,id)}}
 
-/* ───── ধাপ ১.৫: #zikr পাতার খসড়া ─────
-   প্রতিটি জিকির একটি কার্ড: নাম ও আরবি, আজকের সংখ্যার ঘর (সরাসরি লেখা যায়), তিনটি দ্রুত বোতাম (+১০ +৩৩ +১০০), লক্ষ্যের ছোট বার।
-   এখানে শুধু আজকের দিন। আগের দিন ঠিক করা (১.৮), সারসংক্ষেপ (১.৬), নিজের জিকির ও লক্ষ্য বদল (১.৭) পরের ধাপে।
-   zkOpen: পাতা খুললে (core.js-এর show থেকে) নতুন করে আঁকে। zkDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw) শুধু সংখ্যাগুলো হালনাগাদ, তাই লেখার মাঝখানে ঘর মুছে যায় না। */
-var ZK_QUICK=[10,33,100],zkPaints=[];
+/* ───── ধাপ ১.৭ (ডেটা অংশ): নিজের জিকির, নাম বদল, লক্ষ্য বদল, লুকানো ─────
+   ফোনের localStorage-এর চাবি amarKajZikrCfg: {"c":[{id:"c_…",bn,goal,h?}], "o":{ডিফল্ট-id:{bn?,goal?,h?}}}
+   c = নিজের যোগ করা জিকির (id "c_" দিয়ে শুরু, goal ০ = লক্ষ্য নেই), o = ডিফল্ট জিকির বদলের তালিকা (শুধু যা বদলানো হয়েছে)। h=1 মানে লুকানো।
+   লুকালে জিকির পাতা থেকে সরে, কিন্তু আগের সংখ্যা মোছে না, সারসংক্ষেপের হিসাবেও থাকে।
+   এই সেটিং এখনো অন্য ডিভাইসে মেলে না (শুধু সংখ্যা মেলে), তাই অন্য ডিভাইসে নিজের জিকিরের নাম দেখাতে সেখানেও যোগ করতে হবে। ব্যাকআপে ওঠা ১.৯-এ। */
+var ZK_CFG="amarKajZikrCfg",ZK_CUSTOM_MAX=30,ZK_NAME_MAX=40;
+function zkName(s){return typeof s==="string"?s.replace(/\s+/g," ").trim().slice(0,ZK_NAME_MAX):""}
+function zkGoalOf(v){v=Math.floor(+v);return isFinite(v)&&v>=1?Math.min(v,ZK_MAX):0}
+function zkCfgClean(o){
+var r={c:[],o:{}};
+if(!o||typeof o!=="object"||Array.isArray(o))return r;
+var seen={};
+if(Array.isArray(o.c))o.c.forEach(function(x){
+if(r.c.length>=ZK_CUSTOM_MAX||!x||typeof x.id!=="string"||!/^c_[A-Za-z0-9_]{1,22}$/.test(x.id)||seen[x.id])return;
+var bn=zkName(x.bn);if(!bn)return;
+seen[x.id]=1;var e={id:x.id,bn:bn,goal:zkGoalOf(x.goal)};if(x.h)e.h=1;r.c.push(e)});
+if(o.o&&typeof o.o==="object"&&!Array.isArray(o.o))ZK_DEF.forEach(function(z){
+var x=o.o[z.id];if(!x||typeof x!=="object")return;
+var v={},bn=zkName(x.bn);
+if(bn&&bn!==z.bn)v.bn=bn;
+if(x.goal!=null&&x.goal!==""&&isFinite(+x.goal)&&+x.goal>=0){var g=zkGoalOf(x.goal);if(g!==z.goal)v.goal=g}
+if(x.h)v.h=1;
+if(Object.keys(v).length)r.o[z.id]=v});
+return r}
+function zkCfgLoad(){try{return zkCfgClean(JSON.parse(localStorage.getItem(ZK_CFG)||"{}"))}catch(e){return zkCfgClean(null)}}
+function zkCfgSave(c){
+try{localStorage.setItem(ZK_CFG,JSON.stringify(zkCfgClean(c)));return true}
+catch(e){if(typeof logErr==="function")logErr("জিকির সেটিং সংরক্ষণ",e);return false}}
+
+/* পাতায় দেখানোর জিকির: ডিফল্ট (বদল মিশিয়ে) + নিজের যোগ করা। all=true হলে লুকানোগুলোও (h:true চিহ্নসহ) */
+function zkList(all){
+var c=zkCfgLoad(),out=[];
+ZK_DEF.forEach(function(z){var v=c.o[z.id]||{};out.push({id:z.id,bn:v.bn||z.bn,ar:z.ar,goal:v.goal!=null?v.goal:z.goal,h:!!v.h,custom:false,defGoal:z.goal})});
+c.c.forEach(function(x){out.push({id:x.id,bn:x.bn,ar:"",goal:x.goal,h:!!x.h,custom:true,defGoal:0})});
+return all?out:out.filter(function(z){return!z.h})}
+/* একটি জিকিরের সেটিং বদলানো: fn(এন্ট্রি, নিজের-কি?)। সংরক্ষণ হলে true, id অচেনা বা ব্যর্থ হলে false */
+function zkPatch(id,fn){
+var c=zkCfgLoad(),x=null,cu=false;
+c.c.forEach(function(k){if(k.id===id){x=k;cu=true}});
+if(!x){if(!ZK_DEF.some(function(z){return z.id===id}))return false;x=c.o[id]||(c.o[id]={})}
+fn(x,cu);return zkCfgSave(c)}
+/* নাম ও লক্ষ্য বদল। bn খালি হলে: ডিফল্টে মূল নামে ফেরে, নিজের জিকিরে পুরোনো নামই থাকে।
+   goal: ""= ডিফল্টে ফেরা (নিজের জিকিরে লক্ষ্য নেই), সংখ্যা = সেই লক্ষ্য (০ = লক্ষ্য নেই) */
+function zkEdit(id,bn,goal){
+return zkPatch(id,function(x,cu){
+var n=zkName(bn);if(n)x.bn=n;else if(!cu)delete x.bn;
+if(goal===""||goal==null){if(cu)x.goal=0;else delete x.goal}else x.goal=zkGoalOf(goal)})}
+function zkHide(id,on){return zkPatch(id,function(x){if(on)x.h=1;else delete x.h})}
+/* নিজের জিকির যোগ: নতুন id ফেরত দেয়, ব্যর্থ হলে (নাম খালি, ৩০টি পূর্ণ, সংরক্ষণ ব্যর্থ) null */
+function zkAddNew(bn,goal){
+var n=zkName(bn),c=zkCfgLoad(),id;
+if(!n||c.c.length>=ZK_CUSTOM_MAX)return null;
+do{id="c_"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}while(c.c.some(function(k){return k.id===id}));
+c.c.push({id:id,bn:n,goal:zkGoalOf(goal)});
+return zkCfgSave(c)?id:null}
+
+/* ───── ধাপ ১.৫–১.৭: #zikr পাতা ─────
+   উপরে সারসংক্ষেপ (১.৬), তারপর প্রতিটি জিকির একটি কার্ড (১.৫): নাম ও আরবি, লক্ষ্যের বার, আজকের সংখ্যার ঘর (সরাসরি লেখা যায়), তিনটি দ্রুত বোতাম।
+   কার্ডের ⚙ চাপলে নাম, লক্ষ্য ও লুকানোর ঘর খোলে (১.৭)। নিচে "নিজের জিকির যোগ" ও লুকানো জিকিরের তালিকা।
+   এখানে শুধু আজকের দিন। আগের দিন ঠিক করা ১.৮-এ।
+   zkOpen: পাতা খুললে বা কাঠামো বদলালে (core.js-এর show থেকে) নতুন করে আঁকে। zkDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw) শুধু সংখ্যাগুলো হালনাগাদ, তাই লেখার মাঝখানে ঘর মুছে যায় না। */
+var ZK_QUICK=[10,33,100],ZK_WD=["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"],zkPaints=[],zkSumP=null;
 function zkEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function zkBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
 /* বাংলা ও আরবি অঙ্ক ইংরেজিতে আনা (বাংলা কিবোর্ডে লিখলেও যেন চলে) */
 function zkAscii(s){return String(s).replace(/[\u09E6-\u09EF]/g,function(c){return c.charCodeAt(0)-0x09E6}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x0660})}
-/* পাতায় দেখানো জিকিরের তালিকা। ১.৭-এ নিজের যোগ করা, নাম বদল ও লুকানো এখানেই মেশানো হবে */
-function zkList(){return ZK_DEF.map(function(z){return{id:z.id,bn:z.bn,ar:z.ar,goal:z.goal}})}
+/* লক্ষ্যের ঘরের লেখা: খালি → "", ঠিক সংখ্যা → সংখ্যা, নইলে null (ভুল) */
+function zkParseGoal(raw){var t=zkAscii(raw).replace(/[\s,\u060C]/g,"");if(t==="")return"";return/^\d{1,7}$/.test(t)?+t:null}
+function zkField(lab,id,inp){var w=zkEl("div","zk-f"),l=zkEl("label",null,lab);l.setAttribute("for",id);inp.id=id;w.appendChild(l);w.appendChild(inp);return w}
+function zkTextIn(max,ph){var i=document.createElement("input");i.type="text";i.maxLength=max;i.autocomplete="off";if(ph)i.placeholder=ph;return i}
+
+/* ১.৬ সারসংক্ষেপ: আজকের মোট, ৭ ও ৩০ দিনের যোগফল, টানা দিন, আর গত ৭ দিনের ছোট বার (লুকানো ও নিজের জিকিরসহ সব মিলিয়ে) */
+function zkSummary(){
+var card=zkEl("div","card zk-sum"),kp=zkEl("div","zk-kp"),vals={},cols=[],wk=zkEl("div","zk-wk"),i;
+[["today","আজ"],["d7","৭ দিনে"],["d30","৩০ দিনে"],["streak","টানা দিন"]].forEach(function(p){
+var d=zkEl("div","zk-k"),b=zkEl("b",null,"০");d.appendChild(zkEl("small",null,p[1]));d.appendChild(b);vals[p[0]]=b;kp.appendChild(d)});
+card.appendChild(kp);
+for(i=6;i>=0;i--){
+var col=zkEl("div","zk-c"),v=zkEl("span","zk-cv",""),t=zkEl("div","zk-ct"),f=document.createElement("i"),l=zkEl("small","zk-cl","");
+t.appendChild(f);col.appendChild(v);col.appendChild(t);col.appendChild(l);wk.appendChild(col);cols.push({ago:i,col:col,v:v,f:f,l:l})}
+card.appendChild(wk);
+zkSumP=function(){
+var a=zkLoad(),s={today:zkDayN(a,zkAgo(0)),d7:zkSumIn(a,7),d30:zkSumIn(a,30),streak:zkStreakIn(a)},mx=0,txt=[];
+vals.today.textContent=zkBn(s.today);vals.d7.textContent=zkBn(s.d7);vals.d30.textContent=zkBn(s.d30);vals.streak.textContent=zkBn(s.streak);
+cols.forEach(function(c){c.n=zkDayN(a,zkAgo(c.ago));if(c.n>mx)mx=c.n});
+cols.forEach(function(c){
+var p=zkAgo(c.ago).split("-"),wd=ZK_WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()];
+c.l.textContent=c.ago===0?"আজ":wd;c.v.textContent=c.n?zkBn(c.n):"";
+c.f.style.height=c.n?Math.max(8,Math.round(c.n*100/mx))+"%":"0";
+c.col.classList.toggle("zk-td",c.ago===0);txt.push(c.l.textContent+" "+zkBn(c.n))});
+wk.setAttribute("role","img");wk.setAttribute("aria-label","গত ৭ দিনের মোট: "+txt.join(", "))};
+zkSumP();
+return card}
 
 function zkRow(z){
-var card=zkEl("div","card zk-row"),head=zkEl("div","zk-head"),nm=zkEl("div","zk-nm"),gl=zkEl("small","zk-goal","");
+var card=zkEl("div","card zk-row"),head=zkEl("div","zk-head"),nm=zkEl("div","zk-nm"),side=zkEl("div","zk-side"),gl=zkEl("small","zk-goal",""),gear=zkEl("button","zk-gear","⚙");
 nm.appendChild(zkEl("b",null,z.bn));
 if(z.ar){var ar=zkEl("span","zk-ar",z.ar);ar.lang="ar";ar.dir="rtl";nm.appendChild(ar)}
-head.appendChild(nm);head.appendChild(gl);card.appendChild(head);
+gear.type="button";gear.setAttribute("aria-label",z.bn+" সম্পাদনা");gear.setAttribute("aria-expanded","false");
+side.appendChild(gl);side.appendChild(gear);head.appendChild(nm);head.appendChild(side);card.appendChild(head);
 var bar=zkEl("div","bar zk-bar"),fill=document.createElement("i");bar.appendChild(fill);card.appendChild(bar);
 var ctl=zkEl("div","zk-ctl"),inp=document.createElement("input");
 inp.type="text";inp.inputMode="numeric";inp.maxLength=9;inp.autocomplete="off";inp.placeholder="০";inp.setAttribute("enterkeyhint","done");
@@ -107,13 +190,14 @@ if(force||document.activeElement!==inp){inp.value=n?zkBn(n):"";inp.dataset.v=n}
 gl.textContent=g?(n>=g?"লক্ষ্য পূর্ণ ✓":"লক্ষ্য "+zkBn(g)):"";
 fill.style.width=(g?Math.min(100,Math.round(n*100/g)):0)+"%";
 card.classList.toggle("zk-done",!!g&&n>=g)}
+function after(){paint(true);if(zkSumP)zkSumP()}
 /* ঘরে লেখা সংখ্যা বসানো (ঘর ছাড়লে বা Enter চাপলে)। না বদলালে কিছু লেখা হয় না। খালি ঘর = ০ */
 function commit(){
 var raw=zkAscii(inp.value).replace(/[\s,\u060C]/g,"");
-if(raw!==""&&!/^\d{1,9}$/.test(raw)){toast("শুধু সংখ্যা লিখুন");paint(true);return}
+if(raw!==""&&!/^\d{1,9}$/.test(raw)){toast("শুধু সংখ্যা লিখুন");after();return}
 var n=raw===""?0:+raw;
 if(n!==+inp.dataset.v&&zkSet(zkToday(),z.id,n)===null)toast("সংরক্ষণ করা যায়নি");
-paint(true)}
+after()}
 inp.addEventListener("blur",commit);
 inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur()}});
 inp.addEventListener("focus",function(){try{inp.select()}catch(e){}});
@@ -122,20 +206,76 @@ var b=zkEl("button","zk-q","+"+zkBn(q));b.type="button";b.setAttribute("aria-lab
 b.onclick=function(){
 if(document.activeElement===inp)inp.blur(); /* লিখে থাকা সংখ্যা আগে বসে যাক */
 if(zkAdd(zkToday(),z.id,q)===null)toast("সংরক্ষণ করা যায়নি");
-paint(true)};
+after()};
 ctl.appendChild(b)});
 card.appendChild(ctl);
+
+/* ১.৭ সম্পাদনার ঘর (⚙ চাপলে খোলে) */
+var ed=zkEl("div","zk-edit"),ni=zkTextIn(ZK_NAME_MAX),gi=zkTextIn(7,z.custom?"০ = লক্ষ্য নেই":"ডিফল্ট "+zkBn(z.defGoal)),acts=zkEl("div","acts");
+ed.hidden=true;gi.inputMode="numeric";
+ed.appendChild(zkField("নাম","zkN_"+z.id,ni));ed.appendChild(zkField("দৈনিক লক্ষ্য","zkG_"+z.id,gi));
+ed.appendChild(zkEl("small",null,z.custom?"লক্ষ্য না চাইলে ০ বা খালি রাখুন।":"খালি রাখলে ডিফল্ট লক্ষ্য, ০ দিলে লক্ষ্য থাকবে না। নাম খালি রাখলে মূল নাম ফিরবে।"));
+var hb=zkEl("button","ghost","লুকান"),cb=zkEl("button","ghost","বাদ দিন"),sb=zkEl("button","primary","সংরক্ষণ");
+[hb,cb,sb].forEach(function(b){b.type="button";acts.appendChild(b)});
+ed.appendChild(acts);card.appendChild(ed);
+function fillEd(){ni.value=z.bn;gi.value=z.goal>0?zkBn(z.goal):(z.custom?"":"০")}
+function openEd(on){ed.hidden=!on;gear.setAttribute("aria-expanded",on?"true":"false");if(on){fillEd();ni.focus()}}
+gear.onclick=function(){openEd(ed.hidden)};
+cb.onclick=function(){openEd(false)};
+sb.onclick=function(){
+var n=zkName(ni.value);
+if(!n&&z.custom){toast("নাম লিখুন");return}
+var g=zkParseGoal(gi.value);
+if(g===null){toast("লক্ষ্য শুধু সংখ্যা হবে");return}
+if(zkEdit(z.id,n,g)){toast("সংরক্ষণ হয়েছে");zkOpen()}else toast("সংরক্ষণ করা যায়নি")};
+hb.onclick=function(){
+if(!zkHide(z.id,true)){toast("সংরক্ষণ করা যায়নি");return}
+zkOpen();
+toast("\""+z.bn+"\" লুকানো হয়েছে","ফেরান",function(){zkHide(z.id,false);zkOpen()})};
+
 paint(true);
 zkPaints.push(paint);
 return card}
 
+/* ১.৭ নিচের অংশ: নিজের জিকির যোগ, লুকানো জিকির */
+function zkAddBox(){
+var box=zkEl("div","zk-addbox"),btn=zkEl("button","zk-add","+ নিজের জিকির যোগ করুন"),form=zkEl("div","card zk-form");
+btn.type="button";form.hidden=true;
+var ni=zkTextIn(ZK_NAME_MAX,"যেমন: লা-ইলাহা ইল্লাল্লাহ"),gi=zkTextIn(7,"০ = লক্ষ্য নেই");gi.inputMode="numeric";
+form.appendChild(zkField("জিকিরের নাম","zkNewN",ni));form.appendChild(zkField("দৈনিক লক্ষ্য (ঐচ্ছিক)","zkNewG",gi));
+var acts=zkEl("div","acts"),cb=zkEl("button","ghost","বাদ দিন"),ab=zkEl("button","primary","যোগ করুন");
+[cb,ab].forEach(function(b){b.type="button";acts.appendChild(b)});form.appendChild(acts);
+btn.onclick=function(){
+if(zkCfgLoad().c.length>=ZK_CUSTOM_MAX){toast("সর্বোচ্চ "+zkBn(ZK_CUSTOM_MAX)+"টি নিজের জিকির রাখা যায়");return}
+form.hidden=!form.hidden;if(!form.hidden)ni.focus()};
+cb.onclick=function(){form.hidden=true;ni.value="";gi.value=""};
+ab.onclick=function(){
+var n=zkName(ni.value);if(!n){toast("নাম লিখুন");return}
+var g=zkParseGoal(gi.value);if(g===null){toast("লক্ষ্য শুধু সংখ্যা হবে");return}
+if(zkAddNew(n,g)===null){toast("যোগ করা যায়নি");return}
+toast("যোগ হয়েছে");zkOpen()};
+box.appendChild(btn);box.appendChild(form);return box}
+function zkHiddenBox(hid){
+var d=document.createElement("details");d.className="card zk-hid";
+d.appendChild(zkEl("summary",null,"লুকানো জিকির ("+zkBn(hid.length)+")"));
+hid.forEach(function(z){
+var r=zkEl("div","zk-hr"),b=zkEl("button","rs","দেখান");
+r.appendChild(zkEl("span",null,z.bn));b.type="button";b.setAttribute("aria-label",z.bn+" আবার দেখান");
+b.onclick=function(){if(zkHide(z.id,false))zkOpen();else toast("সংরক্ষণ করা যায়নি")};
+r.appendChild(b);d.appendChild(r)});
+return d}
+
 function zkOpen(){
 var R=document.getElementById("zkRoot");if(!R)return;
-R.textContent="";zkPaints=[];
+R.textContent="";zkPaints=[];zkSumP=null;
+R.appendChild(zkSummary());
 R.appendChild(zkEl("small","zk-hint","আজ কতবার পড়লেন তা ঘরে লিখুন, অথবা নিচের বোতাম চাপুন। ভুল হলে ঘরের সংখ্যা বদলে দিন।"));
-zkList().forEach(function(z){R.appendChild(zkRow(z))})}
+var all=zkList(true),hid=all.filter(function(z){return z.h});
+all.forEach(function(z){if(!z.h)R.appendChild(zkRow(z))});
+R.appendChild(zkAddBox());
+if(hid.length)R.appendChild(zkHiddenBox(hid))}
 function zkDraw(){
 var v=document.getElementById("zikr");
 if(!v||!v.classList.contains("on"))return;
-if(!zkPaints.length){zkOpen();return}
-zkPaints.forEach(function(p){p()})}
+if(!zkSumP){zkOpen();return}
+zkSumP();zkPaints.forEach(function(p){p()})}
