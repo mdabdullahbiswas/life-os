@@ -22,6 +22,20 @@
    সেটিংয়ের প্রতিটি ঘরের নিজস্ব সময়-ছাপ, তাই এক ঘর বদলালে অন্য ঘরের মান হারায় না।
    সময়-ছাপ থাকে C.st চাবিতে: {i: শুরু হয়েছে?, m: {দিন:{চাবি: ±সময়}}, v: {দিন: সার্ভারের শেষ সময়}, fg: সেটিং-ঘরের ছাপ, ft: সেটিং-ঘরের সময়, sv: সেটিং-রোয়ের সার্ভার-সময়} */
 
+/* সব ইঞ্জিনের তালিকা। dsMake নিজে নিজে এখানে নাম লেখায়, তাই বাকি অ্যাপ (app.js, storage.js, account.js, pull.js)
+   কোন কোন ধরনের তথ্য আছে তা না জেনেই ds*All / dsRoute ডাকে। নতুন ফিচার যোগ করতে ওই ফাইলগুলোতে আর হাত দিতে হয় না। */
+var DS_ALL=[];
+function dsEach(fn,what){DS_ALL.slice().forEach(function(E){try{fn(E)}catch(e){if(typeof logErr==="function")logErr(E.name+" "+what,e)}})}
+function dsScanAll(){dsEach(function(E){E.scan()},"মেলানো")}
+function dsSeedAll(){dsEach(function(E){E.seed()},"প্রথম পাঠানো")}
+function dsResetAll(){dsEach(function(E){E.reset()},"মোছা")}
+function dsOwns(id){return typeof id==="string"&&DS_ALL.some(function(E){return E.owns(id)})}
+/* সার্ভার থেকে আসা রো যে ইঞ্জিনের, তাকে দেওয়া। কারও না হলে (যেমন নতুন সংস্করণের অচেনা ধরন) চুপচাপ বাদ */
+function dsRoute(r){
+if(!r||typeof r.id!=="string")return false;
+for(var i=0;i<DS_ALL.length;i++)if(DS_ALL[i].owns(r.id))return DS_ALL[i].remote(r);
+return false}
+
 function dsDayOk(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
 function dsKeyOk(k){return typeof k==="string"&&/^[A-Za-z0-9_]{1,24}$/.test(k)}
 function dsLs(k){try{var o=JSON.parse(localStorage.getItem(k)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
@@ -175,5 +189,36 @@ P.setItem=function(k){sI.apply(this,arguments);if(this===localStorage)hit(k)};
 P.removeItem=function(k){rI.apply(this,arguments);if(this===localStorage)hit(k)}
 }catch(e){err("সিঙ্ক চালু",e)}
 
+E.id=C.id;E.name=C.name;
+E.owns=function(id){return id===SID||id.indexOf(DID)===0};
+DS_ALL=DS_ALL.filter(function(o){return o.id!==C.id});DS_ALL.push(E);
 load();
 return E}
+
+/* ──────── নতুন ধরনের তথ্য নিবন্ধন: চাবির নাম আর রো-র নাম দিলেই সিঙ্ক চালু ────────
+   dsReg({id:"zk", name:"জিকির", ls:"amarKajZikr", num:true, redraw:function(){zkDraw()}})
+     id     রো-র ছোট নাম (ছোট ইংরেজি অক্ষর/সংখ্যা, ২–৬টি); সার্ভারে হয় "__zk-২০২৬-১১-১১"। প্রতিটি ফিচারের আলাদা হতে হবে
+     name   ত্রুটির লগে দেখানোর নাম
+     ls     localStorage চাবি, যার ভেতরের গঠন {দিন:{আইটেম:মান}} (আইটেমের নাম A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)
+     num    true হলে মান সংখ্যা (জিকিরের বার), নইলে মান শুধু টিক (রেখেছি/করেছি)
+     max    সংখ্যার সীমা (ঐচ্ছিক)
+     redraw সার্ভার থেকে কিছু এলে ফিচারের পাতা নতুন করে আঁকার ফাংশন (ঐচ্ছিক)
+   বাকি সব আগের মতো: সময়-ছাপ, দুই ডিভাইসের মিল, ব্যাকআপ ফেরালেও ধরা, অন্য অ্যাকাউন্টে গেলে মোছা।
+   এই সরল গঠনে সেটিং সিঙ্ক নেই; সেটিং লাগলে সরাসরি dsMake ব্যবহার করুন (prayer-sync.js-এর মতো)। */
+function dsReg(o){
+if(!o||!/^[a-z0-9]{2,6}$/.test(o.id||"")||typeof o.ls!=="string"||!o.ls){if(typeof logErr==="function")logErr("dsReg ভুল",new Error("id বা ls ঠিক নেই"));return null}
+var RE=/^[A-Za-z0-9_]{1,24}$/,LS=o.ls;
+return dsMake({
+name:o.name||o.id,id:"__"+o.id,st:LS+"Sync",fd:{},keyRe:RE,numRe:o.num?RE:null,max:o.max,
+state:function(){var s={},v=dsLs(LS);
+Object.keys(v).forEach(function(d){if(!dsDayOk(d)||!v[d]||typeof v[d]!=="object")return;
+Object.keys(v[d]).forEach(function(k){if(v[d][k]&&dsKeyOk(k))(s[d]=s[d]||{})[k]=o.num?v[d][k]:1})});
+return s},
+write:function(d,m,x){var v=dsLs(LS),before=JSON.stringify(v),day=v[d]&&typeof v[d]==="object"&&!Array.isArray(v[d])?v[d]:{};
+Object.keys(m).forEach(function(k){if(m[k]>0){if(o.num){if(x[k]>=1)day[k]=x[k]}else day[k]=1}else delete day[k]});
+if(Object.keys(day).length)v[d]=day;else delete v[d];
+var after=JSON.stringify(v);if(after!==before)localStorage.setItem(LS,after)},
+fields:function(){return{}},
+wipe:function(){localStorage.removeItem(LS)},
+watch:[LS],
+redraw:function(){if(typeof o.redraw==="function")o.redraw()}})}
