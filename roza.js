@@ -1,5 +1,5 @@
 /* আমার কাজ · roza.js — নফল রোজা ক্যালেন্ডার
-   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। পরের ধাপে এখানেই তারিখ থেকে নিয়ম ফেরত (২.৩), টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
+   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
    একটি নিয়ম = { id, bn, grp, w, m, d, n }
      id   নিয়মের ছোট নাম (A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)। একবার দিলে আর বদলানো হবে না।
      bn   পাতায় দেখানোর নাম, grp: ক্যালেন্ডারের রঙ ও গণনার ভাগ ("week" সাপ্তাহিক, "month" প্রতি হিজরি মাসের, "year" বছরের নির্দিষ্ট দিন)
@@ -28,3 +28,31 @@ var RZ_FORBID=[
 {id:"eidadha",bn:"ঈদুল আজহা",m:12,d:[10,10],n:"১০ জিলহজ। এদিন রোজা রাখা নিষিদ্ধ।"},
 {id:"tashreeq",bn:"তাশরিকের দিন",m:12,d:[11,13],n:"১১, ১২ ও ১৩ জিলহজ। এই তিন দিন রোজা রাখা নিষিদ্ধ।"}
 ];
+
+/* ───── ধাপ ২.৩: একটি তারিখে কী রোজা বা নিষেধ ─────
+   rzInfo(দিন, shift)  দিন = Date বা "২০২৬-১১-১১" ধরনের লেখা (ইংরেজি সংখ্যায়)। shift ঐচ্ছিক: মাগরিবের পর "আজ"-এর জন্য ১ দিতে পারেন (pxHijri-র মতো)।
+   ফেরত: { date, h:{y,m,d}, forbid, rules, blocked, nafl }
+     h        হিজরি তারিখ (pxHijri থেকে, নামাজের "হিজরি মেলানো" সেটিং মেনে)
+     forbid   নিষিদ্ধ দিনের এন্ট্রি (RZ_FORBID-এর একটি) বা null
+     rules    ওই দিনের রোজার নিয়মগুলো (RZ_RULES-এর এন্ট্রি); নিষিদ্ধ দিনে সবসময় খালি, কারণ নিষেধ জেতে
+     blocked  নিষেধের কারণে বাদ পড়া নিয়ম (যেমন ১৩ জিলহজে আইয়ামে বীজ), শুধু বিবরণ দেখানোর জন্য
+     nafl     true মানে আজ নফল রোজার দিন (নিয়ম আছে ও নিষিদ্ধ নয়)
+   দিন ভুল হলে বা হিজরি হিসাব না চললে null (কিছু ভাঙে না)। */
+function rzDate(x){
+if(x instanceof Date)return isNaN(x.getTime())?null:new Date(x.getFullYear(),x.getMonth(),x.getDate());
+if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x))return null;
+var p=x.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
+return d.getFullYear()===+p[0]&&d.getMonth()===+p[1]-1&&d.getDate()===+p[2]?d:null}
+function rzFits(r,wd,h){
+if(r.w!==undefined&&r.w!==null)return r.w===wd;
+if(r.m&&r.m!==h.m)return false;
+return !!r.d&&h.d>=r.d[0]&&h.d<=r.d[1]}
+function rzInfo(day,shift){
+var d=rzDate(day);if(!d||typeof pxHijri!=="function")return null;
+var h;try{h=pxHijri(d,shift||0)}catch(e){if(typeof logErr==="function")logErr("রোজার হিজরি তারিখ",e);return null}
+if(!h||!(h.m>=1&&h.m<=12))return null;
+var wd=d.getDay(),fb=null,m=[];
+RZ_FORBID.forEach(function(r){if(!fb&&rzFits(r,wd,h))fb=r});
+RZ_RULES.forEach(function(r){if(rzFits(r,wd,h))m.push(r)});
+var ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+return{date:ds,h:{y:h.y,m:h.m,d:h.d},forbid:fb,rules:fb?[]:m,blocked:fb?m:[],nafl:!fb&&m.length>0}}
