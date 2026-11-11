@@ -37,8 +37,6 @@ catch(e){if(typeof logErr==="function")logErr("জিকির সংরক্�
 /* একটি দিনের জিকির: {id:সংখ্যা} (কপি) */
 function zkDayOf(d){var x=zkLoad()[d]||{},r={};Object.keys(x).forEach(function(k){r[k]=x[k]});return r}
 
-/* সব ডিভাইসে মেলানো: রো "__zk-দিন"। অন্য ডিভাইস থেকে কিছু এলে জিকিরের পাতা (zkDraw, ১.৫-এ আসবে) নতুন করে আঁকা হয় */
-dsReg({id:"zk",name:"জিকির",ls:ZK_LS,num:true,max:ZK_MAX,days:ZK_DAYS,redraw:function(){if(typeof zkDraw==="function")zkDraw()}});
 
 /* ───── ধাপ ১.৩: সংখ্যা যোগ ও সরাসরি বসানো ─────
    zkAdd(দিন, id, n)  এখনকার সংখ্যায় n যোগ (n ঋণাত্মক হলে বিয়োগ, যেমন ভুলে চাপা +১০ ফেরানো); ০-এর নিচে যাবে না, ZK_MAX-এর ওপরে যাবে না
@@ -82,8 +80,8 @@ function zkStats(id){var a=zkLoad();return{today:zkDayN(a,zkAgo(0),id),d7:zkSumI
    ফোনের localStorage-এর চাবি amarKajZikrCfg: {"c":[{id:"c_…",bn,goal,h?}], "o":{ডিফল্ট-id:{bn?,goal?,h?}}}
    c = নিজের যোগ করা জিকির (id "c_" দিয়ে শুরু, goal ০ = লক্ষ্য নেই), o = ডিফল্ট জিকির বদলের তালিকা (শুধু যা বদলানো হয়েছে)। h=1 মানে লুকানো।
    লুকালে জিকির পাতা থেকে সরে, কিন্তু আগের সংখ্যা মোছে না, সারসংক্ষেপের হিসাবেও থাকে।
-   এই সেটিং এখনো অন্য ডিভাইসে মেলে না (শুধু সংখ্যা মেলে), তাই অন্য ডিভাইসে নিজের জিকিরের নাম দেখাতে সেখানেও যোগ করতে হবে। ব্যাকআপে ওঠা ১.৯-এ। */
-var ZK_CFG="amarKajZikrCfg",ZK_CUSTOM_MAX=30,ZK_NAME_MAX=40;
+   এই সেটিংও সব ডিভাইসে মেলে (পুরোটা একটি ঘর, যে ডিভাইসে নতুন বদলানো সেটি জেতে), আর ব্যাকআপ ফাইলে যায়। */
+var ZK_CFG="amarKajZikrCfg",ZK_CUSTOM_MAX=30,ZK_NAME_MAX=40,zkCfgSig="";
 function zkName(s){return typeof s==="string"?s.replace(/\s+/g," ").trim().slice(0,ZK_NAME_MAX):""}
 function zkGoalOf(v){v=Math.floor(+v);return isFinite(v)&&v>=1?Math.min(v,ZK_MAX):0}
 function zkCfgClean(o){
@@ -106,6 +104,16 @@ function zkCfgLoad(){try{return zkCfgClean(JSON.parse(localStorage.getItem(ZK_CF
 function zkCfgSave(c){
 try{localStorage.setItem(ZK_CFG,JSON.stringify(zkCfgClean(c)));return true}
 catch(e){if(typeof logErr==="function")logErr("জিকির সেটিং সংরক্ষণ",e);return false}}
+
+/* সব ডিভাইসে মেলানো: দিনের রো "__zk-দিন" (সংখ্যা), সেটিংয়ের রো "__zks" (নিজের জিকির, নাম, লক্ষ্য, লুকানো)।
+   অন্য ডিভাইস থেকে সংখ্যা বা সেটিং এলে পাতা ও হোমের কার্ড নতুন করে আঁকা হয় (সেটিং বদলালে পুরো পাতা, নইলে শুধু সংখ্যা) */
+dsReg({id:"zk",name:"জিকির",ls:ZK_LS,num:true,max:ZK_MAX,days:ZK_DAYS,
+cfg:{ls:ZK_CFG,clean:zkCfgClean,def:zkCfgClean(null)},
+redraw:function(){
+var sg=JSON.stringify(zkCfgLoad()),v=document.getElementById("zikr"),open=v&&v.classList.contains("on");
+if(sg!==zkCfgSig){zkCfgSig=sg;if(open&&typeof zkBuild==="function")zkBuild()} /* সেটিং বদলেছে: পুরো পাতা */
+else if(typeof zkDraw==="function")zkDraw(); /* শুধু সংখ্যা: লিখতে থাকা ঘর না ভেঙে ছোট হালনাগাদ */
+if(typeof zkHomeUpd==="function")zkHomeUpd()}});
 
 /* পাতায় দেখানোর জিকির: ডিফল্ট (বদল মিশিয়ে) + নিজের যোগ করা। all=true হলে লুকানোগুলোও (h:true চিহ্নসহ) */
 function zkList(all){
@@ -309,7 +317,66 @@ all.forEach(function(z){if(!z.h)R.appendChild(zkRow(z))});
 R.appendChild(zkAddBox());
 if(hid.length)R.appendChild(zkHiddenBox(hid))}
 function zkDraw(){
+zkHomeUpd();
 var v=document.getElementById("zikr");
 if(!v||!v.classList.contains("on"))return;
 if(!zkSumP){zkBuild();return}
 zkSumP();zkPaints.forEach(function(p){p()})}
+
+/* ───── ধাপ ১.৯: হোমের কার্ড ও ব্যাকআপ ─────
+   zkHomeCard() হোমের ছোট কার্ড (home.js ডাকে, "হোম সাজান"-এর "আজকের জিকির" দিয়ে চালু/বন্ধ); চাপলে #zikr পাতা খোলে।
+   ব্যাকআপ ফাইলের "zikr" অংশ: {d: দিনের সংখ্যা, c: সেটিং}। zkBackup/zkBackupClean/zkSnap/zkRestore/zkUnsnap (account.js ডাকে, নামাজের px* ফাংশনের মতো) */
+function zkHomeCard(){
+var a=zkEl("a","card hm hm-zk"),t=zkEl("div","hm-top"),k=zkEl("small",null,"");
+a.href="#zikr";a.id="hmZk";
+t.appendChild(zkEl("b",null,"আজকের জিকির"));k.id="hmZkK";t.appendChild(k);a.appendChild(t);
+var n=zkEl("div","hm-zk-n","");n.id="hmZkN";a.appendChild(n);
+var s=zkEl("small","hm-zk-s","");s.id="hmZkS";a.appendChild(s);
+zkHomeUpd();return a}
+function zkHomeUpd(){
+var n=document.getElementById("hmZkN"),s=document.getElementById("hmZkS"),k=document.getElementById("hmZkK");
+if(!n||!s||!k)return;
+var a=zkLoad(),td=zkDayN(a,zkAgo(0)),st=zkStreakIn(a),w=zkSumIn(a,7),lst=zkList(false),g=0,hit=0;
+lst.forEach(function(z){if(z.goal>0){g++;if(zkDayN(a,zkAgo(0),z.id)>=z.goal)hit++}});
+n.textContent=zkBn(td);
+k.textContent=st>0?"টানা "+zkBn(st)+" দিন":"আজ শুরু করুন";
+s.textContent=g?"লক্ষ্য পূর্ণ "+zkBn(hit)+"/"+zkBn(g)+"টি · গত ৭ দিনে "+zkBn(w):"গত ৭ দিনে "+zkBn(w)}
+
+function zkBackup(){var o={},d=zkLoad(),c=zkCfgLoad();
+if(Object.keys(d).length)o.d=d;
+if(c.c.length||Object.keys(c.o).length)o.c=c;
+return o}
+/* ফাইল থেকে আসা তথ্য ছেঁকে নেওয়া; কিছু না থাকলে null */
+function zkBackupClean(n){
+if(!n||typeof n!=="object"||Array.isArray(n))return null;
+var o={},d=zkClean(n.d,dsCut(ZK_DAYS)),c=zkCfgClean(n.c);
+if(Object.keys(d).length)o.d=d;
+if(c.c.length||Object.keys(c.o).length)o.c=c;
+return Object.keys(o).length?o:null}
+function zkSnap(){var s={};[ZK_LS,ZK_CFG].forEach(function(k){try{s[k]=localStorage.getItem(k)}catch(e){s[k]=null}});return s}
+function zkUnsnap(s){
+try{Object.keys(s).forEach(function(k){if(s[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,s[k])})}catch(e){if(typeof logErr==="function")logErr("জিকিরের তথ্য ফেরানো",e)}
+zkSyncUI()}
+function zkSyncUI(){
+var v=document.getElementById("zikr");
+if(v&&v.classList.contains("on"))zkBuild();
+zkHomeUpd();
+try{if(typeof homeDraw==="function")homeDraw()}catch(e){}}
+/* mode: "merge" = সংখ্যা মেলানো (একই দিন ও জিকিরে বড় সংখ্যা থাকে), সেটিং এখনকারটিই থাকে, শুধু নতুন নিজের জিকির (ও তার সংখ্যা) যোগ হয়;
+   "replace" = ফাইলের তথ্য দিয়ে বদলে দেওয়া (ফাইলে যেটি নেই, সেটি যেমন আছে তেমনই থাকে)। ফল: কয়টি জিনিস বদলাল */
+function zkRestore(n,mode){
+if(!n)return 0;var ch=0;
+try{
+if(n.d){
+var cur=mode==="replace"?{}:zkLoad(),out=mode==="replace"?n.d:cur;
+if(mode!=="replace")Object.keys(n.d).forEach(function(d){var x=out[d]=out[d]||{};Object.keys(n.d[d]).forEach(function(k){if(!(x[k]>=n.d[d][k]))x[k]=n.d[d][k]})});
+if(zkSave(out))ch++}
+if(n.c){
+var cc=mode==="replace"?n.c:zkCfgLoad();
+if(mode!=="replace"){
+var have={};cc.c.forEach(function(x){have[x.id]=1});
+n.c.c.forEach(function(x){if(!have[x.id]&&cc.c.length<ZK_CUSTOM_MAX)cc.c.push(x)});
+Object.keys(n.c.o).forEach(function(id){if(!cc.o[id])cc.o[id]=n.c.o[id]})}
+if(zkCfgSave(cc))ch++}
+}catch(e){if(typeof logErr==="function")logErr("জিকিরের তথ্য ফেরানো",e)}
+zkSyncUI();return ch}

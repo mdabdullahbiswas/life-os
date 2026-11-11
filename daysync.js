@@ -205,13 +205,16 @@ return E}
      max    সংখ্যার সীমা (ঐচ্ছিক)
      days   কত দিনের পুরোনো তথ্য সিঙ্কে থাকবে (ঐচ্ছিক, ডিফল্ট ৩০০)
      redraw সার্ভার থেকে কিছু এলে ফিচারের পাতা নতুন করে আঁকার ফাংশন (ঐচ্ছিক)
+     cfg    ফিচারের সেটিং সিঙ্ক (ঐচ্ছিক): {ls: localStorage চাবি, clean: যাচাই-ফাংশন (বস্তু → পরিষ্কার বস্তু), def: ডিফল্ট বস্তু}।
+            পুরো সেটিং একটিই ঘর, সার্ভারে রো "__zks"-এর মতো (id-র শেষে s); যে ডিভাইসে সেটিং নতুন বদলানো হয়েছে সেটি জেতে।
    বাকি সব আগের মতো: সময়-ছাপ, দুই ডিভাইসের মিল, ব্যাকআপ ফেরালেও ধরা, অন্য অ্যাকাউন্টে গেলে মোছা।
-   এই সরল গঠনে সেটিং সিঙ্ক নেই; সেটিং লাগলে সরাসরি dsMake ব্যবহার করুন (prayer-sync.js-এর মতো)। */
+   cfg না দিলে সেটিং সিঙ্ক নেই; একাধিক সেটিং-ঘর লাগলে সরাসরি dsMake ব্যবহার করুন (prayer-sync.js-এর মতো)। */
 function dsReg(o){
 if(!o||!/^[a-z0-9]{2,6}$/.test(o.id||"")||typeof o.ls!=="string"||!o.ls){if(typeof logErr==="function")logErr("dsReg ভুল",new Error("id বা ls ঠিক নেই"));return null}
-var RE=/^[A-Za-z0-9_]{1,24}$/,LS=o.ls;
+var RE=/^[A-Za-z0-9_]{1,24}$/,LS=o.ls,CF=o.cfg&&typeof o.cfg.ls==="string"&&o.cfg.ls&&typeof o.cfg.clean==="function"?o.cfg:null,FDC={};
+if(CF)FDC.cfg=JSON.stringify(CF.clean(CF.def));
 return dsMake({
-name:o.name||o.id,id:"__"+o.id,st:LS+"Sync",fd:{},keyRe:RE,numRe:o.num?RE:null,max:o.max,days:o.days,
+name:o.name||o.id,id:"__"+o.id,st:LS+"Sync",fd:FDC,keyRe:RE,numRe:o.num?RE:null,max:o.max,days:o.days,
 state:function(){var s={},v=dsLs(LS);
 Object.keys(v).forEach(function(d){if(!dsDayOk(d)||!v[d]||typeof v[d]!=="object")return;
 Object.keys(v[d]).forEach(function(k){if(v[d][k]&&dsKeyOk(k))(s[d]=s[d]||{})[k]=o.num?v[d][k]:1})});
@@ -220,7 +223,9 @@ write:function(d,m,x){var v=dsLs(LS),before=JSON.stringify(v),day=v[d]&&typeof v
 Object.keys(m).forEach(function(k){if(m[k]>0){if(o.num){if(x[k]>=1)day[k]=x[k]}else day[k]=1}else delete day[k]});
 if(Object.keys(day).length)v[d]=day;else delete v[d];
 var after=JSON.stringify(v);if(after!==before)localStorage.setItem(LS,after)},
-fields:function(){return{}},
-wipe:function(){localStorage.removeItem(LS)},
-watch:[LS],
+fields:function(){return CF?{cfg:CF.clean(dsLs(CF.ls))}:{}},
+fieldClean:function(f,v){return CF&&f==="cfg"&&v&&typeof v==="object"&&!Array.isArray(v)?CF.clean(v):undefined},
+fieldWrite:function(f,val){if(CF&&f==="cfg")localStorage.setItem(CF.ls,JSON.stringify(val))},
+wipe:function(){localStorage.removeItem(LS);if(CF)localStorage.removeItem(CF.ls)},
+watch:CF?[LS,CF.ls]:[LS],
 redraw:function(){if(typeof o.redraw==="function")o.redraw()}})}
