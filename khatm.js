@@ -1,5 +1,5 @@
 /* আমার কাজ · khatm.js — কুরআন খতম পরিকল্পনা
-   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম। পরের ধাপে এখানেই অগ্রগতির বার ও আনুমানিক শেষ (৩.৬) যোগ হবে।
+   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম। ধাপ ৩.৬: অগ্রগতির বার, বাকি দিন, আনুমানিক শেষের তারিখ।
    নির্ভর করে: core.js (ymd), daysync.js (dsCut, dsDayOk, dsLs, dsReg), storage.js (সিঙ্কের জন্য)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৩.৮-এ)। */
 
 /* ───── ধাপ ৩.১: গণনার একক ─────
@@ -284,13 +284,57 @@ if(g.state==="done")return"খতম সম্পন্ন ✓";
 if(g.state==="late")return(g.read>=g.goal?"আজকের পড়া পূর্ণ ✓ · ":"মেয়াদ পেরিয়েছে · ")+"বাকি ছিল "+gt;
 return g.read>=g.goal?"আজকের লক্ষ্য পূর্ণ ✓ ("+gt+")":"আজকের লক্ষ্য "+gt}
 
-/* চলতি পরিকল্পনার কার্ড (৩.৬-এ এর ভেতরে অগ্রগতির বার ও আনুমানিক শেষ আসবে) */
+/* ───── ধাপ ৩.৬: অগ্রগতি ও আনুমানিক শেষ ─────
+   khProgCalc(p, মোট পড়া, আজ): বিশুদ্ধ হিসাব (ফাইল পড়ে না)।
+     pct      অগ্রগতি, ০–১০০ (পূর্ণসংখ্যা; ১০০ শুধু সত্যিই খতম হলে, না হলে সর্বোচ্চ ৯৯)
+     pace     গড় গতি = মোট পড়া ÷ (শুরু থেকে আজ পর্যন্ত দিন)। শুরুর আগে বা পড়া ০ হলে ০
+     estDays  এই গতিতে আজের পর আর কত দিন লাগবে (উপরে পূর্ণসংখ্যা), হিসাব না হলে -১
+     estEnd   আনুমানিক শেষ তারিখ = আজ + estDays; হিসাব না হলে ""
+     diff     estEnd − পরিকল্পনার শেষ (দিনে)। ঋণাত্মক হলে এগিয়ে, ধনাত্মক হলে পিছিয়ে
+   মন্তব্য: আজের পড়া গড়ে ধরা আছে, কিন্তু আজকের দিন অসম্পূর্ণ থাকতে পারে, তাই হিসাব সামান্য সাবধানি (একটু পরে দেখায়)।
+   ৩৬৫০ দিনের বেশি লাগলে (গতি খুব কম) আনুমানিক শেষ দেখানো হয় না। */
+var KH_EST_MAX=3650;
+function khProgCalc(p,sum,today){
+var t=p.t;sum=Math.max(0,Math.floor(+sum)||0);
+var rem=Math.max(0,t-sum),pct=rem<1?100:Math.min(99,Math.floor(sum*100/t));
+var r={pct:pct,pace:0,estDays:-1,estEnd:"",diff:0,sum:sum,rem:rem};
+if(rem<1||today<p.s||sum<1)return r;
+var el=khDaysBetween(p.s,today)+1;
+r.pace=sum/el;
+var n=Math.ceil(rem/r.pace);
+if(!isFinite(n)||n>KH_EST_MAX)return r;
+r.estDays=n;r.estEnd=khAddDays(today,n);
+r.diff=khDaysBetween(khEnd(p),r.estEnd);
+return r}
+function khPaceText(pr,p){
+var nm=khUnitName(p.u);
+if(pr.rem<1)return"";
+if(pr.pace<=0)return"পড়া শুরু হলে আনুমানিক শেষের তারিখ দেখা যাবে";
+if(pr.estDays<0)return"এই গতিতে আনুমানিক শেষ বলা যাচ্ছে না";
+var pc=Math.round(pr.pace*10)/10,
+s="গড়ে দিনে "+khBn(pc)+" "+nm+" · আনুমানিক শেষ "+khBn(pr.estEnd);
+if(pr.diff<0)s+=" ("+khBn(-pr.diff)+" দিন এগিয়ে)";
+else if(pr.diff>0)s+=" ("+khBn(pr.diff)+" দিন পিছিয়ে)";
+else s+=" (ঠিক সময়ে)";
+return s}
+function khLeftText(g,p){
+if(g.state==="done")return"";
+if(g.state==="wait")return"শুরু হতে "+khBn(khDaysBetween(khToday(),p.s))+" দিন বাকি · মোট "+khBn(p.d)+" দিন";
+if(g.state==="late")return"মেয়াদ শেষ · পড়া বাকি "+khBn(g.remaining)+" "+khUnitName(p.u);
+return"বাকি "+khBn(g.daysLeft)+" দিন (আজসহ) · পড়া বাকি "+khBn(g.remaining)+" "+khUnitName(p.u)}
+
+/* চলতি পরিকল্পনার কার্ড (৩.৬: ভেতরে অগ্রগতির বার, বাকি দিন ও আনুমানিক শেষ আছে) */
 function khPlanCard(p){
 var card=khEl("div","card kh-plan"),nm=khUnitName(p.u);
 card.appendChild(khEl("b",null,khBn(p.d)+" দিনে খতম · "+nm));
 card.appendChild(khEl("small",null,"শুরু "+khBn(p.s)+" · শেষ "+khBn(khEnd(p))));
 var g0=khGoal(),waiting=!!g0&&g0.state==="wait",gl=khEl("div","lbl",""),sub=khEl("small","kh-sub",""),inp=null,fill=null;
 card.appendChild(gl);card.appendChild(sub);
+/* ৩.৬: অগ্রগতির বার, বাকি দিন, আনুমানিক শেষ */
+var pbar=khEl("div","bar zk-bar"),pfill=document.createElement("i");pbar.appendChild(pfill);
+pbar.setAttribute("role","progressbar");pbar.setAttribute("aria-valuemin","0");pbar.setAttribute("aria-valuemax","100");
+var ptxt=khEl("small","kh-prog",""),pleft=khEl("small","kh-left",""),pest=khEl("small","kh-est","");
+card.appendChild(pbar);card.appendChild(ptxt);card.appendChild(pleft);card.appendChild(pest);
 if(!waiting){
 var ctl=khEl("div","zk-ctl");
 inp=document.createElement("input");
@@ -327,6 +371,12 @@ function paint(force){
 var g=khGoal();if(!g)return;
 if((g.state==="wait")!==waiting){khBuild();return}
 gl.textContent=khGoalText(g,p);
+var pr=khProgCalc(p,khReadSum(p.id),khToday());
+pfill.style.width=pr.pct+"%";pbar.setAttribute("aria-valuenow",String(pr.pct));
+ptxt.textContent=khBn(pr.pct)+"% · মোট পড়া "+khBn(pr.sum)+" / "+khBn(p.t)+" "+nm;
+pleft.textContent=khLeftText(g,p);pleft.hidden=!pleft.textContent;
+pest.textContent=g.state==="wait"?"":khPaceText(pr,p);pest.hidden=!pest.textContent;
+card.classList.toggle("zk-done",g.state==="done");
 if(waiting){sub.textContent="";return}
 sub.textContent="আজ পড়েছি "+khBn(g.read)+(g.left>0&&g.state!=="done"?" · বাকি "+khBn(g.left):"");
 if(force||document.activeElement!==inp){inp.value=g.read?khBn(g.read):"";inp.dataset.v=g.read}
