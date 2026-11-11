@@ -1,5 +1,5 @@
 /* আমার কাজ · khatm.js — কুরআন খতম পরিকল্পনা
-   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। পরের ধাপে এখানেই আজকের লক্ষ্য (৩.৩), ফর্ম (৩.৪) ও #khatm পাতা যোগ হবে।
+   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। পরের ধাপে এখানেই ফর্ম (৩.৪) ও #khatm পাতা যোগ হবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsCut, dsDayOk, dsLs, dsReg), storage.js (সিঙ্কের জন্য)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৩.৮-এ)। */
 
 /* ───── ধাপ ৩.১: গণনার একক ─────
@@ -163,3 +163,45 @@ id=id||(khPlan()||{}).id;if(!id)return 0;
 var all=khLogLoad(),t=0;
 Object.keys(all).forEach(function(d){t+=all[d][id]||0});
 return t}
+
+/* ───── ধাপ ৩.৩: আজকের লক্ষ্য ─────
+   সূত্র: আজকের লক্ষ্য = (মোট − আজকের আগে পর্যন্ত পড়া) ÷ (আজসহ বাকি দিন), উপরে পূর্ণসংখ্যায় (ceil)।
+   "আজকের আগে পর্যন্ত" ধরার কারণ: আজ পড়তে থাকলে লক্ষ্যটা যেন নিচে নামতে না থাকে। দিনের শুরুতে যা ছিল, সারা দিন সেটাই থাকে,
+   আর "আজ বাকি" কমে। কোনো দিন বাদ পড়লে সেই ঘাটতি পরের দিনের হিসাবে নিজে থেকে ভাগ হয়ে যায়।
+   উপরে তোলার (ceil) ফলে শেষ দিনের আগেই খতম হয়ে যেতে পারে, কখনো পিছিয়ে পড়ে না; লক্ষ্য কখনো বাকি পড়ার বেশি হয় না।
+
+   khDaysBetween(a, b)           দুই তারিখের ব্যবধান (b − a দিন)। b পরে হলে ধনাত্মক
+   khGoalCalc(p, আগে, আজ, দিন)   বিশুদ্ধ হিসাব (ফাইল পড়ে না): p পরিকল্পনা, আগে = দিনের আগের মোট পড়া, আজ = ওই দিনের পড়া
+   khGoal(দিন?)                  চলতি পরিকল্পনার জন্য ফাইল থেকে পড়া নিয়ে khGoalCalc। দিন না দিলে আজ। পরিকল্পনা না থাকলে বা দিন অবাস্তব হলে null
+
+   ফেরত বস্তু: {state, goal, read, left, remaining, daysLeft, end}
+     state      "wait"  পরিকল্পনা এখনো শুরু হয়নি (দিন < শুরু); goal = শুরুর দিনের লক্ষ্য, daysLeft = সব দিন
+                "active" চলছে
+                "late"  মেয়াদ পেরিয়ে গেছে, পড়া বাকি; goal = পুরো বাকিটা (daysLeft ০)
+                "done"  খতম: দিনের শেষে মোট পড়া ≥ t
+     goal       আজকের লক্ষ্য (এককে)
+     read       আজ (ওই দিনে) এ পর্যন্ত পড়া
+     left       আজ আর কত বাকি = max(০, goal − read)
+     remaining  আজকের পড়াসহ ধরে সব মিলিয়ে খতমে আর কত বাকি (০ হলে খতম)
+     daysLeft   আজসহ বাকি দিন (late হলে ০, wait হলে পুরো d)
+     end        শেষ তারিখ */
+function khDaysBetween(a,b){
+var p=a.split("-"),q=b.split("-");
+return Math.round((Date.UTC(+q[0],+q[1]-1,+q[2])-Date.UTC(+p[0],+p[1]-1,+p[2]))/86400000)}
+function khGoalCalc(p,before,today,day){
+var t=p.t,end=khEnd(p);
+before=Math.max(0,Math.floor(+before)||0);today=Math.max(0,Math.floor(+today)||0);
+var rem=Math.max(0,t-before),state,dl;
+if(day<p.s){state="wait";dl=p.d}
+else if(day>end){state="late";dl=0}
+else{state="active";dl=khDaysBetween(day,end)+1}
+var goal=rem<1?0:Math.min(rem,Math.ceil(rem/Math.max(dl,1)));
+var remaining=Math.max(0,rem-today);
+if(!remaining)state="done";
+return{state:state,goal:goal,read:today,left:Math.max(0,goal-today),remaining:remaining,daysLeft:dl,end:end}}
+function khGoal(day){
+var p=khPlan();day=day||khToday();
+if(!p||!khReal(day))return null;
+var all=khLogLoad(),before=0;
+Object.keys(all).forEach(function(d){if(d<day)before+=all[d][p.id]||0});
+return khGoalCalc(p,before,(all[day]||{})[p.id]||0,day)}
