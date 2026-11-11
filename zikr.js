@@ -137,8 +137,8 @@ return zkCfgSave(c)?id:null}
 /* ───── ধাপ ১.৫–১.৭: #zikr পাতা ─────
    উপরে সারসংক্ষেপ (১.৬), তারপর প্রতিটি জিকির একটি কার্ড (১.৫): নাম ও আরবি, লক্ষ্যের বার, আজকের সংখ্যার ঘর (সরাসরি লেখা যায়), তিনটি দ্রুত বোতাম।
    কার্ডের ⚙ চাপলে নাম, লক্ষ্য ও লুকানোর ঘর খোলে (১.৭)। নিচে "নিজের জিকির যোগ" ও লুকানো জিকিরের তালিকা।
-   এখানে শুধু আজকের দিন। আগের দিন ঠিক করা ১.৮-এ।
-   zkOpen: পাতা খুললে বা কাঠামো বদলালে (core.js-এর show থেকে) নতুন করে আঁকে। zkDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw) শুধু সংখ্যাগুলো হালনাগাদ, তাই লেখার মাঝখানে ঘর মুছে যায় না। */
+   ১.৮: ‹ › বা তারিখ বেছে আগের যেকোনো দিনের (ZK_DAYS দিন পর্যন্ত) সংখ্যা ঠিক করা যায়; ভবিষ্যতের দিনে যাওয়া যায় না। সারসংক্ষেপ সব সময় আজকের হিসাব দেখায়।
+   zkOpen: পাতা খুললে (core.js-এর show থেকে) আজকের দিনে ফিরে আঁকে। zkBuild: দেখা দিন না বদলে নতুন করে আঁকে (সেটিং বদলের পর, দিন বদলের পর)। zkDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw) শুধু সংখ্যাগুলো হালনাগাদ, তাই লেখার মাঝখানে ঘর মুছে যায় না। */
 var ZK_QUICK=[10,33,100],ZK_WD=["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"],zkPaints=[],zkSumP=null;
 function zkEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function zkBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
@@ -181,11 +181,11 @@ side.appendChild(gl);side.appendChild(gear);head.appendChild(nm);head.appendChil
 var bar=zkEl("div","bar zk-bar"),fill=document.createElement("i");bar.appendChild(fill);card.appendChild(bar);
 var ctl=zkEl("div","zk-ctl"),inp=document.createElement("input");
 inp.type="text";inp.inputMode="numeric";inp.maxLength=9;inp.autocomplete="off";inp.placeholder="০";inp.setAttribute("enterkeyhint","done");
-inp.setAttribute("aria-label",z.bn+": আজকের সংখ্যা");
+inp.setAttribute("aria-label",z.bn+(zkViewD?": এই দিনের সংখ্যা":": আজকের সংখ্যা"));
 ctl.appendChild(inp);
 /* ঘর হালনাগাদ। force না দিলে লেখার মাঝখানের ঘর ছোঁয়া হয় না */
 function paint(force){
-var n=zkTotal(zkToday(),z.id),g=z.goal>0?z.goal:0;
+var n=zkTotal(zkDayV(),z.id),g=z.goal>0?z.goal:0;
 if(force||document.activeElement!==inp){inp.value=n?zkBn(n):"";inp.dataset.v=n}
 gl.textContent=g?(n>=g?"লক্ষ্য পূর্ণ ✓":"লক্ষ্য "+zkBn(g)):"";
 fill.style.width=(g?Math.min(100,Math.round(n*100/g)):0)+"%";
@@ -196,7 +196,7 @@ function commit(){
 var raw=zkAscii(inp.value).replace(/[\s,\u060C]/g,"");
 if(raw!==""&&!/^\d{1,9}$/.test(raw)){toast("শুধু সংখ্যা লিখুন");after();return}
 var n=raw===""?0:+raw;
-if(n!==+inp.dataset.v&&zkSet(zkToday(),z.id,n)===null)toast("সংরক্ষণ করা যায়নি");
+if(n!==+inp.dataset.v&&zkSet(zkDayV(),z.id,n)===null)toast("সংরক্ষণ করা যায়নি");
 after()}
 inp.addEventListener("blur",commit);
 inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur()}});
@@ -205,7 +205,7 @@ ZK_QUICK.forEach(function(q){
 var b=zkEl("button","zk-q","+"+zkBn(q));b.type="button";b.setAttribute("aria-label",z.bn+"-এ "+zkBn(q)+" যোগ");
 b.onclick=function(){
 if(document.activeElement===inp)inp.blur(); /* লিখে থাকা সংখ্যা আগে বসে যাক */
-if(zkAdd(zkToday(),z.id,q)===null)toast("সংরক্ষণ করা যায়নি");
+if(zkAdd(zkDayV(),z.id,q)===null)toast("সংরক্ষণ করা যায়নি");
 after()};
 ctl.appendChild(b)});
 card.appendChild(ctl);
@@ -227,11 +227,11 @@ var n=zkName(ni.value);
 if(!n&&z.custom){toast("নাম লিখুন");return}
 var g=zkParseGoal(gi.value);
 if(g===null){toast("লক্ষ্য শুধু সংখ্যা হবে");return}
-if(zkEdit(z.id,n,g)){toast("সংরক্ষণ হয়েছে");zkOpen()}else toast("সংরক্ষণ করা যায়নি")};
+if(zkEdit(z.id,n,g)){toast("সংরক্ষণ হয়েছে");zkBuild()}else toast("সংরক্ষণ করা যায়নি")};
 hb.onclick=function(){
 if(!zkHide(z.id,true)){toast("সংরক্ষণ করা যায়নি");return}
-zkOpen();
-toast("\""+z.bn+"\" লুকানো হয়েছে","ফেরান",function(){zkHide(z.id,false);zkOpen()})};
+zkBuild();
+toast("\""+z.bn+"\" লুকানো হয়েছে","ফেরান",function(){zkHide(z.id,false);zkBuild()})};
 
 paint(true);
 zkPaints.push(paint);
@@ -253,7 +253,7 @@ ab.onclick=function(){
 var n=zkName(ni.value);if(!n){toast("নাম লিখুন");return}
 var g=zkParseGoal(gi.value);if(g===null){toast("লক্ষ্য শুধু সংখ্যা হবে");return}
 if(zkAddNew(n,g)===null){toast("যোগ করা যায়নি");return}
-toast("যোগ হয়েছে");zkOpen()};
+toast("যোগ হয়েছে");zkBuild()};
 box.appendChild(btn);box.appendChild(form);return box}
 function zkHiddenBox(hid){
 var d=document.createElement("details");d.className="card zk-hid";
@@ -261,15 +261,49 @@ d.appendChild(zkEl("summary",null,"লুকানো জিকির ("+zkBn(hi
 hid.forEach(function(z){
 var r=zkEl("div","zk-hr"),b=zkEl("button","rs","দেখান");
 r.appendChild(zkEl("span",null,z.bn));b.type="button";b.setAttribute("aria-label",z.bn+" আবার দেখান");
-b.onclick=function(){if(zkHide(z.id,false))zkOpen();else toast("সংরক্ষণ করা যায়নি")};
+b.onclick=function(){if(zkHide(z.id,false))zkBuild();else toast("সংরক্ষণ করা যায়নি")};
 r.appendChild(b);d.appendChild(r)});
 return d}
 
-function zkOpen(){
+/* ───── ধাপ ১.৮: আগের দিনের সংখ্যা ঠিক করা ─────
+   zkViewD: এখন যে দিন দেখা হচ্ছে ("" = আজ, তাই মাঝরাত পেরোলেও আজই থাকে)। পাতা খুললেই আজে ফেরে। */
+var zkViewD="";
+function zkDayV(){return zkViewD||zkToday()}
+function zkShift(d,n){var p=d.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]+n))}
+function zkGoDay(d){
+if(!dsDayOk(d)||!zkReal(d))return false;
+var t=zkToday(),m=dsCut(ZK_DAYS);
+if(d>t)d=t;
+if(d<m){toast("এর আগের দিনের তথ্য রাখা হয় না (সর্বোচ্চ "+zkBn(ZK_DAYS)+" দিন)");return false}
+zkViewD=d===t?"":d;zkBuild();return true}
+function zkNav(){
+var box=zkEl("div","zk-navbox"),nav=zkEl("div","mnav zk-nav"),pv=zkEl("button",null,"‹"),nx=zkEl("button",null,"›"),mid=zkEl("div","zk-day"),
+d=zkDayV(),t=zkToday(),isT=d===t,p=d.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),tp=t.split("-"),
+ago=Math.round((new Date(+tp[0],+tp[1]-1,+tp[2])-dt)/86400000);
+pv.type="button";nx.type="button";pv.setAttribute("aria-label","আগের দিন");nx.setAttribute("aria-label","পরের দিন");
+pv.disabled=zkShift(d,-1)<dsCut(ZK_DAYS);nx.disabled=isT;
+pv.onclick=function(){zkGoDay(zkShift(zkDayV(),-1))};
+nx.onclick=function(){zkGoDay(zkShift(zkDayV(),1))};
+mid.appendChild(zkEl("b",null,dt.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
+mid.appendChild(zkEl("small",null,isT?"আজ":ago===1?"গতকাল":zkBn(ago)+" দিন আগে"));
+nav.appendChild(pv);nav.appendChild(mid);nav.appendChild(nx);
+box.className="zk-navbox"+(isT?"":" zk-past");box.appendChild(nav);
+var pk=zkEl("div","zk-pick"),di=document.createElement("input"),lb=zkEl("label",null,"তারিখ বাছুন");
+di.type="date";di.id="zkPick";di.min=dsCut(ZK_DAYS);di.max=t;di.value=d;lb.setAttribute("for","zkPick");
+di.onchange=function(){if(di.value){if(!zkGoDay(di.value))di.value=zkDayV()}else di.value=zkDayV()};
+pk.appendChild(lb);pk.appendChild(di);
+if(!isT){var bk=zkEl("button","rs","আজকে ফিরুন");bk.type="button";bk.onclick=function(){zkViewD="";zkBuild()};pk.appendChild(bk)}
+box.appendChild(pk);
+if(!isT)box.appendChild(zkEl("small","zk-pnote","আগের দিনের সংখ্যা বদলাচ্ছেন। লগইন করা থাকলে এটাও অন্য ডিভাইসে মিলে যাবে।"));
+return box}
+
+function zkOpen(){zkViewD="";zkBuild()}
+function zkBuild(){
 var R=document.getElementById("zkRoot");if(!R)return;
 R.textContent="";zkPaints=[];zkSumP=null;
 R.appendChild(zkSummary());
-R.appendChild(zkEl("small","zk-hint","আজ কতবার পড়লেন তা ঘরে লিখুন, অথবা নিচের বোতাম চাপুন। ভুল হলে ঘরের সংখ্যা বদলে দিন।"));
+R.appendChild(zkNav());
+R.appendChild(zkEl("small","zk-hint",zkViewD?"এই দিন কতবার পড়েছিলেন তা ঘরে লিখুন, অথবা বোতাম চাপুন।":"আজ কতবার পড়লেন তা ঘরে লিখুন, অথবা নিচের বোতাম চাপুন। ভুল হলে ঘরের সংখ্যা বদলে দিন।"));
 var all=zkList(true),hid=all.filter(function(z){return z.h});
 all.forEach(function(z){if(!z.h)R.appendChild(zkRow(z))});
 R.appendChild(zkAddBox());
@@ -277,5 +311,5 @@ if(hid.length)R.appendChild(zkHiddenBox(hid))}
 function zkDraw(){
 var v=document.getElementById("zikr");
 if(!v||!v.classList.contains("on"))return;
-if(!zkSumP){zkOpen();return}
+if(!zkSumP){zkBuild();return}
 zkSumP();zkPaints.forEach(function(p){p()})}
