@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v48";
+const V = "amar-kaj-v49";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
@@ -24,6 +24,7 @@ const CODE = [
   "./prayer-set.js",
   "./nafl.js",
   "./tracker.js",
+  "./prayer-rm.js",
   "./namaz.js",
   "./home.js",
   "./app.js"

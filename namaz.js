@@ -99,6 +99,7 @@ R.appendChild(fb);
 R.appendChild(nzEl("small","nz-foot","এই তিন সময়ে নামাজ শুরু করা নিষেধ। সূর্যাস্তের আগে সেদিনের আসর তখনও না পড়া থাকলে পড়ে নেওয়া যায়।"));
 
 if(typeof nfDraw==="function")nfDraw(R,day,nzOff,T);
+if(typeof prmDraw==="function")prmDraw(R);
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
 nzTick()}
 
