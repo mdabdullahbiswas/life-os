@@ -328,3 +328,44 @@ if(c.on&&st==="granted"){
 var tb=rzEl("button","ghost rz-test","পরীক্ষা করুন");tb.type="button";
 tb.onclick=function(){if(typeof showNt==="function")showNt("রোজার রিমাইন্ডার পরীক্ষা","এভাবে সেহরির আগের রাতে রিমাইন্ডার আসবে","rz-test")};
 box.appendChild(tb)}}
+
+/* ───── ধাপ ২.৯ (সা৩): ব্যাকআপ ─────
+   ব্যাকআপ ফাইলে "roza": { d: {দিন:{r:1}}, r: {on, t} }। টিক না থাকলে d নেই; রিমাইন্ডার বন্ধ ও সময় ডিফল্ট থাকলে r নেই; দুটোই না থাকলে ফাইলে "roza" ঘরই আসে না।
+   "আজ রিমাইন্ডার পাঠানো হয়েছে" চিহ্ন (RZ_RM_FIRED) ব্যাকআপে যায় না, ওটা শুধু একই নোটিফিকেশন দুবার আটকানোর জন্য।
+   লগইন করা থাকলে ফেরানো টিক পরের মেলানোতে (dsScanAll) নিজে থেকে সার্ভারে যায়, আলাদা কিছু লাগে না। */
+function rzRmClean(n){
+if(!n||typeof n!=="object"||Array.isArray(n))return null;
+var t=typeof n.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(n.t)?n.t:RZ_RM_DEF;
+return{on:n.on===1?1:0,t:t}}
+function rzBackup(){
+var o={},d=rzLoad(),r=rzRmLoad();
+if(Object.keys(d).length)o.d=d;
+if(r.on||r.t!==RZ_RM_DEF)o.r=r;
+return o}
+/* ফাইল থেকে আসা তথ্য ছেঁকে নেওয়া; কিছু না থাকলে null */
+function rzBackupClean(n){
+if(!n||typeof n!=="object"||Array.isArray(n))return null;
+var o={},d=rzClean(n.d,dsCut(RZ_DAYS)),r=rzRmClean(n.r);
+if(Object.keys(d).length)o.d=d;
+if(r&&(r.on||r.t!==RZ_RM_DEF))o.r=r;
+return Object.keys(o).length?o:null}
+/* ফেরানোর আগের অবস্থা রাখা (\"ফিরিয়ে নিন\"-এর জন্য): এই দুই চাবির লেখা হুবহু */
+function rzSnap(){var s={};[RZ_LS,RZ_RM_LS].forEach(function(k){try{s[k]=localStorage.getItem(k)}catch(e){s[k]=null}});return s}
+function rzUnsnap(s){
+try{Object.keys(s).forEach(function(k){if(s[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,s[k])})}catch(e){if(typeof logErr==="function")logErr("রোজার তথ্য ফেরানো",e)}
+rzSyncUI()}
+function rzSyncUI(){
+try{rzDraw()}catch(e){if(typeof logErr==="function")logErr("রোজার পাতা আঁকা",e)}
+try{if(typeof homeDraw==="function")homeDraw()}catch(e){}}
+/* mode: "merge" = টিক মেলানো (দুই জায়গার টিকই থাকে), রিমাইন্ডারের সেটিং এখনকারটিই থাকে;
+   "replace" = ফাইলের তথ্য দিয়ে বদলে দেওয়া (ফাইলে যেটি নেই, সেটি যেমন আছে তেমনই থাকে)। ফল: কয়টি জিনিস বদলাল */
+function rzRestore(n,mode){
+if(!n)return 0;var ch=0;
+try{
+if(n.d){
+var out=mode==="replace"?n.d:rzLoad();
+if(mode!=="replace")Object.keys(n.d).forEach(function(d){out[d]={r:1}});
+if(rzSave(out))ch++}
+if(n.r&&mode==="replace"&&rzRmSave(n.r))ch++
+}catch(e){if(typeof logErr==="function")logErr("রোজার তথ্য ফেরানো",e)}
+rzSyncUI();return ch}
