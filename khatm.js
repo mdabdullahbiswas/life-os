@@ -1,5 +1,5 @@
 /* আমার কাজ · khatm.js — কুরআন খতম পরিকল্পনা
-   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। পরের ধাপে এখানেই আজকের পড়ার ঘর (৩.৫) ও অগ্রগতি (৩.৬) যোগ হবে।
+   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম। পরের ধাপে এখানেই অগ্রগতির বার ও আনুমানিক শেষ (৩.৬) যোগ হবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsCut, dsDayOk, dsLs, dsReg), storage.js (সিঙ্কের জন্য)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৩.৮-এ)। */
 
 /* ───── ধাপ ৩.১: গণনার একক ─────
@@ -266,27 +266,89 @@ if(!khStart(f.s,f.d,f.u)){toast("পরিকল্পনা বানানো 
 toast("পরিকল্পনা শুরু হয়েছে");khBuild()};
 upd();return card}
 
-/* চলতি পরিকল্পনার ছোট কার্ড (৩.৫-৩.৬-এ এর ভেতরে আজকের লক্ষ্য, ঘর ও অগ্রগতি আসবে) */
+/* ───── ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম ─────
+   চলতি পরিকল্পনার কার্ডে: আজকের লক্ষ্য (৩.৩-এর khGoal), "আজ পড়েছি" সংখ্যার ঘর, আর দ্রুত বোতাম (পারায় +১ +২ +৩, পৃষ্ঠায় +১ +৫ +১০ +২০)।
+   বোতামের সারিতে "বাকি লক্ষ্যটুকু" নামে একটি বোতামও আছে: চাপলে আজ আর যতটা বাকি ততটা যোগ হয় (লক্ষ্য পূর্ণ বা খতম হলে লুকায়)।
+   ঘর ও বোতাম জিকিরের মতোই: ঘর ছাড়লে বা Enter চাপলে সংখ্যা বসে, না বদলালে কিছু লেখা হয় না, খালি ঘর = ০ (আজকের পড়া মুছে যায়)।
+   মোট এককের (t) বেশি লিখলে t বসে ও জানানো হয়। শুধু আজকের দিনের পড়া এখানে, আগের দিন ঠিক করার সুবিধা এই ধাপে নেই।
+   পরিকল্পনা এখনো শুরু না হলে (state "wait") ঘর ও বোতাম আসে না, শুধু শুরুর তারিখ ও শুরুর দিনের লক্ষ্য দেখায়।
+   khPaintP: অন্য ডিভাইস থেকে পড়া এলে khDraw এটি চালায়; লেখার মাঝখানের ঘর ছোঁয়া হয় না। "wait" অবস্থা বদলালে (শুরুর দিন এসে গেলে) কার্ড নতুন করে আঁকা হয়।
+   khReadParse: ঘরের লেখা যাচাই (DOM লাগে না): ফাঁকা = ০, ১-৫ অঙ্ক = সংখ্যা, নইলে -১।
+   khGoalText: আজকের লক্ষ্যের লেখা (DOM লাগে না)। */
+var KH_QUICK_READ={para:[1,2,3],page:[1,5,10,20]},khPaintP=null;
+function khReadParse(raw){var t=khAscii(raw).replace(/[\s,\u060C]/g,"");if(t==="")return 0;return/^\d{1,5}$/.test(t)?+t:-1}
+function khGoalText(g,p){
+var nm=khUnitName(p.u),gt=khBn(g.goal)+" "+nm;
+if(g.state==="wait")return"শুরু হবে "+khBn(p.s)+" · শুরুর দিনের লক্ষ্য "+gt;
+if(g.state==="done")return"খতম সম্পন্ন ✓";
+if(g.state==="late")return(g.read>=g.goal?"আজকের পড়া পূর্ণ ✓ · ":"মেয়াদ পেরিয়েছে · ")+"বাকি ছিল "+gt;
+return g.read>=g.goal?"আজকের লক্ষ্য পূর্ণ ✓ ("+gt+")":"আজকের লক্ষ্য "+gt}
+
+/* চলতি পরিকল্পনার কার্ড (৩.৬-এ এর ভেতরে অগ্রগতির বার ও আনুমানিক শেষ আসবে) */
 function khPlanCard(p){
-var card=khEl("div","card kh-plan");
-card.appendChild(khEl("b",null,khBn(p.d)+" দিনে খতম · "+khUnitName(p.u)));
+var card=khEl("div","card kh-plan"),nm=khUnitName(p.u);
+card.appendChild(khEl("b",null,khBn(p.d)+" দিনে খতম · "+nm));
 card.appendChild(khEl("small",null,"শুরু "+khBn(p.s)+" · শেষ "+khBn(khEnd(p))));
+var g0=khGoal(),waiting=!!g0&&g0.state==="wait",gl=khEl("div","lbl",""),sub=khEl("small","kh-sub",""),inp=null,fill=null;
+card.appendChild(gl);card.appendChild(sub);
+if(!waiting){
+var ctl=khEl("div","zk-ctl");
+inp=document.createElement("input");
+inp.type="text";inp.inputMode="numeric";inp.maxLength=5;inp.autocomplete="off";inp.placeholder="০";inp.setAttribute("enterkeyhint","done");
+inp.setAttribute("aria-label","আজ কত "+nm+" পড়েছেন");
+ctl.appendChild(inp);card.appendChild(ctl);
+var qs=khEl("div","zk-ctl");qs.style.flexWrap="wrap";qs.style.marginTop="8px";
+KH_QUICK_READ[p.u].forEach(function(q){
+var b=khEl("button","zk-q","+"+khBn(q));b.type="button";b.setAttribute("aria-label",khBn(q)+" "+nm+" যোগ");
+b.onclick=function(){
+if(document.activeElement===inp)inp.blur(); /* লিখে থাকা সংখ্যা আগে বসে যাক */
+if(khReadAdd(khToday(),q)===null)toast("সংরক্ষণ করা যায়নি");
+paint(true)};
+qs.appendChild(b)});
+fill=khEl("button","zk-q","বাকি লক্ষ্যটুকু");fill.type="button";
+fill.onclick=function(){
+if(document.activeElement===inp)inp.blur();
+var g=khGoal();
+if(g&&g.left>0&&khReadAdd(khToday(),g.left)===null)toast("সংরক্ষণ করা যায়নি");
+paint(true)};
+qs.appendChild(fill);card.appendChild(qs);
+/* ঘরে লেখা সংখ্যা বসানো (ঘর ছাড়লে বা Enter চাপলে) */
+inp.addEventListener("blur",function(){
+var n=khReadParse(inp.value);
+if(n<0){toast("শুধু সংখ্যা লিখুন");paint(true);return}
+if(n!==+inp.dataset.v){
+if(khReadSet(khToday(),n)===null)toast("সংরক্ষণ করা যায়নি");
+else if(n>p.t)toast("মোট "+khBn(p.t)+" "+nm+"-এর বেশি হয় না, "+khBn(p.t)+" বসানো হয়েছে")}
+paint(true)});
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur()}});
+inp.addEventListener("focus",function(){try{inp.select()}catch(e){}})}
+/* ঘর, লেখা ও বোতাম হালনাগাদ। force না দিলে লেখার মাঝখানের ঘর ছোঁয়া হয় না */
+function paint(force){
+var g=khGoal();if(!g)return;
+if((g.state==="wait")!==waiting){khBuild();return}
+gl.textContent=khGoalText(g,p);
+if(waiting){sub.textContent="";return}
+sub.textContent="আজ পড়েছি "+khBn(g.read)+(g.left>0&&g.state!=="done"?" · বাকি "+khBn(g.left):"");
+if(force||document.activeElement!==inp){inp.value=g.read?khBn(g.read):"";inp.dataset.v=g.read}
+fill.hidden=!(g.left>0&&g.state!=="done")}
+khPaintP=function(){paint(false)};
+paint(true);
 var acts=khEl("div","acts"),del=khEl("button","del","মুছে নতুন বানান"),t=null;del.type="button";acts.appendChild(del);card.appendChild(acts);
 del.onclick=function(){
 if(!t){del.textContent="আবার চাপুন, পড়াসহ মুছে যাবে";t=setTimeout(function(){t=null;del.textContent="মুছে নতুন বানান"},4000);return}
 clearTimeout(t);
-if(khPlanClear()){toast("মুছে ফেলা হয়েছে");khBuild()}else toast("মোছা যায়নি");};
+if(khPlanClear()){toast("মুছে ফেলা হয়েছে");khBuild()}else toast("মোছা যায়নি")};
 return card}
 var khShown=null; /* এখন আঁকা পরিকল্পনার id ("" = ফর্ম), বদলালেই শুধু অন্য ডিভাইসের খবরে নতুন করে আঁকা হয় */
 function khOpen(){khBuild()}
 function khBuild(){
 var R=document.getElementById("khRoot");if(!R)return;
-R.textContent="";
+R.textContent="";khPaintP=null;
 var p=khPlan();khShown=p?p.id:"";
 R.appendChild(p?khPlanCard(p):khPlanForm())}
 function khDraw(){
 var v=document.getElementById("khatm"),R=document.getElementById("khRoot");
 if(!v||!v.classList.contains("on")||!R)return;
 var p=khPlan();
-if((p?p.id:"")===khShown)return;
+if((p?p.id:"")===khShown){if(khPaintP)khPaintP();return}
 khBuild()}
