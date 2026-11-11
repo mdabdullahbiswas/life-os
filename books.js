@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -204,7 +204,7 @@ setSt("want");return card}
    সারিতে: নাম, লেখক, মোট পৃষ্ঠা (জানা থাকলে), কোথায় আছে, তারিখ (পড়ছি: "শুরু …", শেষ: "শেষ …"), রেটিং থাকলে তারা, নোট থাকলে প্রথম দিকটুকু, পড়া পৃষ্ঠা (p) থাকলে "পড়া ১২০/২৫৬"।
    সারি চাপলে কী হবে (পৃষ্ঠা লেখা, বিস্তারিত) ৪.৪-এর কাজ। এখন সারি শুধু দেখায়, kbRowClick নামে একটি হুক রাখা আছে (৪.৪ সেটি বসাবে)।
    kbDraw: অন্য ডিভাইস থেকে কিছু এলে ডাকা হবে (৪.৯-এ সিঙ্ক জুড়লে); ফর্মে লেখা থাকলে ফর্ম মোছে না, শুধু তালিকা নতুন করে আঁকে। */
-var kbTab="",kbFormOpen=null,kbRowClick=null;
+var kbTab="",kbFormOpen=null,kbRowClick=function(id){kbToggleRow(id)},kbOpenId="";
 var KB_TAB_LABEL={now:"পড়ছি",want:"পড়ব",done:"শেষ করেছি"},KB_TAB_ORDER=["now","want","done"];
 var KB_EMPTY={now:"এখন কোনো বই পড়ছেন না",want:"পড়ার তালিকা খালি",done:"এখনো কোনো বই শেষ করা হয়নি"};
 function kbSorted(list,st){
@@ -238,7 +238,7 @@ return row}
 function kbList(list,st){
 var items=kbSorted(list,st),box=kbEl("div","card kb-list");
 if(!items.length){var e=kbEl("div","empty",null);e.appendChild(kbEl("b",null,KB_EMPTY[st]));box.appendChild(e);return box}
-items.forEach(function(b){box.appendChild(kbRow(b))});return box}
+items.forEach(function(b){box.appendChild(kbRow(b));if(b.id===kbOpenId)box.appendChild(kbPanel(b))});return box}
 function kbOpen(){kbBuild()}
 function kbBuild(){
 var R=document.getElementById("bkRoot");if(!R)return;
@@ -251,19 +251,99 @@ ab.setAttribute("aria-expanded",kbFormOpen?"true":"false");
 ab.onclick=function(){kbFormOpen=!kbFormOpen;kbBuild()};
 top.appendChild(ab);R.appendChild(top);
 if(kbFormOpen)R.appendChild(kbAddForm(function(b){kbTab=b.st;kbBuild()}));
+var body=kbEl("div","kb-body");R.appendChild(body);kbPaintBody()}
+function kbPaintBody(){
+var body=document.querySelector("#bkRoot .kb-body");if(!body)return;
+var list=kbLoad(),cnt=kbCounts(list);body.textContent="";
 var seg=kbEl("div","seg kb-tabs");
 KB_TAB_ORDER.forEach(function(x){
 var b=kbEl("button",null,KB_TAB_LABEL[x]+" "+kbBn(cnt[x]));b.type="button";
 b.setAttribute("aria-pressed",x===kbTab?"true":"false");
 b.onclick=function(){kbTab=x;kbBuild()};seg.appendChild(b)});
-R.appendChild(seg);
-R.appendChild(kbList(list,kbTab))}
+body.appendChild(seg);
+body.appendChild(kbList(list,kbTab))}
 function kbDraw(){
 var v=document.getElementById("books"),R=document.getElementById("bkRoot");
 if(!v||!v.classList.contains("on")||!R)return;
+var ae=document.activeElement;
+if(ae&&ae.tagName==="INPUT"&&ae.value&&R.contains(ae))return; /* লেখার মাঝখানে কিছু মোছা হয় না */
 var f=R.querySelector(".kb-form"),dirty=false;
-if(f)Array.prototype.forEach.call(f.querySelectorAll("input"),function(i){if(i.type==="text"&&i.value)dirty=true});
-if(!dirty)kbBuild();
-else{var old=R.querySelector(".kb-list"),tabs=R.querySelector(".kb-tabs");if(old&&tabs){var list=kbLoad(),cnt=kbCounts(list);
-KB_TAB_ORDER.forEach(function(x,i){tabs.children[i].textContent=KB_TAB_LABEL[x]+" "+kbBn(cnt[x])});
-old.replaceWith(kbList(list,kbTab))}}}
+if(f)Array.prototype.forEach.call(f.querySelectorAll("input[type=text]"),function(i){if(i.value)dirty=true});
+if(dirty)kbPaintBody();else kbBuild()}
+
+
+/* ───── ধাপ ৪.৪: আজ কত পৃষ্ঠা ─────
+   সারিতে চাপলে বইয়ের নিচে ছোট একটি প্যানেল খোলে (আবার চাপলে বন্ধ; একসময় একটিই খোলা): "আজ পড়েছি" সংখ্যার ঘর + দ্রুত বোতাম (+১ +৫ +১০ +২০) + এ পর্যন্ত মোট পড়া।
+   ঘর ও বোতাম জিকির ও খতমের মতোই: ঘর ছাড়লে বা Enter চাপলে সংখ্যা বসে, না বদলালে কিছু লেখা হয় না, খালি ঘর = ০ (আজকের পড়া মুছে যায়)।
+   হিসাব (kbReadSet): বইয়ের দিনলিপি l-এ আজের তারিখে সংখ্যা বসে, আর এ পর্যন্ত পড়া p সেই পার্থক্যে বাড়ে-কমে (০-র নিচে যায় না)।
+     যেমন আজ আগে ২০ ছিল, এখন ৩০ লিখলে p এক্ষুনি ১০ বাড়ে; ১৫ লিখলে ৫ কমে। p আলাদাভাবে সরাসরি ঠিক করা থাকলে (বই বিস্তারিতে, পরে) তার উপরই বাড়ে-কমে, l আর p-র যোগফল মিলতে বাধ্য নয়।
+     মোট পৃষ্ঠা (t) জানা থাকলে p তার বেশি হয় না: বেশি লিখলে আজের সংখ্যা ততটুকুতে আটকে যায় যতটুকুতে p ঠিক t হয়, আর জানানো হয়।
+   অবস্থা "পড়ব" থাকলে প্রথম পৃষ্ঠা লেখামাত্র "পড়ছি" হয়ে যায় ও শুরুর তারিখ (না থাকলে) আজ বসে; ট্যাবও "পড়ছি"-তে যায়। "পড়ছি" থাকলে অবস্থা বদলায় না; পৃষ্ঠা-সংখ্যা t ছুঁলে "শেষ করেছি" হওয়া ৪.৬-এর কাজ, এখানে শুধু একটি ইঙ্গিত দেখায়। "শেষ করেছি" বইয়েও পৃষ্ঠা লেখা যায় (আবার পড়া), অবস্থা বদলায় না।
+   আজকের পড়া কমিয়ে ০ করলে "পড়ছি" থাকা বই আবার "পড়ব" হয় না (ভুল বোতামে যেন বই সরে না যায়)। */
+/* বিশুদ্ধ হিসাব (ফাইল পড়ে না, ইনপুট বদলায় না): ফেরত {book: নতুন বই, n: আসলে বসা সংখ্যা, capped: আটকে গেছে কি, moved: "want"→"now" হয়েছে কি} */
+function kbReadCalc(b,day,n,now){
+var cur=(b.l&&b.l[day])||0;n=Math.max(0,Math.floor(+n)||0);
+var capped=false;
+if(b.t){var room=Math.max(0,b.t-(b.p||0)),maxN=cur+room;if(n>maxN){n=maxN;capped=true}}
+var p=Math.max(0,(b.p||0)+n-cur);
+var r={id:b.id,n:b.n,st:b.st,u:now};
+["a","t","w","s","e","r","c"].forEach(function(k){if(b[k]!=null)r[k]=b[k]});
+var l={};if(b.l)Object.keys(b.l).forEach(function(d){l[d]=b.l[d]});
+if(n>0)l[day]=n;else delete l[day];
+if(Object.keys(l).length)r.l=l;
+if(p)r.p=p;
+var moved=false;
+if(r.st==="want"&&n>0){r.st="now";moved=true;if(!r.s)r.s=day}
+return{book:r,n:n,capped:capped,moved:moved,cur:cur}}
+/* বই id, দিন, সংখ্যা → বসানো ও সংরক্ষণ। সফল হলে kbReadCalc-এর ফল, বই না পেলে বা সংরক্ষণ ব্যর্থ হলে null; সংখ্যা না বদলালে ফলে changed:false (কিছু লেখা হয় না) */
+function kbReadSet(id,day,n){
+var all=kbLoad(),i=-1;
+for(var k=0;k<all.length;k++)if(all[k].id===id){i=k;break}
+if(i<0||!kbReal(day))return null;
+var c=kbReadCalc(all[i],day,n,Date.now());
+if(c.n===c.cur){c.changed=false;c.book=all[i];return c}
+var nb=kbCleanBook(c.book,dsCut(KB_LOG_DAYS));
+if(!nb)return null;
+all[i]=nb;
+if(!kbSave(all))return null;
+c.book=nb;c.changed=true;return c}
+function kbReadAdd(id,day,n){
+n=Math.floor(+n);if(!isFinite(n))return null;
+var b=kbGet(id);if(!b)return null;
+return kbReadSet(id,day,((b.l&&b.l[day])||0)+n)}
+var KB_QUICK=[1,5,10,20];
+function kbReadMsg(c,b){
+if(c.capped)return"মোট পৃষ্ঠা "+kbBn(b.t)+" পেরোবে না, তাই "+kbBn(c.n)+"-এ বসানো হলো";
+return""}
+function kbToggleRow(id){kbOpenId=kbOpenId===id?"":id;kbPaintBody()}
+function kbPanel(b){
+var day=kbToday(),box=kbEl("div","kb-panel"),cur=(b.l&&b.l[day])||0;
+box.appendChild(kbEl("div","lbl","আজ কত পৃষ্ঠা পড়লাম"));
+var row=kbEl("div","kb-inrow"),inp=document.createElement("input");
+inp.type="text";inp.inputMode="numeric";inp.maxLength=8;inp.autocomplete="off";inp.setAttribute("aria-label","আজ পড়া পৃষ্ঠা");
+inp.value=cur?kbBn(cur):"";inp.placeholder="০";
+row.appendChild(inp);box.appendChild(row);
+var q=kbEl("div","seg kb-quick");
+KB_QUICK.forEach(function(x){var bt=kbEl("button",null,"+"+kbBn(x));bt.type="button";bt.onclick=function(ev){ev.stopPropagation();apply(kbReadAdd(b.id,day,x))};q.appendChild(bt)});
+box.appendChild(q);
+var tot=kbEl("small","kb-tot",kbTotText(b));box.appendChild(tot);
+function apply(c){
+if(!c){toast("সংরক্ষণ করা যায়নি");return}
+var msg=kbReadMsg(c,c.book);
+if(c.moved){kbTab="now";msg=(msg?msg+" · ":"")+"\"পড়ছি\"-তে সরানো হয়েছে"}
+else if(c.changed&&c.book.t&&c.book.p>=c.book.t)msg=(msg?msg+" · ":"")+"পুরো বই পড়া হয়েছে, \"শেষ করেছি\" চাপার সময় এসেছে";
+if(msg)toast(msg);
+kbPaintBody()}
+function commit(){
+var n=kbPagesRaw(inp.value===""?"":inp.value);
+if(n<0){toast("পৃষ্ঠা-সংখ্যা সংখ্যায় লিখুন");inp.value=cur?kbBn(cur):"";return}
+if(n===cur)return; /* না বদলালে কিছু নয় (বোতামে চাপার সময় ঘরের blur যেন বোতাম মুছে না ফেলে) */
+apply(kbReadSet(b.id,day,n))}
+inp.onblur=commit;
+inp.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}};
+box.onclick=function(ev){ev.stopPropagation()};
+return box}
+function kbTotText(b){
+var t="এ পর্যন্ত পড়া "+kbBn(b.p||0)+(b.t?" / "+kbBn(b.t)+" পৃষ্ঠা":" পৃষ্ঠা");
+if(b.t&&b.p)t+=" · বাকি "+kbBn(Math.max(0,b.t-b.p));
+return t}

@@ -278,3 +278,6 @@ button.rz-c{display:block;width:100%;font:inherit;color:var(--text);cursor:point
 .rz-sw{flex:none;min-width:64px;padding:6px 14px;border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);border-radius:99px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}.rz-sw.on{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:600}
 .rz-rmt{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.rz-rmt input{font:inherit}.rz-test{display:block;margin-top:10px}
 .rz-sum{margin-bottom:12px}.rz-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.rz-k2 small{display:block;margin:0;color:var(--muted);font-size:12px}.rz-k2 b{display:block;font-size:22px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--accent)}
+
+/* ধাপ ৪.৪: বইয়ের পৃষ্ঠা-প্যানেল */
+.kb-row{cursor:pointer}.kb-panel{padding:2px 2px 14px;border-bottom:1px solid var(--line)}.kb-list .kb-panel:last-child{border-bottom:0}.kb-panel .lbl{margin-top:6px;font-size:13px;color:var(--muted)}.kb-tot{display:block;margin-top:8px;color:var(--muted);font-size:13px}
