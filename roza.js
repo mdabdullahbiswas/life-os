@@ -1,5 +1,5 @@
 /* আমার কাজ · roza.js — নফল রোজা ক্যালেন্ডার
-   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
+   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, ধাপ ২.৫: মাসের ক্যালেন্ডার (#roza পাতা), টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
    একটি নিয়ম = { id, bn, grp, w, m, d, n }
      id   নিয়মের ছোট নাম (A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)। একবার দিলে আর বদলানো হবে না।
      bn   পাতায় দেখানোর নাম, grp: ক্যালেন্ডারের রঙ ও গণনার ভাগ ("week" সাপ্তাহিক, "month" প্রতি হিজরি মাসের, "year" বছরের নির্দিষ্ট দিন)
@@ -86,3 +86,67 @@ return rzSave(all)?on:null}
 
 /* সব ডিভাইসে মেলানো: রো "__roza-দিন"। অন্য ডিভাইস থেকে টিক এলে রোজার পাতা (rzDraw, ২.৫-এ আসবে) নতুন করে আঁকা হয় */
 dsReg({id:"roza",name:"নফল রোজা",ls:RZ_LS,num:false,days:RZ_DAYS,redraw:function(){if(typeof rzDraw==="function")rzDraw()}});
+
+/* ───── ধাপ ২.৫: মাসের ক্যালেন্ডার ─────
+   #roza পাতা (index.html-এর rzRoot)। ইংরেজি মাসের ছক (রবি থেকে শনি); প্রতি ঘরে ইংরেজি তারিখ, নিচে ছোট করে হিজরি তারিখ, আর চিহ্ন:
+     সবুজ   সাপ্তাহিক নফল (সোম-বৃহস্পতি)
+     বেগুনি  বিশেষ দিন (আইয়ামে বীজ, আরাফা, আশুরা, তাসুআ, শাওয়ালের ছয়)
+     লাল    নিষিদ্ধ (দুই ঈদ ও তাশরিক), এই দিনে নিয়ম থাকলেও নিষিদ্ধই দেখায়
+     ✓       রেখেছি (rzOn)
+   রং ছাড়াও প্রতিটি ঘরের aria-label-এ পুরো কথা থাকে (রঙ না দেখলেও বোঝা যায়)। হিজরি তারিখ rzInfo থেকে, প্রতিটি ঘরে সাধারণ হিসাবে (মাগরিবের পর পরের দিন ধরা হয় না)।
+   ঘরে চাপলে বিস্তারিত ও টিক ২.৬-এ আসবে। */
+var RZ_WD=["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"],
+RZ_GM=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"],
+RZ_HMN=["মুহাররম","সফর","রবিউল আউয়াল","রবিউস সানি","জমাদিউল আউয়াল","জমাদিউস সানি","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"],
+RZ_VIEW={y:0,m:0};
+function rzBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
+function rzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function rzYmd(y,m,d){var x=new Date(y,m,d);return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
+/* একটি ঘরের বিবরণ: {cls, txt} */
+function rzCellInfo(inf,ticked){
+var cls="",t=[];
+if(inf.forbid){cls="rz-fb";t.push("নিষিদ্ধ: "+inf.forbid.bn)}
+else if(inf.rules.length){
+var sp=inf.rules.some(function(r){return r.grp!=="week"});
+cls=sp?"rz-sp":"rz-wk";inf.rules.forEach(function(r){t.push(r.bn)})}
+if(ticked)t.push("রেখেছি");
+return{cls:cls,txt:t.join(", ")}}
+function rzGo(n){
+var d=new Date(RZ_VIEW.y,RZ_VIEW.m+n,1);RZ_VIEW.y=d.getFullYear();RZ_VIEW.m=d.getMonth();rzBuild()}
+function rzOpen(){var t=new Date();RZ_VIEW.y=t.getFullYear();RZ_VIEW.m=t.getMonth();rzBuild()}
+function rzBuild(){
+var R=document.getElementById("rzRoot");if(!R)return;
+R.textContent="";
+var y=RZ_VIEW.y,m=RZ_VIEW.m,today=rzYmd(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()),
+first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),lead=first.getDay(),i,d;
+var card=rzEl("div","card rz-cal"),head=rzEl("div","rz-hd");
+var pv=rzEl("button","rz-nv","‹");pv.type="button";pv.setAttribute("aria-label","আগের মাস");pv.onclick=function(){rzGo(-1)};
+var nx=rzEl("button","rz-nv","›");nx.type="button";nx.setAttribute("aria-label","পরের মাস");nx.onclick=function(){rzGo(1)};
+var tt=rzEl("div","rz-tt"),h1=rzInfo(rzYmd(y,m,1)),h2=rzInfo(rzYmd(y,m,n)),sub="";
+tt.appendChild(rzEl("b",null,RZ_GM[m]+" "+rzBn(y)));
+if(h1&&h2){sub=RZ_HMN[h1.h.m-1]+" "+rzBn(h1.h.y);if(h2.h.m!==h1.h.m||h2.h.y!==h1.h.y)sub+=" – "+RZ_HMN[h2.h.m-1]+" "+rzBn(h2.h.y)}
+tt.appendChild(rzEl("small",null,sub));
+head.appendChild(pv);head.appendChild(tt);head.appendChild(nx);card.appendChild(head);
+var g=rzEl("div","rz-g");g.setAttribute("role","grid");
+RZ_WD.forEach(function(w){g.appendChild(rzEl("div","rz-w",w))});
+for(i=0;i<lead;i++)g.appendChild(rzEl("div","rz-c rz-e"));
+for(d=1;d<=n;d++){
+var ds=rzYmd(y,m,d),inf=rzInfo(ds),tk=rzOn(ds),ci=inf?rzCellInfo(inf,tk):{cls:"",txt:""};
+var c=rzEl("div","rz-c"+(ci.cls?" "+ci.cls:"")+(ds===today?" rz-td":"")+(tk?" rz-ok":""));
+c.appendChild(rzEl("b",null,rzBn(d)));
+c.appendChild(rzEl("small",null,inf?rzBn(inf.h.d):""));
+if(tk)c.appendChild(rzEl("i",null,"✓"));
+c.setAttribute("role","gridcell");
+c.setAttribute("aria-label",rzBn(d)+" "+RZ_GM[m]+(inf?", "+rzBn(inf.h.d)+" "+RZ_HMN[inf.h.m-1]:"")+(ci.txt?", "+ci.txt:""));
+g.appendChild(c)}
+card.appendChild(g);
+var lg=rzEl("div","rz-lg");
+[["rz-wk","নফল (সোম-বৃহস্পতি)"],["rz-sp","বিশেষ দিন"],["rz-fb","নিষিদ্ধ"]].forEach(function(p){var s=rzEl("span",null,p[1]);s.className="rz-k "+p[0];lg.appendChild(s)});
+lg.appendChild(rzEl("span","rz-k rz-kt","✓ রেখেছি"));
+card.appendChild(lg);
+card.appendChild(rzEl("small","rz-hint","হিজরি তারিখ হিসাব করা, চাঁদ দেখার ভিত্তিতে নয়, তাই ১ দিন এদিক-ওদিক হতে পারে। নামাজ পাতার সেটিং থেকে \"হিজরি তারিখ মেলান\"।"));
+R.appendChild(card);
+var tb=rzEl("button","ghost rz-today","আজকের মাসে ফিরুন");tb.type="button";tb.onclick=rzOpen;
+if(y!==new Date().getFullYear()||m!==new Date().getMonth())R.appendChild(tb)}
+/* সার্ভার থেকে টিক এলে বা অন্য কারণে নতুন করে আঁকা: পাতা খোলা থাকলে তবেই */
+function rzDraw(){var v=document.getElementById("roza");if(!v||!v.classList.contains("on"))return;rzBuild()}

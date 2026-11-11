@@ -254,3 +254,14 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 #home .hm-zk .hm-top small{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 11px;border-radius:99px;font-size:12px}
 #home .hm-zk .hm-zk-n{margin-top:6px;font-size:34px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--accent)}
 #home .hm-zk .hm-zk-s{display:block;margin:0;color:var(--muted);font-size:13px}
+.rz-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}.rz-tt{flex:1;text-align:center}.rz-tt b{display:block;font-size:17px}.rz-tt small{display:block;margin:0;color:var(--muted);font-size:12px}
+.rz-nv{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:22px;cursor:pointer}
+.rz-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.rz-w{text-align:center;color:var(--muted);font-size:12px;padding:2px 0}
+.rz-c{position:relative;min-height:50px;padding:5px 2px;border-radius:12px;text-align:center;border:1px solid transparent;background:color-mix(in srgb,var(--muted) 6%,transparent)}
+.rz-c b{display:block;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}.rz-c small{display:block;margin:0;color:var(--muted);font-size:10.5px;line-height:1.2}
+.rz-e{background:none}.rz-wk{background:color-mix(in srgb,#16a34a 16%,var(--surface));border-color:color-mix(in srgb,#16a34a 40%,transparent)}
+.rz-sp{background:color-mix(in srgb,var(--accent) 18%,var(--surface));border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.rz-fb{background:color-mix(in srgb,#e5484d 16%,var(--surface));border-color:color-mix(in srgb,#e5484d 45%,transparent)}.rz-fb::after{content:"×";position:absolute;right:5px;top:1px;font-size:12px;color:#e5484d;font-weight:700}
+.rz-td{outline:2px solid var(--accent);outline-offset:1px}.rz-c i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:12px;font-weight:700;color:#16a34a}
+.rz-lg{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:12px;font-size:12px}.rz-k{padding:2px 9px;border-radius:99px;border:1px solid transparent}.rz-kt{color:#16a34a;font-weight:600}
+.rz-hint{display:block;margin-top:10px;color:var(--muted)}.rz-today{display:block;margin:12px auto 0}
