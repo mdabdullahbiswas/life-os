@@ -1,5 +1,5 @@
 /* আমার কাজ · khatm.js — কুরআন খতম পরিকল্পনা
-   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম। ধাপ ৩.৬: অগ্রগতির বার, বাকি দিন, আনুমানিক শেষের তারিখ।
+   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। ধাপ ৩.৫: আজকের পড়ার ঘর ও দ্রুত বোতাম। ধাপ ৩.৬: অগ্রগতির বার, বাকি দিন, আনুমানিক শেষের তারিখ। ধাপ ৩.৭: খতম সম্পন্ন, খতমের গণনা, আগের পরিকল্পনার ইতিহাস।
    নির্ভর করে: core.js (ymd), daysync.js (dsCut, dsDayOk, dsLs, dsReg), storage.js (সিঙ্কের জন্য)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৩.৮-এ)। */
 
 /* ───── ধাপ ৩.১: গণনার একক ─────
@@ -30,7 +30,8 @@ function khPagesOk(n){n=Math.floor(+n);return n>=KH_PAGES_MIN&&n<=KH_PAGES_MAX?n
         s   শুরুর তারিখ (২০২৬-১১-১১)       d  কত দিনে শেষ করবেন (১..KH_DAYS_MAX)
         u   একক "para" বা "page"            t   পুরো কুরআনের মোট এককের সংখ্যা, পরিকল্পনা বানানোর দিনের হিসাবে
       t আলাদা রাখার কারণ: পরে সেটিংয়ে মোট পৃষ্ঠা বদলালেও চলতি পরিকল্পনার লক্ষ্য ও অগ্রগতি যেন না নড়ে।
-      h-এ জমা পরিকল্পনা (শেষ হলে বা বাদ দিলে ইতিহাসে তোলা ৩.৭-এর কাজ) আজ শুধু বৈধ রাখা হয়, সর্বোচ্চ KH_HIST_MAX।
+      h-এ জমা পরিকল্পনা: খতম হলে "ইতিহাসে তুলুন" চাপলে (৩.৭) পরিকল্পনাটি নতুন ঘর f (খতম সম্পূর্ণ হওয়ার দিন) সহ h-এর সামনে বসে, নতুনটা আগে; সর্বোচ্চ KH_HIST_MAX।
+      n = এ পর্যন্ত মোট কতবার খতম (সর্বোচ্চ ৯৯৯৯)। ইতিহাস KH_HIST_MAX-এর বেশি হলে পুরোনোগুলো ঝরে যায়, কিন্তু n কমে না। তাই গণনা আলাদা রাখা।
 
    ২) amarKajKhatm — দিনে কত পড়া হয়েছে: {"২০২৬-১১-১১": {"k_abc12": ৫}, ...}
       দিন → পরিকল্পনার id → সেই দিনের পড়া (পূর্ণসংখ্যা ১..পরিকল্পনার t)। ০ হলে চাবিটাই থাকে না, খালি দিনও না।
@@ -52,7 +53,9 @@ function khPlanClean(x){
 if(!x||typeof x!=="object"||Array.isArray(x)||!khIdOk(x.id)||!khReal(x.s)||!khUnitOk(x.u))return null;
 var d=khDaysOk(x.d),t=x.u==="para"?KH_PARA:khPagesOk(x.t);
 if(!d||!t)return null;
-return{id:x.id,s:x.s,d:d,u:x.u,t:t}}
+var r={id:x.id,s:x.s,d:d,u:x.u,t:t};
+if(typeof x.f==="string"&&khReal(x.f)&&x.f>=x.s)r.f=x.f; /* খতম সম্পূর্ণ হওয়ার দিন, শুধু ইতিহাসের পরিকল্পনায় */
+return r}
 /* সেটিংয়ের পুরো ঘর যাচাই: খারাপ পরিকল্পনা বাদ, একই id দুবার থাকলে একটি, ইতিহাস KH_HIST_MAX-এর মধ্যে */
 function khCfgClean(o){
 var r={p:null,h:[]};
@@ -63,6 +66,7 @@ if(Array.isArray(o.h))o.h.forEach(function(x){
 var q=khPlanClean(x);if(!q||seen[q.id]||r.h.length>=KH_HIST_MAX)return;
 seen[q.id]=1;r.h.push(q)});
 var n=khPagesOk(o.pages);if(n)r.pages=n;
+var k=Math.floor(+o.n);if(k>=1)r.n=Math.min(k,9999);
 return r}
 /* পড়ার সময় ফাইলে কিছু লেখা হয় না। লিখলেই সিঙ্ক নিজে থেকে ধরে নেয়। সংরক্ষণ সফল হলে true */
 function khCfgLoad(){try{return khCfgClean(JSON.parse(localStorage.getItem(KH_CFG_LS)||"{}"))}catch(e){return khCfgClean(null)}}
@@ -284,6 +288,26 @@ if(g.state==="done")return"খতম সম্পন্ন ✓";
 if(g.state==="late")return(g.read>=g.goal?"আজকের পড়া পূর্ণ ✓ · ":"মেয়াদ পেরিয়েছে · ")+"বাকি ছিল "+gt;
 return g.read>=g.goal?"আজকের লক্ষ্য পূর্ণ ✓ ("+gt+")":"আজকের লক্ষ্য "+gt}
 
+/* ───── ধাপ ৩.৭: খতম সম্পন্ন ও ইতিহাস ─────
+   khDoneDay(p)    p-র পড়া জমতে জমতে যেদিন মোট t ছুঁয়েছে সেই দিন; ছোঁয়নি হলে ""
+   khFinish()      চলতি পরিকল্পনা সত্যিই খতম (khGoal-এর state \"done\") হলে সেটি f সহ h-এর সামনে তোলে, n এক বাড়ে, চলতি পরিকল্পনা খালি হয়।
+                   তখন নতুন পরিকল্পনা বানানো যায়। খতম না হলে বা সংরক্ষণ ব্যর্থ হলে false (কিছু বদলায় না)। পড়ার তথ্য মোছে না।
+   khCount()       এ পর্যন্ত মোট কতবার খতম (n এবং ইতিহাসের খতম-সংখ্যার বড়টি) */
+function khDoneDay(p){
+var all=khLogLoad(),days=Object.keys(all).filter(function(d){return all[d][p.id]}).sort(),t=0;
+for(var i=0;i<days.length;i++){t+=all[days[i]][p.id];if(t>=p.t)return days[i]}
+return""}
+function khCount(){var c=khCfgLoad();return Math.max(c.n||0,c.h.filter(function(q){return q.f}).length)}
+function khFinish(){
+var c=khCfgLoad(),p=c.p;
+if(!p)return false;
+var g=khGoal();if(!g||g.state!=="done")return false;
+var f=khDoneDay(p);if(!f)return false;
+c.h.unshift({id:p.id,s:p.s,d:p.d,u:p.u,t:p.t,f:f});
+c.n=Math.max(c.n||0,c.h.filter(function(q){return q.f}).length-1)+1;
+c.p=null;
+return khCfgSave(c)}
+
 /* ───── ধাপ ৩.৬: অগ্রগতি ও আনুমানিক শেষ ─────
    khProgCalc(p, মোট পড়া, আজ): বিশুদ্ধ হিসাব (ফাইল পড়ে না)।
      pct      অগ্রগতি, ০–১০০ (পূর্ণসংখ্যা; ১০০ শুধু সত্যিই খতম হলে, না হলে সর্বোচ্চ ৯৯)
@@ -335,6 +359,11 @@ var pbar=khEl("div","bar zk-bar"),pfill=document.createElement("i");pbar.appendC
 pbar.setAttribute("role","progressbar");pbar.setAttribute("aria-valuemin","0");pbar.setAttribute("aria-valuemax","100");
 var ptxt=khEl("small","kh-prog",""),pleft=khEl("small","kh-left",""),pest=khEl("small","kh-est","");
 card.appendChild(pbar);card.appendChild(ptxt);card.appendChild(pleft);card.appendChild(pest);
+/* ৩.৭: খতম হলে ইতিহাসে তোলার বোতাম */
+var fin=khEl("button","zk-q","আলহামদুলিল্লাহ, খতম ইতিহাসে তুলুন");fin.type="button";fin.hidden=true;
+fin.style.cssText="width:100%;margin-top:10px;padding:12px";
+fin.onclick=function(){if(khFinish()){toast("মাশাআল্লাহ, খতম ইতিহাসে উঠেছে");khBuild()}else toast("সংরক্ষণ করা যায়নি")};
+card.appendChild(fin);
 if(!waiting){
 var ctl=khEl("div","zk-ctl");
 inp=document.createElement("input");
@@ -376,7 +405,7 @@ pfill.style.width=pr.pct+"%";pbar.setAttribute("aria-valuenow",String(pr.pct));
 ptxt.textContent=khBn(pr.pct)+"% · মোট পড়া "+khBn(pr.sum)+" / "+khBn(p.t)+" "+nm;
 pleft.textContent=khLeftText(g,p);pleft.hidden=!pleft.textContent;
 pest.textContent=g.state==="wait"?"":khPaceText(pr,p);pest.hidden=!pest.textContent;
-card.classList.toggle("zk-done",g.state==="done");
+card.classList.toggle("zk-done",g.state==="done");fin.hidden=g.state!=="done";
 if(waiting){sub.textContent="";return}
 sub.textContent="আজ পড়েছি "+khBn(g.read)+(g.left>0&&g.state!=="done"?" · বাকি "+khBn(g.left):"");
 if(force||document.activeElement!==inp){inp.value=g.read?khBn(g.read):"";inp.dataset.v=g.read}
@@ -389,16 +418,34 @@ if(!t){del.textContent="আবার চাপুন, পড়াসহ মু�
 clearTimeout(t);
 if(khPlanClear()){toast("মুছে ফেলা হয়েছে");khBuild()}else toast("মোছা যায়নি")};
 return card}
-var khShown=null; /* এখন আঁকা পরিকল্পনার id ("" = ফর্ম), বদলালেই শুধু অন্য ডিভাইসের খবরে নতুন করে আঁকা হয় */
+var khShown=null; /* এখন আঁকা অবস্থার চাবি: চলতি পরিকল্পনার id | খতম-গণনা | ইতিহাসের সংখ্যা (\"||০\" মানে ফর্ম)। বদলালেই শুধু অন্য ডিভাইসের খবরে নতুন করে আঁকা হয় */
+function khKey(){var c=khCfgLoad();return(c.p?c.p.id:"")+"|"+(c.n||0)+"|"+c.h.length}
+/* ৩.৭: খতমের গণনা ও আগের পরিকল্পনার তালিকা। কিছুই না থাকলে null */
+function khHistCard(){
+var c=khCfgLoad(),n=khCount();
+if(!n&&!c.h.length)return null;
+var card=khEl("div","card kh-hist");card.style.marginTop="12px";
+card.appendChild(khEl("b",null,"এ পর্যন্ত "+khBn(n)+" বার খতম"));
+if(c.h.length){
+card.appendChild(khEl("div","gh","আগের পরিকল্পনা"));
+c.h.forEach(function(q){
+var r=khEl("div","hrow"),sp=khEl("span",null,khBn(q.s)+(q.f?" → "+khBn(q.f):""));
+sp.appendChild(khEl("small",null,khBn(q.d)+" দিনের পরিকল্পনা · "+khUnitName(q.u)));
+r.appendChild(sp);
+if(q.f){
+var took=khDaysBetween(q.s,q.f)+1;
+r.appendChild(khEl("em",null,khBn(took)+" দিনে ✓"))}
+card.appendChild(r)})}
+return card}
 function khOpen(){khBuild()}
 function khBuild(){
 var R=document.getElementById("khRoot");if(!R)return;
 R.textContent="";khPaintP=null;
-var p=khPlan();khShown=p?p.id:"";
-R.appendChild(p?khPlanCard(p):khPlanForm())}
+var p=khPlan();khShown=khKey();
+R.appendChild(p?khPlanCard(p):khPlanForm());
+var h=khHistCard();if(h)R.appendChild(h)}
 function khDraw(){
 var v=document.getElementById("khatm"),R=document.getElementById("khRoot");
 if(!v||!v.classList.contains("on")||!R)return;
-var p=khPlan();
-if((p?p.id:"")===khShown){if(khPaintP)khPaintP();return}
+if(khKey()===khShown){if(khPaintP)khPaintP();return}
 khBuild()}
