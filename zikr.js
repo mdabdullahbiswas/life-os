@@ -77,3 +77,65 @@ function zkTotal(d,id){return zkDayN(zkLoad(),d,id)}
 function zkSum(n,id){return zkSumIn(zkLoad(),Math.max(0,Math.min(ZK_DAYS,Math.floor(+n)||0)),id)}
 function zkStreak(id){return zkStreakIn(zkLoad(),id)}
 function zkStats(id){var a=zkLoad();return{today:zkDayN(a,zkAgo(0),id),d7:zkSumIn(a,7,id),d30:zkSumIn(a,30,id),streak:zkStreakIn(a,id)}}
+
+/* ───── ধাপ ১.৫: #zikr পাতার খসড়া ─────
+   প্রতিটি জিকির একটি কার্ড: নাম ও আরবি, আজকের সংখ্যার ঘর (সরাসরি লেখা যায়), তিনটি দ্রুত বোতাম (+১০ +৩৩ +১০০), লক্ষ্যের ছোট বার।
+   এখানে শুধু আজকের দিন। আগের দিন ঠিক করা (১.৮), সারসংক্ষেপ (১.৬), নিজের জিকির ও লক্ষ্য বদল (১.৭) পরের ধাপে।
+   zkOpen: পাতা খুললে (core.js-এর show থেকে) নতুন করে আঁকে। zkDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw) শুধু সংখ্যাগুলো হালনাগাদ, তাই লেখার মাঝখানে ঘর মুছে যায় না। */
+var ZK_QUICK=[10,33,100],zkPaints=[];
+function zkEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function zkBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
+/* বাংলা ও আরবি অঙ্ক ইংরেজিতে আনা (বাংলা কিবোর্ডে লিখলেও যেন চলে) */
+function zkAscii(s){return String(s).replace(/[\u09E6-\u09EF]/g,function(c){return c.charCodeAt(0)-0x09E6}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x0660})}
+/* পাতায় দেখানো জিকিরের তালিকা। ১.৭-এ নিজের যোগ করা, নাম বদল ও লুকানো এখানেই মেশানো হবে */
+function zkList(){return ZK_DEF.map(function(z){return{id:z.id,bn:z.bn,ar:z.ar,goal:z.goal}})}
+
+function zkRow(z){
+var card=zkEl("div","card zk-row"),head=zkEl("div","zk-head"),nm=zkEl("div","zk-nm"),gl=zkEl("small","zk-goal","");
+nm.appendChild(zkEl("b",null,z.bn));
+if(z.ar){var ar=zkEl("span","zk-ar",z.ar);ar.lang="ar";ar.dir="rtl";nm.appendChild(ar)}
+head.appendChild(nm);head.appendChild(gl);card.appendChild(head);
+var bar=zkEl("div","bar zk-bar"),fill=document.createElement("i");bar.appendChild(fill);card.appendChild(bar);
+var ctl=zkEl("div","zk-ctl"),inp=document.createElement("input");
+inp.type="text";inp.inputMode="numeric";inp.maxLength=9;inp.autocomplete="off";inp.placeholder="০";inp.setAttribute("enterkeyhint","done");
+inp.setAttribute("aria-label",z.bn+": আজকের সংখ্যা");
+ctl.appendChild(inp);
+/* ঘর হালনাগাদ। force না দিলে লেখার মাঝখানের ঘর ছোঁয়া হয় না */
+function paint(force){
+var n=zkTotal(zkToday(),z.id),g=z.goal>0?z.goal:0;
+if(force||document.activeElement!==inp){inp.value=n?zkBn(n):"";inp.dataset.v=n}
+gl.textContent=g?(n>=g?"লক্ষ্য পূর্ণ ✓":"লক্ষ্য "+zkBn(g)):"";
+fill.style.width=(g?Math.min(100,Math.round(n*100/g)):0)+"%";
+card.classList.toggle("zk-done",!!g&&n>=g)}
+/* ঘরে লেখা সংখ্যা বসানো (ঘর ছাড়লে বা Enter চাপলে)। না বদলালে কিছু লেখা হয় না। খালি ঘর = ০ */
+function commit(){
+var raw=zkAscii(inp.value).replace(/[\s,\u060C]/g,"");
+if(raw!==""&&!/^\d{1,9}$/.test(raw)){toast("শুধু সংখ্যা লিখুন");paint(true);return}
+var n=raw===""?0:+raw;
+if(n!==+inp.dataset.v&&zkSet(zkToday(),z.id,n)===null)toast("সংরক্ষণ করা যায়নি");
+paint(true)}
+inp.addEventListener("blur",commit);
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur()}});
+inp.addEventListener("focus",function(){try{inp.select()}catch(e){}});
+ZK_QUICK.forEach(function(q){
+var b=zkEl("button","zk-q","+"+zkBn(q));b.type="button";b.setAttribute("aria-label",z.bn+"-এ "+zkBn(q)+" যোগ");
+b.onclick=function(){
+if(document.activeElement===inp)inp.blur(); /* লিখে থাকা সংখ্যা আগে বসে যাক */
+if(zkAdd(zkToday(),z.id,q)===null)toast("সংরক্ষণ করা যায়নি");
+paint(true)};
+ctl.appendChild(b)});
+card.appendChild(ctl);
+paint(true);
+zkPaints.push(paint);
+return card}
+
+function zkOpen(){
+var R=document.getElementById("zkRoot");if(!R)return;
+R.textContent="";zkPaints=[];
+R.appendChild(zkEl("small","zk-hint","আজ কতবার পড়লেন তা ঘরে লিখুন, অথবা নিচের বোতাম চাপুন। ভুল হলে ঘরের সংখ্যা বদলে দিন।"));
+zkList().forEach(function(z){R.appendChild(zkRow(z))})}
+function zkDraw(){
+var v=document.getElementById("zikr");
+if(!v||!v.classList.contains("on"))return;
+if(!zkPaints.length){zkOpen();return}
+zkPaints.forEach(function(p){p()})}

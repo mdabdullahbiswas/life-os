@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v59";
+const V = "amar-kaj-v60";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
