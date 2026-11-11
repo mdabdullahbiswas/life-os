@@ -1,5 +1,5 @@
 /* আমার কাজ · roza.js — নফল রোজা ক্যালেন্ডার
-   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, ধাপ ২.৫: মাসের ক্যালেন্ডার (#roza পাতা), ধাপ ২.৬: দিনে চাপলে বিস্তারিত ও টিক, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
+   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, ধাপ ২.৫: মাসের ক্যালেন্ডার (#roza পাতা), ধাপ ২.৬: দিনে চাপলে বিস্তারিত ও টিক, ধাপ ২.৭: মাস ও বছরের গণনা, টানা সপ্তাহ, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
    একটি নিয়ম = { id, bn, grp, w, m, d, n }
      id   নিয়মের ছোট নাম (A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)। একবার দিলে আর বদলানো হবে না।
      bn   পাতায় দেখানোর নাম, grp: ক্যালেন্ডারের রঙ ও গণনার ভাগ ("week" সাপ্তাহিক, "month" প্রতি হিজরি মাসের, "year" বছরের নির্দিষ্ট দিন)
@@ -152,6 +152,7 @@ b.onclick=function(){
 var r=rzTick(ds,!rzOn(ds));
 if(r===null){if(typeof toast==="function")toast("সংরক্ষণ করা যায়নি");return}
 cells.forEach(function(c){if(c.rzDs===ds)rzPaint(c)});
+rzSumFill();
 wrap.textContent="";wrap.appendChild(rzDetail(ds,cells,wrap))};
 box.appendChild(b);
 if(why)box.appendChild(rzEl("small","rz-why",why));
@@ -164,6 +165,7 @@ function rzOpen(){var t=new Date();RZ_VIEW.y=t.getFullYear();RZ_VIEW.m=t.getMont
 function rzBuild(){
 var R=document.getElementById("rzRoot");if(!R)return;
 R.textContent="";
+RZ_SUMBOX=rzEl("div","card rz-sum");R.appendChild(RZ_SUMBOX);rzSumFill();
 var y=RZ_VIEW.y,m=RZ_VIEW.m,nw=new Date(),first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),lead=first.getDay(),i,d,cells=[];
 var card=rzEl("div","card rz-cal"),head=rzEl("div","rz-hd");
 var pv=rzEl("button","rz-nv","‹");pv.type="button";pv.setAttribute("aria-label","আগের মাস");pv.onclick=function(){rzGo(-1)};
@@ -195,3 +197,31 @@ var tb=rzEl("button","ghost rz-today","আজকের মাসে ফিরু
 if(y!==nw.getFullYear()||m!==nw.getMonth())R.appendChild(tb)}
 /* সার্ভার থেকে টিক এলে বা অন্য কারণে নতুন করে আঁকা: পাতা খোলা থাকলে তবেই (বাছা দিন ও মাস থাকে) */
 function rzDraw(){var v=document.getElementById("roza");if(!v||!v.classList.contains("on"))return;rzBuild()}
+
+/* ───── ধাপ ২.৭: মাস ও বছরের গণনা, টানা সপ্তাহ ─────
+   rzStats(y, m)  y = ইংরেজি বছর, m = মাস (০–১১, পাতার মতো); ফেরত { month, year, weeks, old }
+     month  ওই মাসে কত দিন রেখেছেন, year ওই বছরে কত দিন
+     weeks  টানা কত সপ্তাহ (রবি থেকে শনি) অন্তত একদিন রেখেছেন। চলতি সপ্তাহে এখনো না রাখলে তা ভাঙে না, আগের সপ্তাহ থেকে গোনা হয় (জিকিরের টানা দিনের মতো)। সবসময় আজকের হিসাবে।
+     old    true মানে ওই বছরের শুরু RZ_DAYS-এর চেয়ে পুরোনো; তখনকার টিক সংরক্ষিত নেই, তাই বছরের সংখ্যা কম হতে পারে
+   সংখ্যাগুলো ফোনের টিক থেকেই (rzLoad), তাই ইন্টারনেট ছাড়াও চলে। */
+var RZ_SUMBOX=null;
+function rzWeekKey(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());return rzYmd(x.getFullYear(),x.getMonth(),x.getDate())}
+function rzStats(y,m){
+var all=rzLoad(),days=Object.keys(all),mp=y+"-"+("0"+(m+1)).slice(-2),yp=String(y),mc=0,yc=0,wk={};
+days.forEach(function(d){
+if(d.indexOf(yp+"-")===0){yc++;if(d.slice(0,7)===mp)mc++}
+var dt=rzDate(d);if(dt)wk[rzWeekKey(dt)]=1});
+var now=new Date(),cur=new Date(now.getFullYear(),now.getMonth(),now.getDate()),n=0;
+if(!wk[rzWeekKey(cur)])cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()-7);
+while(wk[rzWeekKey(cur)]&&n<=Math.ceil(RZ_DAYS/7)+1){n++;cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()-7)}
+return{month:mc,year:yc,weeks:n,old:rzYmd(y,0,1)<dsCut(RZ_DAYS)}}
+/* সারসংক্ষেপ কার্ড (পাতার ওপরে) নতুন করে ভরা: দেখা মাসের ও বছরের গণনা, টানা সপ্তাহ */
+function rzSumFill(){
+var b=RZ_SUMBOX;if(!b)return;
+var st=rzStats(RZ_VIEW.y,RZ_VIEW.m),kp=rzEl("div","rz-kp");
+b.textContent="";
+[[RZ_GM[RZ_VIEW.m],st.month],[rzBn(RZ_VIEW.y)+" সালে",st.year],["টানা সপ্তাহ",st.weeks]].forEach(function(p){
+var k=rzEl("div","rz-k2");k.appendChild(rzEl("small",null,p[0]));k.appendChild(rzEl("b",null,rzBn(p[1])));kp.appendChild(k)});
+b.appendChild(kp);
+b.appendChild(rzEl("small","rz-hint","মাস ও বছরের সংখ্যা মানে কত দিন রোজা রেখেছেন। টানা সপ্তাহ মানে রবি-শনির প্রতি সপ্তাহে অন্তত একদিন।"));
+if(st.old)b.appendChild(rzEl("small","rz-hint","এই বছরের শুরুর দিকের টিক সংরক্ষিত নেই (শুধু শেষ "+rzBn(RZ_DAYS)+" দিনের টিক থাকে), তাই বছরের সংখ্যা কম হতে পারে।"))}

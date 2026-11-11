@@ -269,3 +269,4 @@ button.rz-c{display:block;width:100%;font:inherit;color:var(--text);cursor:point
 .rz-sel{box-shadow:0 0 0 2px var(--accent) inset}.rz-dt{margin-top:12px}.rz-dt>b{display:block;font-size:16px}.rz-dt .rz-hj{display:block;margin:2px 0 0;color:var(--muted)}
 .rz-ls{margin:10px 0}.rz-n{margin:6px 0;font-size:14px;line-height:1.5}.rz-nf{color:#e5484d;font-weight:600}.rz-nb{color:var(--muted)}
 .rz-tk{display:block;width:100%}.rz-why{display:block;margin-top:8px;color:var(--muted)}
+.rz-sum{margin-bottom:12px}.rz-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.rz-k2 small{display:block;margin:0;color:var(--muted);font-size:12px}.rz-k2 b{display:block;font-size:22px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--accent)}
