@@ -1,5 +1,5 @@
 /* আমার কাজ · roza.js — নফল রোজা ক্যালেন্ডার
-   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, ধাপ ২.৫: মাসের ক্যালেন্ডার (#roza পাতা), ধাপ ২.৬: দিনে চাপলে বিস্তারিত ও টিক, ধাপ ২.৭: মাস ও বছরের গণনা, টানা সপ্তাহ, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
+   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, ধাপ ২.৫: মাসের ক্যালেন্ডার (#roza পাতা), ধাপ ২.৬: দিনে চাপলে বিস্তারিত ও টিক, ধাপ ২.৭: মাস ও বছরের গণনা, টানা সপ্তাহ, ধাপ ২.৮: হোমের "আজকের নফল রোজা" কার্ড ও সেহরির আগের রাতের ঐচ্ছিক রিমাইন্ডার।
    একটি নিয়ম = { id, bn, grp, w, m, d, n }
      id   নিয়মের ছোট নাম (A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)। একবার দিলে আর বদলানো হবে না।
      bn   পাতায় দেখানোর নাম, grp: ক্যালেন্ডারের রঙ ও গণনার ভাগ ("week" সাপ্তাহিক, "month" প্রতি হিজরি মাসের, "year" বছরের নির্দিষ্ট দিন)
@@ -194,9 +194,10 @@ card.appendChild(lg);
 card.appendChild(rzEl("small","rz-hint","হিজরি তারিখ হিসাব করা, চাঁদ দেখার ভিত্তিতে নয়, তাই ১ দিন এদিক-ওদিক হতে পারে। নামাজ পাতার সেটিং থেকে \"হিজরি তারিখ মেলান\"।"));
 R.appendChild(card);R.appendChild(dw);
 var tb=rzEl("button","ghost rz-today","আজকের মাসে ফিরুন");tb.type="button";tb.onclick=rzOpen;
-if(y!==nw.getFullYear()||m!==nw.getMonth())R.appendChild(tb)}
+if(y!==nw.getFullYear()||m!==nw.getMonth())R.appendChild(tb);
+R.appendChild(rzRmCard())}
 /* সার্ভার থেকে টিক এলে বা অন্য কারণে নতুন করে আঁকা: পাতা খোলা থাকলে তবেই (বাছা দিন ও মাস থাকে) */
-function rzDraw(){var v=document.getElementById("roza");if(!v||!v.classList.contains("on"))return;rzBuild()}
+function rzDraw(){try{rzHomeUpd()}catch(e){if(typeof logErr==="function")logErr("হোমের রোজার কার্ড",e)}var v=document.getElementById("roza");if(!v||!v.classList.contains("on"))return;rzBuild()}
 
 /* ───── ধাপ ২.৭: মাস ও বছরের গণনা, টানা সপ্তাহ ─────
    rzStats(y, m)  y = ইংরেজি বছর, m = মাস (০–১১, পাতার মতো); ফেরত { month, year, weeks, old }
@@ -225,3 +226,105 @@ var k=rzEl("div","rz-k2");k.appendChild(rzEl("small",null,p[0]));k.appendChild(r
 b.appendChild(kp);
 b.appendChild(rzEl("small","rz-hint","মাস ও বছরের সংখ্যা মানে কত দিন রোজা রেখেছেন। টানা সপ্তাহ মানে রবি-শনির প্রতি সপ্তাহে অন্তত একদিন।"));
 if(st.old)b.appendChild(rzEl("small","rz-hint","এই বছরের শুরুর দিকের টিক সংরক্ষিত নেই (শুধু শেষ "+rzBn(RZ_DAYS)+" দিনের টিক থাকে), তাই বছরের সংখ্যা কম হতে পারে।"))}
+
+/* ───── ধাপ ২.৮: হোমের "আজকের নফল রোজা" কার্ড ও সেহরির আগের রাতের রিমাইন্ডার ─────
+   rzToday()      আজ নফল রোজার দিন হলে rzInfo-র ফল, নইলে null। রমজান মাসে (হিজরি ৯) সবসময় null: তখন রোজা ফরজ, নফলের কার্ড বা রিমাইন্ডার দেখানো ঠিক নয়, রমজানের জন্য আলাদা "সেহরি-ইফতার" কার্ড আছে।
+   rzHomeCard()   হোমের কার্ড (home.js ডাকে, "হোম সাজান"-এর "আজকের নফল রোজা" দিয়ে চালু/বন্ধ); আজ নফল রোজার দিন না হলে null, তখন হোমে কিছুই আসে না। কার্ডে: কোন রোজা, হিজরি তারিখ, সেহরি শেষ ও ইফতারের সময় (নামাজের সময় চালু থাকলে), আর "রোজা রেখেছি" টিক। নিষিদ্ধ দিনে কার্ড আসে না।
+   রিমাইন্ডার    কাল নফল রোজার দিন হলে নির্বাচিত সময়ে (ডিফল্ট রাত ৯:০০) একবার নোটিফিকেশন। সেটিং ফোনে (amarKajRozaRm: {on, t}), প্রতিটি দিনের জন্য একবারই যায় (amarKajRozaRmFired)।
+   সীমা: রিমাইন্ডার শুধু অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে আসে (app.js-এর remind()-এর মতো)। অ্যাপ পুরো বন্ধ থাকলে আসার সার্ভার-পুশ নামাজের জন্য আছে, রোজার জন্য নেই। */
+var RZ_RM_LS="amarKajRozaRm",RZ_RM_FIRED="amarKajRozaRmFired",RZ_RM_DEF="21:00";
+function rzToday(){
+var inf=rzInfo(new Date());
+return inf&&inf.nafl&&inf.h.m!==9?inf:null}
+function rzTodayYmd(){var t=new Date();return rzYmd(t.getFullYear(),t.getMonth(),t.getDate())}
+function rzHomeCard(){
+var inf=rzToday();if(!inf)return null;
+var ds=rzTodayYmd(),on=rzOn(ds),a=rzEl("div","card hm hm-rz"),t=rzEl("div","hm-top");
+a.id="hmRz";
+t.appendChild(rzEl("b",null,"আজকের নফল রোজা"));
+t.appendChild(rzEl("small",null,on?"রেখেছি ✓":rzBn(inf.h.d)+" "+RZ_HMN[inf.h.m-1]));
+a.appendChild(t);
+a.appendChild(rzEl("div","hm-rz-n",inf.rules.map(function(r){return r.bn}).join(" · ")));
+var tm="";
+try{if(typeof prTimesSet==="function"&&typeof prFmt==="function"){var T=prTimesSet(new Date());if(T&&T.sehriEnd&&T.iftar)tm="সেহরি শেষ "+prFmt(T.sehriEnd,PR_DEF.tz)+" · ইফতার "+prFmt(T.iftar,PR_DEF.tz)}}catch(e){if(typeof logErr==="function")logErr("রোজার সময়",e)}
+if(tm)a.appendChild(rzEl("small","hm-rz-s",tm));
+var b=rzEl("button",on?"rs rz-tk":"primary rz-tk",on?"রেখেছি ✓ (চাপলে তুলে নিন)":"রোজা রেখেছি");
+b.type="button";b.setAttribute("aria-pressed",String(on));
+b.onclick=function(){
+var r=rzTick(ds,!rzOn(ds));
+if(r===null){if(typeof toast==="function")toast("সংরক্ষণ করা যায়নি");return}
+rzHomeUpd();
+var v=document.getElementById("roza");if(v&&v.classList.contains("on"))rzBuild()};
+a.appendChild(b);
+var l=rzEl("a","hm-more","ক্যালেন্ডার দেখুন");l.href="#roza";a.appendChild(l);
+return a}
+/* হোমে কার্ড থাকলে (বা থাকার কথা) সেটি জায়গায় নতুন করে আঁকা; টিক বদলালে ও অন্য ডিভাইস থেকে টিক এলে */
+function rzHomeUpd(){
+var old=document.getElementById("hmRz");if(!old||!old.parentNode)return;
+var n=rzHomeCard();
+if(n)old.parentNode.replaceChild(n,old);else old.parentNode.removeChild(old)}
+
+function rzRmLoad(){
+var o=dsLs(RZ_RM_LS);
+return{on:o.on===1?1:0,t:typeof o.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(o.t)?o.t:RZ_RM_DEF}}
+function rzRmSave(c){
+try{localStorage.setItem(RZ_RM_LS,JSON.stringify({on:c.on?1:0,t:c.t}));return true}
+catch(e){if(typeof logErr==="function")logErr("রোজার রিমাইন্ডার সংরক্ষণ",e);return false}}
+/* কাল নফল রোজার দিন কি না (রমজানে নয়, নিষিদ্ধ দিনে নয়); দিনের হিজরি তারিখ সাধারণ হিসাবে */
+function rzTomorrow(){
+var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),inf=rzInfo(t);
+return inf&&inf.nafl&&inf.h.m!==9?{ds:rzYmd(t.getFullYear(),t.getMonth(),t.getDate()),inf:inf}:null}
+function rzRemind(){
+try{
+var c=rzRmLoad();if(!c.on)return;
+if(!("Notification" in window)||Notification.permission!=="granted"||typeof showNt!=="function")return;
+var n=new Date(),hm=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
+if(hm<c.t)return;
+var tm=rzTomorrow();if(!tm)return;
+var f=dsLs(RZ_RM_FIRED);if(f[tm.ds])return;
+var td=rzTodayYmd(),k,nf={};
+Object.keys(f).forEach(function(d){if(d>=td)nf[d]=1});
+nf[tm.ds]=1;
+try{localStorage.setItem(RZ_RM_FIRED,JSON.stringify(nf))}catch(e){return}
+showNt("কাল নফল রোজার দিন",tm.inf.rules.map(function(r){return r.bn}).join(" · ")+"। সেহরির প্রস্তুতি নিন।","rz-"+tm.ds)
+}catch(e){if(typeof logErr==="function")logErr("রোজার রিমাইন্ডার",e)}}
+setInterval(rzRemind,30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)rzRemind()});
+setTimeout(rzRemind,4000);
+
+/* রোজার পাতার নিচের রিমাইন্ডার কার্ড */
+function rzRmCard(){
+var box=rzEl("div","card rz-rm");rzRmFill(box);return box}
+function rzRmFill(box){
+var c=rzRmLoad(),st=typeof ntState==="function"?ntState():("Notification" in window?Notification.permission:"unsupported");
+box.textContent="";
+var hd=rzEl("div","rz-rmh");
+hd.appendChild(rzEl("b",null,"সেহরির আগের রাতে রিমাইন্ডার"));
+var sw=rzEl("button",null,c.on?"চালু":"বন্ধ");sw.type="button";sw.className="rz-sw"+(c.on?" on":"");
+sw.setAttribute("aria-pressed",String(!!c.on));sw.setAttribute("aria-label","রিমাইন্ডার চালু বা বন্ধ");
+sw.onclick=function(){
+var n=rzRmLoad();n.on=n.on?0:1;
+if(!rzRmSave(n)){if(typeof toast==="function")toast("সংরক্ষণ করা যায়নি");return}
+if(n.on&&st==="default"&&typeof askNt==="function")askNt();
+rzRmFill(box)};
+hd.appendChild(sw);box.appendChild(hd);
+box.appendChild(rzEl("small","rz-hint","কাল নফল রোজার দিন হলে নিচের সময়ে একটি নোটিফিকেশন আসবে। রমজানে আসবে না (তখন রোজা ফরজ)।"));
+var row=rzEl("label","rz-rmt","রিমাইন্ডারের সময় ");
+var inp=document.createElement("input");inp.type="time";inp.value=c.t;inp.disabled=!c.on;
+inp.onchange=function(){
+var n=rzRmLoad();
+if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(inp.value)){inp.value=n.t;return}
+n.t=inp.value;if(!rzRmSave(n)){if(typeof toast==="function")toast("সংরক্ষণ করা যায়নি");inp.value=rzRmLoad().t}};
+row.appendChild(inp);box.appendChild(row);
+var msg="";
+if(c.on){
+if(st==="unsupported")msg="এই ব্রাউজারে নোটিফিকেশন চলে না।";
+else if(st==="ios")msg="আইফোনে নোটিফিকেশন পেতে অ্যাপটি হোম স্ক্রিনে যোগ করে সেখান থেকে খুলতে হবে।";
+else if(st==="denied")msg="নোটিফিকেশনের অনুমতি বন্ধ করা আছে। ব্রাউজার বা ফোনের সেটিং থেকে চালু করুন।";
+else if(st==="default")msg="নোটিফিকেশনের অনুমতি এখনও দেওয়া হয়নি।";
+else msg="অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে আসবে। অ্যাপ পুরো বন্ধ থাকলে আসবে না।"}
+if(msg)box.appendChild(rzEl("small","rz-why",msg));
+if(c.on&&st==="granted"){
+var tb=rzEl("button","ghost rz-test","পরীক্ষা করুন");tb.type="button";
+tb.onclick=function(){if(typeof showNt==="function")showNt("রোজার রিমাইন্ডার পরীক্ষা","এভাবে সেহরির আগের রাতে রিমাইন্ডার আসবে","rz-test")};
+box.appendChild(tb)}}
