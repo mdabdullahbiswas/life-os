@@ -1,7 +1,7 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
-   ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, কিন্তু পাতার ঘর (#bkRoot) ৪.৩-এ আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
+   ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
 /* ───── ধাপ ৪.১: ডেটার গঠন ─────
    ফোনের localStorage-এর চাবি amarKajBooks: {"b":[বই, বই, ...]}
@@ -194,3 +194,76 @@ if(typeof onAdd==="function")onAdd(r)}
 go.onclick=submit;
 ni.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
 setSt("want");return card}
+
+
+/* ───── ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা ─────
+   #bkRoot-এ (পাতার ঘর ৪.৯-এ index.html-এ বসবে): উপরে "+ বই যোগ" বোতাম (চাপলে ৪.২-এর ফর্ম খোলে/বন্ধ হয়; একটি বইও না থাকলে ফর্ম খোলাই থাকে),
+   তার নিচে তিনটি ভাগের ট্যাব (পড়ছি · পড়ব · শেষ করেছি, প্রতিটির পাশে সংখ্যা), বাছা ভাগের বইয়ের সারি।
+   শুরুতে "পড়ছি" ভাগ খোলে, তাতে বই না থাকলে "পড়ব", তাতেও না থাকলে "শেষ করেছি"। বাছা ভাগ মনে থাকে (পাতা বন্ধ না হওয়া পর্যন্ত), বই যোগ করলে ফর্মের অবস্থার ভাগে চলে যায়।
+   দেখানোর ক্রম (kbSorted): পড়ছি = শুরুর তারিখ নতুন আগে (তারিখ না থাকলে শেষে); পড়ব = যোগের ক্রমে, পুরোনো আগে; শেষ করেছি = শেষের তারিখ নতুন আগে (তারিখ না থাকলে শেষে)।
+   সারিতে: নাম, লেখক, মোট পৃষ্ঠা (জানা থাকলে), কোথায় আছে, তারিখ (পড়ছি: "শুরু …", শেষ: "শেষ …"), রেটিং থাকলে তারা, নোট থাকলে প্রথম দিকটুকু, পড়া পৃষ্ঠা (p) থাকলে "পড়া ১২০/২৫৬"।
+   সারি চাপলে কী হবে (পৃষ্ঠা লেখা, বিস্তারিত) ৪.৪-এর কাজ। এখন সারি শুধু দেখায়, kbRowClick নামে একটি হুক রাখা আছে (৪.৪ সেটি বসাবে)।
+   kbDraw: অন্য ডিভাইস থেকে কিছু এলে ডাকা হবে (৪.৯-এ সিঙ্ক জুড়লে); ফর্মে লেখা থাকলে ফর্ম মোছে না, শুধু তালিকা নতুন করে আঁকে। */
+var kbTab="",kbFormOpen=null,kbRowClick=null;
+var KB_TAB_LABEL={now:"পড়ছি",want:"পড়ব",done:"শেষ করেছি"},KB_TAB_ORDER=["now","want","done"];
+var KB_EMPTY={now:"এখন কোনো বই পড়ছেন না",want:"পড়ার তালিকা খালি",done:"এখনো কোনো বই শেষ করা হয়নি"};
+function kbSorted(list,st){
+var r=list.filter(function(b){return b.st===st});
+if(st==="want")return r;
+var k=st==="now"?"s":"e";
+return r.map(function(b,i){return[b,i]}).sort(function(x,y){
+var a=x[0][k]||"",c=y[0][k]||"";
+if(a&&!c)return-1;if(!a&&c)return 1;
+if(a!==c)return a>c?-1:1;
+return x[1]-y[1]}).map(function(x){return x[0]})}
+function kbCounts(list){var c={now:0,want:0,done:0};list.forEach(function(b){c[b.st]++});return c}
+function kbStars(n){return"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
+function kbRow(b){
+var row=kbEl("div","hrow kb-row"),L=kbEl("span",null,""),t=kbEl("b",null,b.n);
+L.appendChild(t);
+if(b.a)L.appendChild(kbEl("small",null,b.a));
+var meta=[];
+if(b.t)meta.push(kbBn(b.t)+" পৃষ্ঠা");
+if(b.w)meta.push(b.w);
+if(b.st==="now"&&b.s)meta.push("শুরু "+kbBn(b.s));
+if(b.st==="done"&&b.e)meta.push("শেষ "+kbBn(b.e));
+if(meta.length)L.appendChild(kbEl("small",null,meta.join(" · ")));
+if(b.c)L.appendChild(kbEl("small","kb-c",b.c.length>80?b.c.slice(0,80).trim()+"…":b.c));
+row.appendChild(L);
+var R=kbEl("em",null,b.r?kbStars(b.r):b.p?"পড়া "+kbBn(b.p)+(b.t?"/"+kbBn(b.t):""):"");
+if(b.r){R.setAttribute("aria-label","রেটিং "+kbBn(b.r)+"/৫")}
+row.appendChild(R);
+if(typeof kbRowClick==="function"){row.style.cursor="pointer";row.onclick=function(){kbRowClick(b.id)}}
+return row}
+function kbList(list,st){
+var items=kbSorted(list,st),box=kbEl("div","card kb-list");
+if(!items.length){var e=kbEl("div","empty",null);e.appendChild(kbEl("b",null,KB_EMPTY[st]));box.appendChild(e);return box}
+items.forEach(function(b){box.appendChild(kbRow(b))});return box}
+function kbOpen(){kbBuild()}
+function kbBuild(){
+var R=document.getElementById("bkRoot");if(!R)return;
+var list=kbLoad(),cnt=kbCounts(list);
+if(!kbTab||!KB_TAB_ORDER.some(function(x){return x===kbTab}))kbTab=cnt.now?"now":cnt.want?"want":cnt.done?"done":"want";
+if(kbFormOpen===null)kbFormOpen=!list.length;
+R.textContent="";
+var top=kbEl("div","hs-add"),ab=kbEl("button","primary",kbFormOpen?"ফর্ম বন্ধ করুন":"+ বই যোগ করুন");ab.type="button";
+ab.setAttribute("aria-expanded",kbFormOpen?"true":"false");
+ab.onclick=function(){kbFormOpen=!kbFormOpen;kbBuild()};
+top.appendChild(ab);R.appendChild(top);
+if(kbFormOpen)R.appendChild(kbAddForm(function(b){kbTab=b.st;kbBuild()}));
+var seg=kbEl("div","seg kb-tabs");
+KB_TAB_ORDER.forEach(function(x){
+var b=kbEl("button",null,KB_TAB_LABEL[x]+" "+kbBn(cnt[x]));b.type="button";
+b.setAttribute("aria-pressed",x===kbTab?"true":"false");
+b.onclick=function(){kbTab=x;kbBuild()};seg.appendChild(b)});
+R.appendChild(seg);
+R.appendChild(kbList(list,kbTab))}
+function kbDraw(){
+var v=document.getElementById("books"),R=document.getElementById("bkRoot");
+if(!v||!v.classList.contains("on")||!R)return;
+var f=R.querySelector(".kb-form"),dirty=false;
+if(f)Array.prototype.forEach.call(f.querySelectorAll("input"),function(i){if(i.type==="text"&&i.value)dirty=true});
+if(!dirty)kbBuild();
+else{var old=R.querySelector(".kb-list"),tabs=R.querySelector(".kb-tabs");if(old&&tabs){var list=kbLoad(),cnt=kbCounts(list);
+KB_TAB_ORDER.forEach(function(x,i){tabs.children[i].textContent=KB_TAB_LABEL[x]+" "+kbBn(cnt[x])});
+old.replaceWith(kbList(list,kbTab))}}}
