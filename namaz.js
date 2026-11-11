@@ -47,13 +47,14 @@ var T=prTimesSet(day),P=prPeriods(T,prTimesSet(nzDay(nzOff+1)));nzT=T;
 
 /* চলমান ওয়াক্ত ও কাউন্টডাউন (শুধু আজ) */
 if(today){
-var hero=nzEl("div","card nz-hero");hero.id="nzHero";
+var hero=nzEl("div","card nz-hero pz-sky");hero.id="nzHero";
 hero.appendChild(nzEl("small","nz-k","")).id="nzK";
-hero.appendChild(nzEl("b","nz-n","")).id="nzN";
-hero.appendChild(nzEl("div","nz-c","")).id="nzC";
+var rg=pzRingMake();rg.box.id="nzRing";
+rg.inner.appendChild(nzEl("span","pz-ic","")).id="nzI";
+rg.inner.appendChild(nzEl("b","nz-n","")).id="nzN";
+rg.inner.appendChild(nzEl("div","nz-c pz-num","")).id="nzC";
+hero.appendChild(rg.box);
 hero.appendChild(nzEl("small","nz-s","")).id="nzS";
-var bar=nzEl("div","bar");bar.appendChild(document.createElement("i"));bar.id="nzBar";
-hero.appendChild(bar);
 var w=nzEl("div","nz-warn","");w.id="nzW";w.hidden=true;hero.appendChild(w);
 R.appendChild(hero)}
 
@@ -64,7 +65,7 @@ NZ_FARZ.forEach(function(f){
 var p=P.filter(function(x){return x.key===f[0]})[0];
 var r=nzEl("div","nz-row");r.dataset.k=f[0];
 if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],f[1],nzOff,p.start,p.end);
-r.appendChild(nzEl("b",null,f[1]));
+var nb=nzEl("b");nb.appendChild(pzIcon(f[0]));nb.appendChild(document.createTextNode(f[1]));r.appendChild(nb);
 var t=nzEl("span","nz-t");
 t.appendChild(nzEl("em",null,p?prFmt(p.start,tz):"—"));
 t.appendChild(nzEl("small",null,p?"শেষ "+prFmt(p.end,tz):""));
@@ -110,25 +111,26 @@ if(nzOff!==0||!nzT||typeof prNowSet!=="function")return;
 if(now.getDate()!==nzT.date.getDate()){nzDraw();return}
 var K=document.getElementById("nzK");if(!K)return;
 var N=prNowSet(now),tz=PR_DEF.tz,
-n=document.getElementById("nzN"),c=document.getElementById("nzC"),s=document.getElementById("nzS"),b=document.getElementById("nzBar"),w=document.getElementById("nzW");
+n=document.getElementById("nzN"),c=document.getElementById("nzC"),s=document.getElementById("nzS"),rg=document.getElementById("nzRing"),ic=document.getElementById("nzI"),w=document.getElementById("nzW");
 var key=N.cur?N.cur.key:null;
 if(N.cur){
 K.textContent="এখন চলছে";
 n.textContent=N.cur.name+" ওয়াক্ত";
-c.textContent=prLeft(N.toEnd,true);
+pzText(c,prLeft(N.toEnd,true));
 s.textContent="শেষ হবে "+prFmt(N.cur.end,tz)+" · এরপর "+(N.next?N.next.name:"—");
-var tot=N.cur.end.getTime()-N.cur.start.getTime(),pass=now.getTime()-N.cur.start.getTime();
-b.firstChild.style.width=Math.max(0,Math.min(100,pass/tot*100))+"%"}
+}
 else{
 K.textContent="এখন ফরজ ওয়াক্ত নেই";
 n.textContent=N.next?"পরের নামাজ: "+N.next.name:"";
-c.textContent=prLeft(N.toNext,true);
-s.textContent=N.next?"শুরু "+prFmt(N.next.start,tz):"";
-b.firstChild.style.width="0%"}
+pzText(c,prLeft(N.toNext,true));
+s.textContent=N.next?"শুরু "+prFmt(N.next.start,tz):""}
 /* নিষিদ্ধ সময় চললে কার্ডে সতর্কতা */
 w.hidden=!N.forbidden;
 if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
 var hero=document.getElementById("nzHero");hero.classList.toggle("nz-forb",!!N.forbidden);
+var wk=pzKey(N),fr=pzFrac(N,now);
+pzSkin(hero,wk,fr,!!N.forbidden);pzRingSet(rg,fr);
+if(ic&&ic.dataset.k!==wk){ic.dataset.k=wk;ic.textContent="";ic.appendChild(pzIcon(wk))}
 [["sehri",nzT.sehriEnd],["iftar",nzT.iftar]].forEach(function(f){
 var e=document.getElementById("nzF_"+f[0]);if(!e||!f[1])return;
 var ms=f[1].getTime()-now.getTime();

@@ -112,7 +112,7 @@ body:has(#home.on){background-image:radial-gradient(70% 260px at 95% 0,color-mix
 
 /* হোমের চলমান নামাজের কার্ড (ধাপ ৪): সবুজ-নীল গ্রেডিয়েন্ট, নিষিদ্ধ সময়ে কমলা-লালচে */
 #hmNz{animation-delay:0s}
-#home .hm-nz{background:linear-gradient(140deg,#0f9f7a 0%,#0b6f68 55%,#0a3f55 100%);color:#fff;border:0;box-shadow:0 16px 34px -14px rgba(15,159,122,.7);text-align:center;transition:background .4s}
+#home .hm-nz{color:#fff;border:0;box-shadow:0 16px 34px -14px rgba(15,159,122,.7);text-align:center;}
 #home .hm-nz::before{content:"";position:absolute;right:-45px;top:-65px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
 #home .hm-nz::after{content:"";position:absolute;left:-30px;bottom:-45px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
 #home .hm-nz>*{position:relative;z-index:1}
@@ -126,7 +126,7 @@ body:has(#home.on){background-image:radial-gradient(70% 260px at 95% 0,color-mix
 #home .hm-nz .hm-nz-x{margin-top:12px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:14px;font-variant-numeric:tabular-nums}
 #home .hm-nz .hm-nz-w{margin-top:12px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.3);font-size:14px;line-height:1.5}
 #home .hm-nz .hm-nz-x[hidden],#home .hm-nz .hm-nz-w[hidden]{display:none}
-#home .hm-nz.hm-nz-forb{background:linear-gradient(140deg,#f08a24 0%,#d9503a 55%,#a02a3c 100%);box-shadow:0 16px 34px -14px rgba(229,72,77,.7)}
+#home .hm-nz.hm-nz-forb{box-shadow:0 16px 34px -14px rgba(229,72,77,.7)}
 @media (prefers-reduced-motion:reduce){#home .hm-nz .bar i,#home .hm-nz{transition:none}}
 .nf-row{align-items:flex-start;justify-content:flex-start}.nf-ck{flex:none;position:relative;width:34px;height:34px;margin-top:2px;border-radius:50%;border:2.5px solid var(--s-ibadat);background:transparent;cursor:pointer;transition:background .2s,transform .15s var(--ease)}.nf-ck:active{transform:scale(.88)}.nf-ck:disabled{opacity:.35;cursor:default}.nf-ck[aria-pressed="true"]{background:var(--s-ibadat)}.nf-ck[aria-pressed="true"]::after{content:"";position:absolute;left:10px;top:4px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}.nf-body{flex:1;min-width:0}.nf-body b{display:block;font-size:17px}.nf-body small{display:block;margin:2px 0 0;color:var(--muted);font-size:13px}.nf-row.nf-done .nf-body b{opacity:.6;text-decoration:line-through}.nf-chip{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg);color:var(--muted)}.nf-chip:empty{display:none}.nf-chip.on{background:color-mix(in srgb,var(--s-ibadat) 18%,transparent);color:color-mix(in srgb,var(--s-ibadat) 70%,var(--text))}.nf-chip.soon{background:color-mix(in srgb,var(--s-edu) 16%,transparent)}.nf-chip.bad{background:color-mix(in srgb,var(--s-health) 16%,transparent);color:var(--text)}.nf-k-f em{color:var(--s-ibadat)}.nf-k-w em{color:var(--s-edu)}.nf-k-f span{font-weight:600}
 .nz-ck{margin:0 12px 0 0}.nz-row .nz-ck+b{flex:1}.nz-row.nz-done>b{opacity:.6;text-decoration:line-through}.nz-sum{margin:8px 4px 4px}
@@ -135,3 +135,61 @@ body:has(#home.on){background-image:radial-gradient(70% 260px at 95% 0,color-mix
 .tr-qhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.tr-qhead h3{margin:0;font-size:17px}.tr-qhead .tr-big{text-align:right}.tr-qhead .tr-big b{font-size:26px}.tr-big.tr-bad b{color:var(--s-health)}.tr-qrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.tr-qd{font-size:13px;color:var(--muted)}.tr-qch{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.tr-qk{padding:5px 12px;border-radius:999px;border:1.5px solid var(--s-health);background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer;transition:background .2s}.tr-qk[aria-pressed="true"]{background:var(--s-ibadat);border-color:var(--s-ibadat);color:#fff;text-decoration:line-through}.tr-more{display:block;margin:8px auto 0}.tr-foot{display:block;margin-top:10px;color:var(--muted);font-size:12px;line-height:1.5}
 .prm-st{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.prm-st small{color:var(--muted);font-size:13px}.prm-h{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--muted)}.prm-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.prm-row .nf-ck{margin:0;flex:none}.prm-row b{flex:1}.prm-opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 0 10px 38px}.prm-opt label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.prm-opt select,.prm-opt input{font:inherit;font-size:13px}
 .prm-push{display:block;margin:2px 0 8px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* ===== ধাপ ৯: প্রিমিয়াম রং ও অ্যানিমেশন (prayer-art.js) ===== */
+@property --g1{syntax:"<color>";inherits:true;initial-value:#0f9f7a}
+@property --g2{syntax:"<color>";inherits:true;initial-value:#0b6f68}
+@property --g3{syntax:"<color>";inherits:true;initial-value:#0a3f55}
+.card.pz-sky{--g1:#0f9f7a;--g2:#0b6f68;--g3:#0a3f55;position:relative;overflow:hidden;color:#fff;text-align:center;border:0;
+background:linear-gradient(140deg,var(--g1) 0%,var(--g2) 50%,var(--g3) 100%);background-size:260% 260%;background-position:var(--gp,0%) 50%;
+transition:--g1 1.2s ease,--g2 1.2s ease,--g3 1.2s ease,background-position 1s linear;box-shadow:0 16px 34px -14px color-mix(in srgb,var(--g2) 75%,transparent)}
+.pz-sky[data-wk="fajr"]{--g1:#5668d8;--g2:#b872c2;--g3:#f4a7a3}
+.pz-sky[data-wk="duha"]{--g1:#2b86cf;--g2:#4fb4d8;--g3:#f2cf78}
+.pz-sky[data-wk="dhuhr"]{--g1:#d99a1c;--g2:#eebf45;--g3:#b8671a}
+.pz-sky[data-wk="asr"]{--g1:#d4801e;--g2:#c25c20;--g3:#873a2c}
+.pz-sky[data-wk="maghrib"]{--g1:#f08a24;--g2:#dc4f3c;--g3:#6f2b5c}
+.pz-sky[data-wk="isha"]{--g1:#0c1d4a;--g2:#173a78;--g3:#0a1233}
+.card.pz-sky.pz-forb{--g1:#f08a24;--g2:#d9503a;--g3:#a02a3c}
+/* ইসলামিক জ্যামিতিক নকশা: আট কোণার তারা, কোণা থেকে মিলিয়ে যায় */
+.pz-sky::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='white' stroke-width='1.1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='5.5'/%3E%3C/g%3E%3C/svg%3E") center/56px 56px;
+-webkit-mask-image:radial-gradient(120% 90% at 50% 45%,transparent 25%,#000 95%);mask-image:radial-gradient(120% 90% at 50% 45%,transparent 25%,#000 95%)}
+#home .hm-nz.pz-sky::before,#home .hm-nz.pz-sky::after{left:0;top:0;right:0;bottom:0;width:auto;height:auto;border-radius:0}
+#home .hm-nz.pz-sky::after{content:none}
+.pz-sky>*{position:relative;z-index:1}
+.pz-sky small{color:rgba(255,255,255,.88)}
+.nz-hero.pz-sky{padding:20px 16px 18px}
+.nz-hero.pz-sky .nz-k,#home .hm-nz .hm-top small{display:inline-block;margin:0 auto;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.2);font-size:12px;backdrop-filter:blur(6px)}
+#home .hm-nz .hm-top{justify-content:space-between}
+.pz-sky .nz-n,.pz-sky .nz-c{color:#fff}
+.pz-ring{position:relative;width:min(224px,72vw);aspect-ratio:1;margin:12px auto 6px}
+.pz-ring::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);animation:pzGlow 4.5s ease-in-out infinite}
+.pz-rsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pz-rt{fill:none;stroke:rgba(255,255,255,.22);stroke-width:7}
+.pz-ra{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.pz-rd{transition:transform 1s linear}.pz-rd circle{fill:#fff;filter:drop-shadow(0 0 8px #fff)}
+.pz-in{position:absolute;inset:11%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.pz-ic{display:block;height:30px;line-height:0;opacity:.95}
+.pz-ic .pz-i{width:30px;height:30px}
+.pz-in .nz-n,.pz-in .hm-nz-n{display:block;margin:0!important;font-size:17px!important;line-height:1.35;text-align:center}
+.pz-in .nz-c,.pz-in .hm-nz-c{margin:0!important;font-size:25px!important;line-height:1.3;white-space:nowrap;text-shadow:0 0 16px rgba(255,255,255,.4)}
+.pz-num{font-variant-numeric:tabular-nums}.pz-d{display:inline-block;white-space:pre}
+.pz-sky .hm-nz-s,.pz-sky .nz-s{margin-top:6px}
+.nz-hero.pz-sky .nz-warn{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.3);color:#fff}
+/* ওয়াক্তের আইকন ও সারির রং */
+.pz-i{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:8px;color:var(--wkc,var(--s-ibadat))}
+.nz-row b .pz-i{opacity:.95}
+.pz-sky .pz-i{color:#fff;margin:0}
+.nz-row[data-k="fajr"]{--wkc:#7d73d4}.nz-row[data-k="dhuhr"]{--wkc:#d99a1c}.nz-row[data-k="asr"]{--wkc:#d4801e}.nz-row[data-k="maghrib"]{--wkc:#e0583c}.nz-row[data-k="isha"]{--wkc:#3d5fb5}
+.nz-row.now{border-left-color:var(--wkc,var(--s-ibadat));background:color-mix(in srgb,var(--wkc,var(--s-ibadat)) 13%,transparent)}
+/* আসার অ্যানিমেশন: কার্ড ও সারি একে একে */
+@keyframes pzGlow{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes pzIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#nzRoot .nz-hero{animation:pzIn .5s var(--ease) both}
+#nzRoot .nz-row{animation:pzIn .45s var(--ease) both}
+#nzRoot .nz-list .nz-row:nth-child(2){animation-delay:.05s}#nzRoot .nz-list .nz-row:nth-child(3){animation-delay:.1s}#nzRoot .nz-list .nz-row:nth-child(4){animation-delay:.15s}#nzRoot .nz-list .nz-row:nth-child(5){animation-delay:.2s}
+#nzRoot .nz-fc{animation:pzIn .45s .1s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.card.pz-sky,.pz-ra,.pz-rd{transition:none}.pz-ring::before{animation:none}#nzRoot .nz-hero,#nzRoot .nz-row,#nzRoot .nz-fc{animation:none}}
+:root[data-lite] .card.pz-sky{box-shadow:none}
+:root[data-lite] .pz-sky::before{display:none}
+:root[data-lite] .pz-ring::before{display:none}

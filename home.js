@@ -8,12 +8,14 @@ root.textContent="";
 var any=0;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 if(homeOn("namaz")&&typeof prNowSet==="function"){any=1;
-var nz=el("a","card hm hm-nz");nz.href="#namaz";nz.id="hmNz";
+var nz=el("a","card hm hm-nz pz-sky");nz.href="#namaz";nz.id="hmNz";
 var nt=el("div","hm-top");nt.appendChild(el("small",null,"")).id="hmNzK";nt.appendChild(el("small",null,"")).id="hmNzD";nz.appendChild(nt);
-nz.appendChild(el("b","hm-nz-n","")).id="hmNzN";
-nz.appendChild(el("div","hm-nz-c","")).id="hmNzC";
+var rg=pzRingMake();rg.box.id="hmNzRing";
+rg.inner.appendChild(el("span","pz-ic","")).id="hmNzI";
+rg.inner.appendChild(el("b","hm-nz-n","")).id="hmNzN";
+rg.inner.appendChild(el("div","hm-nz-c pz-num","")).id="hmNzC";
+nz.appendChild(rg.box);
 nz.appendChild(el("small","hm-nz-s","")).id="hmNzS";
-var nb=el("div","bar");nb.id="hmNzBar";nb.appendChild(document.createElement("i"));nz.appendChild(nb);
 var nw=el("div","hm-nz-w","");nw.id="hmNzW";nw.hidden=true;nz.appendChild(nw);
 var nx=el("div","hm-nz-x","");nx.id="hmNzX";nz.appendChild(nx);
 root.appendChild(nz);
@@ -141,29 +143,29 @@ if(typeof prNowSet!=="function")return;
 try{
 var now=new Date(),N=prNowSet(now),tz=PR_DEF.tz,
 K=document.getElementById("hmNzK"),D=document.getElementById("hmNzD"),n=document.getElementById("hmNzN"),
-c=document.getElementById("hmNzC"),s=document.getElementById("hmNzS"),b=document.getElementById("hmNzBar"),
+c=document.getElementById("hmNzC"),s=document.getElementById("hmNzS"),rg=document.getElementById("hmNzRing"),ic=document.getElementById("hmNzI"),
 w=document.getElementById("hmNzW"),x=document.getElementById("hmNzX");
-if(!K||!n||!c||!s||!b||!w||!x)return;
+if(!K||!n||!c||!s||!rg||!w||!x)return;
 var d=prDistrictFind(PR_SET.dist);
 D.textContent=d?d.bn:"";
 if(N.cur){
 K.textContent="এখন চলছে";
 n.textContent=N.cur.name+" ওয়াক্ত";
-c.textContent=prLeft(N.toEnd,true);
+pzText(c,prLeft(N.toEnd,true));
 s.textContent="শেষ হতে বাকি · শেষ "+prFmt(N.cur.end,tz);
-var tot=N.cur.end.getTime()-N.cur.start.getTime(),pass=now.getTime()-N.cur.start.getTime();
-b.firstChild.style.width=Math.max(0,Math.min(100,pass/tot*100))+"%";
 x.textContent=N.next?"পরের নামাজ: "+N.next.name+" · "+prFmt(N.next.start,tz)+" · বাকি "+prLeft(N.toNext,false):""}
 else{
 K.textContent="এখন ফরজ ওয়াক্ত নেই";
 n.textContent=N.next?"পরের নামাজ: "+N.next.name:"";
-c.textContent=prLeft(N.toNext,true);
+pzText(c,prLeft(N.toNext,true));
 s.textContent=N.next?"শুরু হতে বাকি · শুরু "+prFmt(N.next.start,tz):"";
-b.firstChild.style.width="0%";
 x.textContent=""}
 x.hidden=!x.textContent;
 w.hidden=!N.forbidden;
 if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
-card.classList.toggle("hm-nz-forb",!!N.forbidden)
+card.classList.toggle("hm-nz-forb",!!N.forbidden);
+var key=pzKey(N),fr=pzFrac(N,now);
+pzSkin(card,key,fr,!!N.forbidden);pzRingSet(rg,fr);
+if(ic&&ic.dataset.k!==key){ic.dataset.k=key;ic.textContent="";ic.appendChild(pzIcon(key))}
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
 homeOpen();
