@@ -63,7 +63,7 @@ var list=nzEl("div","nz-list");list.id="nzList";
 NZ_FARZ.forEach(function(f){
 var p=P.filter(function(x){return x.key===f[0]})[0];
 var r=nzEl("div","nz-row");r.dataset.k=f[0];
-if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],f[1],nzOff,p.start);
+if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],f[1],nzOff,p.start,p.end);
 r.appendChild(nzEl("b",null,f[1]));
 var t=nzEl("span","nz-t");
 t.appendChild(nzEl("em",null,p?prFmt(p.start,tz):"—"));
