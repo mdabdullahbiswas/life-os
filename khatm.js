@@ -1,5 +1,5 @@
 /* আমার কাজ · khatm.js — কুরআন খতম পরিকল্পনা
-   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। পরের ধাপে এখানেই ফর্ম (৩.৪) ও #khatm পাতা যোগ হবে।
+   ধাপ ৩.১: গণনার একক। ধাপ ৩.২: পরিকল্পনার ডেটা। ধাপ ৩.৩: আজকের লক্ষ্য। ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম। পরের ধাপে এখানেই আজকের পড়ার ঘর (৩.৫) ও অগ্রগতি (৩.৬) যোগ হবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsCut, dsDayOk, dsLs, dsReg), storage.js (সিঙ্কের জন্য)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৩.৮-এ)। */
 
 /* ───── ধাপ ৩.১: গণনার একক ─────
@@ -205,3 +205,88 @@ if(!p||!khReal(day))return null;
 var all=khLogLoad(),before=0;
 Object.keys(all).forEach(function(d){if(d<day)before+=all[d][p.id]||0});
 return khGoalCalc(p,before,(all[day]||{})[p.id]||0,day)}
+
+/* ───── ধাপ ৩.৪: পরিকল্পনা বানানোর ফর্ম ─────
+   #khRoot-এ (পাতার ঘর index.html-এ ৩.৮-এ বসবে) চলতি পরিকল্পনা না থাকলে এই ফর্ম আসে: শুরুর তারিখ, কত দিনে, একক (পারা/পৃষ্ঠা)।
+   পৃষ্ঠা বাছলে "মোট পৃষ্ঠা" ঘরও আসে (৩.১-এর সেটিং এখানেই বসানো যায়)। নিচে সঙ্গে সঙ্গে দেখায় দিনে গড়ে কত আর শেষ তারিখ কবে।
+   দিনের ঘরে "রমজান: ৩০ দিন" সহ দ্রুত বোতাম। পরিকল্পনা থাকলে ফর্মের জায়গায় ছোট একটি কার্ড (শুরু, শেষ, একক) ও "মুছে নতুন বানান" বোতাম আসে; কার্ডের ভেতরটা ৩.৫-৩.৬-এ ভরবে।
+   khFormParse: ফর্মের লেখা যাচাই (DOM লাগে না), খারাপ হলে {err}, ঠিক হলে {s, d, u, pages}। বাকিটা DOM।
+   khOpen: পাতা খুললে, khBuild: নতুন করে আঁকা, khDraw: অন্য ডিভাইস থেকে কিছু এলে (dsReg-এর redraw), লেখার মাঝখানে ঘর মুছে যায় না। */
+var KH_QUICK_DAYS=[[30,"রমজান: ৩০ দিন"],[60,"৬০ দিন"],[90,"৯০ দিন"]];
+function khEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function khBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
+/* বাংলা ও আরবি অঙ্ক ইংরেজিতে আনা */
+function khAscii(s){return String(s).replace(/[\u09E6-\u09EF]/g,function(c){return c.charCodeAt(0)-0x09E6}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x0660})}
+/* ঘরের লেখা থেকে পূর্ণসংখ্যা: ফাঁকা ও কমা বাদ, শুধু ১-৫ অঙ্ক; নইলে 0 */
+function khNum(raw){var t=khAscii(raw).replace(/[\s,\u060C]/g,"");return/^\d{1,5}$/.test(t)?+t:0}
+function khUnitPer(t,d){return t/d}
+function khFormParse(s,daysRaw,u,pagesRaw){
+if(!khUnitOk(u))return{err:"একক বাছুন"};
+if(!khReal(s))return{err:"শুরুর তারিখ ঠিক নয়"};
+if(s<dsCut(KH_SPAN)||s>khAddDays(khToday(),KH_SPAN))return{err:"শুরুর তারিখ আজ থেকে "+khBn(KH_SPAN)+" দিনের মধ্যে হতে হবে"};
+var d=khNum(daysRaw);
+if(!khDaysOk(d))return{err:"দিন ১ থেকে "+khBn(KH_DAYS_MAX)+"-এর মধ্যে লিখুন"};
+var r={s:s,d:d,u:u};
+if(u==="page"){var n=khPagesOk(khNum(pagesRaw));if(!n)return{err:"মোট পৃষ্ঠা "+khBn(KH_PAGES_MIN)+" থেকে "+khBn(KH_PAGES_MAX)+"-এর মধ্যে লিখুন"};r.pages=n}
+return r}
+/* ফর্মের নিচের হিসাব: দিনে গড়ে কত, শেষ তারিখ। হিসাব করা না গেলে "" */
+function khPreview(s,daysRaw,u,pagesRaw){
+var f=khFormParse(s,daysRaw,u,pagesRaw);if(f.err)return"";
+var t=u==="para"?KH_PARA:f.pages,per=khUnitPer(t,f.d),nm=khUnitName(u);
+return(per>1?"দিনে প্রায় "+khBn(Math.ceil(per))+" "+nm:per===1?"দিনে ১ "+nm:"প্রায় প্রতি "+khBn(Math.floor(f.d/t))+" দিনে ১ "+nm)+" · শেষ হবে "+khBn(khAddDays(s,f.d-1))}
+
+function khField(lab,id,inp){var w=khEl("div","zk-f"),l=khEl("label",null,lab);l.setAttribute("for",id);inp.id=id;w.appendChild(l);w.appendChild(inp);return w}
+function khPlanForm(){
+var card=khEl("div","card kh-form"),unit="para";
+card.appendChild(khEl("h2",null,"নতুন খতম পরিকল্পনা"));
+var si=document.createElement("input");si.type="date";si.value=khToday();si.min=dsCut(KH_SPAN);si.max=khAddDays(khToday(),KH_SPAN);
+card.appendChild(khField("শুরুর তারিখ","khS",si));
+var di=document.createElement("input");di.type="text";di.inputMode="numeric";di.maxLength=5;di.autocomplete="off";di.placeholder="যেমন: ৩০";
+card.appendChild(khField("কত দিনে শেষ করবেন","khD",di));
+var quick=khEl("div","seg kh-quick");
+KH_QUICK_DAYS.forEach(function(q){var b=khEl("button",null,q[1]);b.type="button";b.onclick=function(){di.value=khBn(q[0]);upd()};quick.appendChild(b)});
+card.appendChild(quick);
+card.appendChild(khEl("div","lbl","একক"));
+var seg=khEl("div","seg kh-unit"),ub={};
+KH_UNITS.forEach(function(x){var b=khEl("button",null,x.bn);b.type="button";b.setAttribute("aria-pressed",x.id===unit?"true":"false");ub[x.id]=b;
+b.onclick=function(){unit=x.id;KH_UNITS.forEach(function(y){ub[y.id].setAttribute("aria-pressed",y.id===unit?"true":"false")});pw.hidden=unit!=="page";upd()};seg.appendChild(b)});
+card.appendChild(seg);
+var pi=document.createElement("input");pi.type="text";pi.inputMode="numeric";pi.maxLength=5;pi.autocomplete="off";pi.value=khBn(khPages());
+var pw=khField("আপনার কুরআনের মোট পৃষ্ঠা","khP",pi);pw.hidden=true;card.appendChild(pw);
+var pv=khEl("small","kh-pv","");card.appendChild(pv);
+var acts=khEl("div","acts"),go=khEl("button","primary","শুরু করুন");go.type="button";acts.appendChild(go);card.appendChild(acts);
+function upd(){pv.textContent=khPreview(si.value,di.value,unit,pi.value)}
+[si,di,pi].forEach(function(i){i.oninput=upd;i.onchange=upd});
+go.onclick=function(){
+var f=khFormParse(si.value,di.value,unit,pi.value);
+if(f.err){toast(f.err);return}
+if(khPlan()){toast("আগে চলতি পরিকল্পনা মুছুন");khBuild();return}
+if(f.pages&&khPagesSet(f.pages)===null){toast("মোট পৃষ্ঠা সংরক্ষণ করা যায়নি");return}
+if(!khStart(f.s,f.d,f.u)){toast("পরিকল্পনা বানানো যায়নি");return}
+toast("পরিকল্পনা শুরু হয়েছে");khBuild()};
+upd();return card}
+
+/* চলতি পরিকল্পনার ছোট কার্ড (৩.৫-৩.৬-এ এর ভেতরে আজকের লক্ষ্য, ঘর ও অগ্রগতি আসবে) */
+function khPlanCard(p){
+var card=khEl("div","card kh-plan");
+card.appendChild(khEl("b",null,khBn(p.d)+" দিনে খতম · "+khUnitName(p.u)));
+card.appendChild(khEl("small",null,"শুরু "+khBn(p.s)+" · শেষ "+khBn(khEnd(p))));
+var acts=khEl("div","acts"),del=khEl("button","del","মুছে নতুন বানান"),t=null;del.type="button";acts.appendChild(del);card.appendChild(acts);
+del.onclick=function(){
+if(!t){del.textContent="আবার চাপুন, পড়াসহ মুছে যাবে";t=setTimeout(function(){t=null;del.textContent="মুছে নতুন বানান"},4000);return}
+clearTimeout(t);
+if(khPlanClear()){toast("মুছে ফেলা হয়েছে");khBuild()}else toast("মোছা যায়নি");};
+return card}
+var khShown=null; /* এখন আঁকা পরিকল্পনার id ("" = ফর্ম), বদলালেই শুধু অন্য ডিভাইসের খবরে নতুন করে আঁকা হয় */
+function khOpen(){khBuild()}
+function khBuild(){
+var R=document.getElementById("khRoot");if(!R)return;
+R.textContent="";
+var p=khPlan();khShown=p?p.id:"";
+R.appendChild(p?khPlanCard(p):khPlanForm())}
+function khDraw(){
+var v=document.getElementById("khatm"),R=document.getElementById("khRoot");
+if(!v||!v.classList.contains("on")||!R)return;
+var p=khPlan();
+if((p?p.id:"")===khShown)return;
+khBuild()}
