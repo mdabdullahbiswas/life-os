@@ -14,6 +14,7 @@
      wipe()   অন্য অ্যাকাউন্টে গেলে ফোনের এই ধরনের তথ্য মোছা
      watch    যে localStorage চাবিগুলো বদলালে নিজে থেকে মিলিয়ে দেখতে হবে (তালিকা)
      redraw() স্ক্রিন ও মেমরির কপি নতুন করে পড়া
+     days     কত দিন পর্যন্ত পুরোনো দিন সিঙ্কে থাকবে (ঐচ্ছিক, ডিফল্ট ৩০০; সার্ভার থেকে আসা রো নেওয়া হয় days+১০০ দিন পর্যন্ত)
    সংখ্যা মেলানো (ঐচ্ছিক): numRe দিলে যে চাবিগুলো তার সঙ্গে মেলে (যেমন /^cnt\./) সেগুলো টিক নয়, সংখ্যা (১ বা তার বেশি, পূর্ণসংখ্যা)।
      state()-তে সেই চাবির মান হবে সংখ্যাটি; write(d,m,x)-এ x[চাবি] = এখনকার সংখ্যা। সংখ্যা বদলালে চাবির সময়-ছাপ নতুন হয় (নতুন সংখ্যা জেতে);
      সংখ্যা ০ বা মোছা হলে টিক তোলার মতোই "তোলা হয়েছে" চিহ্ন যায়। max = সংখ্যার সীমা (ডিফল্ট ১০ লক্ষ)। numRe না দিলে আচরণ আগের মতোই (শুধু টিক)।
@@ -42,7 +43,7 @@ function dsLs(k){try{var o=JSON.parse(localStorage.getItem(k)||"{}");return o&&t
 function dsCut(n){return ymd(new Date(Date.now()-n*86400000))}
 
 function dsMake(C){
-var FD=C.fd||{},E={i:0,m:{},v:{},x:{},fg:{},ft:{},sv:0,q:0},NUM=C.numRe||null,MAX=C.max>0?C.max:1000000,tm=null,rd=null,SID=C.id+"s",DID=C.id+"-";
+var FD=C.fd||{},E={i:0,m:{},v:{},x:{},fg:{},ft:{},sv:0,q:0},NUM=C.numRe||null,MAX=C.max>0?C.max:1000000,DAYS=C.days>0?Math.floor(C.days):300,tm=null,rd=null,SID=C.id+"s",DID=C.id+"-";
 function err(w,e){if(typeof logErr==="function")logErr(C.name+" "+w,e)}
 function isN(k){return !!NUM&&NUM.test(k)}
 /* চাবির মান যাচাই: টিকের জন্য সবসময় ১; সংখ্যার জন্য ১..MAX পূর্ণসংখ্যা, নইলে ০ (মানে নেই) */
@@ -82,7 +83,7 @@ return ch}
 /* ফোনের টিকের সঙ্গে সময়-ছাপ মিলিয়ে দেখা: যা বদলেছে তা অপেক্ষা-তালিকায় যায়। কিছু বদলালে true ফেরত দেয়।
    প্রথমবার (i=0) আগে থেকে থাকা টিকগুলো "পুরোনো" (সময় ১) ধরা হয়, তাই অন্য ডিভাইসের আসল কাজ সেগুলোর ওপরে জেতে। */
 E.scan=function(){
-var s=C.state(),now=Date.now(),ts=E.i?now:1,dirty={},cut=dsCut(300),any=false;
+var s=C.state(),now=Date.now(),ts=E.i?now:1,dirty={},cut=dsCut(DAYS),any=false;
 Object.keys(s).forEach(function(d){var m=E.m[d]||(E.m[d]={});
 Object.keys(s[d]).forEach(function(k){var v=nv(k,s[d][k]);if(!v)return;
 if(!(m[k]>0)){m[k]=Math.max(ts,Math.abs(m[k]||0)+1);dirty[d]=1}
@@ -141,7 +142,7 @@ E.remote=function(r){
 if(!r||typeof r.id!=="string")return false;
 if(r.id===SID)return setRemote(r);
 var d=r.id.slice(DID.length);
-if(r.deleted||!r.data||!dsDayOk(d)||r.data.d!==d||d<dsCut(400))return false;
+if(r.deleted||!r.data||!dsDayOk(d)||r.data.d!==d||d<dsCut(DAYS+100))return false;
 var rl=clean(r.data.l);if(!rl)return false;
 var m=E.m[d]||(E.m[d]={}),ch=false,push=false,k,ru=+r.updated_at||0;
 E.v[d]=Math.max(E.v[d]||0,ru);
@@ -202,6 +203,7 @@ return E}
      ls     localStorage চাবি, যার ভেতরের গঠন {দিন:{আইটেম:মান}} (আইটেমের নাম A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)
      num    true হলে মান সংখ্যা (জিকিরের বার), নইলে মান শুধু টিক (রেখেছি/করেছি)
      max    সংখ্যার সীমা (ঐচ্ছিক)
+     days   কত দিনের পুরোনো তথ্য সিঙ্কে থাকবে (ঐচ্ছিক, ডিফল্ট ৩০০)
      redraw সার্ভার থেকে কিছু এলে ফিচারের পাতা নতুন করে আঁকার ফাংশন (ঐচ্ছিক)
    বাকি সব আগের মতো: সময়-ছাপ, দুই ডিভাইসের মিল, ব্যাকআপ ফেরালেও ধরা, অন্য অ্যাকাউন্টে গেলে মোছা।
    এই সরল গঠনে সেটিং সিঙ্ক নেই; সেটিং লাগলে সরাসরি dsMake ব্যবহার করুন (prayer-sync.js-এর মতো)। */
@@ -209,7 +211,7 @@ function dsReg(o){
 if(!o||!/^[a-z0-9]{2,6}$/.test(o.id||"")||typeof o.ls!=="string"||!o.ls){if(typeof logErr==="function")logErr("dsReg ভুল",new Error("id বা ls ঠিক নেই"));return null}
 var RE=/^[A-Za-z0-9_]{1,24}$/,LS=o.ls;
 return dsMake({
-name:o.name||o.id,id:"__"+o.id,st:LS+"Sync",fd:{},keyRe:RE,numRe:o.num?RE:null,max:o.max,
+name:o.name||o.id,id:"__"+o.id,st:LS+"Sync",fd:{},keyRe:RE,numRe:o.num?RE:null,max:o.max,days:o.days,
 state:function(){var s={},v=dsLs(LS);
 Object.keys(v).forEach(function(d){if(!dsDayOk(d)||!v[d]||typeof v[d]!=="object")return;
 Object.keys(v[d]).forEach(function(k){if(v[d][k]&&dsKeyOk(k))(s[d]=s[d]||{})[k]=o.num?v[d][k]:1})});
