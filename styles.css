@@ -281,3 +281,4 @@ button.rz-c{display:block;width:100%;font:inherit;color:var(--text);cursor:point
 
 /* ধাপ ৪.৪: বইয়ের পৃষ্ঠা-প্যানেল */
 .kb-row{cursor:pointer}.kb-panel{padding:2px 2px 14px;border-bottom:1px solid var(--line)}.kb-list .kb-panel:last-child{border-bottom:0}.kb-panel .lbl{margin-top:6px;font-size:13px;color:var(--muted)}.kb-tot{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+.kb-row>span:first-child{flex:1;min-width:0}.kb-bar{margin:8px 0 2px}.kb-panel .kb-bar{margin:10px 0 0}.kb-est{display:block;margin-top:4px;color:var(--muted);font-size:13px}

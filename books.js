@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। পরের ধাপে এখানেই তালিকা, পৃষ্ঠা-হিসাব, অগ্রগতি, বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। পরের ধাপে এখানেই "শেষ করেছি" চাপার কাজ, বছরের লক্ষ্য আর খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -229,6 +229,7 @@ if(b.st==="now"&&b.s)meta.push("শুরু "+kbBn(b.s));
 if(b.st==="done"&&b.e)meta.push("শেষ "+kbBn(b.e));
 if(meta.length)L.appendChild(kbEl("small",null,meta.join(" · ")));
 if(b.c)L.appendChild(kbEl("small","kb-c",b.c.length>80?b.c.slice(0,80).trim()+"…":b.c));
+if(b.st==="now"&&b.t)L.appendChild(kbBar(kbProgCalc(b,kbToday()))); /* ৪.৫ */
 row.appendChild(L);
 var R=kbEl("em",null,b.r?kbStars(b.r):b.p?"পড়া "+kbBn(b.p)+(b.t?"/"+kbBn(b.t):""):"");
 if(b.r){R.setAttribute("aria-label","রেটিং "+kbBn(b.r)+"/৫")}
@@ -326,7 +327,10 @@ row.appendChild(inp);box.appendChild(row);
 var q=kbEl("div","seg kb-quick");
 KB_QUICK.forEach(function(x){var bt=kbEl("button",null,"+"+kbBn(x));bt.type="button";bt.onclick=function(ev){ev.stopPropagation();apply(kbReadAdd(b.id,day,x))};q.appendChild(bt)});
 box.appendChild(q);
+var pr=b.st==="done"?null:kbProgCalc(b,day);
+if(pr&&pr.known)box.appendChild(kbBar(pr)); /* ৪.৫ */
 var tot=kbEl("small","kb-tot",kbTotText(b));box.appendChild(tot);
+if(pr){var est=kbPaceText(pr);if(est)box.appendChild(kbEl("small","kb-est",est))}
 function apply(c){
 if(!c){toast("সংরক্ষণ করা যায়নি");return}
 var msg=kbReadMsg(c,c.book);
@@ -345,5 +349,52 @@ box.onclick=function(ev){ev.stopPropagation()};
 return box}
 function kbTotText(b){
 var t="এ পর্যন্ত পড়া "+kbBn(b.p||0)+(b.t?" / "+kbBn(b.t)+" পৃষ্ঠা":" পৃষ্ঠা");
-if(b.t&&b.p)t+=" · বাকি "+kbBn(Math.max(0,b.t-b.p));
+if(b.t&&b.p)t+=" · বাকি "+kbBn(Math.max(0,b.t-b.p))+" ("+kbBn(kbProgCalc(b,kbToday()).pct)+"%)";
 return t}
+
+
+/* ───── ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ ─────
+   kbProgCalc(বই, আজ): বিশুদ্ধ হিসাব (ফাইল পড়ে না, বই বদলায় না)। ফেরত:
+     known   মোট পৃষ্ঠা (t) জানা আছে কি। না থাকলে বার আঁকা হয় না, শুধু গতি দেখানো যায়
+     pct     অগ্রগতি ০–১০০ (পূর্ণসংখ্যা): এ পর্যন্ত পড়া (p) ÷ মোট (t)। ১০০ শুধু সত্যিই সব পড়া হলে, নইলে সর্বোচ্চ ৯৯ (খতমের বারের নিয়মের মতো)
+     read    এ পর্যন্ত পড়া (p)         rem   বাকি পৃষ্ঠা (t জানা থাকলে, নইলে ০)
+     pace    গড় গতি, পৃষ্ঠা/দিন। হিসাব না হলে ০
+     estDays আজের পর আর কত দিন লাগবে (উপরে পূর্ণসংখ্যা), হিসাব না হলে -১
+     estEnd  আনুমানিক শেষ তারিখ = আজ + estDays; হিসাব না হলে ""
+   গতির নিয়ম: বইয়ের দিনলিপি (l) থেকে, শুরু থেকে আজ পর্যন্ত, কিন্তু সর্বোচ্চ গত KB_PACE_DAYS দিনের জানালায় (পুরোনো ধীর বা বন্ধ থাকা সময় যেন আজকের গতিকে ভুল না করে)।
+     শুরু = বইয়ের শুরুর তারিখ (s) আর প্রথম পড়ার দিনের মধ্যে আগেরটি; পড়া-না-হওয়া দিনও ভাগে ধরা হয় (গড় সৎ থাকে)। আজকের পড়াও ধরা, তাই দিন শেষ হওয়ার আগে হিসাব একটু সাবধানি।
+     গত KB_PACE_DAYS দিনে কিছু না লেখা থাকলে বা দিনলিপি না থাকলে (শুধু p সরাসরি বসানো) গতি ০, আনুমানিক শেষ নেই।
+   বাকি পৃষ্ঠা ধরা হয় t − p দিয়ে (p-ই আসল অবস্থা, কারণ p সরাসরি ঠিক করা যায়)। KB_EST_MAX দিনের বেশি লাগলে আনুমানিক শেষ দেখানো হয় না। */
+var KB_PACE_DAYS=30,KB_EST_MAX=3650;
+function kbDaysBetween(a,b){var x=a.split("-"),y=b.split("-");return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000)}
+function kbProgCalc(b,today){
+var p=b.p||0,t=b.t||0;
+var r={known:!!t,pct:0,read:p,rem:0,pace:0,estDays:-1,estEnd:""};
+if(t){r.rem=Math.max(0,t-p);r.pct=r.rem<1?100:Math.min(99,Math.floor(p*100/t))}
+var l=b.l||{},days=Object.keys(l).filter(function(d){return d<=today&&l[d]>0}).sort();
+if(!days.length)return r;
+var from=b.s&&b.s<days[0]?b.s:days[0],win=kbAddDays(today,-(KB_PACE_DAYS-1));
+if(from<win)from=win;
+var sum=0;days.forEach(function(d){if(d>=from)sum+=l[d]});
+if(sum<1)return r;
+r.pace=sum/(kbDaysBetween(from,today)+1);
+if(!t||r.rem<1)return r;
+var n=Math.ceil(r.rem/r.pace);
+if(!isFinite(n)||n>KB_EST_MAX)return r;
+r.estDays=n;r.estEnd=kbAddDays(today,n);
+return r}
+/* গতি ও আনুমানিক শেষের লেখা (বাংলায়); দেখানোর কিছু না থাকলে "" */
+function kbPaceText(pr){
+if(pr.known&&pr.rem<1)return"পুরো বই পড়া হয়েছে";
+if(pr.pace<=0)return"পৃষ্ঠা লিখতে থাকলে (গত "+kbBn(KB_PACE_DAYS)+" দিনের গড় থেকে) আনুমানিক শেষের তারিখ দেখা যাবে";
+var s="গড়ে দিনে "+kbBn(Math.round(pr.pace*10)/10)+" পৃষ্ঠা";
+if(!pr.known)return s+" · মোট পৃষ্ঠা জানা থাকলে আনুমানিক শেষ বলা যাবে";
+if(pr.estDays<0)return s+" · এই গতিতে আনুমানিক শেষ বলা যাচ্ছে না";
+return s+" · আনুমানিক শেষ "+kbBn(pr.estEnd)+" ("+kbBn(pr.estDays)+" দিন পরে)"}
+/* অগ্রগতির বার (খতম ও জিকিরের বারের একই ধাঁচ) */
+function kbBar(pr){
+var bar=kbEl("div","bar zk-bar kb-bar"),fill=document.createElement("i");
+fill.style.width=pr.pct+"%";bar.appendChild(fill);
+bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","পড়ার অগ্রগতি");
+bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(pr.pct));
+return bar}
