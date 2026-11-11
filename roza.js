@@ -1,5 +1,5 @@
 /* আমার কাজ · roza.js — নফল রোজা ক্যালেন্ডার
-   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
+   ধাপ ২.১: রোজার দিনের নিয়মের তালিকা RZ_RULES। ধাপ ২.২: রোজা রাখা নিষিদ্ধ দিনের আলাদা তালিকা RZ_FORBID। ধাপ ২.৩: তারিখ থেকে নিয়ম ফেরত rzInfo, ধাপ ২.৪: টিকের ডেটা ও সিঙ্ক, টিকের ডেটা, ক্যালেন্ডার আর হোমের কার্ড যোগ হবে।
    একটি নিয়ম = { id, bn, grp, w, m, d, n }
      id   নিয়মের ছোট নাম (A-Z a-z 0-9 _, ২৪ অক্ষরের মধ্যে)। একবার দিলে আর বদলানো হবে না।
      bn   পাতায় দেখানোর নাম, grp: ক্যালেন্ডারের রঙ ও গণনার ভাগ ("week" সাপ্তাহিক, "month" প্রতি হিজরি মাসের, "year" বছরের নির্দিষ্ট দিন)
@@ -56,3 +56,33 @@ RZ_FORBID.forEach(function(r){if(!fb&&rzFits(r,wd,h))fb=r});
 RZ_RULES.forEach(function(r){if(rzFits(r,wd,h))m.push(r)});
 var ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
 return{date:ds,h:{y:h.y,m:h.m,d:h.d},forbid:fb,rules:fb?[]:m,blocked:fb?m:[],nafl:!fb&&m.length>0}}
+
+/* ───── ধাপ ২.৪: টিকের ডেটা ("রেখেছি") ও সিঙ্ক ─────
+   ফোনের localStorage-এর চাবি amarKajRoza: {"২০২৬-১১-১২": {"r": 1}, ...}
+   দিন → "r" = ১ (রেখেছি)। না রাখলে দিনটাই থাকে না, খালি দিনও থাকে না। "r" নামটা একবার দিলে বদলানো হবে না, কারণ সিঙ্কে এই নামেই যায়।
+   RZ_DAYS দিনের পুরোনো টিক সংরক্ষণের সময় মুছে যায়, সিঙ্কও একই সীমা মানে।
+   rzOn(দিন) রেখেছি কি না, rzTick(দিন, on) টিক দেওয়া/তোলা। ভবিষ্যতের দিনে টিক দেওয়া যায় না।
+   যেকোনো দিনে টিক দেওয়া যায়, নফল রোজার দিন না হলেও (যেমন কেউ নিজে থেকে অন্য দিনে রাখলে); নিষিদ্ধ দিনে টিক দেওয়ার বাধা পরের ধাপে (২.৬) পাতায় আসবে। */
+var RZ_LS="amarKajRoza",RZ_DAYS=400;
+function rzClean(o,cut){
+var r={};
+if(!o||typeof o!=="object"||Array.isArray(o))return r;
+Object.keys(o).forEach(function(d){
+if(!dsDayOk(d)||(cut&&d<cut)||!o[d]||typeof o[d]!=="object"||Array.isArray(o[d])||!o[d].r)return;
+r[d]={r:1}});
+return r}
+function rzLoad(){return rzClean(dsLs(RZ_LS))}
+function rzSave(o){
+try{localStorage.setItem(RZ_LS,JSON.stringify(rzClean(o,dsCut(RZ_DAYS))));return true}
+catch(e){if(typeof logErr==="function")logErr("রোজা সংরক্ষণ",e);return false}}
+function rzOn(d){return !!rzLoad()[d]}
+/* সফল হলে নতুন অবস্থা (true/false) ফেরত দেয়; দিন ভুল, ভবিষ্যতের, RZ_DAYS-এর চেয়ে পুরোনো বা সংরক্ষণ ব্যর্থ হলে null (কিছু বদলায় না) */
+function rzTick(d,on){
+if(!dsDayOk(d)||!rzDate(d)||d>ymd(new Date())||d<dsCut(RZ_DAYS))return null;
+var all=rzLoad(),cur=!!all[d];on=!!on;
+if(on===cur)return cur;
+if(on)all[d]={r:1};else delete all[d];
+return rzSave(all)?on:null}
+
+/* সব ডিভাইসে মেলানো: রো "__roza-দিন"। অন্য ডিভাইস থেকে টিক এলে রোজার পাতা (rzDraw, ২.৫-এ আসবে) নতুন করে আঁকা হয় */
+dsReg({id:"roza",name:"নফল রোজা",ls:RZ_LS,num:false,days:RZ_DAYS,redraw:function(){if(typeof rzDraw==="function")rzDraw()}});
