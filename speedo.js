@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -1904,10 +1904,11 @@ catch(e){spErr("ট্রিপের সারসংক্ষেপ",e);return 
    ছোট ছবি: ৯৬×৭২, বাহনের রঙে, চিহ্ন ও অ্যানিমেশন ছাড়া, ফাঁক কাটা (ট্রিপের gp)। ২টির কম বিন্দু আঁকা গেলে (পথ নেই, বা speedo-art.js নেই) ছবির জায়গায় বাহনের আইকন।
    তারিখ ও সময় ফোনের নিজের সময়-অঞ্চলে (ট্রিপ যে দিন শুরু হয়েছে সেই দিনে)। সময়ের নাম: ভোর ৪–৬, সকাল ৬–১২, দুপুর ১২–৩, বিকেল ৩–৫, সন্ধ্যা ৫–৭, রাত ৭–৪।
    সহায়ক (পরীক্ষা সহজ রাখতে আলাদা): spBn(সংখ্যা) বাংলা অঙ্কে · spDayLabel(ms, now) · spClockBn(ms) · spHistSort(list) · spHistGroups(list, now) → [{key,label,trips}]।
+   ধাপ ৭.১১.৬: ছাঁকনি। opts.mode (বাহনের id, না দিলে সব)। H.filter (spHistFilterRow, সবার ওপরে; শেষ-হওয়া ট্রিপ একটিও না থাকলে লুকানো), H.setMode(m) → দেখানো মোট সারি সংখ্যা, m null/"all" = সব, অচেনা হলে false আর কিছু বদলায় না; বদলালে শুরু থেকে আবার আঁকে (প্রথম page টি) ও সারিও মেলে। H.mode() এখনকার বাহন বা null, H.all() ছাঁকার আগের মোট শেষ-হওয়া ট্রিপ। H.total() এখন ছাঁকার পরের সংখ্যা। ছাঁকলে কিছু না মিললে ও ট্রিপ থাকলে খালি-লেখা "এই বাহনে কোনো ট্রিপ নেই"। refresh(list) বর্তমান ছাঁকনি রেখেই আবার পড়ে। ছাঁকনি ফোনে রাখা হয় না (পাতা আবার খুললে সব)।
    ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। */
 var SP_MONTH_BN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 var SP_DIG_BN="০১২৩৪৫৬৭৮৯";
-var SP_HIST_PAGE=30,SP_HIST_PAGE_MAX=200,SP_HIST_TXT={today:"আজ",yday:"গতকাল",empty:"এখনো কোনো ট্রিপ নেই",more:"আরও দেখান",dot:" · "};
+var SP_HIST_PAGE=30,SP_HIST_PAGE_MAX=200,SP_HIST_TXT={today:"আজ",yday:"গতকাল",empty:"এখনো কোনো ট্রিপ নেই",more:"আরও দেখান",dot:" · ",emptyMode:"এই বাহনে কোনো ট্রিপ নেই",all:"সব",filter:"বাহন ধরে ছাঁকা"};
 
 function spBn(v){return String(v).replace(/[0-9]/g,function(d){return SP_DIG_BN.charAt(+d)})}
 function spDayKey(ms){var d=new Date(ms);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
@@ -1936,6 +1937,32 @@ var k=spDayKey(t.s);
 if(!last||last.key!==k){last={key:k,label:spDayLabel(t.s,now),trips:[]};r.push(last)}
 last.trips.push(t)});
 return r}
+
+/* ধাপ ৭.১১.৬: মোড ধরে ছাঁকা। spHistFilter(list, mode) → নতুন তালিকা (ক্রম ঠিক রেখে): mode চেনা হলে শুধু সেই ট্রিপ যার কোনো অংশে (spSumModes) এই বাহন ছিল, তাই হেঁটে বাসে উঠলে "হাঁটা" ও "বাস" দুটি ছাঁকনিতেই আসে। বাহন ঠিক না হওয়া ট্রিপ কোনো নির্দিষ্ট বাহনের ছাঁকনিতে আসে না। mode null/অচেনা হলে সব (ছাঁকা নয়)। ইনপুট বদলায় না। */
+function spHistFilter(list,mode){
+var a=Array.isArray(list)?list:[];
+if(!spModeOk(mode))return a.slice();
+return a.filter(function(t){return t&&spSumModes(t).indexOf(mode)>=0})}
+
+/* spHistFilterRow(cur, onPick) → div.chips.sp-hfilter: "সব" ও আটটি বাহনের বাটন (ক্রম SP_MODES-এর), বাছাটির aria-pressed="true", রং --c-তে বাহনের রঙে ("সব"-এর থিমের accent)। cur = এখনকার বাহন বা null (সব)। চাপলে onPick(বাহন বা null) শুধু সত্যিই বদলালে; ত্রুটি ছুড়লে লগে যায়। row.spSet(m) পর্দা মেলায়, onPick ডাকে না। */
+function spHistFilterRow(cur,onPick){
+var row=spEl("div","chips sp-hfilter");
+row.setAttribute("role","group");row.setAttribute("aria-label",SP_HIST_TXT.filter);
+var now=spModeOk(cur)?cur:null,btns=[];
+function paint(){btns.forEach(function(b){b.el.setAttribute("aria-pressed",b.m===now?"true":"false")})}
+[null].concat(SP_MODES).forEach(function(m){
+var b=spEl("button","sp-hf");b.type="button";
+b.setAttribute("data-mode",m===null?"all":m);
+b.style.setProperty("--c",m===null?"var(--accent)":SP_MODE_COLOR[m]);
+if(m!==null){var ic=spModeIcon(m,20);if(ic)b.appendChild(ic)}
+b.appendChild(spEl("span",null,m===null?SP_HIST_TXT.all:SP_MODE_BN[m]));
+b.addEventListener("click",function(){
+if(m===now)return;
+now=m;paint();
+spSafeCb(onPick,m,"ছাঁকনির কলব্যাক")});
+btns.push({m:m,el:b});row.appendChild(b)});
+row.spSet=function(m){now=spModeOk(m)?m:null;paint()};
+paint();return row}
 
 function spHistRow(c,H){
 var mid=spSumMain(c);
@@ -1971,14 +1998,17 @@ var pg=Math.floor(+o.page);H.page=pg>=1?Math.min(pg,SP_HIST_PAGE_MAX):SP_HIST_PA
 H.now=spTime(o.now)||0;
 H.getPts=typeof o.getPts==="function"?o.getPts:spPtsLoad;
 H.onOpen=typeof o.onOpen==="function"?o.onOpen:null;
-var src=Array.isArray(o.list)?o.list:null,items=[],shown=0,nG=0,last=null;
+var src=Array.isArray(o.list)?o.list:null,every=[],items=[],shown=0,nG=0,last=null,mode=spModeOk(o.mode)?o.mode:null;
 H.root=spEl("div","sp-hist");
 H.empty=spEl("p","sp-hist-empty",SP_HIST_TXT.empty);H.empty.hidden=true;
 H.list=spEl("div","sp-hist-list");
 H.more=spEl("button","sp-hist-more",SP_HIST_TXT.more);H.more.type="button";H.more.hidden=true;
-H.root.appendChild(H.empty);H.root.appendChild(H.list);H.root.appendChild(H.more);
+H.filter=spHistFilterRow(mode,function(m){H.setMode(m)});H.filter.hidden=true;
+H.root.appendChild(H.filter);H.root.appendChild(H.empty);H.root.appendChild(H.list);H.root.appendChild(H.more);
 function sync(){
 H.empty.hidden=items.length>0;
+H.empty.textContent=every.length>0&&items.length===0?SP_HIST_TXT.emptyMode:SP_HIST_TXT.empty;
+H.filter.hidden=every.length===0;
 var left=items.length-shown;
 H.more.hidden=left<=0;
 if(left>0)H.more.textContent=SP_HIST_TXT.more+" ("+spBn(left)+")"}
@@ -1994,11 +2024,20 @@ var b=spEl("div","sp-hist-body");g.appendChild(b);H.list.appendChild(g);
 last={key:k,body:b};nG++}
 last.body.appendChild(spHistRow(c,H));added++}
 sync();return added};
+function build(){
+items=spHistFilter(every,mode);shown=0;nG=0;last=null;
+H.list.textContent="";
+H.add(H.page);sync();return shown}
 H.refresh=function(list){
 if(Array.isArray(list))src=list;
-items=spHistSort(src||spLoad());shown=0;nG=0;last=null;
-H.list.textContent="";
-H.add(H.page);sync();return shown};
+every=spHistSort(src||spLoad());
+return build()};
+H.setMode=function(m){
+var n=m===null||m==="all"||m===undefined?null:(spModeOk(m)?m:false);
+if(n===false)return false;
+mode=n;H.filter.spSet(mode);
+return build()};
+H.mode=function(){return mode};H.all=function(){return every.length};
 H.more.addEventListener("click",function(){H.add(H.page)});
 H.total=function(){return items.length};H.shown=function(){return shown};H.groups=function(){return nG};
 H.refresh();
@@ -2014,7 +2053,8 @@ catch(e){spErr("ইতিহাসের তালিকা",e);return null}}
      opts.onBack  দিলে ওপরে "← ইতিহাস" বাটন, চাপলে onBack(ট্রিপের রো) (ত্রুটি ছুড়লে লগে যায়)। না দিলে বাটন নেই।
    D: root (div.sp-det), back, sum (spSummary-র S, null হলে এই কার্ডও null), list (div.sp-det-list), rows {start,end,total,mov,stop,avg,pts,gaps,note} (যেগুলো বসেছে শুধু সেগুলোর চাবি; প্রতিটি {row, val}), parts (বাহনের অংশের তালিকা বা null), id।
    সময়ের লেখা speedo-art.js-এর sgFmtTime, গতি sgFmtSpeed (না থাকলে ওই সারি বাদ); তারিখ ফোনের সময়-অঞ্চলে বাংলায় (spDateBn)। ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
-   এই ধাপ করে না: নাম বদল ও নোট লেখা (৭.১১.৪), মোছা (৭.১১.৫)। */
+   ধাপ ৭.১১.৪: সারসংক্ষেপের নিচে "নাম ও নোট বদলান" বাটন (D.edit)। চাপলে ফর্ম (D.form: D.nameIn নামের ঘর, D.noteIn নোটের ঘর, D.msg ভুলের লেখা, D.save, D.cancel) খোলে, ঘরে এখনকার নাম ও নোট বসানো। "সংরক্ষণ" চাপলে spTripEdit ফোনে লেখে; সফল হলে শিরোনাম (S.title) ও নোটের সারি সঙ্গে সঙ্গে বদলায় (নোট খালি করলে সারি লুকায়, আবার লিখলে ফিরে আসে), ফর্ম বন্ধ, আর opts.onEdit(নতুন ট্রিপের রো) ডাকা হয় (মালিক ইতিহাসের তালিকা spHistory-র refresh() করবে, নইলে সারিতে পুরোনো নাম থাকবে)। ব্যর্থ হলে ফর্ম খোলা থাকে ও D.msg-এ বাংলা কারণ, কিছু বদলায় না। "বাতিল" চাপলে লেখা ফেলে দিয়ে ফর্ম বন্ধ। opts.edit === false হলে বাটন ও ফর্ম নেই (D.edit, D.form null)। D.get() এখনকার (সংরক্ষিত) রো। কিছু না বদলে "সংরক্ষণ" চাপলে ফোনে কিছু লেখা হয় না।
+   এই ধাপ করে না: মোছা (৭.১১.৫)। */
 function spDateBn(ms){
 var d=new Date(ms);
 return spBn(d.getDate())+" "+SP_MONTH_BN[d.getMonth()]+" "+spBn(d.getFullYear())+", "+spClockBn(ms)}
@@ -2048,6 +2088,37 @@ D.back=spEl("button","sp-end sp-det-back",T.back);D.back.type="button";
 D.back.addEventListener("click",function(){spSafeCb(cb,spCleanTrip(c),"বিস্তারিত থেকে ফেরা")});
 root.appendChild(D.back)}
 root.appendChild(sum.root);
+D.edit=null;D.form=null;D.nameIn=D.noteIn=D.save=D.cancel=D.msg=null;
+if(o.edit!==false){
+var E=SP_EDIT_TXT;
+D.edit=spEl("button","sp-end sp-det-edit",E.btn);D.edit.type="button";root.appendChild(D.edit);
+D.form=spEl("div","card sp-det-form");D.form.hidden=true;
+D.form.appendChild(spEl("label",null,E.nameL));
+D.nameIn=spEl("input",null);D.nameIn.type="text";D.nameIn.setAttribute("maxlength",String(SP_NAME));D.nameIn.setAttribute("placeholder",E.nameP);
+D.form.appendChild(D.nameIn);
+D.form.appendChild(spEl("small",null,E.nameH+spBn(SP_NAME)+" অক্ষর"));
+D.form.appendChild(spEl("label",null,E.noteL));
+D.noteIn=spEl("textarea",null);D.noteIn.setAttribute("maxlength",String(SP_NOTE));D.noteIn.setAttribute("rows","3");
+D.form.appendChild(D.noteIn);
+D.form.appendChild(spEl("small",null,E.noteH+spBn(SP_NOTE)+" অক্ষর"));
+D.msg=spEl("p","sp-det-msg","");D.msg.hidden=true;D.form.appendChild(D.msg);
+var acts=spEl("div","acts");
+D.cancel=spEl("button","ghost",E.cancel);D.cancel.type="button";
+D.save=spEl("button","primary",E.save);D.save.type="button";
+acts.appendChild(D.cancel);acts.appendChild(D.save);D.form.appendChild(acts);
+root.appendChild(D.form)}
+D.del=null;D.delBox=null;D.delAsk=D.delMsg=D.delYes=D.delNo=null;D.deleted=false;
+if(o.del!==false){
+var X=SP_DEL_TXT;
+D.del=spEl("button","sp-end sp-det-del",X.btn);D.del.type="button";root.appendChild(D.del);
+D.delBox=spEl("div","card sp-det-delbox");D.delBox.hidden=true;
+D.delAsk=spEl("p",null,X.ask);D.delBox.appendChild(D.delAsk);
+D.delMsg=spEl("p","sp-det-msg","");D.delMsg.hidden=true;D.delBox.appendChild(D.delMsg);
+var dacts=spEl("div","acts");
+D.delNo=spEl("button","ghost",X.no);D.delNo.type="button";
+D.delYes=spEl("button","del",X.yes);D.delYes.type="button";
+dacts.appendChild(D.delNo);dacts.appendChild(D.delYes);D.delBox.appendChild(dacts);
+root.appendChild(D.delBox)}
 D.list=spEl("div","card sp-det-list");root.appendChild(D.list);
 var dur=function(s){return typeof sgFmtTime==="function"?sgFmtTime(s):null};
 spDetRow(D,"start",T.start,spDateBn(c.s));
@@ -2074,8 +2145,149 @@ r.appendChild(spEl("span",null,spModeBn(p.m)));
 r.appendChild(spEl("b",null,sgFmtTime((p.to-p.from)/1000)));
 box.appendChild(r)});
 D.parts=box;root.appendChild(box)}
+var cur=c,hiddenNote=null,busy=false;
+D.get=function(){return spCleanTrip(cur)};
+function noteSet(txt){
+if(txt){
+if(D.rows.note){D.rows.note.val.textContent=txt;D.rows.note.row.hidden=false}
+else if(hiddenNote){hiddenNote.val.textContent=txt;hiddenNote.row.hidden=false;D.rows.note=hiddenNote}
+else spDetRow(D,"note",T.note,txt)}
+else if(D.rows.note){D.rows.note.row.hidden=true;hiddenNote=D.rows.note;delete D.rows.note}}
+function show(on){D.form.hidden=!on;D.edit.hidden=on}
+function msg(t){D.msg.textContent=t||"";D.msg.hidden=!t}
+function val(x){return x&&typeof x.value==="string"?x.value:""}
+if(D.edit){
+D.edit.addEventListener("click",function(){
+D.nameIn.value=cur.n||"";D.noteIn.value=cur.c||"";msg("");show(true);
+try{D.nameIn.focus()}catch(x){}});
+D.cancel.addEventListener("click",function(){msg("");show(false)});
+D.save.addEventListener("click",function(){
+if(busy)return;busy=true;
+try{
+var r=spTripEdit(cur.id,{n:val(D.nameIn),c:val(D.noteIn)},{now:o.now});
+if(!r.ok){msg(r.msg);return}
+msg("");
+if(r.changed){
+cur=r.trip;
+D.sum.title.textContent=cur.n||(cur.st==="done"?SP_SUM_TXT.title:SP_SUM_TXT.title_open);
+noteSet(cur.c||"");
+if(typeof o.onEdit==="function")spSafeCb(o.onEdit,spCleanTrip(cur),"নাম বদলের কলব্যাক")}
+show(false)}
+catch(x){spErr("ট্রিপের নাম সংরক্ষণ",x);msg(SP_EDIT_TXT.state)}
+finally{busy=false}})}
+if(D.del){
+var dbusy=false;
+function dmsg(t){D.delMsg.textContent=t||"";D.delMsg.hidden=!t}
+D.del.addEventListener("click",function(){
+if(D.deleted)return;
+if(D.form)show(false);
+dmsg("");D.delBox.hidden=false;D.del.hidden=true});
+D.delNo.addEventListener("click",function(){
+if(D.deleted)return;
+dmsg("");D.delBox.hidden=true;D.del.hidden=false});
+D.delYes.addEventListener("click",function(){
+if(dbusy||D.deleted)return;dbusy=true;
+try{
+var r=spTripDelete(cur.id);
+if(!r.ok){dmsg(r.msg);return}
+D.deleted=true;
+D.delAsk.textContent=SP_DEL_TXT.done;dmsg("");
+D.delYes.hidden=true;D.delNo.hidden=true;D.del.hidden=true;
+if(D.edit)D.edit.hidden=true;
+if(D.form)D.form.hidden=true;
+D.delBox.hidden=false;
+if(typeof o.onDelete==="function")spSafeCb(o.onDelete,spCleanTrip(cur),"ট্রিপ মোছার কলব্যাক")}
+catch(x){spErr("ট্রিপ মোছা",x);dmsg(SP_DEL_TXT.state)}
+finally{dbusy=false}})}
 return D}
 catch(e){spErr("ট্রিপের বিস্তারিত",e);return null}}
+
+/* ───── ধাপ ৭.১১.৪: ট্রিপের নাম বদলানো ও নোট লেখা ─────
+   spTripEdit(id, patch, opts) → {ok:true, changed, trip, saved, msg} বা {ok:false, why, msg}।
+     id      ট্রিপের id। patch  {n: নাম, c: নোট}, দুটির একটি বা দুটিই। যেটি নেই (undefined) সেটি যেমন আছে তেমন থাকে; দেওয়া হলে স্ট্রিং হতে হবে (নইলে why "bad"), খালি স্ট্রিং মানে সেই ঘর মুছে ফেলা।
+     opts.now  এখনকার সময় (ms, না দিলে Date.now(), পরীক্ষার জন্য)।
+   লেখা ট্রিপের রো-র নিয়মে পরিষ্কার হয় (spStr): অতিরিক্ত ফাঁকা ও লাইন-বদল একটি ফাঁকায়, নাম সর্বোচ্চ SP_NAME ও নোট SP_NOTE অক্ষর (বেশি হলে কেটে)। অর্থাৎ নোট এক লাইনের লেখা, লাইন ভাঙা থাকে না (ট্রিপের রো-র নিয়ম ৭.১.১ বদলাইনি)।
+   কিছু না বদলালে (পরিষ্কার করার পর আগের সমান) {ok:true, changed:false}, ফোনে কিছু লেখা হয় না, u বদলায় না। বদলালে শুধু n, c ও u (শেষ বদলানোর সময়, আগের u-র চেয়ে সবসময় বড়, সিঙ্কের জন্য) বদলায়, বাকি ঘর (দূরত্ব, সময়, মোড, ফাঁক) যেমন ছিল।
+   ব্যর্থ ফল (ফোনে ও মেমোরিতে কিছু বদলায় না): "bad" (patch ভুল, বা n/c স্ট্রিং নয়, বা কোনোটিই দেওয়া নেই) · "none" (id ভুল বা এই ট্রিপ ফোনে নেই) · "current" (এই ট্রিপ এখন চলছে বা বিরতিতে মেমোরিতে খোলা, শেষ করার পর বদলান: চলার সময় নিজের সেভ রো-টি আবার লিখে এই বদল মুছে দিত) · "time" (ফোনের ঘড়ি অবৈধ) · "save" (ফোনে লেখা গেল না, জায়গা ভরা) · "state" (ভেতরের ত্রুটি)।
+   লেখা সফল হয়েছে কি না লেখার পর ফোন থেকে পড়ে মিলিয়ে দেখা হয় (spSave সীমার কারণে রো বাদ দিতে পারে)। ত্রুটি ছোড়ে না। */
+var SP_EDIT_TXT={
+btn:"নাম ও নোট বদলান",
+nameL:"ট্রিপের নাম",nameP:"যেমন: অফিস থেকে বাড়ি",nameH:"ফাঁকা রাখলে নাম থাকবে না। সর্বোচ্চ ",
+noteL:"নোট",noteH:"এক লাইনের নোট। সর্বোচ্চ ",
+save:"সংরক্ষণ",cancel:"বাতিল",
+bad:"নাম বা নোটের লেখা ঠিক নেই। আবার লিখুন।",
+none:"ট্রিপটি আর ফোনে পাওয়া যাচ্ছে না।",
+current:"ট্রিপটি এখনো চলছে বা বিরতিতে আছে। শেষ করার পর নাম ও নোট বদলান।",
+time:"ফোনের ঘড়ি ঠিক নেই (তারিখ-সময় ভুল)। ফোনের সেটিংয়ে ঘড়ি ঠিক করে আবার চেষ্টা করুন।",
+save_fail:"ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে)। পুরোনো কিছু ট্রিপ মুছে আবার চেষ্টা করুন, নাম ও নোট যেমন ছিল তেমনই আছে।",
+state:"ভেতরের ত্রুটি: সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"};
+
+function spEditFail(why){return {ok:false,why:why,msg:why==="save"?SP_EDIT_TXT.save_fail:SP_EDIT_TXT[why]}}
+
+function spTripEdit(id,patch,opts){
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+if(!patch||typeof patch!=="object"||Array.isArray(patch))return spEditFail("bad");
+var want={},any=false,keys=["n","c"],i;
+for(i=0;i<keys.length;i++){
+var k=keys[i],v=patch[k];
+if(v===undefined)continue;
+if(typeof v!=="string")return spEditFail("bad");
+want[k]=spStr(v,k==="n"?SP_NAME:SP_NOTE);any=true}
+if(!any)return spEditFail("bad");
+if(!spIdOk(id))return spEditFail("none");
+if(spTripRow&&spTripRow.id===id)return spEditFail("current");
+var t=spTime(o.now===undefined?Date.now():o.now);
+if(!t)return spEditFail("time");
+var list=spLoad(),row=null;
+for(i=0;i<list.length;i++)if(list[i].id===id){row=list[i];break}
+if(!row)return spEditFail("none");
+var nr=Object.assign({},row),changed=false;
+keys.forEach(function(k){
+if(!(k in want))return;
+if((row[k]||"")===want[k])return;
+changed=true;
+if(want[k])nr[k]=want[k];else delete nr[k]});
+if(!changed)return {ok:true,changed:false,trip:spCleanTrip(row),saved:true,msg:""};
+nr.u=t>row.u?t:row.u+1;
+var c=spCleanTrip(nr);
+if(!c||("n" in want&&(c.n||"")!==want.n)||("c" in want&&(c.c||"")!==want.c))return spEditFail("state");
+if(!spTripPersist(c))return spEditFail("save");
+var back=null,l2=spLoad();
+for(i=0;i<l2.length;i++)if(l2[i].id===id){back=l2[i];break}
+if(!back||(back.n||"")!==(c.n||"")||(back.c||"")!==(c.c||"")||back.u!==c.u)return spEditFail("save");
+return {ok:true,changed:true,trip:spCleanTrip(back),saved:true,msg:""}}
+catch(e){spErr("ট্রিপের নাম ও নোট",e);return spEditFail("state")}}
+
+/* ───── ধাপ ৭.১১.৫: ট্রিপ মোছা ─────
+   spTripDelete(id) → {ok:true, trip} বা {ok:false, why, msg}। শেষ-হওয়া (st "done") ট্রিপ ও তার পথের বিন্দু ফোন থেকে মোছে। ট্রিপের তালিকা আগে লেখা হয়, সফল হলে (ফোন থেকে পড়ে মিলিয়ে) তবেই পথ মোছা হয়, তাই লেখা ব্যর্থ হলে কিছু হারায় না (spTripDrop-এর মতো)।
+   ব্যর্থ (কিছু বদলায় না): "none" (id ভুল বা ট্রিপ ফোনে নেই) · "current" (এখন মেমোরিতে চলতি) · "open" (শেষ হয়নি, run/pause: অসমাপ্ত ট্রিপ বাদ দেওয়া spTripDrop, ৭.৬.৬) · "save" (ফোনে লেখা গেল না) · "state" (ভেতরের ত্রুটি)।
+   spDetail-এ "ট্রিপ মুছুন" বাটন (D.del) চাপলে নিশ্চিত করার বাক্স (D.delBox: প্রশ্ন, D.delNo "থাক", D.delYes "মুছে ফেলুন") খোলে; "মুছে ফেলুন" না চাপা পর্যন্ত কিছু মোছে না। সফল হলে বাক্সে "ট্রিপ মোছা হয়েছে" দেখায়, সব বাটন লুকায় (D.deleted true), opts.onDelete(মোছা ট্রিপের রো) ডাকা হয়: মালিক ইতিহাসের তালিকায় ফিরে refresh() করবে। ব্যর্থ হলে বাক্স খোলা থাকে ও D.delMsg-এ কারণ। opts.del === false হলে বাটন ও বাক্স নেই। ত্রুটি ছোড়ে না। */
+var SP_DEL_TXT={
+btn:"ট্রিপ মুছুন",ask:"এই ট্রিপ ও তার পথ ফোন থেকে মুছে যাবে। এটি আর ফেরানো যাবে না। মুছবেন?",
+yes:"মুছে ফেলুন",no:"থাক",done:"ট্রিপ মোছা হয়েছে।",
+none:"ট্রিপটি আর ফোনে পাওয়া যাচ্ছে না।",
+current:"ট্রিপটি এখনো চলছে বা বিরতিতে আছে, তাই মোছা যাবে না। আগে শেষ করুন।",
+open:"ট্রিপটি শেষ হয়নি। অসমাপ্ত ট্রিপ বাদ দেওয়ার পথ আলাদা।",
+save:"ফোনে লেখা গেল না (জায়গা ভরা মনে হচ্ছে), তাই ট্রিপটি যেমন ছিল তেমনই আছে। আবার চেষ্টা করুন।",
+state:"ভেতরের ত্রুটি: মোছা যায়নি। আবার চেষ্টা করুন।"};
+
+function spDelFail(why){return {ok:false,why:why,msg:SP_DEL_TXT[why]}}
+
+function spTripDelete(id){
+try{
+if(!spIdOk(id))return spDelFail("none");
+if(spTripRow&&spTripRow.id===id)return spDelFail("current");
+var list=spLoad(),row=null,i;
+for(i=0;i<list.length;i++)if(list[i].id===id){row=list[i];break}
+if(!row)return spDelFail("none");
+if(row.st!=="done")return spDelFail("open");
+var rest=list.filter(function(t){return t.id!==id});
+if(!spSave(rest))return spDelFail("save");
+if(spLoad().some(function(t){return t.id===id}))return spDelFail("save");
+spPtsDel(id);
+return {ok:true,trip:spCleanTrip(row)}}
+catch(e){spErr("ট্রিপ মোছা",e);return spDelFail("state")}}
 
 function spOpen(){
 try{

@@ -485,6 +485,11 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-hist-sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .sp-hist-more{align-self:center;min-height:44px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .sp-hist-more[hidden]{display:none}
+/* ৭.১১.৬: বাহন ধরে ছাঁকনির সারি (বিদ্যমান .chips ধাঁচ), ফোনে পাশে স্ক্রল */
+.sp-hfilter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sp-hfilter::-webkit-scrollbar{display:none}
+.sp-hfilter button{flex:none;white-space:nowrap;min-height:44px}
+.sp-hfilter[hidden]{display:none}
 /* ৭.১১.৩: ট্রিপের বিস্তারিত। রঙ শুধু থিমের ভ্যারিয়েবল; সারসংক্ষেপ কার্ড (.sp-sum) হুবহু ৭.১১.১-এর */
 .sp-det{display:flex;flex-direction:column;gap:12px}
 .sp-det-back{align-self:flex-start}
@@ -496,3 +501,18 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-det-ph{padding:8px 0 4px;font-size:13px;color:var(--muted)}
 .sp-det-part{justify-content:flex-start}
 .sp-det-part b{margin-left:auto;font-variant-numeric:tabular-nums}
+/* ৭.১১.৪: নাম ও নোট বদলানোর ফর্ম। রঙ থিমের ভ্যারিয়েবল থেকে; ফর্ম খোলা থাকলে বাটন লুকানো (.sp-end[hidden] আগেই আছে) */
+.sp-det-edit{align-self:flex-start}
+.sp-det-form{display:flex;flex-direction:column;gap:4px}
+.sp-det-form[hidden]{display:none}
+.sp-det-form label{font-size:13px;color:var(--muted);margin-top:6px}
+.sp-det-form textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;resize:vertical;min-height:76px;max-height:200px}
+.sp-det-form textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sp-det-msg{margin:6px 0 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--s-health) 12%,transparent);color:var(--text);font-size:14px;overflow-wrap:anywhere}
+.sp-det-msg[hidden]{display:none}
+.sp-det-row[hidden]{display:none}
+/* ৭.১১.৫: মোছার নিশ্চিত করা। বাটন বিদ্যমান .sp-end ধাঁচে, "মুছে ফেলুন" বিদ্যমান .acts .del */
+.sp-det-del{align-self:flex-start;color:var(--s-health)}
+.sp-det-delbox{display:flex;flex-direction:column;gap:4px}
+.sp-det-delbox[hidden]{display:none}
+.sp-det-delbox p{margin:0;font-size:14px;overflow-wrap:anywhere}
