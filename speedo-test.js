@@ -211,4 +211,24 @@ clr();ls.quota=5;
 chk('cfg quota -> false, logged',run('spCfgSave(__v)',{un:"mph"})===false&&errs.length===1);
 ls.quota=Infinity;
 chk('cfg key separate from trips key',run('SP_CFG_LS')==="amarKajSpeedo"&&run('SP_LS')==="amarKajTrips");
+
+/* ধাপ ৭.২.১: জিপিএস আছে কি না */
+const fn=()=>{};
+chk('gps: no navigator -> false',run('spHasGps()')===false);
+ctx.navigator={};
+chk('gps: no geolocation -> false',run('spHasGps()')===false);
+ctx.navigator={geolocation:null};
+chk('gps: null geolocation -> false',run('spHasGps()')===false);
+ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn}};
+chk('gps: missing getCurrentPosition -> false',run('spHasGps()')===false);
+ctx.navigator={geolocation:{watchPosition:fn,getCurrentPosition:fn}};
+chk('gps: missing clearWatch -> false',run('spHasGps()')===false);
+ctx.navigator={geolocation:{watchPosition:"x",clearWatch:fn,getCurrentPosition:fn}};
+chk('gps: non-function -> false',run('spHasGps()')===false);
+ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn,getCurrentPosition:fn}};
+chk('gps: all present -> true',run('spHasGps()')===true);
+ctx.navigator={get geolocation(){throw new Error('blocked')}};
+chk('gps: getter throws -> false, no throw, not logged',(errs.length=0,run('spHasGps()')===false&&errs.length===0));
+ctx.navigator=null;
+chk('gps: navigator null -> false',run('spHasGps()')===false);
 console.log(ok?'ALL OK':'SOME FAILED');
