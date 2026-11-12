@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -124,3 +124,41 @@ p1.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();p2.focus()}};
 p2.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
 p1.oninput=p2.oninput=function(){er.textContent=""};
 return card}
+
+/* ───── ধাপ ৬.৩.১: ফুল-স্ক্রিন লেআউট ─────
+   lkShow(): পুরো পর্দা ঢাকা ওভারলে (#lkScreen) বসায়, আর নিচের অ্যাপ (.app) অচল করে (inert + aria-hidden), যাতে ট্যাব বা স্ক্রিন-রিডার দিয়ে ভেতরে ঢোকা না যায়। lkHide(): ওভারলে সরিয়ে অ্যাপ আগের মতো করে। দুটিই বারবার ডাকলে ক্ষতি নেই।
+   ওভারলের গঠন (ওপর থেকে নিচে): তালার আইকন · "আমার কাজ" · "পিন দিন" · পিনের বিন্দু (#lkDots) · বার্তার লাইন (#lkMsg) · নাম্বার প্যাডের জায়গা (#lkPad, ৬.৩.২-এ ভরবে)।
+   lkDots(n): n টি বিন্দু ভরা দেখায় (কমপক্ষে ৪টি ঘর থাকে, পিন বড় হলে ঘর বাড়ে)। lkMsg(লেখা, ভুল?): বার্তার লাইন বদলায়; ভুল হলে লাল। lkPadHost(): নাম্বার প্যাড বসানোর ঘর।
+   ডিজাইন styles.css-এর শেষে (.lk-screen ...): অ্যাপের রং-চলক ব্যবহার করে, তাই আলো-অন্ধকার দুই থিমেই ঠিক। z-index ৫০, অর্থাৎ নিচের বার, শিট ও টোস্টের ওপরে। ফোনের notch-এর জন্য safe-area ফাঁকা রাখা আছে। */
+function lkScreen(){return document.getElementById("lkScreen")}
+function lkIcon(){
+var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");
+s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","30");s.setAttribute("height","30");s.setAttribute("fill","none");s.setAttribute("stroke","#fff");s.setAttribute("stroke-width","2");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");
+var r=document.createElementNS(ns,"rect");r.setAttribute("x","5");r.setAttribute("y","11");r.setAttribute("width","14");r.setAttribute("height","9");r.setAttribute("rx","2");
+var p=document.createElementNS(ns,"path");p.setAttribute("d","M8 11V8a4 4 0 0 1 8 0v3");
+s.appendChild(r);s.appendChild(p);return s}
+function lkBuild(){
+var w=lkEl("div","lk-screen");w.id="lkScreen";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","অ্যাপ লক");w.tabIndex=-1;
+var b=lkEl("div","lk-box"),ic=lkEl("div","lk-ic");ic.appendChild(lkIcon());
+b.appendChild(ic);b.appendChild(lkEl("h1","lk-ttl","আমার কাজ"));b.appendChild(lkEl("p","lk-sub","পিন দিন"));
+var d=lkEl("div","lk-dots");d.id="lkDots";d.setAttribute("aria-hidden","true");b.appendChild(d);
+var m=lkEl("p","lk-msg","");m.id="lkMsg";m.setAttribute("role","status");b.appendChild(m);
+var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);
+w.appendChild(b);return w}
+function lkDots(n){
+var d=document.getElementById("lkDots");if(!d)return;
+n=Math.max(0,Math.min(8,n|0));var total=Math.max(4,n);d.textContent="";
+for(var i=0;i<total;i++){var x=document.createElement("i");if(i<n)x.className="on";d.appendChild(x)}}
+function lkMsg(text,bad){var m=document.getElementById("lkMsg");if(!m)return;m.textContent=text||"";m.className="lk-msg"+(bad?" bad":"")}
+function lkPadHost(){return document.getElementById("lkPad")}
+function lkShow(){
+var e=lkScreen();if(e)return e;
+e=lkBuild();document.body.appendChild(e);lkDots(0);
+var app=document.querySelector(".app");if(app){app.setAttribute("inert","");app.setAttribute("aria-hidden","true")}
+document.body.style.overflow="hidden";
+try{e.focus()}catch(x){}
+return e}
+function lkHide(){
+var e=lkScreen();if(e&&e.parentNode)e.parentNode.removeChild(e);
+var app=document.querySelector(".app");if(app){app.removeAttribute("inert");app.removeAttribute("aria-hidden")}
+document.body.style.overflow=""}
