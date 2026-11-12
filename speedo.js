@@ -2247,6 +2247,9 @@ D.delNo=spEl("button","ghost",X.no);D.delNo.type="button";
 D.delYes=spEl("button","del",X.yes);D.delYes.type="button";
 dacts.appendChild(D.delNo);dacts.appendChild(D.delYes);D.delBox.appendChild(dacts);
 root.appendChild(D.delBox)}
+/* ধাপ ৭.১২.৩: GPX নামানোর বোতাম (speedo-gpx.js থাকলে)। ক্লিকের সময়ের সর্বশেষ ট্রিপ (নাম বদলালে নতুন নাম) */
+D.gpx=null;
+if(o.gpx!==false&&typeof gxRow==="function"){D.gpx=gxRow(function(){return D.get()},{getPts:getPts});if(D.gpx)root.appendChild(D.gpx.root)}
 D.list=spEl("div","card sp-det-list");root.appendChild(D.list);
 var dur=function(s){return typeof sgFmtTime==="function"?sgFmtTime(s):null};
 spDetRow(D,"start",T.start,spDateBn(c.s));
@@ -2323,6 +2326,7 @@ D.delAsk.textContent=SP_DEL_TXT.done;dmsg("");
 D.delYes.hidden=true;D.delNo.hidden=true;D.del.hidden=true;
 if(D.edit)D.edit.hidden=true;
 if(D.form)D.form.hidden=true;
+if(D.gpx)D.gpx.root.hidden=true;
 D.delBox.hidden=false;
 if(typeof o.onDelete==="function")spSafeCb(o.onDelete,spCleanTrip(cur),"ট্রিপ মোছার কলব্যাক")}
 catch(x){spErr("ট্রিপ মোছা",x);dmsg(SP_DEL_TXT.state)}

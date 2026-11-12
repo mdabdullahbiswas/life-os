@@ -524,6 +524,10 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-det-row[hidden]{display:none}
 /* ৭.১১.৫: মোছার নিশ্চিত করা। বাটন বিদ্যমান .sp-end ধাঁচে, "মুছে ফেলুন" বিদ্যমান .acts .del */
 .sp-det-del{align-self:flex-start;color:var(--s-health)}
+.sp-det-gpx{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.sp-det-gpx[hidden]{display:none}
+.sp-det-gpxbtn{align-self:flex-start}
+.sp-det-gpxhint{opacity:.75;line-height:1.5}
 .sp-det-delbox{display:flex;flex-direction:column;gap:4px}
 .sp-det-delbox[hidden]{display:none}
 .sp-det-delbox p{margin:0;font-size:14px;overflow-wrap:anywhere}
