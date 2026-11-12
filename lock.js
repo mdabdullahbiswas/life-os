@@ -670,3 +670,11 @@ host.appendChild(gap(lkBioForm()))}
 (function lkSettingsMount(){
 function go(){try{lkSettingsDraw()}catch(e){try{if(typeof logErr==="function")logErr("লকের সেটিংস",e)}catch(x){}}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+
+/* ───── ধাপ ৬.১০.১: রিমাইন্ডার চেক (অ্যাপ লক থাকলে রিমাইন্ডার আটকায় কি না) ─────
+   ফল: আটকায় না, কোড বদলানো লাগেনি। কারণ:
+   • লক শুধু দুটি কাজ করে: <html>-এ lk-locked ক্লাস (CSS-এ #lkScreen ছাড়া বাকি সব visibility:hidden) আর লক পর্দা বসানো। visibility:hidden JavaScript বা টাইমার থামায় না, অ্যাপ নিচে সাধারণ নিয়মেই লোড হয় (loaded সত্য হয়, IndexedDB থেকে তথ্য আসে)।
+   • সব রিমাইন্ডার চলে নিজের setInterval (৩০ সেকেন্ড) ও visibilitychange দিয়ে: app.js remind() (কাজ), bag.js bgRemind() (সফরের আগের দিন), roza.js rzRemind(), prayer-rm.js prmCheck(), prayer-push.js prsTick(), সবাই Notification/ServiceWorker-এর showNt দিয়ে পাঠায়। এগুলোর কোনোটি lk-locked, lkScreen, lkRead বা পর্দার কোনো উপাদান দেখে না, তাই লক চালু থাকলেও একই সময়ে একই ভাবে যায়। (grep: lock.js, styles.css ও index.html ছাড়া কোথাও lk-locked, lkScreen, lkRead বা lock.js-এর নাম নেই।)
+   • অ্যাপ পুরো বন্ধ থাকলে সার্ভার-পুশ (sw.js push) আসে, সার্ভিস ওয়ার্কারে লকের কোনো কোড নেই। নোটিফিকেশনে চাপলে অ্যাপ খোলে ও লক পর্দা আসে, ঠিক এটাই চাই।
+   • বিদ্যমান সীমা (লকের সঙ্গে সম্পর্ক নেই): ব্রাউজার ব্যাকগ্রাউন্ড ট্যাবে টাইমার ধীর করে দিতে পারে; নোটিফিকেশনের লেখা (কাজের নাম) ফোনের লক স্ক্রিনে দেখা যেতে পারে, সেটি ফোনের নিজের সেটিং, অ্যাপ লক সেটা ঢাকতে পারে না।
+   • একমাত্র ব্যতিক্রম ৬.৮.২-এর রিসেট: তখন ইচ্ছা করেই loaded=false ও db=null হয়, তাই পাতা রিলোড না হওয়া পর্যন্ত রিমাইন্ডার চুপ থাকে (রিলোড নিজে হয়)। */
