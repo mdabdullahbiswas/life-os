@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -806,7 +806,7 @@ spGpsStop();
 spSave(list);
 return spStartFail("flow",SP_START_TXT.flow)}
 spTripRow=trip;
-spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak};
+spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak,onBg:o.onBg};
 spRecReset();spRecRun();
 var w=spTripWake(o.onWake);
 return {ok:true,trip:spCleanTrip(trip),wake:w.wake,msg:w.msg}}
@@ -887,7 +887,7 @@ if(!c.f.resume(c.t)){spGpsStop();return spStartFail("time",SP_PAUSE_TXT.time)}
 var row=spBreakRow("run",c.t);
 var saved=row?spTripPersist(row):false;
 spRecRun();
-spTripCb={onPos:on,onErr:er,onWake:wk,onBreak:cb.onBreak};
+spTripCb={onPos:on,onErr:er,onWake:wk,onBreak:cb.onBreak,onBg:typeof c.o.onBg==="function"?c.o.onBg:cb.onBg};
 var w=spTripWake(wk);
 spSafeCb(cb.onBreak,"resume","আবার শুরুর কলব্যাক");
 return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,wake:w.wake,msg:saved?w.msg:SP_PAUSE_TXT.save}}
@@ -963,11 +963,11 @@ return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,pruned:pruned,msg:sav
    মেমোরির বিন্দু SP_PTS_MAX-এর দ্বিগুণ হলে সমানভাবে SP_PTS_MAX-এ পাতলা করা হয় (শুরু ও শেষ থাকে), যাতে বহু ঘণ্টার ট্রিপে মেমোরি না ফোলে।
    এই ধাপ করে না: অসমাপ্ত ট্রিপের বিন্দু মেমোরিতে ফেরানো (৭.৬.৬), ব্যাকগ্রাউন্ডের সতর্কতা বার্তা (৭.৬.৭), পথের ফাঁক চিহ্ন (৭.৬.৮)। ত্রুটি ছোড়ে না। */
 var SP_SAVE_EVERY=5000;
-var spRec={buf:[],dirty:false,timer:null,fail:0,last:null,bound:false};
+var spRec={buf:[],dirty:false,timer:null,fail:0,last:null,bound:false,gaps:[],hid:null};
 
 function spRecReset(){
 spRecStopTimer();
-spRec.buf=[];spRec.dirty=false;spRec.fail=0;spRec.last=null}
+spRec.buf=[];spRec.dirty=false;spRec.fail=0;spRec.last=null;spRec.gaps=[];spRec.hid=null}
 
 function spRecStopTimer(){
 if(spRec.timer!==null){try{if(typeof clearInterval==="function")clearInterval(spRec.timer)}catch(e){}spRec.timer=null}}
@@ -980,7 +980,7 @@ catch(e){spErr("সেভের টাইমার",e);spRec.timer=null}}
 
 /* বিরতি/শেষের আগে: টাইমার থামিয়ে শেষবার লেখা। সব লেখা গেলে true */
 function spRecHalt(){
-spRecStopTimer();
+spRecStopTimer();spRec.hid=null;
 var r=spTripSaveNow();
 return r.pts&&r.row}
 
@@ -989,7 +989,7 @@ if(spRec.bound)return;
 try{
 var ok=false;
 if(typeof document!=="undefined"&&document&&typeof document.addEventListener==="function"){
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")spTripSaveNow()});ok=true}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){spTripSaveNow();spBgVis(true)}else spBgVis(false)});ok=true}
 if(typeof addEventListener==="function"){addEventListener("pagehide",function(){spTripSaveNow()});ok=true}
 spRec.bound=ok}
 catch(e){spErr("সেভের শ্রোতা",e)}}
@@ -1088,7 +1088,7 @@ row.st="pause";row.u=t;
 spRecReset();
 spRec.buf=spPtsLoad(row.id);
 spTripRow=row;
-spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak};
+spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak,onBg:o.onBg};
 var saved=spTripPersist(row);
 return {ok:true,trip:spCleanTrip(row),pts:spRec.buf.length,saved:saved,msg:saved?"":SP_PAUSE_TXT.save}}
 catch(e){spErr("ট্রিপ ফেরানো",e);return spStartFail("flow",SP_RESTORE_TXT.flow)}}
@@ -1122,3 +1122,58 @@ if(!spSave(rest))return spStartFail("save",SP_RESTORE_TXT.save);
 spPtsDel(id);
 return {ok:true}}
 catch(e){spErr("অসমাপ্ত ট্রিপ বাদ",e);return spStartFail("flow",SP_RESTORE_TXT.flow)}}
+
+/* ───── ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা ─────
+   ওয়েব অ্যাপে স্ক্রিন বন্ধ বা অন্য অ্যাপে গেলে ব্রাউজার জিপিএস থামিয়ে দিতে পারে (এটাই এই পদ্ধতির সবচেয়ে বড় সীমা)। তাই ট্রিপ চলার সময় পাতা লুকালে ও ফিরলে এখানে দেখা হয়, আর ফিরলে ব্যবহারকারীকে জানানো হয় যে মাঝের সময়ের রেকর্ড অসম্পূর্ণ হতে পারে। পাতা লুকানোর মুহূর্তে সেভ ৭.৬.৫ আগেই করে রাখে।
+   spBgVis(hidden, now) → ঘটনা বস্তু বা null। ৭.৬.৫-এর visibilitychange শ্রোতা ডাকে, হাতে ডাকার দরকার নেই (পরীক্ষার জন্য খোলা)। hidden true = পাতা লুকাল, false = ফিরল। now (ms) না দিলে Date.now()। ট্রিপ চলছে না (বিরতি, শেষ, শুরু হয়নি) হলে কিছু করে না, null।
+   ঘটনা আসে শুরুর (৭.৬.২) বা ফেরানোর (৭.৬.৬) onBg(e) কলব্যাকে (আবার শুরুতে না দিলে আগেরটাই থাকে; কলব্যাকের ত্রুটি logErr-এ):
+     {type:"hide", t}   পাতা লুকাল। পর্দায় এখন কিছু দেখানোর নেই (ব্যবহারকারী পর্দায় নেই), ডাকনেওয়ালা চাইলে শুধু নিজের হিসাব সেরে রাখবে।
+     {type:"back", t, from, away, warn, msg, wake, gps}   ফিরল। from = লুকানোর সময়, away = কতক্ষণ বাইরে (ms), warn = away ≥ SP_BG_MIN (৫ সেকেন্ড) কি না, msg = দেখানোর বাংলা বার্তা (warn না হলে ""), wake = স্ক্রিন জাগানোর অবস্থা (শুরুর wake-এর মতো: "off"/"nosupport"/"pending"/"on"), gps = জিপিএস নজর ঠিকঠাক চালু কি না।
+   ফিরলে যা করা হয়:
+     ১ স্ক্রিন জাগানো আবার চাওয়া (সেটিংয়ে চালু, সমর্থন আছে, আর ব্রাউজার কেড়ে নিয়ে থাকলে): পাতা লুকালে ব্রাউজার নিজেই Wake Lock ছেড়ে দেয়, এটা না করলে ফেরার পর স্ক্রিন আবার ঘুমিয়ে যেত।
+     ২ বাইরে SP_BG_MIN বা বেশি থাকলে: জিপিএস নজর বন্ধ করে নতুন করে চালু (ব্রাউজার চুপচাপ নজর মেরে দিলে এতে ফেরে), ফাঁকের সময় [লুকানো, ফেরা] spTripGaps()-এ জমা। ৭.৬.৮ ওটা দিয়ে পথে ফাঁক চিহ্নিত করবে ও ফিল্টারের স্মৃতি মুছবে। নজর নতুন করে চালু না হলে gps false ও msg-এ সেটির কথা: ট্রিপ চলতি অবস্থায় আছে, তবে ব্যবহারকারী বিরতি ও আবার শুরু চেপে ঠিক করতে পারেন (৭.৬.৩)।
+     ৩ ৫ সেকেন্ডের কম বাইরে থাকলে (নোটিফিকেশন নামানো, ছোট অ্যাপ বদল) কোনো সতর্কতা বা নজর পুনঃচালু নেই, শুধু (১)।
+   spTripGaps() → [[from, to], ...] ফাঁকের নতুন কপি (পরম ms), সর্বোচ্চ SP_BG_GAPS_MAX (১০০) টি, পুরোনো আগে, বেশি হলে সবচেয়ে পুরোনোটি বাদ। বিরতি ও আবার শুরুর ফাঁক এখানে ধরা হয় না (সেটা ইচ্ছাকৃত, ৭.৬.৩)। ট্রিপ শেষ বা spTripClear-এ খালি।
+   spBgHint() → ট্রিপ চলছে অথচ স্ক্রিন জাগানো নেই হলে SP_BG_TXT.hint ("স্ক্রিন জাগিয়ে রাখুন..."), নইলে "": চলার সময় পর্দায় স্থায়ী ছোট সতর্কতার জন্য (৭.৯-এ)।
+   এই ধাপ করে না: পথে ফাঁক বসানো ও ফিল্টারের স্মৃতি মোছা (৭.৬.৮), সতর্কতার চেহারা (৭.৯)। ত্রুটি ছোড়ে না। */
+var SP_BG_MIN=5000,SP_BG_GAPS_MAX=100;
+var SP_BG_TXT={
+hint:"স্ক্রিন জাগিয়ে রাখুন। অ্যাপ থেকে বেরোলে বা স্ক্রিন বন্ধ হলে রেকর্ড থেমে থাকতে পারে।",
+back:"অ্যাপ কিছুক্ষণ বাইরে ছিল, এই সময়ে রেকর্ড থেমে থাকতে পারে। ট্রিপ চলার সময় স্ক্রিন জাগিয়ে রাখুন।",
+gps:"অ্যাপ কিছুক্ষণ বাইরে ছিল, আর জিপিএস আবার চালু করা যায়নি। ফোনের লোকেশন চালু আছে কি না দেখুন, তারপর বিরতি দিয়ে আবার শুরু করুন।"};
+
+function spTripRunning(){return !!spTripRow&&spRec.timer!==null}
+
+function spBgVis(hidden,now){
+try{
+if(!spTripRunning()){spRec.hid=null;return null}
+var t=spTime(now===undefined?Date.now():now);
+if(!t)return null;
+var cb=spTripCb||{};
+if(hidden){
+if(spRec.hid===null)spRec.hid=t;
+var h={type:"hide",t:t};
+spSafeCb(cb.onBg,h,"ব্যাকগ্রাউন্ড কলব্যাক");
+return h}
+if(spRec.hid===null)return null;
+var from=spRec.hid;spRec.hid=null;
+if(t<from)return null;
+var away=t-from,far=away>=SP_BG_MIN;
+var wake="off";
+if(spCfgLoad().wl){
+if(!spHasWakeLock())wake="nosupport";
+else if(spWakeOn())wake="on";
+else{spWakeAcquire(cb.onWake);wake="pending"}}
+var gps=true;
+if(far){
+spRec.gaps.push([from,t]);
+if(spRec.gaps.length>SP_BG_GAPS_MAX)spRec.gaps.shift();
+if(spGpsOn()){spGpsStop();gps=!!spGpsStart(cb.onPos,cb.onErr)}}
+var e={type:"back",t:t,from:from,away:away,warn:far,msg:far?(gps?SP_BG_TXT.back:SP_BG_TXT.gps):"",wake:wake,gps:gps};
+spSafeCb(cb.onBg,e,"ব্যাকগ্রাউন্ড কলব্যাক");
+return e}
+catch(x){spErr("ব্যাকগ্রাউন্ড যাচাই",x);return null}}
+
+function spTripGaps(){return spRec.gaps.map(function(g){return [g[0],g[1]]})}
+
+function spBgHint(){return spTripRunning()&&!spWakeOn()?SP_BG_TXT.hint:""}
