@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -888,3 +888,58 @@ spTripCb={onPos:on,onErr:er,onWake:wk,onBreak:cb.onBreak};
 var w=spTripWake(wk);
 spSafeCb(cb.onBreak,"resume","আবার শুরুর কলব্যাক");
 return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,wake:w.wake,msg:saved?w.msg:SP_PAUSE_TXT.save}}
+
+/* ───── ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, ভুলে চাপ এড়াতে) ─────
+   "শেষ" বাটন একবার চাপলে ট্রিপ শেষ হয় না, শুধু নিশ্চিত করার অপেক্ষা শুরু হয়। SP_END_WAIT (৫ সেকেন্ড) এর মধ্যে আবার চাপলে তবেই শেষ। সময় পার হলে আগের চাপ বাতিল, আবার প্রথম চাপ থেকে। বাটনের লেখা ও চেহারা ৭.৯-এ ("শেষ" → "নিশ্চিত? আবার চাপুন"), এখানে শুধু নিয়ম।
+   spEndGuard(wait) → ঢাল বস্তু (একটি ট্রিপে একটি):
+     g.press(now) → "ask" (প্রথম চাপ বা সময় পার, এখন নিশ্চিত করার অপেক্ষা) বা "confirm" (অপেক্ষার মধ্যে দ্বিতীয় চাপ, ঢাল আবার খালি)। now অবৈধ হলে "ask" ফেরে ও কিছু ধরা হয় না: ভুল সময়ে ভুলে শেষ হওয়ার চেয়ে আবার চাপা ভালো। ঘড়ি পিছিয়ে গেলে (now আগের চাপের আগে) আগের চাপ বাতিল, "ask"।
+     g.armed(now) → এখন অপেক্ষা চলছে কি না (বাটনে "নিশ্চিত?" দেখানোর জন্য)।   g.left(now) → বাকি মিলিসেকেন্ড (০ = অপেক্ষা নেই)।   g.cancel() → চাপ বাতিল (বিরতি, পাতা বদল ইত্যাদিতে)।
+   spTripFinish(opts) → {ok:true, trip, saved, pruned, msg} বা {ok:false, why, msg}। opts: flow (spFlow, আবশ্যক), guard (spEndGuard, আবশ্যক), now (মিলিসেকেন্ড, না দিলে Date.now())।
+     প্রথম চাপে why "confirm" (ok false, কিছু বদলায় না, msg = SP_END_TXT.confirm) আর দ্বিতীয় চাপে সত্যিকারের শেষ। আগে থেকে অবস্থা যাচাই: why "state" (চলছে বা বিরতি ছাড়া শেষ হয় না), "time" (সময় অবৈধ বা শুরু/বিরতির আগে), "long" (শুরু থেকে ৩০ দিনের বেশি, ট্রিপের রো এমন ট্রিপ রাখে না, তাই শেষ না করে ছেড়ে দেওয়া হয়)। যাচাই ব্যর্থ হলে ঢালও খালি হয়, আর কিছুই বদলায় না।
+     শেষের কাজের ক্রম: flow.finish → জিপিএস বন্ধ → স্ক্রিন ছাড়া → রো-তে st "done", e = এখন, u = এখন → ফোনে লেখা → spPrune() (মোট সীমা ছাড়ালে সবচেয়ে পুরোনো শেষ-হওয়া ট্রিপের পথ যায়) → onBreak("finish") (মালিক ফিল্টারের স্মৃতি মুছবে)। শেষের পর কলব্যাক ভুলে যাওয়া হয় (আর কোনো অবস্থান আসবে না)।
+     saved: রো ফোনে লেখা গেল কি না। না গেলে (জায়গা ভরা) ট্রিপ তবু শেষ হয় (জিপিএস বন্ধ হওয়া জরুরি, ব্যাটারি ও গোপনীয়তার জন্য), saved false ও msg-তে সতর্কতা। pruned: মোছা পথের id-র তালিকা।
+   শেষের পর মেমোরিতে শেষ-হওয়া রো থাকে (spTripCur() st "done" দেখায়, সারসংক্ষেপ ৭.১১.১-এর জন্য)। নতুন ট্রিপের আগে ডাকনেওয়ালা flow.reset() ও spTripClear() করবে। ত্রুটি ছোড়ে না। */
+var SP_END_WAIT=5000;
+var SP_END_TXT={
+confirm:"ট্রিপ শেষ করবেন? নিশ্চিত করতে আবার চাপুন।",
+state:"শেষ করার মতো কোনো চলমান ট্রিপ নেই।",
+time:"ফোনের ঘড়ি ঠিক নেই (তারিখ-সময় ভুল)। ফোনের সেটিংয়ে ঘড়ি ঠিক করে আবার চেষ্টা করুন।",
+long:"এই ট্রিপ ৩০ দিনের বেশি পুরোনো, শেষ করা যাচ্ছে না। অসমাপ্ত ট্রিপটি বাদ দিয়ে নতুন ট্রিপ শুরু করুন।",
+save:"ট্রিপ শেষ হয়েছে, কিন্তু ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে)। পুরোনো কিছু ট্রিপ মুছে ফেলুন, নইলে এই ট্রিপ হারাতে পারে।",
+flow:"ভেতরের ত্রুটি: ট্রিপ শেষ করা যায়নি। আবার চেষ্টা করুন।"};
+
+function spEndGuard(wait){
+if(!(typeof wait==="number"&&isFinite(wait)&&wait>0))wait=SP_END_WAIT;
+var at=null;
+function tm(now){return spTime(now===undefined?Date.now():now)}
+function live(t){return at!==null&&t>=at&&t-at<=wait}
+return {
+press:function(now){
+var t=tm(now);
+if(!t){at=null;return "ask"}
+if(live(t)){at=null;return "confirm"}
+at=t;return "ask"},
+armed:function(now){var t=tm(now);return !!t&&live(t)},
+left:function(now){var t=tm(now);return t&&live(t)?wait-(t-at):0},
+cancel:function(){at=null}}}
+
+function spTripFinish(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var f=o.flow,g=o.guard;
+if(!f||typeof f.can!=="function"||typeof f.finish!=="function"||typeof f.info!=="function"||!g||typeof g.press!=="function")return spStartFail("flow",SP_END_TXT.flow);
+if(!f.can("finish")){try{g.cancel()}catch(e){}return spStartFail("state",SP_END_TXT.state)}
+var t=spTime(o.now===undefined?Date.now():o.now);
+var inf=f.info();
+var bad=!t||(inf&&inf.s!==null&&t<inf.s)||(inf&&inf.p!==null&&t<inf.p);
+if(bad){try{g.cancel()}catch(e){}return spStartFail("time",SP_END_TXT.time)}
+if(inf&&inf.s!==null&&t-inf.s>SP_SPAN){try{g.cancel()}catch(e){}return spStartFail("long",SP_END_TXT.long)}
+if(g.press(t)!=="confirm")return spStartFail("confirm",SP_END_TXT.confirm);
+if(!f.finish(t))return spStartFail("flow",SP_END_TXT.flow);
+spGpsStop();
+spWakeRelease();
+var row=spTripRow?spCleanTrip(spTripRow):null,saved=false,pruned=[];
+if(row){row.st="done";row.e=t;row.u=t;row=spCleanTrip(row);spTripRow=row;saved=spTripPersist(row)}
+try{pruned=spPrune()}catch(e){spErr("শেষের ছাঁটাই",e)}
+var cb=spTripCb;spTripCb=null;
+if(cb)spSafeCb(cb.onBreak,"finish","শেষের কলব্যাক");
+return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,pruned:pruned,msg:saved?"":SP_END_TXT.save}}
