@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -441,4 +441,65 @@ if(typeof onGo==="function")onGo()});
 no.addEventListener("click",function(){
 if(used)return;lock();
 if(typeof onNo==="function")onNo()});
+return c}
+
+/* ───── ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে ফোনের সেটিংয়ে চালুর নির্দেশ ─────
+   অবস্থা "off" (৭.২.৪) হলে ব্রাউজার আর অনুমতি চাইবে না, ব্যবহারকারীকেই সেটিংয়ে গিয়ে চালু করতে হবে। তাই ধাপে ধাপে বাংলা নির্দেশের কার্ড।
+   spPlatform()      "ios" | "android" | "other" (ব্রাউজারের userAgent দেখে; iPad যেটা Mac সেজে আসে সেটিও ধরা হয়)
+   spOffSteps(প্ল্যাটফর্ম)  [{h: শিরোনাম, s: [ধাপ, ...]}, ...]। "ios" হলে শুধু iPhone, "android" হলে শুধু Android, "other" হলে দুটোই।
+   spOffCard(onOk, onClose)  কার্ডের উপাদান (div.card) ফেরত দেয়, পাতায় বসানো ডাকনেওয়ালার কাজ (বিদ্যমান ক্লাস card, acts, primary, ghost, sum):
+        "আবার যাচাই করুন" → অনুমতির অবস্থা আবার পড়ে (spPermState)। "off" না থাকলে onOk(অবস্থা) ডাকে; এখনো "off" হলে কার্ডেই "এখনো বন্ধ আছে" লেখা দেখায় আর বাটন আবার চালু হয়।
+        "পরে করব" → onClose() ডাকে।
+   ডাকনেওয়ালা চাইলে আগে spPermWatch (৭.২.৪) দিয়ে অনুমতি বদলালেই নিজে এগোতে পারে; বাটনটা তার বিকল্প, কারণ সব ব্রাউজার "change" ঘটনা দেয় না।
+   ধাপগুলোর লেখা ব্রাউজার ও ফোনের সংস্করণভেদে সামান্য আলাদা হতে পারে (মেনুর নাম বদলায়), তাই প্রতিটি ইংরেজি নামও বন্ধনীতে। */
+var SP_OFF_TXT={
+title:"জিপিএসের অনুমতি বন্ধ আছে",
+intro:"ফোন আপনার আগের উত্তর মনে রেখেছে, তাই আর জিজ্ঞেস করছে না। ফোনের সেটিং থেকে চালু করতে হবে।",
+android:{h:"Android (Chrome)",s:[
+"১. আগে ফোনের লোকেশন (জিপিএস) চালু আছে কি না দেখুন: উপরের পর্দা নামিয়ে \"লোকেশন\" বাটনটি চালু করুন।",
+"২. Chrome-এ ঠিকানার বাঁ পাশের আইকনে চাপুন, তারপর \"অনুমতি\" (Permissions)।",
+"৩. \"লোকেশন\" (Location) চালু করুন বা \"অনুমতি দিন\" (Allow) বেছে নিন।",
+"না পেলে: Chrome-এর ⋮ মেনু → \"সেটিংস\" (Settings) → \"সাইট সেটিংস\" (Site settings) → \"লোকেশন\" (Location), তালিকা থেকে এই সাইট বেছে অনুমতি দিন।"]},
+ios:{h:"iPhone (Safari বা Chrome)",s:[
+"১. ফোনের \"সেটিংস\" (Settings) → \"গোপনীয়তা ও নিরাপত্তা\" (Privacy & Security) → \"লোকেশন সার্ভিস\" (Location Services) চালু করুন।",
+"২. একই তালিকায় আপনার ব্রাউজার (\"Safari ওয়েবসাইট\" বা Chrome) বেছে \"অ্যাপ ব্যবহারের সময়\" (While Using the App) দিন। \"সঠিক অবস্থান\" (Precise Location) চালু রাখুন।"]},
+foot:"তারপর এই পাতায় ফিরে \"আবার যাচাই করুন\" চাপুন।",
+again:"আবার যাচাই করুন",later:"পরে করব",
+still:"এখনো বন্ধ আছে। সেটিং বদলানোর পর আবার চেষ্টা করুন।"};
+
+function spPlatform(){
+try{
+var u=typeof navigator!=="undefined"&&navigator&&navigator.userAgent?String(navigator.userAgent):"";
+if(/iPhone|iPad|iPod/i.test(u))return "ios";
+if(typeof navigator!=="undefined"&&navigator&&navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)return "ios";
+if(/Android/i.test(u))return "android"}
+catch(e){}
+return "other"}
+
+function spOffSteps(pl){
+var T=SP_OFF_TXT;
+if(pl==="ios")return [T.ios];
+if(pl==="android")return [T.android];
+return [T.android,T.ios]}
+
+function spOffCard(onOk,onClose){
+var T=SP_OFF_TXT,c=spEl("div","card sp-off");
+c.appendChild(spEl("h2",null,T.title));
+c.appendChild(spEl("p",null,T.intro));
+spOffSteps(spPlatform()).forEach(function(g){
+c.appendChild(spEl("b",null,g.h));
+g.s.forEach(function(x){c.appendChild(spEl("p",null,x))})});
+c.appendChild(spEl("p",null,T.foot));
+var st=spEl("small","sum","");c.appendChild(st);
+var a=spEl("div","acts"),later=spEl("button","ghost",T.later),again=spEl("button","primary",T.again);
+later.type=again.type="button";
+a.appendChild(later);a.appendChild(again);c.appendChild(a);
+var busy=false;
+again.addEventListener("click",function(){
+if(busy)return;busy=true;again.disabled=true;st.textContent="";
+spPermState(function(s){
+busy=false;again.disabled=false;
+if(s==="off"){st.textContent=T.still;return}
+if(typeof onOk==="function")onOk(s)})});
+later.addEventListener("click",function(){if(typeof onClose==="function")onClose()});
 return c}
