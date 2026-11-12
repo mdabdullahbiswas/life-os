@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) দিয়ে আনলক, ডিভাইসে সমর্থন থাকলে ও চালু করলে। ধাপ ৬.৭.২: বায়োমেট্রিক না হলে পিনে ফেরা। ধাপ ৬.৮.১: লক চালুর আগে ব্যাকআপ নেওয়ার সতর্কতা। ধাপ ৬.৮.২: পিন ভুলে গেলে সব মুছে নতুন করে শুরু (ইমার্জেন্সি রিসেট)। ধাপ ৬.৯ ও ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) দিয়ে আনলক, ডিভাইসে সমর্থন থাকলে ও চালু করলে। ধাপ ৬.৭.২: বায়োমেট্রিক না হলে পিনে ফেরা। ধাপ ৬.৮.১: লক চালুর আগে ব্যাকআপ নেওয়ার সতর্কতা। ধাপ ৬.৮.২: পিন ভুলে গেলে সব মুছে নতুন করে শুরু (ইমার্জেন্সি রিসেট)। ধাপ ৬.৯ ও ৬.১০ এখনো আসেনি। ধাপ ৬.৯: সেটিংস পাতায় লকের সুইচ (চালু/বন্ধ), পিন বদল ও বাকি লকের সেটিং।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। index.html-এ <body>-এর ঠিক পরেই defer ছাড়া জোড়া (৬.৪.১), কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে। sw.js-এর CODE তালিকায়ও আছে। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -242,7 +242,8 @@ if(ok){lkFailReset();lkUnlock()}else{lkPadEnable(true);lkShake();lkCoolRun()}
 }).catch(function(){pin=null;lkPadEnable(true);lkShake();lkCoolRun()})}
 function lkUnlock(){
 document.documentElement.classList.remove("lk-locked");
-lkHide()}
+lkHide();
+try{lkSettingsReset()}catch(e){}}
 function lkLock(){
 if(!lkRead())return false;
 document.documentElement.classList.add("lk-locked");
@@ -583,3 +584,89 @@ back.disabled=false;cb.disabled=false;go.disabled=!cb.checked
 }).catch(function(){lkResetting=false;st.className="lk-msg bad";st.textContent="মোছা যায়নি, পাতা রিলোড করে আবার চেষ্টা করুন";back.disabled=false;cb.disabled=false;go.disabled=!cb.checked})};
 s.appendChild(p);
 try{cb.focus()}catch(e){}}
+
+/* ───── ধাপ ৬.৯: সেটিংস পাতা ইন্টিগ্রেশন (টগল ও ম্যানেজমেন্ট) ─────
+   "আরও" পাতার ব্যাকআপের নিচে index.html-এর <div id="lkCard"> ঘরে লকের সব কার্ড বসে (lkSettingsDraw)। লক বন্ধ থাকলে: "চালু করুন" → আগে রিকভারি ওয়ার্নিং, তারপর পিন তৈরি (lkSetupFlow, ৬.৮.১ ও ৬.২.২)। লক চালু থাকলে: অবস্থার কার্ড ("পিন বদলান" ও "লক বন্ধ করুন") আর তার নিচে সময়ের কার্ড (৬.৫.২) ও বায়োমেট্রিকের কার্ড (৬.৭)।
+   নিরাপত্তা: বন্ধ করা বা পিন বদলের আগে এখনকার পিন চাওয়া হয় (lkVerifyForm), নইলে ফোন হাতে পাওয়া যে কেউ আনলক থাকা অবস্থায় লক খুলে ফেলতে পারত। এখানকার ভুল পিনও লক পর্দার মতোই গোনা হয় ও কুল-ডাউনে আটকায় (৬.৬): গণনা যাচাইয়ের আগেই বাড়ে, সঠিক হলে ০ হয়।
+   পিন বদলে সল্ট নতুন হয়, সময়ের পছন্দ ও বায়োমেট্রিক থেকে যায় (lkSetPin)। লক বন্ধ করলে amarKajLock পুরোটা মুছে যায় (পিন, সময়, বায়োমেট্রিক সব), আবার চালু করলে নতুন করে শুরু।
+   যাচাই-হয়ে-যাওয়া অবস্থা শুধু মেমোরিতে, কোথাও সেভ হয় না: লক পর্দা এসে আনলক হলেই (lkUnlock) সেটি মুছে সেটিংস আবার প্রথম অবস্থায় ফেরে। */
+var lkSetMode="";
+function lkRemove(){
+try{localStorage.removeItem(LK_KEY)}catch(e){return false}
+return !lkRead()}
+/* এখনকার পিন চাওয়ার কার্ড। ঠিক হলে onOk() ডাকে। onCancel থাকলে "বাতিল" বোতাম আসে। */
+function lkVerifyForm(title,btnText,onOk,onCancel){
+var card=lkEl("div","card lk-form");
+card.appendChild(lkEl("h2",null,title));
+var p=lkPinInput("lkPV","এখনকার পিন");card.appendChild(lkField("এখনকার পিন",p));
+var er=lkEl("small","lk-err","");er.setAttribute("role","alert");card.appendChild(er);
+var acts=lkEl("div","acts"),go=lkEl("button","primary",btnText);go.type="button";acts.appendChild(go);
+if(typeof onCancel==="function"){var cn=lkEl("button","ghost","বাতিল");cn.type="button";cn.onclick=function(){if(!busy)onCancel()};acts.appendChild(cn)}
+card.appendChild(acts);
+var busy=false;
+function cool(){var l=lkCoolLeft();if(l>0){er.textContent="অনেকবার ভুল পিন। "+lkCoolText(l)+" পরে চেষ্টা করুন";return true}return false}
+function submit(){
+if(busy)return;
+if(!lkCryptoOk()){er.textContent="এই ব্রাউজারে পিন যাচাই করা যাচ্ছে না (https লাগে)";return}
+if(cool()){p.value="";return}
+var a=lkAscii(p.value);
+if(!/^\d{4,8}$/.test(a)){er.textContent="পিন ৪ থেকে ৮টি অঙ্কের";a=null;return}
+p.value="";busy=true;er.textContent="";go.disabled=true;
+lkFailAdd();
+lkCheckPin(a).then(function(ok){
+a=null;busy=false;go.disabled=false;
+if(ok){lkFailReset();onOk();return}
+if(!cool())er.textContent="পিন মেলেনি";p.focus()
+}).catch(function(){a=null;busy=false;go.disabled=false;er.textContent="যাচাই করা যায়নি, আবার চেষ্টা করুন"})}
+go.onclick=submit;
+p.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
+p.oninput=function(){er.textContent=""};
+return card}
+function lkSettingsReset(){lkSetMode="";lkSettingsDraw()}
+function lkSettingsDraw(){
+var host=document.getElementById("lkCard");if(!host)return;
+host.textContent="";
+function gap(c){c.style.marginTop="12px";return c}
+function done(msg){lkSetMode="";lkSettingsDraw();if(msg&&typeof toast==="function")toast(msg)}
+function cancel(){lkSetMode="";lkSettingsDraw()}
+var on=!!lkRead();
+if(!on){
+if(lkSetMode==="setup"){
+var fl=lkSetupFlow(function(){done("অ্যাপ লক চালু হয়েছে")});
+var ca=lkEl("div","acts"),cb=lkEl("button","ghost","বাতিল");cb.type="button";cb.onclick=cancel;ca.appendChild(cb);
+host.appendChild(fl);host.appendChild(gap(lkEl("div")));host.lastChild.appendChild(ca);return}
+var c0=lkEl("div","card lk-form");
+c0.appendChild(lkEl("h2",null,"অ্যাপ লক"));
+c0.appendChild(lkEl("small",null,"বন্ধ আছে। চালু করলে অ্যাপ খুলতে বা কিছুক্ষণ বাইরে থাকার পর ফিরলে পিন (চাইলে আঙুলের ছাপ বা মুখ) লাগবে। পিন এই ফোনেই থাকে, সিঙ্ক বা ব্যাকআপে যায় না।"));
+var a0=lkEl("div","acts"),b0=lkEl("button","primary","চালু করুন");b0.type="button";
+b0.disabled=!lkCryptoOk();
+b0.onclick=function(){lkSetMode="setup";lkSettingsDraw()};
+a0.appendChild(b0);c0.appendChild(a0);
+if(!lkCryptoOk())c0.appendChild(lkEl("small","lk-err","এই ব্রাউজারে লক চালু করা যাবে না (https ও আধুনিক ব্রাউজার লাগে)।"));
+host.appendChild(c0);return}
+if(lkSetMode==="off"){
+host.appendChild(lkVerifyForm("লক বন্ধ করতে পিন দিন","লক বন্ধ করুন",function(){
+if(!lkRemove()){lkSettingsDraw();if(typeof toast==="function")toast("লক বন্ধ করা যায়নি, আবার চেষ্টা করুন");return}
+done("অ্যাপ লক বন্ধ হয়েছে")},cancel));return}
+if(lkSetMode==="change"){
+host.appendChild(lkVerifyForm("পিন বদলাতে এখনকার পিন দিন","এগিয়ে যান",function(){lkSetMode="change2";lkSettingsDraw()},cancel));return}
+if(lkSetMode==="change2"){
+var f=lkSetupForm(function(){done("পিন বদলানো হয়েছে")});
+var h=f.querySelector("h2");if(h)h.textContent="নতুন পিন";
+var bt=f.querySelector("button.primary");if(bt)bt.textContent="পিন বদলান";
+var fa=f.querySelector(".acts"),cn=lkEl("button","ghost","বাতিল");cn.type="button";cn.onclick=cancel;if(fa)fa.appendChild(cn);
+host.appendChild(f);return}
+var c1=lkEl("div","card lk-form");
+c1.appendChild(lkEl("h2",null,"অ্যাপ লক"));
+c1.appendChild(lkEl("small",null,"চালু আছে। পিন ভুলে গেলে ফেরানোর উপায় নেই, তাই ব্যাকআপ নিয়ে রাখুন।"));
+var a1=lkEl("div","acts"),ch=lkEl("button","ghost","পিন বদলান"),of=lkEl("button","ghost","লক বন্ধ করুন");
+ch.type=of.type="button";
+ch.onclick=function(){lkSetMode="change";lkSettingsDraw()};
+of.onclick=function(){lkSetMode="off";lkSettingsDraw()};
+a1.appendChild(ch);a1.appendChild(of);c1.appendChild(a1);
+host.appendChild(c1);
+host.appendChild(gap(lkTimeoutForm()));
+host.appendChild(gap(lkBioForm()))}
+(function lkSettingsMount(){
+function go(){try{lkSettingsDraw()}catch(e){try{if(typeof logErr==="function")logErr("লকের সেটিংস",e)}catch(x){}}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
