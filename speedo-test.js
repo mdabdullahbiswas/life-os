@@ -497,4 +497,16 @@ chk('err: input not mutated',J(ein)===J({code:2,message:'m'}));
 class FakeErr{get code(){return 3}get PERMISSION_DENIED(){return 1}}
 chk('err: reads real-browser getter object',ge(new FakeErr()).code==='timeout');
 chk('err: nothing logged',errs.length===0);
+/* ধাপ ৭.৩.৪: সিগন্যালের মান */
+const sq=a=>run('spSigQ(__v)',a);
+chk('sig: 5 m -> good, 3 bars, Bengali name',(r=>r.code==='good'&&r.bars===3&&r.bn==='ভালো')(sq(5)));
+chk('sig: 35 m -> fair, 2 bars',(r=>r.code==='fair'&&r.bars===2&&r.bn==='মোটামুটি')(sq(35)));
+chk('sig: 120 m -> weak, 1 bar',(r=>r.code==='weak'&&r.bars===1&&r.bn==='দুর্বল')(sq(120)));
+chk('sig: boundaries 20 -> good, 20.01 -> fair, 50 -> fair, 50.01 -> weak',sq(20).code==='good'&&sq(20.01).code==='fair'&&sq(50).code==='fair'&&sq(50.01).code==='weak');
+chk('sig: tiny positive accuracy is good',sq(0.5).code==='good');
+chk('sig: unknown/invalid accuracy -> weak',[null,undefined,0,-3,NaN,Infinity,"10",{}].every(a=>sq(a).code==='weak'));
+chk('sig: limits tied to 7.5.1 (fair limit 50)',run('SP_ACC_FAIR')===50&&run('SP_ACC_GOOD')===20);
+chk('sig: result keys exactly code,bn,bars',Object.keys(sq(5)).join()==='code,bn,bars');
+chk('sig: new object each call',sq(5)!==sq(5));
+chk('sig: feeds from spFix.acc',run('spSigQ(spFix(__v).acc)',RAW({latitude:23.8,longitude:90.4,accuracy:12},S)).code==='good'&&run('spSigQ(spFix(__v).acc)',RAW({latitude:23.8,longitude:90.4},S)).code==='weak');
 console.log(ok?'ALL OK':'SOME FAILED');
