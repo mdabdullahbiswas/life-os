@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -313,3 +313,25 @@ try{
 var g=typeof navigator!=="undefined"&&navigator?navigator.geolocation:null;
 return !!g&&typeof g.watchPosition==="function"&&typeof g.clearWatch==="function"&&typeof g.getCurrentPosition==="function"}
 catch(e){return false}}
+
+/* ───── ধাপ ৭.২.২: https বা localhost যাচাই, না চললে বাংলায় কারণ ─────
+   ব্রাউজার জিপিএস শুধু "নিরাপদ প্রসঙ্গে" (secure context) দেয়: https ঠিকানা, অথবা localhost। সাধারণ http ঠিকানায় navigator.geolocation থাকে ঠিকই, কিন্তু চাইলেই ব্যর্থ হয়, তাই আগে থেকে ধরা দরকার।
+   spSecure()     নিরাপদ কি না (true/false)। window.isSecureContext থাকলে সেটাই (https, localhost ও 127.0.0.1 ধরে), না থাকলে (পুরোনো ব্রাউজার) location দেখে নিজে মেলানো। ত্রুটি হলে false।
+   spGpsProblem() জিপিএস চালানোর পথে বাধা থাকলে {code, msg}, নইলে null। code: "insecure" = নিরাপদ ঠিকানা নয়, "nogps" = ব্রাউজারে জিপিএস নেই। msg = পর্দায় দেখানোর বাংলা কারণ।
+   আগে নিরাপদ কি না দেখা হয়, তারপর জিপিএস আছে কি না: কারণ http ঠিকানায় জিপিএস-এর বস্তু থাকে, তাই আসল কারণ "নিরাপদ নয়"।
+   অনুমতির অবস্থা (দেওয়া/বন্ধ) এখানে নয়, সেটা ৭.২.৪-এ। */
+var SP_MSG_INSECURE="জিপিএস শুধু নিরাপদ ঠিকানায় (https) চলে। এই পাতা নিরাপদ ঠিকানায় খোলা নেই। অ্যাপটি https দিয়ে শুরু হওয়া ঠিকানা থেকে খুলুন।";
+var SP_MSG_NOGPS="এই ব্রাউজার বা ফোনে জিপিএস সমর্থন নেই। অন্য ব্রাউজারে (যেমন Chrome) খুলে দেখুন।";
+
+function spSecure(){
+try{
+if(typeof isSecureContext==="boolean")return isSecureContext;
+if(typeof location==="undefined"||!location)return false;
+var h=location.hostname;
+return location.protocol==="https:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"}
+catch(e){return false}}
+
+function spGpsProblem(){
+if(!spSecure())return {code:"insecure",msg:SP_MSG_INSECURE};
+if(!spHasGps())return {code:"nogps",msg:SP_MSG_NOGPS};
+return null}

@@ -231,4 +231,34 @@ ctx.navigator={get geolocation(){throw new Error('blocked')}};
 chk('gps: getter throws -> false, no throw, not logged',(errs.length=0,run('spHasGps()')===false&&errs.length===0));
 ctx.navigator=null;
 chk('gps: navigator null -> false',run('spHasGps()')===false);
+
+/* ধাপ ৭.২.২: নিরাপদ ঠিকানা */
+delete ctx.isSecureContext;ctx.location=undefined;
+chk('secure: nothing known -> false',run('spSecure()')===false);
+ctx.isSecureContext=true;
+chk('secure: isSecureContext true',run('spSecure()')===true);
+ctx.isSecureContext=false;ctx.location={protocol:"https:",hostname:"x.com"};
+chk('secure: isSecureContext false wins',run('spSecure()')===false);
+delete ctx.isSecureContext;
+ctx.location={protocol:"https:",hostname:"example.com"};
+chk('secure fallback: https',run('spSecure()')===true);
+ctx.location={protocol:"http:",hostname:"example.com"};
+chk('secure fallback: http -> false',run('spSecure()')===false);
+for(const h of ["localhost","127.0.0.1","[::1]"]){ctx.location={protocol:"http:",hostname:h};chk('secure fallback: http '+h,run('spSecure()')===true)}
+ctx.location={protocol:"http:",hostname:"192.168.0.5"};
+chk('secure fallback: LAN ip http -> false',run('spSecure()')===false);
+ctx.location={get protocol(){throw new Error('x')}};
+chk('secure: throwing location -> false',run('spSecure()')===false);
+ctx.location=undefined;
+ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn,getCurrentPosition:fn}};
+ctx.isSecureContext=false;
+let pr=run('spGpsProblem()');
+chk('problem: insecure first (even with gps object)',pr&&pr.code==="insecure"&&/https/.test(pr.msg)&&/[\u0980-\u09FF]/.test(pr.msg));
+ctx.isSecureContext=true;ctx.navigator={};
+pr=run('spGpsProblem()');
+chk('problem: no gps',pr&&pr.code==="nogps"&&/[\u0980-\u09FF]/.test(pr.msg));
+ctx.isSecureContext=false;
+chk('problem: insecure beats no-gps',run('spGpsProblem()').code==="insecure");
+ctx.isSecureContext=true;ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn,getCurrentPosition:fn}};
+chk('problem: all fine -> null',run('spGpsProblem()')===null);
 console.log(ok?'ALL OK':'SOME FAILED');
