@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -1034,3 +1034,91 @@ return res}
 
 function spTripSaveInfo(){
 return {on:spRec.timer!==null,n:spRec.buf.length,dirty:spRec.dirty,fail:spRec.fail,last:spRec.last}}
+
+/* ───── ধাপ ৭.৬.৬: অ্যাপ হঠাৎ বন্ধ হলে "অসমাপ্ত ট্রিপ ফেরান?" ─────
+   ট্রিপ চলার সময় অ্যাপ বা ফোন বন্ধ হলে ফোনে রো (st "run" বা "pause") ও পথ থেকে যায় (৭.৬.২, ৭.৬.৫)। পরের বার অ্যাপ খুললে ডাকনেওয়ালা (৭.১৩-এ অ্যাপ চালুর সময়) নিচের ফাংশনে এমন ট্রিপ খুঁজে ব্যবহারকারীকে তিন পথ দেখাবে: ফেরান / শেষ করে রাখুন / বাদ দিন। প্রশ্নের লেখা SP_RESTORE_TXT.ask, বাটন ও কার্ড ৭.৯-এ।
+   spUnfinished(now) → [{trip, pts, ageMs}] নতুন ট্রিপ আগে। trip = ফোনের রো (st run/pause), pts = সংরক্ষিত বিন্দুর সংখ্যা, ageMs = শেষ সেভের (u) কত আগে। এখন মেমোরিতে চলতি ট্রিপের id বাদ (চলতি ট্রিপকে "অসমাপ্ত" বলা হয় না)। ভুল বা খালি হলে []। কিছু লেখে না।
+   spTripRestore(opts) → {ok:true, trip, pts, saved, msg} বা {ok:false, why, msg}। opts: flow (spFlow, আবশ্যক, idle হতে হবে), id (আবশ্যক), now (ms), onPos/onErr/onWake/onBreak (শুরুর মতো, মনে রাখা হয়, আবার শুরুতে লাগে)।
+     ফেরানো ট্রিপ সবসময় "বিরতি" অবস্থায় ওঠে, চলমান হয় না: ক্র্যাশের পর জিপিএস বন্ধ, আর ব্যবহারকারীর জানা দরকার যে ট্রিপ আছে। "আবার শুরু" চাপলে spTripResume জিপিএস চালু করে চলবে (৭.৬.৩)। ক্র্যাশ থেকে এখন পর্যন্ত সময়ে কোনো বিন্দু আসেনি, তাই সেই ফাঁকে দূরত্ব ও চলার সময় যোগ হয় না (ফাঁকের চিহ্ন ৭.৬.৮)।
+     কাজ: ফোনের পথ মেমোরিতে ফেরানো (spPtsLoad), রো-তে st "pause" ও u = এখন লেখা, flow.restore("pause", s), শুরুর কলব্যাক মনে রাখা। টাইমার চালু হয় না (আবার শুরুতে হবে)।
+     ব্যর্থ (কিছু বদলায় না): "busy" (flow idle না, বা মেমোরিতে অন্য ট্রিপ আছে), "none" (এই id-র অসমাপ্ত ট্রিপ নেই), "time" (সময় অবৈধ বা শুরুর আগে), "long" (শুরু থেকে ৩০ দিনের বেশি, ফেরানো যায় না; শেষ করে রাখুন বা বাদ দিন), "flow" (ভেতরের ত্রুটি)। রো ফোনে লেখা না গেলে (জায়গা ভরা) ফেরানো তবু হয়, saved false।
+   spTripSettle(id, now) → {ok:true, trip, saved} বা {ok:false, why, msg}: অসমাপ্ত ট্রিপ "শেষ" করে ইতিহাসে রাখা। শেষের সময় e = শুরু + শেষ সংরক্ষিত বিন্দুর t (জানা শেষ মুহূর্ত), এর পর ক্র্যাশের সময় ধরা হয় না, ৩০ দিনের মধ্যে আটকানো। পথে কোনো বিন্দু না থাকলে why "empty" (বাদ দেওয়াই ভালো)। চলতি (মেমোরির) ট্রিপে why "current", অসমাপ্ত নয় এমনে "none"। এরপর spPrune() ডাকা হয়।
+   spTripDrop(id) → {ok:true} বা {ok:false, why, msg}: অসমাপ্ত ট্রিপ ও তার পথ মুছে ফেলা (শুধু run/pause ট্রিপ; শেষ-হওয়া ট্রিপ মোছা ৭.১১.৫-এর কাজ)। তালিকা লেখা সফল হলে তবেই পথ মোছা হয়, তাই ব্যর্থ হলে কিছু হারায় না (why "save")। চলতি ট্রিপে "current"।
+   ত্রুটি ছোড়ে না। */
+var SP_RESTORE_TXT={
+ask:"আগের একটি ট্রিপ শেষ হয়নি (অ্যাপ হঠাৎ বন্ধ হয়েছিল)। ট্রিপটি ফেরাবেন?",
+busy:"একটি ট্রিপ আগে থেকেই চলছে বা শেষ হওয়ার অপেক্ষায়। আগে সেটি শেষ করুন।",
+none:"অসমাপ্ত ট্রিপটি আর পাওয়া যাচ্ছে না।",
+time:"ফোনের ঘড়ি ঠিক নেই (তারিখ-সময় ভুল)। ফোনের সেটিংয়ে ঘড়ি ঠিক করে আবার চেষ্টা করুন।",
+long:"ট্রিপটি ৩০ দিনের বেশি পুরোনো, ফেরানো যাচ্ছে না। শেষ করে রাখুন বা বাদ দিন।",
+empty:"ট্রিপটির পথে কোনো বিন্দু জমা হয়নি, তাই রাখার মতো কিছু নেই। বাদ দিন।",
+current:"এটি এখন চলতি ট্রিপ, অসমাপ্ত নয়।",
+save:"ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে)। পুরোনো কিছু ট্রিপ মুছে আবার চেষ্টা করুন, ট্রিপটি যেমন ছিল তেমনই আছে।",
+flow:"ভেতরের ত্রুটি: কাজটি করা যায়নি। আবার চেষ্টা করুন।"};
+
+function spUnfinished(now){
+var out=[];
+try{
+var t=spTime(now===undefined?Date.now():now);
+var cur=spTripRow?spTripRow.id:null,counts=spPtsCounts();
+spLoad().forEach(function(r){
+if((r.st==="run"||r.st==="pause")&&r.id!==cur)out.push({trip:r,pts:counts[r.id]||0,ageMs:t&&t>=r.u?t-r.u:0})});
+out.sort(function(a,b){return b.trip.s-a.trip.s})}
+catch(e){spErr("অসমাপ্ত ট্রিপ খোঁজা",e);return[]}
+return out}
+
+function spFindUnfinished(id){
+var l=spLoad();
+for(var i=0;i<l.length;i++)if(l[i].id===id)return (l[i].st==="run"||l[i].st==="pause")?l[i]:null;
+return null}
+
+function spTripRestore(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var f=o.flow,id=o.id;
+if(!f||typeof f.can!=="function"||typeof f.restore!=="function")return spStartFail("flow",SP_RESTORE_TXT.flow);
+try{
+if(!f.can("start")||spTripRow)return spStartFail("busy",SP_RESTORE_TXT.busy);
+var row=spFindUnfinished(id);
+if(!row)return spStartFail("none",SP_RESTORE_TXT.none);
+var t=spTime(o.now===undefined?Date.now():o.now);
+if(!t||t<row.s)return spStartFail("time",SP_RESTORE_TXT.time);
+if(t-row.s>SP_SPAN)return spStartFail("long",SP_RESTORE_TXT.long);
+if(!f.restore("pause",row.s))return spStartFail("flow",SP_RESTORE_TXT.flow);
+row.st="pause";row.u=t;
+spRecReset();
+spRec.buf=spPtsLoad(row.id);
+spTripRow=row;
+spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak};
+var saved=spTripPersist(row);
+return {ok:true,trip:spCleanTrip(row),pts:spRec.buf.length,saved:saved,msg:saved?"":SP_PAUSE_TXT.save}}
+catch(e){spErr("ট্রিপ ফেরানো",e);return spStartFail("flow",SP_RESTORE_TXT.flow)}}
+
+function spTripSettle(id,now){
+try{
+if(spTripRow&&spTripRow.id===id)return spStartFail("current",SP_RESTORE_TXT.current);
+var row=spFindUnfinished(id);
+if(!row)return spStartFail("none",SP_RESTORE_TXT.none);
+var pts=spPtsLoad(id);
+if(!pts.length)return spStartFail("empty",SP_RESTORE_TXT.empty);
+var t=spTime(now===undefined?Date.now():now);
+if(!t)return spStartFail("time",SP_RESTORE_TXT.time);
+var e=row.s+pts[pts.length-1][2]*1000;
+e=Math.min(Math.max(e,row.s),row.s+SP_SPAN);
+row.st="done";row.e=e;row.u=Math.max(t,row.u);
+var c=spCleanTrip(row);
+if(!c||c.st!=="done")return spStartFail("flow",SP_RESTORE_TXT.flow);
+var saved=spTripPersist(c);
+if(!saved)return spStartFail("save",SP_RESTORE_TXT.save);
+spPrune();
+return {ok:true,trip:spCleanTrip(c),saved:true}}
+catch(e){spErr("অসমাপ্ত ট্রিপ শেষ করা",e);return spStartFail("flow",SP_RESTORE_TXT.flow)}}
+
+function spTripDrop(id){
+try{
+if(spTripRow&&spTripRow.id===id)return spStartFail("current",SP_RESTORE_TXT.current);
+if(!spFindUnfinished(id))return spStartFail("none",SP_RESTORE_TXT.none);
+var rest=spLoad().filter(function(r){return r.id!==id});
+if(!spSave(rest))return spStartFail("save",SP_RESTORE_TXT.save);
+spPtsDel(id);
+return {ok:true}}
+catch(e){spErr("অসমাপ্ত ট্রিপ বাদ",e);return spStartFail("flow",SP_RESTORE_TXT.flow)}}
