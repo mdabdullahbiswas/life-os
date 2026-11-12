@@ -370,7 +370,7 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-g-val{fill:none;stroke:var(--sp-s,var(--sp-c,var(--accent)));stroke-width:6;stroke-linecap:round}
 .sp-g-val[data-on="0"]{display:none}
 .sp-digital{position:absolute;left:0;right:0;top:62%;display:flex;flex-direction:column;align-items:center}
-.sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--sp-s,var(--text))}
+.sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--sp-s,var(--text)) 72%,var(--text))}
 .sp-unit{color:var(--muted);font-size:14px}
 .sp-meta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:24px}
 .sp-cmp{display:flex;align-items:center;gap:8px}
@@ -396,7 +396,7 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 @media (prefers-reduced-motion:reduce){.sp-sg-b{transition:none}}
 :root[data-lite] .sp-sg-b{transition:none}
 .sp-ctl-row{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 0}
-.sp-go{position:relative;isolation:isolate;width:92px;height:92px;border-radius:50%;border:0;padding:0;font:inherit;font-weight:600;font-size:16px;color:#fff;background:var(--sp-c,var(--accent));box-shadow:0 6px 18px rgba(var(--sp-rgb,var(--sp-def,107,79,216)),.35);cursor:pointer;transition:transform .12s}
+.sp-go{position:relative;isolation:isolate;width:92px;height:92px;border-radius:50%;border:0;padding:0;font:inherit;font-weight:600;font-size:16px;color:#fff;background:color-mix(in srgb,var(--sp-c,var(--accent)) 80%,#000);box-shadow:0 6px 18px rgba(var(--sp-rgb,var(--sp-def,107,79,216)),.35);cursor:pointer;transition:transform .12s}
 .sp-go:active{transform:scale(.95)}
 .sp-go::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sp-c,var(--accent));z-index:-1;opacity:0;pointer-events:none}
 .sp-go[data-st="idle"]::before{animation:spPulse 2s ease-out infinite}
@@ -422,6 +422,8 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-page[data-calm] .sp-c-rot,.sp-page[data-calm] .sp-sg-b,.sp-page[data-calm] .sp-go{transition:none}
 .sp-page[data-calm] .sp-go::before{animation:none!important}
 .sp-page[data-calm] .sp-tile[data-flash],.sp-page[data-calm] .sp-gauge[data-flash]::before{animation:none!important}
+/* ৭.৯.১৩: আলো ও অন্ধকার থিম। রঙ সব থিমের ভ্যারিয়েবল (--surface, --text, --line, --muted, --shadow) থেকে, তাই :root-এর থিম বদলালে (স্বয়ংক্রিয়, হালকা, গাঢ়) পাতা নিজেই মেলে; আলাদা রঙ শুধু .sp-hero-র --sp-def ও ঝলকের উজ্জ্বলতায় (উপরে)।
+   বড় সংখ্যা: গতির রং ৭২% + থিমের লেখার রং ২৮% (হালকায় গাঢ়, অন্ধকারে হালকা), সব মোডে ও গতির রঙে দুই থিমেই ৩.৮:১-এর ওপরে (বড় লেখার সীমা ৩:১)। শুরু বাটনের পটভূমি মোডের রং ৮০% + কালো ২০%, যাতে সাদা লেখা ৩.৮:১-এর ওপরে থাকে। কাঁটা, চাপ ও স্পন্দন আসল রঙেই থাকে। */
 .sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sp-tile{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
 .sp-tile span{display:block;color:var(--muted);font-size:13px}
