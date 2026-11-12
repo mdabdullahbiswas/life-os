@@ -594,3 +594,13 @@ button.sp-rec-row{cursor:pointer}
 .sp-place[hidden]{display:none}
 .sp-place-pin{width:16px;height:16px;flex:none;color:var(--sp-s,var(--sp-c,var(--accent)))}
 .sp-place-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* ৭.১২.৪ (ভাগ ৪.৩.৩): সারসংক্ষেপের শুরু ও শেষের ঠিকানা কার্ড। পাশাপাশি, সরু পর্দায় নিচে নিচে। নাম না থাকলে hidden */
+.sp-place-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;min-width:0}
+.sp-place-sum[hidden]{display:none}
+.sp-ps-row{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.sp-ps-row[hidden]{display:none}
+.sp-ps-row .sp-place-pin{margin-top:2px}
+.sp-ps-start .sp-place-pin{color:var(--s-money,#2e9e5b)}
+.sp-ps-col{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sp-ps-lab{font-size:12px;color:var(--muted)}
+.sp-ps-t{font-size:14px;font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}

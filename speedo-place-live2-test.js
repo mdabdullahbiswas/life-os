@@ -58,7 +58,7 @@ p1.then(r=>{
  pend.length=0;
  const d=run('plLiveUpdate(__v,5,5)',U);
  pend[0].res({ok:false,why:'offline',msg:'x'});
- return d.then(r=>chk('update: failed lookup returns the failure, header untouched, no throw',r.ok===false&&r.why==='offline'&&U.el.hidden===true))})
+ return d.then(r=>chk('update: failed lookup returns the failure, no throw (header now shows the 4.3.4 coordinate fallback)',r.ok===false&&r.why==='offline'&&U.el.hidden===false&&U.fb===true))})
 .then(()=>{
  run('plPlace=function(){return Promise.reject(new Error("boom"))}');
  errs.length=0;

@@ -3,7 +3,7 @@
      ভাগ ১: ইন্টারনেট সংযোগ ও অপশন (সুইচ) চেক।
      ভাগ ২: স্পষ্ট সতর্কতা ও সম্মতির কার্ড।
      ভাগ ৩: রিভার্স জিওকোডিং কল (ফাইলের একেবারে শেষে)।
-     ভাগ ৪: ঠিকানা ক্যাশ ও পর্দায় দেখানো। এর ৪.১ (লোকাল ক্যাশ তৈরি) আছে, ফাইলের একেবারে শেষে। ৪.২ (ক্যাশে খোঁজা ও মেয়াদ যাচাই) আছে, ৪.১-এর ঠিক পরে। ৪.৩ (পর্দায় দেখানো) চারটি উপভাগে: ৪.৩.১ (লাইভ পর্দার হেডার এলিমেন্ট, plLiveMake) আছে। ৪.৩.২ (লেখা বসানো, plLiveSet/plLiveClear/plLiveUpdate) আছে, ফাইলের একেবারে শেষে। ৪.৩.৩ সারসংক্ষেপের ঠিকানা কার্ড, ৪.৩.৪ অফলাইন/ফলব্যাক চেহারা এখনো লেখা হয়নি।
+     ভাগ ৪: ঠিকানা ক্যাশ ও পর্দায় দেখানো। এর ৪.১ (লোকাল ক্যাশ তৈরি) আছে, ফাইলের একেবারে শেষে। ৪.২ (ক্যাশে খোঁজা ও মেয়াদ যাচাই) আছে, ৪.১-এর ঠিক পরে। ৪.৩ (পর্দায় দেখানো) চারটি উপভাগে: ৪.৩.১ (লাইভ পর্দার হেডার এলিমেন্ট, plLiveMake) আছে। ৪.৩.২ (লেখা বসানো, plLiveSet/plLiveClear/plLiveUpdate) আছে, ফাইলের একেবারে শেষে। ৪.৩.৩ (সারসংক্ষেপ পাতার শুরু ও শেষের ঠিকানা কার্ড, plSumMake/plSumSet/plSumClear/plSumUpdate) আছে, ফাইলের একেবারে শেষে। ৪.৩.৪ অফলাইন/ফলব্যাক চেহারা এখনো লেখা হয়নি।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spErr। আর কিছুর ওপর নয়, speedo.js বা তার সেটিংয়ের ঘরে হাত দেওয়া হয়নি।
    লোড হবে speedo.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -582,3 +582,119 @@ return plPlace(lat,lng).then(function(r){
 if(L.seq===my)plLiveSet(L,r);
 return r},function(e){plErr("লাইভ হেডার হালনাগাদ",e);return plFail("net")})}
 catch(e){plErr("লাইভ হেডার হালনাগাদ",e);return Promise.resolve(plFail("net"))}}
+
+/* ───── ভাগ ৪.৩.৩: সারসংক্ষেপ পাতার শুরু ও শেষের ঠিকানা কার্ড ─────
+   ট্রিপ শেষের সারসংক্ষেপ কার্ডে (speedo.js-এর spSummary, ৭.১১.১) যাত্রা শুরুর ও শেষের জায়গার নাম পাশাপাশি দেখানোর ঘর। সরু পর্দায় আপনিই নিচে নিচে আসে (CSS grid, auto-fit)। প্রতিটি সারিতে পিন-আইকন, ছোট লেবেল (\"শুরু\"/\"শেষ\") ও নাম। নাম ২ লাইন পর্যন্ত ভাঙে, তার বেশি হলে \"…\"; পুরো ঠিকানা title-এ।
+   plSumMake() → {el, start, end, seq}, document না থাকলে বা বানাতে না পারলে null (ত্রুটি ছোড়ে না, লগে যায়)।
+     el    div.sp-place-sum, শুরুতে hidden=true ও data-on=\"0\", role=\"group\", aria-label \"যাত্রার শুরু ও শেষের জায়গা\"। সুইচ বন্ধ, সম্মতি নেই বা নাম পাওয়া যায়নি হলে কার্ড দেখানোই হয় না, সারসংক্ষেপ আগের মতোই থাকে।
+     start, end  প্রতিটি {row, lab, txt}: row (div.sp-ps-row, শুরুতে hidden), lab (লেবেল), txt (নাম, শুরুতে ফাঁকা)। একটি জায়গার নাম এলে ও অন্যটির না এলে শুধু যেটি এল সেই সারি দেখায়; না-আসা সারির চেহারা (স্থানাঙ্ক বা \"অফলাইন অবস্থান\") ৪.৩.৪-এর কাজ।
+   plSumSet(S, which, r) → true (নাম বসানো/থাকা) | false। which = \"start\" | \"end\", r = plPlace()-এর ফল (বা {ok:true,name,full} আকারের বস্তু)।
+     r.ok সত্য ও name থাকলে: সেই সারির txt-এ নাম (বড়জোর ১২০ অক্ষর, textContent, তাই HTML ঢোকে না), title-এ পুরো ঠিকানা, সারি ও কার্ড দেখানো। আগের লেখার সমান হলে DOM ছোঁয়া হয় না।
+     r.ok মিথ্যা: why \"off\" বা \"consent\" হলে দুই সারিই মুছে কার্ড লুকানো (ব্যবহারকারী বন্ধ করলে বা সম্মতি ফেরালে নাম আর দেখানো চলবে না)। অন্য ব্যর্থতায় যা আছে তাই থাকে।
+     S ভুল, which অচেনা বা r বস্তু না হলে false, ত্রুটি ছোড়ে না।
+   plSumClear(S) → দুই সারি ফাঁকা করে কার্ড লুকায়, চলতি plSumUpdate-এর বাকি উত্তরও বাতিল (পাতা বদলে গেলে পুরোনো উত্তর আর বসে না)।
+   plSumUpdate(S, from, to) → Promise<{start, end}>, কখনো reject করে না। from ও to প্রতিটি [lat,lng,...] (পথের বিন্দু) বা {lat,lng}। দুটির জন্যই plPlace (ক্যাশসহ) ডাকে, প্রতিটির ফল এলেই সেই সারি বসায়; অন্যটির জন্য অপেক্ষা নেই। শুরু ও শেষ একই ~১১০ মিটারের ঘরে পড়লে plPlace-এর নিয়মে একটিই কল। পরপর ডাকলে শুধু নতুন ডাকের ফল বসে। ফেরত মান প্রতিটি plPlace-এর নিজের ফল (ভুল স্থানাঙ্কে {ok:false, why:\"coord\"})।
+   এখনকার সংযোগ: speedo.js-এর spSummary typeof যাচাই করে (plSumMake) ছবির নিচে বসায় (S.place) ও শেষ-হওয়া, ২+ বিন্দুর ট্রিপে plSumUpdate ডাকে। speedo-place.js লোড না থাকলে (৭.১৩.৪-এর আগে) কিছুই বদলায় না। এই ভাগ নিজে কোনো নেটওয়ার্ক-কল করে না। */
+
+var PL_SUM_TXT={label:"যাত্রার শুরু ও শেষের জায়গা",start:"শুরু",end:"শেষ"};
+
+function plPinSvg(){
+var NS="http://www.w3.org/2000/svg";
+var pin=document.createElementNS(NS,"svg");
+pin.setAttribute("class","sp-place-pin");
+pin.setAttribute("viewBox","0 0 24 24");
+pin.setAttribute("aria-hidden","true");
+pin.setAttribute("focusable","false");
+var path=document.createElementNS(NS,"path");
+path.setAttribute("d","M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z");
+path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
+path.setAttribute("stroke-width","2");path.setAttribute("stroke-linejoin","round");
+var dot=document.createElementNS(NS,"circle");
+dot.setAttribute("cx","12");dot.setAttribute("cy","10");dot.setAttribute("r","2.3");
+dot.setAttribute("fill","currentColor");
+pin.appendChild(path);pin.appendChild(dot);
+return pin}
+
+function plSumRow(kind,label){
+var row=plEl("div","sp-ps-row sp-ps-"+kind);
+row.hidden=true;
+row.setAttribute("data-on","0");
+row.appendChild(plPinSvg());
+var col=plEl("div","sp-ps-col");
+var lab=plEl("span","sp-ps-lab",label);
+var txt=plEl("span","sp-ps-t");
+col.appendChild(lab);col.appendChild(txt);row.appendChild(col);
+return {row:row,lab:lab,txt:txt}}
+
+function plSumMake(){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function"||typeof document.createElementNS!=="function")return null;
+var el=plEl("div","sp-place-sum");
+el.hidden=true;
+el.setAttribute("data-on","0");
+el.setAttribute("role","group");
+el.setAttribute("aria-label",PL_SUM_TXT.label);
+var a=plSumRow("start",PL_SUM_TXT.start),b=plSumRow("end",PL_SUM_TXT.end);
+el.appendChild(a.row);el.appendChild(b.row);
+return {el:el,start:a,end:b,seq:0}}
+catch(e){plErr("সারসংক্ষেপের ঠিকানা কার্ড বানানো",e);return null}}
+
+function plSumOk(S){
+return !!(S&&S.el&&S.start&&S.end&&S.start.row&&S.start.txt&&S.end.row&&S.end.txt)}
+
+function plSumHideRow(R){
+R.txt.textContent="";
+R.row.hidden=true;
+R.row.setAttribute("data-on","0");
+if(typeof R.row.removeAttribute==="function")R.row.removeAttribute("title");else R.row.setAttribute("title","")}
+
+function plSumHide(S){
+plSumHideRow(S.start);plSumHideRow(S.end);
+S.el.hidden=true;
+S.el.setAttribute("data-on","0")}
+
+function plSumSet(S,which,r){
+try{
+if(!plSumOk(S)||(which!=="start"&&which!=="end")||!r||typeof r!=="object")return false;
+if(r.ok!==true){
+if(r.why==="off"||r.why==="consent")plSumHide(S);
+return false}
+var n=plStr(r.name,PL_LIVE_MAX);
+if(!n)return false;
+var R=S[which];
+if(R.txt.textContent!==n)R.txt.textContent=n;
+R.row.setAttribute("title",plStr(r.full,400)||n);
+R.row.hidden=false;
+R.row.setAttribute("data-on","1");
+S.el.hidden=false;
+S.el.setAttribute("data-on","1");
+return true}
+catch(e){plErr("সারসংক্ষেপে ঠিকানা বসানো",e);return false}}
+
+function plSumClear(S){
+try{
+if(!plSumOk(S))return false;
+S.seq=(S.seq||0)+1;
+plSumHide(S);
+return true}
+catch(e){plErr("সারসংক্ষেপের ঠিকানা মোছা",e);return false}}
+
+/* [lat,lng,...] বা {lat,lng} থেকে {lat,lng} | null */
+function plSumPt(p){
+if(Array.isArray(p)&&p.length>=2&&plCoordOk(p[0],p[1]))return {lat:p[0],lng:p[1]};
+if(p&&typeof p==="object"&&!Array.isArray(p)&&plCoordOk(p.lat,p.lng))return {lat:p.lat,lng:p.lng};
+return null}
+
+function plSumOne(S,which,pt,my){
+var q=plSumPt(pt);
+if(!q)return Promise.resolve(plFail("coord"));
+return plPlace(q.lat,q.lng).then(function(r){
+if(S.seq===my)plSumSet(S,which,r);
+return r},function(e){plErr("সারসংক্ষেপের ঠিকানা হালনাগাদ",e);return plFail("net")})}
+
+function plSumUpdate(S,from,to){
+try{
+if(!plSumOk(S)){var f=plFail("coord");return Promise.resolve({start:f,end:f})}
+var my=S.seq=(S.seq||0)+1;
+return Promise.all([plSumOne(S,"start",from,my),plSumOne(S,"end",to,my)]).then(function(a){return {start:a[0],end:a[1]}})}
+catch(e){plErr("সারসংক্ষেপের ঠিকানা হালনাগাদ",e);var g=plFail("net");return Promise.resolve({start:g,end:g})}}

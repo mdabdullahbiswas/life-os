@@ -1934,7 +1934,7 @@ catch(e){spErr("পথের রেখা পাতায় আঁকা",e);re
      opts.unit    "kmh"/"mph" (না দিলে সেটিংয়ের)।   opts.anim  false দিলে পথের রেখা স্থির আঁকা, নইলে ধীরে আঁকা হয়ে ওঠে (সেটিংয়ে নড়াচড়া কম থাকলে আপনিই স্থির, ৭.৯.১২)।
      opts.note    একটি ছোট সতর্কতা-লেখা (যেমন spTripFinish-এর msg: সেভ হয়নি), খালি বা না থাকলে লুকানো।
      opts.onClose  দিলে "ঠিক আছে" বাটন বসে, চাপলে onClose(ট্রিপের রো) ডাকে; না দিলে বাটন নেই। ত্রুটি ছুড়লে লগে যায়।
-   S: root (div.card.sp-sum), title (ট্রিপের নাম, নেই হলে "ট্রিপ শেষ"), mode (বাহনের নাম, ঠিক না থাকলে "ঠিক হয়নি"), parts ("হাঁটা → বাস", শুধু দুই বা বেশি আলাদা বাহন থাকলে, নইলে লুকানো), stats {max, dist, time, avg} (spPage-এর ঘরের একই গঠন, spStatsPaint দিয়ে ভরা, তাই লেখা চলতি পাতার সঙ্গে হুবহু মেলে: সময় = চলার + থামার, গড় = চলার সময় ধরে), routeBox, route (sgRouteMake বা null), routeDir, note, close, id, un, mid (বাহনের id বা null)।
+   S: root (div.card.sp-sum), place (ধাপ ৭.১২.৪ ভাগ ৪.৩.৩: শুরু ও শেষের ঠিকানা কার্ড, speedo-place.js-এর plSumMake, না থাকলে null; শেষ-হওয়া ট্রিপে নাম এলে দেখায়), title (ট্রিপের নাম, নেই হলে "ট্রিপ শেষ"), mode (বাহনের নাম, ঠিক না থাকলে "ঠিক হয়নি"), parts ("হাঁটা → বাস", শুধু দুই বা বেশি আলাদা বাহন থাকলে, নইলে লুকানো), stats {max, dist, time, avg} (spPage-এর ঘরের একই গঠন, spStatsPaint দিয়ে ভরা, তাই লেখা চলতি পাতার সঙ্গে হুবহু মেলে: সময় = চলার + থামার, গড় = চলার সময় ধরে), routeBox, route (sgRouteMake বা null), routeDir, note, close, id, un, mid (বাহনের id বা null)।
    বাহন: ট্রিপের m, না থাকলে অংশগুলোর মধ্যে সবচেয়ে বেশি সময়ের (spMainMode), তাও না থাকলে নেই (আইকনে "?")। রং বাহনের রঙে (sgSkin), না থাকলে থিমের রং।
    পথের ছবি: ট্রিপের ফাঁক (gp, ৭.৬.৮) কেটে, গতির রঙে (বাহনের স্কেল), মোড বদলের চিহ্নসহ, শুরু ও শেষের চিহ্নসহ। ২টির কম বিন্দু আঁকা গেলে কার্ড (ছবি ও দিকের লেখা) লুকানো। speedo-art.js বা speedo-core.js না থাকলে সংশ্লিষ্ট অংশ চুপচাপ বাদ, বাকিটা চলে।
    এই ধাপ করে না: ট্রিপের নাম বদল ও নোট (৭.১১.৪), মোছা (৭.১১.৫), ইতিহাসের তালিকা (৭.১১.২)। ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। */
@@ -2006,6 +2006,8 @@ S.route=typeof sgRouteMake==="function"?sgRouteMake({marks:true}):null;
 if(S.route)S.routeBox.appendChild(S.route.el);
 S.routeDir=spEl("div","sp-route-dir");S.routeDir.hidden=true;
 S.routeBox.appendChild(S.routeDir);root.appendChild(S.routeBox);
+S.place=typeof plSumMake==="function"?plSumMake():null;
+if(S.place)root.appendChild(S.place.el);
 var note=spStr(o.note,200);
 S.note=spEl("p","sp-sum-note",note);S.note.hidden=note==="";root.appendChild(S.note);
 S.close=null;
@@ -2018,6 +2020,7 @@ if(typeof sgSkin==="function")sgSkin(root,spModeColor(mid));
 spMotionApply(root);
 var P0=Array.isArray(pts)?spCleanPts(pts):spPtsLoad(c.id);
 spSumRoute(S,c,P0,o.anim!==false);
+if(S.place&&c.st==="done"&&P0.length>=2)plSumUpdate(S.place,P0[0],P0[P0.length-1]);
 return S}
 catch(e){spErr("ট্রিপের সারসংক্ষেপ",e);return null}}
 
