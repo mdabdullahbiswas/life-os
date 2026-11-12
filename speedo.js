@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -19,7 +19,7 @@
      u   শেষ বদলানোর সময় (মিলিসেকেন্ড)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্কের সময় দুই ডিভাইসে কোনটি নতুন তা বোঝার জন্য।
    গড় গতি রাখা হয় না: d÷mv (চলার সময় ধরে) আর d÷(mv+pz) (মোট সময় ধরে) থেকে যেকোনো সময় বের হয় (৭.৪.৮), রাখলে দূরত্ব বা সময় ঠিক করার পর গড় বেমিল হয়ে যেত।
    পথের বিন্দু এই রো-তে নেই: বিন্দু অনেক, তাই আলাদা জায়গায় থাকবে (৭.১.২, ৭.১.৩), ট্রিপের id দিয়ে মেলানো হবে। এতে ইতিহাসের তালিকা ও সারসংক্ষেপ হালকা থাকে।
-   একটি তথ্যও অবৈধ হলে শুধু সেই ঘরটি বাদ যায়, ট্রিপ বাদ যায় না। ট্রিপ বাদ যায় কেবল id বা s ভুল হলে, আগের কোনো ট্রিপের একই id হলে, অথবা SP_MAX-এর বেশি হলে।
+   একটি তথ্যও অবৈধ হলে শুধু সেই ঘরটি বাদ যায়, ট্রিপ বাদ যায় না। ট্রিপ বাদ যায় কেবল id বা s ভুল হলে, অথবা আগের কোনো ট্রিপের একই id হলে। SP_MAX-এর বেশি হলে সবচেয়ে পুরোনো শেষ-হওয়া ট্রিপ যায় (spFit, ৭.১.৪)।
    সতর্কতা: নিজের ইচ্ছায় ফাইল সম্পাদনা করলে "t"-র বাইরের কিছু রাখা হবে না, পরের সংরক্ষণে মুছে যাবে। */
 var SP_LS="amarKajTrips",SP_MAX=2000,SP_NAME=60,SP_NOTE=300,SP_SEG_MAX=50,SP_DIST_MAX=20000000,SP_VMAX=120,SP_SPAN=30*86400000,SP_T_MIN=946684800000;
 var SP_MODES=["walk","run","cycle","moto","bus","car","train","boat"];
@@ -75,11 +75,11 @@ if((v=spStr(o.c,SP_NOTE)))t.c=v;
 v=Math.floor(+o.u);t.u=v>=1&&isFinite(v)?v:1;
 return t}
 
-/* ট্রিপের তালিকা (অ্যারে) থেকে বৈধ "t" অ্যারে: খারাপ ট্রিপ বাদ, একই id দ্বিতীয়বার এলে বাদ, SP_MAX-এর বেশি বাদ */
+/* ট্রিপের তালিকা (অ্যারে) থেকে বৈধ "t" অ্যারে: খারাপ ট্রিপ বাদ, একই id দ্বিতীয়বার এলে বাদ। সংখ্যার সীমা এখানে নয়: সীমা ছাড়ালে কোনটি বাদ যাবে তা spFit ঠিক করে (৭.১.৪), যাতে নতুন ট্রিপ কখনো ভুলে বাদ না পড়ে */
 function spCleanList(a){
 var r=[],seen={};
 if(!Array.isArray(a))return r;
-for(var i=0;i<a.length&&r.length<SP_MAX;i++){
+for(var i=0;i<a.length;i++){
 var t=spCleanTrip(a[i]);
 if(!t||seen[t.id])continue;
 seen[t.id]=1;r.push(t)}
@@ -179,3 +179,79 @@ for(i=0;i<list.length&&total>SP_PTS_TOTAL;i++){
 var t=list[i];n=t&&counts[t.id];
 if(t&&t.st==="done"&&n>0){out.push(t.id);total-=n}}
 return out}
+
+/* ───── ধাপ ৭.১.৪: সংরক্ষণ ─────
+   আগের ফাইলগুলোর (khatm.js, nafl.js) নিয়মেই: পড়ার ফাংশন কখনো ত্রুটি ছোড়ে না আর কিছু লেখে না (লিখলে সিঙ্ক ধরে নেয়), লেখার আগে সবসময় যাচাই, লেখার ফাংশন সফল হলে true নইলে false (ভরা জায়গা বা বন্ধ স্টোরেজ ধরে), ত্রুটি logErr-এ।
+   ট্রিপের তালিকা   spLoad() → [ট্রিপ...]          spSave(তালিকা) → true/false
+   এক ট্রিপের পথ     spPtsLoad(id) → [বিন্দু...]    spPtsSave(id, বিন্দু) → true/false      spPtsDel(id)
+   ছাঁটাই            spPrune() → পথ মোছা id-র তালিকা। এতিম পথ (ট্রিপ নেই) ও মোট সীমা ছাড়ানো পুরোনো পথ মোছে। ট্রিপ শেষ হলে (৭.৬.৪) আর অ্যাপ চালুর সময় (৭.১৩) ডাকবেন।
+   spSave সীমা ছাড়ালে পুরোনো ট্রিপ বাদ দেয় আর তাদের পথের চাবিও মোছে। তালিকা লেখা সফল হওয়ার পরেই পথ মোছা হয়, তাই লেখা ব্যর্থ হলে কিছু হারায় না।
+   spPrune: ট্রিপের তালিকা খালি এলে এতিম মোছে না (পড়ায় ভুল হলে সব পথ মুছে যেত), শুধু মোট সীমা দেখে। */
+
+/* সীমা মানা: spTrimTrips (পুরোনো শেষ-হওয়া ট্রিপ আগে বাদ)। তবু বেশি থাকলে (অসম্ভব, হাতে ফাইল বদলালে) একদম পুরোনোগুলো বাদ। ফেরত {keep, gone} */
+function spFit(list){
+var tr=spTrimTrips(list);
+if(tr.keep.length>SP_MAX){
+var cut=tr.keep.length-SP_MAX;
+tr.gone=tr.gone.concat(tr.keep.slice(0,cut).map(function(t){return t.id}));
+tr.keep=tr.keep.slice(cut)}
+return tr}
+
+function spErr(w,e){if(typeof logErr==="function")logErr(w,e)}
+
+/* ট্রিপের তালিকা পড়া: যাচাই করা, সীমার মধ্যে। ভুল বা খালি হলে [] */
+function spLoad(){
+try{return spFit(spCleanList(dsLs(SP_LS).t)).keep}
+catch(e){spErr("ট্রিপের তালিকা পড়া",e);return[]}}
+
+/* ট্রিপের তালিকা লেখা: যাচাই + সীমা মেনে। সফল হলে true */
+function spSave(list){
+try{
+var tr=spFit(spCleanList(list));
+localStorage.setItem(SP_LS,JSON.stringify({t:tr.keep}));
+tr.gone.forEach(spPtsDel);
+return true}
+catch(e){spErr("ট্রিপের তালিকা সংরক্ষণ",e);return false}}
+
+/* এক ট্রিপের পথ পড়া: যাচাই করা, সীমার মধ্যে। id ভুল, না থাকা বা ভুল ডেটা হলে [] */
+function spPtsLoad(id){
+var k=spPtsKey(id);if(!k)return[];
+try{return spLimitPts(spCleanPts(dsLs(k).p))}
+catch(e){spErr("ট্রিপের পথ পড়া",e);return[]}}
+
+/* এক ট্রিপের পথ লেখা: যাচাই + SP_PTS_MAX-এ পাতলা করে। খালি হলে চাবিটাই মোছে। সফল হলে true */
+function spPtsSave(id,pts){
+var k=spPtsKey(id);if(!k)return false;
+try{
+var a=spLimitPts(spCleanPts(pts));
+if(!a.length)localStorage.removeItem(k);
+else localStorage.setItem(k,JSON.stringify({p:a}));
+return true}
+catch(e){spErr("ট্রিপের পথ সংরক্ষণ",e);return false}}
+
+/* এক ট্রিপের পথ মোছা (ট্রিপের সারসংক্ষেপ থাকে)। id ভুল হলে কিছু করে না */
+function spPtsDel(id){
+var k=spPtsKey(id);if(!k)return;
+try{localStorage.removeItem(k)}catch(e){spErr("ট্রিপের পথ মোছা",e)}}
+
+/* ফোনে কোন ট্রিপের কতগুলো বিন্দু জমা: {id: সংখ্যা}। পুরো পথ যাচাই না করে অ্যারের দৈর্ঘ্য (আনুমানিক, বাজেটের হিসাবের জন্য যথেষ্ট) */
+function spPtsCounts(){
+var c={};
+try{
+var ks=[],i,k;
+for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(SP_PTS_LS)===0)ks.push(k)}
+ks.forEach(function(k){var p=dsLs(k).p;c[k.slice(SP_PTS_LS.length)]=Array.isArray(p)?p.length:0})}
+catch(e){spErr("পথের গণনা",e)}
+return c}
+
+/* ছাঁটাই: এতিম পথ আর মোট-সীমা ছাড়ানো পুরোনো পথ মোছা। ফেরত: মোছা পথের id-র অ্যারে */
+function spPrune(){
+var gone=[];
+try{
+var list=spLoad(),counts=spPtsCounts(),ids={};
+list.forEach(function(t){ids[t.id]=1});
+if(list.length)Object.keys(counts).forEach(function(id){
+if(!ids[id]){spPtsDel(id);gone.push(id);delete counts[id]}});
+spPtsOverBudget(list,counts).forEach(function(id){spPtsDel(id);gone.push(id)})}
+catch(e){spErr("পথ ছাঁটাই",e)}
+return gone}

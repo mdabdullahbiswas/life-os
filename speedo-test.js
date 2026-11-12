@@ -1,5 +1,7 @@
 const fs=require('fs'),vm=require('vm');
-const ctx={dsKeyOk:k=>typeof k==="string"&&/^[A-Za-z0-9_]{1,24}$/.test(k),dsLs:()=>({}),console,Date,Math,JSON};
+const store={};let sets=0;const ls={quota:Infinity,get length(){return Object.keys(store).length},key:i=>{const k=Object.keys(store);return i<k.length?k[i]:null},getItem:k=>k in store?store[k]:null,setItem(k,v){v=String(v);const tot=Object.keys(store).filter(x=>x!==k).reduce((a,x)=>a+store[x].length,0)+v.length;if(tot>this.quota)throw new Error('QuotaExceededError');sets++;store[k]=v},removeItem:k=>{delete store[k]}};
+const errs=[];
+const ctx={dsKeyOk:k=>typeof k==="string"&&/^[A-Za-z0-9_]{1,24}$/.test(k),dsLs:k=>{try{const o=JSON.parse(ls.getItem(k)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}},localStorage:ls,logErr:(w,e)=>errs.push(w),console,Date,Math,JSON};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('speedo.js','utf8'),ctx);
 const run=(c,v)=>{ctx.__v=v;return vm.runInContext(c,ctx)};let ok=true;const chk=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)ok=false};
 const S=1760000000000;
@@ -106,4 +108,76 @@ chk('budget: skips running trip, drops more done',J(run('spPtsOverBudget(__v,__c
 ctx.__c={tp_a:1000,tp_b:1000};
 chk('budget: under cap -> []',run('spPtsOverBudget(__v,__c)',bl).length===0);
 chk('budget: bad input -> []',run('spPtsOverBudget(__v,null)',bl).length===0&&run('spPtsOverBudget(null,__c)').length===0);
+
+/* ধাপ ৭.১.৪: সংরক্ষণ */
+const clr=()=>{Object.keys(store).forEach(k=>delete store[k]);errs.length=0;ls.quota=Infinity};
+clr();
+chk('load empty -> []',J(run('spLoad()'))==="[]");
+const TR=(id,st,s0)=>({id:id,s:s0||S,st:st||"done",e:(s0||S)+1000,d:500});
+chk('save ok',run('spSave(__v)',[TR("tp_a"),TR("tp_b")])===true);
+chk('stored shape only t',J(Object.keys(JSON.parse(store.amarKajTrips)))===J(["t"]));
+chk('load roundtrip',run('spLoad()').length===2&&run('spLoad()')[1].id==="tp_b");
+let before=sets;run('spLoad()');run('spPtsLoad("tp_a")');run('spPtsCounts()');
+chk('reading writes nothing',sets===before);
+store.amarKajTrips="{not json";
+chk('corrupt JSON -> [] no throw',J(run('spLoad()'))==="[]");
+store.amarKajTrips=J({t:[TR("tp_ok"),null,{id:"bad",s:1},TR("tp_ok")],x:1});
+chk('load drops bad/dup',run('spLoad()').length===1);
+store.amarKajTrips=J({t:"zzz"});
+chk('t not array -> []',run('spLoad()').length===0);
+chk('save cleans bad entries',run('spSave(__v)',[TR("tp_a"),{id:"x"},null])===true&&JSON.parse(store.amarKajTrips).t.length===1);
+chk('save non-array ok -> empty list',run('spSave(__v)',null)===true&&JSON.parse(store.amarKajTrips).t.length===0);
+/* সীমা: ২০০৩ ট্রিপ */
+clr();
+let big=[];for(let i=0;i<2003;i++)big.push(TR("tp_"+i,"done",S+i));
+run('spPtsSave("tp_0",__v)',[[23,90,0],[23,90,5]]);run('spPtsSave("tp_2",__v)',[[23,90,0]]);run('spPtsSave("tp_9",__v)',[[23,90,0]]);
+chk('save over cap ok',run('spSave(__v)',big)===true);
+let ld=run('spLoad()');
+chk('over cap: 2000 kept, newest kept, oldest 3 gone',ld.length===2000&&ld[0].id==="tp_3"&&ld[1999].id==="tp_2002");
+chk('gone trips: paths deleted, others kept',!("amarKajTp_tp_0" in store)&&!("amarKajTp_tp_2" in store)&&("amarKajTp_tp_9" in store));
+store.amarKajTrips=J({t:big});
+ld=run('spLoad()');
+chk('load of over-cap stored list keeps newest',ld.length===2000&&ld[1999].id==="tp_2002");
+/* ভরা জায়গা */
+clr();run('spSave(__v)',[TR("tp_a")]);const keep=store.amarKajTrips;
+ls.quota=keep.length+5;
+chk('quota full -> false, logged, old data intact',run('spSave(__v)',[TR("tp_a"),TR("tp_b"),TR("tp_c")])===false&&errs.length===1&&store.amarKajTrips===keep);
+ls.quota=Infinity;
+/* পথ */
+clr();
+chk('pts save/load roundtrip',run('spPtsSave("tp_a",__v)',[[23.8,90.4,0],[23.9,90.5,5,2.2]])===true&&J(run('spPtsLoad("tp_a")'))===J([[23.8,90.4,0],[23.9,90.5,5,2.2]]));
+chk('pts stored under own key as {p}',J(Object.keys(JSON.parse(store.amarKajTp_tp_a)))===J(["p"]));
+chk('pts save cleans garbage',run('spPtsSave("tp_a",__v)',[[23.8,90.4,0],"x",[999,1,2],[23.8,90.4,0]])===true&&run('spPtsLoad("tp_a")').length===1);
+chk('pts bad id -> false / []',run('spPtsSave("zz",__v)',[[23,90,1]])===false&&run('spPtsLoad("zz")').length===0&&run('spPtsLoad(null)').length===0);
+chk('pts missing -> []',run('spPtsLoad("tp_none")').length===0);
+store.amarKajTp_tp_a="garbage{";
+chk('pts corrupt -> []',run('spPtsLoad("tp_a")').length===0);
+let bigp=[];for(let i=0;i<8000;i++)bigp.push([23+i/1e5,90,i,1]);
+run('spPtsSave("tp_a",__v)',bigp);
+chk('pts over cap thinned to 7200 on save',run('spPtsLoad("tp_a")').length===7200);
+chk('pts empty save removes key',run('spPtsSave("tp_a",__v)',[])===true&&!("amarKajTp_tp_a" in store));
+run('spPtsSave("tp_a",__v)',[[23,90,1]]);run('spPtsDel("tp_a")');run('spPtsDel("zz")');
+chk('pts del',!("amarKajTp_tp_a" in store));
+ls.quota=10;
+chk('pts quota -> false, logged',run('spPtsSave("tp_a",__v)',[[23.8,90.4,0]])===false&&errs.length===1);
+ls.quota=Infinity;
+/* ছাঁটাই */
+clr();
+run('spSave(__v)',[TR("tp_a"),TR("tp_b"),{id:"tp_c",s:S+5,st:"run"}]);
+const pp=n=>{const a=[];for(let i=0;i<n;i++)a.push([23,90,i]);return a};
+run('spPtsSave("tp_a",__v)',pp(10));run('spPtsSave("tp_orphan",__v)',pp(10));
+chk('counts',J(run('spPtsCounts()'))===J({tp_a:10,tp_orphan:10}));
+chk('prune removes orphan only',J(run('spPrune()'))===J(["tp_orphan"])&&("amarKajTp_tp_a" in store)&&!("amarKajTp_tp_orphan" in store));
+run('spSave(__v)',[TR("tp_a",null,S),TR("tp_b",null,S+1),{id:"tp_c",s:S+5,st:"run"}]);
+for(const id of ["tp_a","tp_b","tp_c"])store["amarKajTp_"+id]=J({p:pp(7200)});
+/* ৭২০০×৩=২১৬০০ < ৬০০০০, তাই কিছু মোছে না */
+chk('prune under budget -> none',run('spPrune()').length===0);
+const more=[];for(let i=0;i<8;i++)more.push(TR("tp_m"+i,null,S+100+i));
+run('spSave(__v)',[TR("tp_a",null,S),TR("tp_b",null,S+1),{id:"tp_c",s:S+5,st:"run"}].concat(more));
+for(const m of more)store["amarKajTp_"+m.id]=J({p:pp(7200)});
+let gp=run('spPrune()');
+chk('prune over budget: oldest done paths dropped, running kept',gp.length>=1&&gp[0]==="tp_a"&&!gp.includes("tp_c")&&("amarKajTp_tp_c" in store)&&run('spLoad()').length===11);
+store.amarKajTrips="{bad";
+store.amarKajTp_tp_x=J({p:pp(3)});
+chk('prune: empty/bad list never deletes paths as orphans',run('spPrune()').length===0&&("amarKajTp_tp_x" in store));
 console.log(ok?'ALL OK':'SOME FAILED');
