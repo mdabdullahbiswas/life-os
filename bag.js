@@ -1,5 +1,5 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু।
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু। ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা, টিক ও গণনা।
    নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
@@ -232,8 +232,8 @@ if(k>=0){t.g[a].i.splice(k,1);return}}
 return"জিনিসটি পাওয়া যায়নি"})}
 
 /* ── পাতা আঁকা ── */
-var bgCur="",bgFocus="";
-function bgOpen(){bgSeed();bgCur="";bgBuild()}
+var bgCur="",bgCurTrip="",bgFocus="";
+function bgOpen(){bgSeed();bgCur="";bgCurTrip="";bgBuild()}
 /* দুবার চাপার বোতাম: প্রথম চাপে লেখা বদলায়, ৩ সেকেন্ডে না চাপলে ফিরে যায় */
 function bgSure(label,sure,cls,fn){
 var b=bgEl("button",cls,label),tm=null;b.type="button";
@@ -256,11 +256,13 @@ bgBuild();return true}
 
 function bgBuild(){
 var R=document.getElementById("bgRoot");if(!R)return;
-var list=bgLoad(),cur=null;
+var list=bgLoad(),cur=null,trip=null,y=window.pageYOffset||0;
 list.forEach(function(t){if(t.id===bgCur)cur=t});
 if(bgCur&&!cur)bgCur="";
+if(bgCurTrip){bgLoadTrips().forEach(function(v){if(v.id===bgCurTrip)trip=v});if(!trip)bgCurTrip=""}
 R.textContent="";
-if(cur)bgPaintTpl(R,cur);else bgPaintList(R,list);
+if(trip)bgPaintTripView(R,trip);else if(cur)bgPaintTpl(R,cur);else bgPaintList(R,list);
+if(trip&&y)window.scrollTo(0,y); /* টিক দিলে পাতা আবার আঁকা হয়, তাই জায়গা ধরে রাখা */
 if(bgFocus){var f=document.getElementById(bgFocus);bgFocus="";if(f)f.focus()}}
 
 function bgPaintList(R,list){
@@ -416,7 +418,7 @@ if(k<0)return{err:"সফরটি পাওয়া যায়নি"};
 var v=all.splice(k,1)[0];
 return bgSaveTrips(all)?{v:v}:{err:"সংরক্ষণ করা যায়নি"}}
 
-var bgTripClick=function(id){};
+function bgTripClick(id){bgCurTrip=id;bgCur="";bgBuild();window.scrollTo(0,0)}
 function bgStartCard(t){
 var card=bgEl("div","card bg-start");
 card.appendChild(bgEl("h2",null,"নতুন সফর শুরু"));
@@ -455,3 +457,50 @@ var r=bgDelTrip(t.id);if(r.err){toast(r.err);return}
 toast("\""+t.n+"\" সফর মোছা হয়েছে");bgBuild()}));
 box.appendChild(row)});
 R.appendChild(box)}
+
+/* ───── ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা ও টিক দেওয়া ─────
+   "চলমান সফর"-এর সারি চাপলে সফরের পাতা: উপরে "১৮/২৪ প্যাক" ও অগ্রগতির বার; সব জিনিসে টিক পড়লে (এবং অন্তত একটি জিনিস থাকলে) সেখানে "সব হয়েছে ✓" দেখায়, টিক তুললে আবার চলে যায়। নিচে বিভাগ অনুযায়ী জিনিস, প্রতি বিভাগের পাশে "২/৪"। জিনিসের সারি চাপলেই টিক পড়ে/উঠে যায়।
+   bgTick(সফর-id, জিনিস-id) টিক উল্টে সঙ্গে সঙ্গে সংরক্ষণ করে ও {v: সফর, on: এখন টিক আছে কি না} ফেরত দেয়। গণনা সংরক্ষিত নয়, প্রতিবার k ও g থেকে হিসাব (bgTripCount), তাই গরমিল হয় না। সফর শেষ করা (z) ও নতুন জিনিস যোগ ৫.৮-এর কাজ, এখানে z বদলায় না।
+   bgTripAll(t): সব প্যাক হয়েছে কি না। */
+function bgTripAll(t){var c=bgTripCount(t);return c.total>0&&c.done>=c.total}
+
+function bgTick(vid,iid){
+var all=bgLoadTrips(),t=null;
+for(var i=0;i<all.length;i++)if(all[i].id===vid){t=all[i];break}
+if(!t)return{err:"সফরটি পাওয়া যায়নি"};
+var found=false;t.g.forEach(function(c){c.i.forEach(function(x){if(x.id===iid)found=true})});
+if(!found)return{err:"জিনিসটি পাওয়া যায়নি"};
+var k=t.k.indexOf(iid),on=k<0;
+if(on)t.k.push(iid);else t.k.splice(k,1);
+t.u=Date.now();
+return bgSaveTrips(all)?{v:t,on:on}:{err:"সংরক্ষণ করা যায়নি"}}
+
+function bgPaintTripView(R,t){
+var top=bgEl("div","hs-add"),back=bgEl("button","primary","← সব ছাঁচ ও সফর");back.type="button";
+back.onclick=function(){bgCurTrip="";bgBuild()};top.appendChild(back);R.appendChild(top);
+R.appendChild(bgEl("h2",null,t.n));
+var c=bgTripCount(t),all=bgTripAll(t);
+var sum=bgEl("div","card bg-sum"),big=bgEl("div","bg-big",bgBn(c.done)+"/"+bgBn(c.total)+" প্যাক");
+sum.appendChild(big);
+if(t.d)sum.appendChild(bgEl("small",null,"সফরের তারিখ: "+bgBn(t.d)));
+var bar=bgEl("div","bar"),fill=bgEl("i");fill.style.width=(c.total?Math.round(c.done/c.total*100):0)+"%";bar.appendChild(fill);sum.appendChild(bar);
+if(all){var ok=bgEl("div","bg-ok","সব হয়েছে ✓");ok.setAttribute("role","status");sum.appendChild(ok)}
+R.appendChild(sum);
+if(!t.g.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"এই সফরে কোনো জিনিস নেই"));R.appendChild(e);return}
+var ticked={};t.k.forEach(function(id){ticked[id]=1});
+t.g.forEach(function(cat){
+var card=bgEl("div","card bg-cat"),h=bgEl("div","row"),n=0;
+cat.i.forEach(function(it){if(ticked[it.id])n++});
+h.appendChild(bgEl("b",null,cat.n));h.appendChild(bgEl("small",null,bgBn(n)+"/"+bgBn(cat.i.length)));
+card.appendChild(h);
+cat.i.forEach(function(it){
+var on=!!ticked[it.id],r=bgEl("button","hrow bg-tick"+(on?" on":""),"");r.type="button";
+r.setAttribute("role","checkbox");r.setAttribute("aria-checked",on?"true":"false");
+r.appendChild(bgEl("i","bg-box",""));r.appendChild(bgEl("span",null,it.n));
+r.onclick=function(){
+var x=bgTick(t.id,it.id);
+if(x.err){toast(x.err);return}
+bgBuild();
+if(x.on&&bgTripAll(x.v))toast("সব হয়েছে ✓ ব্যাগ প্রস্তুত")};
+card.appendChild(r)});
+R.appendChild(card)})}
