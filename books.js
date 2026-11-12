@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। পরের ধাপে বছরের লক্ষ্য আর খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। পরের ধাপে খোঁজা আসবে।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -19,7 +19,7 @@
      u   শেষ বদলানোর সময় (মিলিসেকেন্ড)। না থাকলে ১ (মানে "পুরোনো")। ৪.১-এ শুধু রাখা হয়; সিঙ্কের সময় দুই ডিভাইসে কোন বইটি নতুন তা বোঝার জন্য।
    একটি তথ্যও অবৈধ হলে শুধু সেই ঘরটি বাদ যায়, বই বাদ যায় না। বই বাদ যায় কেবল নাম না থাকলে, id ভুল বা আগের কোনো বইয়ের একই id হলে, অথবা KB_MAX-এর বেশি হলে।
    তালিকার ক্রম = যোগের ক্রম (নতুন বই শেষে)। দেখানোর ক্রম ৪.৩-এ ঠিক হবে।
-   বছরের লক্ষ্য (৪.৭) এই বস্তুর "y" ঘরে আসবে; এখন নেই। kbSave পুরো বস্তুটি নতুন করে লেখে, তাই ৪.৭-এ "y" যোগ হলে kbClean-এ তা রাখার কোডও যোগ করতে হবে।
+   বছরের লক্ষ্য (৪.৭) এই বস্তুর "y" ঘরে: {"২০২৬": ১২} আকারে নয়, ইংরেজি অঙ্কে {"2026":12} (বছর → কয়টি বই, ১..KB_GOAL_MAX)। kbSave "y" আগের মতোই রেখে দেয় (বই বদলালে লক্ষ্য মোছে না); লক্ষ্য বদলায় শুধু kbSetGoal।
    সতর্কতা: নিজের ইচ্ছায় ফাইল সম্পাদনা করলে "b"-র বাইরের কিছু রাখা হবে না, পরের সংরক্ষণে মুছে যাবে। */
 var KB_LS="amarKajBooks",KB_MAX=500,KB_TITLE=120,KB_AUTHOR=80,KB_WHERE=60,KB_NOTE=500,KB_PAGES_MAX=20000,KB_LOG_DAYS=800;
 var KB_STATES=["want","now","done"];
@@ -79,9 +79,18 @@ var o=dsLs(KB_LS);
 return kbCleanList(o.b,dsCut(KB_LOG_DAYS))}
 
 /* সব বই সংরক্ষণ (পুরোনো দিনলিপির দিন বাদ দিয়ে)। সফল হলে true। */
-function kbSave(list){
-try{localStorage.setItem(KB_LS,JSON.stringify({b:kbCleanList(list,dsCut(KB_LOG_DAYS))}));return true}
+function kbSave(list,goals){
+try{var o={b:kbCleanList(list,dsCut(KB_LOG_DAYS))},y=kbGoalsClean(goals||kbGoals());
+if(Object.keys(y).length)o.y=y;
+localStorage.setItem(KB_LS,JSON.stringify(o));return true}
 catch(e){if(typeof logErr==="function")logErr("বই সংরক্ষণ",e);return false}}
+
+/* বছরের লক্ষ্য (৪.৭): {"2026":12}। অবৈধ ঘর বাদ। */
+var KB_GOAL_MAX=1000;
+function kbGoalsClean(y){var r={};
+if(y&&typeof y==="object"&&!Array.isArray(y))Object.keys(y).forEach(function(k){var n=Math.floor(+y[k]);if(/^\d{4}$/.test(k)&&n>=1&&n<=KB_GOAL_MAX)r[k]=n});
+return r}
+function kbGoals(){return kbGoalsClean(dsLs(KB_LS).y)}
 
 /* একটি বই id দিয়ে (কপি), না পেলে null */
 function kbGet(id){
@@ -256,6 +265,7 @@ var body=kbEl("div","kb-body");R.appendChild(body);kbPaintBody()}
 function kbPaintBody(){
 var body=document.querySelector("#bkRoot .kb-body");if(!body)return;
 var list=kbLoad(),cnt=kbCounts(list);body.textContent="";
+body.appendChild(kbSummary(list));
 var seg=kbEl("div","seg kb-tabs");
 KB_TAB_ORDER.forEach(function(x){
 var b=kbEl("button",null,KB_TAB_LABEL[x]+" "+kbBn(cnt[x]));b.type="button";
@@ -472,3 +482,84 @@ go.onclick=function(ev){ev.stopPropagation();submit()};
 ci.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
 wrap.appendChild(open);wrap.appendChild(form);
 return wrap}
+
+
+/* ───── ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ ─────
+   তালিকার উপরে একটি কার্ড (তিন ভাগের ট্যাবের উপরে): "এ বছর · ২০২৬", কয়টি বই শেষ হলো, তার মোট পৃষ্ঠা, গড় রেটিং (রেটিং দেওয়া বই থাকলে)। লক্ষ্য ঠিক করা থাকলে অগ্রগতির বার, বাকি বই, বছর শেষ হতে কত দিন, আর এখনকার গতিতে এগিয়ে না পিছিয়ে।
+   কোন বই কোন বছরের: শেষের তারিখ (e) যে বছরে। শেষ-করা বইয়ে তারিখ না থাকলে কোনো বছরেই ধরা হয় না, কার্ড সেটা জানিয়ে দেয়। মোট পৃষ্ঠা = শেষ-করা বইগুলোর মোট পৃষ্ঠা (t)-র যোগ; t জানা না থাকলে সেই বই পৃষ্ঠার যোগে ধরা হয় না, কার্ড তা-ও জানায়।
+   kbYearStats(তালিকা, বছর): বিশুদ্ধ হিসাব। ফেরত {year, count, pages, noPages (t ছাড়া কয়টি), rated, avg (০ = নেই), noDate (তারিখ ছাড়া শেষ-করা, সব বছরের)}।
+   kbGoalCalc(stats, লক্ষ্য, আজ): বিশুদ্ধ। ফেরত {pct (শুধু লক্ষ্য সত্যিই পূর্ণ হলে ১০০, নইলে সর্বোচ্চ ৯৯), left, daysLeft (আজসহ বছরের শেষ পর্যন্ত), every (বাকি বই ÷ বাকি দিন, মানে প্রতি কত দিনে একটি; না হলে ০), diff (সংখ্যা − বছরের আনুপাতিক প্রত্যাশা)}।
+   kbSetGoal(বছর, n): n=০ বা ফাঁকা হলে লক্ষ্য মোছে; ১..KB_GOAL_MAX-এর বাইরে ভুল। সফল হলে {goal:n}, নইলে {err}। শুধু "এ বছর" দেখানো হয়, আগের বছরের কার্ড এখন নেই। */
+function kbYearStats(list,year){
+var r={year:year,count:0,pages:0,noPages:0,rated:0,avg:0,noDate:0},sum=0;
+list.forEach(function(b){
+if(b.st!=="done")return;
+if(!b.e){r.noDate++;return}
+if(b.e.slice(0,4)!==year)return;
+r.count++;
+if(b.t)r.pages+=b.t;else r.noPages++;
+if(b.r){r.rated++;sum+=b.r}});
+if(r.rated)r.avg=Math.round(sum/r.rated*10)/10;
+return r}
+function kbGoalCalc(st,goal,today){
+var y=+today.slice(0,4),end=y+"-12-31",start=y+"-01-01";
+var left=Math.max(0,goal-st.count),total=kbDaysBetween(start,end)+1,passed=kbDaysBetween(start,today)+1;
+var daysLeft=Math.max(0,kbDaysBetween(today,end)+1);
+return{pct:left<1?100:Math.min(99,Math.floor(st.count*100/goal)),left:left,daysLeft:daysLeft,
+every:left>0&&daysLeft>0?Math.round(daysLeft/left):0,diff:st.count-goal*passed/total}}
+function kbGoalRaw(raw){var t=kbAscii(raw==null?"":raw).replace(/[\s,\u060C]/g,"");if(t==="")return 0;if(!/^\d{1,4}$/.test(t))return-1;var n=+t;return n<=KB_GOAL_MAX?n:-1}
+function kbSetGoal(year,n){
+n=Math.floor(+n);
+if(!/^\d{4}$/.test(year)||!(n>=0&&n<=KB_GOAL_MAX))return{err:"লক্ষ্য ০ থেকে "+kbBn(KB_GOAL_MAX)+"-এর মধ্যে লিখুন"};
+var g=kbGoals();
+if(n>0)g[year]=n;else delete g[year];
+if(!kbSave(kbLoad(),g))return{err:"সংরক্ষণ করা যায়নি"};
+return{goal:n}}
+function kbGoalText(gc,goal){
+if(gc.left<1)return"এ বছরের লক্ষ্য পূর্ণ হয়েছে";
+var s="বাকি "+kbBn(gc.left)+"টি বই";
+if(gc.daysLeft>0)s+=" · বছর শেষ হতে "+kbBn(gc.daysLeft)+" দিন";
+s+=gc.diff>=1?" · এগিয়ে আছেন":gc.diff<=-3?" · পিছিয়ে আছেন":gc.diff<=-1?" · একটু পিছিয়ে আছেন":" · ঠিক গতিতে আছেন";
+if(gc.every>0)s+=" (গড়ে প্রতি "+kbBn(gc.every)+" দিনে একটি)";
+return s}
+var kbGoalOpen=false;
+function kbKpi(lab,val){var k=kbEl("div","kpi");k.appendChild(kbEl("small",null,lab));k.appendChild(kbEl("b",null,val));return k}
+function kbSummary(list){
+var today=kbToday(),year=today.slice(0,4),st=kbYearStats(list,year),goal=kbGoals()[year]||0;
+var card=kbEl("div","card kb-sum");
+card.appendChild(kbEl("div","lbl","এ বছর · "+kbBn(year)));
+var k=kbEl("div","kpis");
+k.appendChild(kbKpi("শেষ করেছি",kbBn(st.count)+"টি"));
+k.appendChild(kbKpi("মোট পৃষ্ঠা",kbBn(st.pages)));
+card.appendChild(k);
+var notes=[];
+if(st.avg)notes.push("গড় রেটিং "+kbBn(st.avg)+"/৫");
+if(st.noPages)notes.push(kbBn(st.noPages)+"টি বইয়ের মোট পৃষ্ঠা জানা নেই, তাই পৃষ্ঠার যোগে ধরা হয়নি");
+if(st.noDate)notes.push(kbBn(st.noDate)+"টি শেষ-করা বইয়ে শেষের তারিখ নেই, তাই কোনো বছরে ধরা হয়নি");
+notes.forEach(function(t){card.appendChild(kbEl("small",null,t))});
+if(goal){
+var gc=kbGoalCalc(st,goal,today);
+card.appendChild(kbEl("div","lbl","লক্ষ্য: "+kbBn(goal)+"টি বই · "+kbBn(st.count)+"/"+kbBn(goal)));
+card.appendChild(kbBar({pct:gc.pct}));
+card.appendChild(kbEl("small","kb-est",kbGoalText(gc,goal)))}
+var gb=kbEl("button","rs kb-goalbtn",goal?"লক্ষ্য বদলান":"এ বছরের লক্ষ্য ঠিক করুন");gb.type="button";
+gb.setAttribute("aria-expanded",kbGoalOpen?"true":"false");
+gb.onclick=function(){kbGoalOpen=!kbGoalOpen;kbPaintBody()};
+card.appendChild(gb);
+if(kbGoalOpen){
+var row=kbEl("div","kb-goalrow"),inp=document.createElement("input");
+inp.type="text";inp.inputMode="numeric";inp.maxLength=6;inp.autocomplete="off";
+inp.placeholder="কয়টি বই, যেমন: ১২";inp.setAttribute("aria-label","এ বছরের বইয়ের লক্ষ্য");
+inp.value=goal?kbBn(goal):"";row.appendChild(inp);
+var acts=kbEl("div","acts"),ok=kbEl("button","primary","সংরক্ষণ করুন");ok.type="button";acts.appendChild(ok);
+if(goal){var rm=kbEl("button","ghost","লক্ষ্য মুছুন");rm.type="button";rm.onclick=function(){save(0)};acts.insertBefore(rm,ok)}
+row.appendChild(acts);card.appendChild(row);
+function save(n){
+var r=kbSetGoal(year,n);
+if(r.err){toast(r.err);return}
+toast(r.goal?"লক্ষ্য "+kbBn(r.goal)+"টি বই":"লক্ষ্য মোছা হয়েছে");
+kbGoalOpen=false;kbPaintBody()}
+function go(){var n=kbGoalRaw(inp.value);if(n<0){toast("লক্ষ্য ১ থেকে "+kbBn(KB_GOAL_MAX)+"-এর মধ্যে সংখ্যায় লিখুন");return}save(n)}
+ok.onclick=go;
+inp.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}}}
+return card}
