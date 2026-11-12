@@ -3,7 +3,7 @@
      ভাগ ১: ইন্টারনেট সংযোগ ও অপশন (সুইচ) চেক।
      ভাগ ২: স্পষ্ট সতর্কতা ও সম্মতির কার্ড।
      ভাগ ৩: রিভার্স জিওকোডিং কল (ফাইলের একেবারে শেষে)।
-     (ভাগ ৪ ক্যাশ ও পর্দায় দেখানো এখনো লেখা হয়নি।)
+     ভাগ ৪: ঠিকানা ক্যাশ ও পর্দায় দেখানো। এর ৪.১ (লোকাল ক্যাশ তৈরি) আছে, ফাইলের একেবারে শেষে। ৪.২ (ক্যাশে খোঁজা ও মেয়াদ যাচাই) আছে, ৪.১-এর ঠিক পরে। ৪.৩ (পর্দায় দেখানো) এখনো লেখা হয়নি।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spErr। আর কিছুর ওপর নয়, speedo.js বা তার সেটিংয়ের ঘরে হাত দেওয়া হয়নি।
    লোড হবে speedo.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -309,3 +309,192 @@ return new Promise(function(resolve){
 plChain=plChain.then(function(){return plRun(lat,lng)}).then(resolve,function(e){
 plErr("জায়গার নাম আনার সারি",e);
 resolve(plFail("net"))})})}
+
+/* ───── ভাগ ৪.১: লোকাল ক্যাশ তৈরি ─────
+   একই বা কাছের জায়গার জন্য বারবার সেবায় না গিয়ে নাম ফোনে রেখে দেওয়ার ঘর। এই ধাপ শুধু ঘর বানায়, ভরে ও মোছে। ক্যাশে খোঁজা ও মেয়াদ দেখা ৪.২-এর কাজ, পর্দায় দেখানো ৪.৩-এর। এই ভাগ কোনো নেটওয়ার্ক-কল করে না।
+   ফোনের localStorage-এর চাবি amarKajSpeedoPlaceCache (সেটিংয়ের চাবি থেকে আলাদা, তাই ক্যাশ মুছলে সম্মতি বা সুইচ ছোঁয়া হয় না)। পুরোটা একটি ঘর:
+     {"v":১, "m":{ "২৩.৮১০,৯০.৪১২": {"n":ছোট নাম, "f":পুরো ঠিকানা, "r":[রাস্তা,এলাকা,শহর], "c":দেশ, "t":সংরক্ষণের সময় (ms)} }}
+   চাবি (plCacheKey): স্থানাঙ্ক ৩ দশমিকে ছাঁটা, "অক্ষাংশ,দ্রাঘিমাংশ" লেখা। ৩ দশমিক প্রায় ১১১ মিটারের ঘর, তাই কাছাকাছি জায়গা একই ঘরে পড়ে ও একই নাম পায়। বেশি সূক্ষ্ম (৪) চাইলে PL_KEY_DP বদলান। ঘরের সীমানার দুই পাশের খুব কাছের দুটি বিন্দু আলাদা চাবি পেতে পারে, সেটি মেনে নেওয়া হয়েছে (শুধু একটি বাড়তি কল)।
+   সীমা: সর্বোচ্চ PL_CACHE_MAX (২০০) টি জায়গা। ছাড়ালে সবচেয়ে পুরোনো (ছোট t) আগে বাদ। লেখা ভরা ফোনে ব্যর্থ হলে ক্যাশ ছাড়াই চলে, কোনো ত্রুটি ছোড়ে না।
+   গোপনীয়তা: ক্যাশে প্রায় ১১১ মিটার সূক্ষ্মতার স্থানাঙ্ক-চাবি থাকে, শুধু এই ফোনে, কোথাও পাঠানো হয় না। তাই (ক) ব্যাকআপে (৭.১৩.৩) এই চাবি জোড়া হবে না, (খ) সিঙ্ক হবে না, (গ) plRevoke()-এ ক্যাশ মোছা হয় না এখন, ওটা বদলানো ৭.১৩-এর সময় ঠিক হবে (প্রস্তাব: সম্মতি ফেরালে plCacheClear() ডাকা)।
+   plCacheKey(lat, lng) → "২৩.৮১০,৯০.৪১২" | "" (স্থানাঙ্ক ভুল হলে)
+   plCacheClean(o) → সবসময় পুরো বৈধ নতুন বস্তু {v,m}, ইনপুট বদলায় না। ভুল চাবি বা ভুল ঘর বাদ, বাকিরা থাকে; সীমার বেশি হলে পুরোনোরা বাদ।
+   plCacheLoad() → বৈধ ক্যাশ। কখনো ত্রুটি ছোড়ে না, কিছু লেখে না।
+   plCacheSave(c) → সফল হলে true। যাচাই করে লেখে।
+   plCachePut(lat, lng, res) → সফল হলে true। res হলো plReverse-এর সফল ফল (ok:true); ব্যর্থ ফল বা ভুল স্থানাঙ্ক রাখা হয় না (false)। একই চাবি থাকলে নতুনটি পুরোনোটির জায়গায় বসে (t নতুন)।
+   plCacheClear() → সব মোছে, সফল হলে true। "ক্যাশ মুছুন" বাটনের জন্য।
+   plCacheCount() → ক্যাশে কয়টি জায়গা আছে। */
+
+var PL_CACHE_LS="amarKajSpeedoPlaceCache";
+var PL_KEY_DP=3,PL_CACHE_MAX=200,PL_CACHE_V=1;
+var PL_NAME_MAX=200,PL_FULL_MAX=400,PL_PART_MAX=120;
+
+/* ছাঁটা সংখ্যা, "-0.000" এড়িয়ে */
+function plKeyNum(v){
+var t=(Math.round(v*Math.pow(10,PL_KEY_DP))/Math.pow(10,PL_KEY_DP)).toFixed(PL_KEY_DP);
+if(+t===0)t=(0).toFixed(PL_KEY_DP);
+return t}
+
+function plCacheKey(lat,lng){
+if(!plCoordOk(lat,lng))return "";
+return plKeyNum(lat)+","+plKeyNum(lng)}
+
+/* চাবির চেহারা ঠিক কি না (শুধু সংখ্যা, কমা, মাইনাস, বিন্দু) */
+function plKeyOk(k){
+return typeof k==="string"&&/^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(k)&&k.length<=32}
+
+function plStr(v,max){
+return typeof v==="string"?v.trim().slice(0,max):""}
+
+/* একটি ঘর যাচাই: বৈধ হলে নতুন সাফ বস্তু, না হলে null */
+function plEntryClean(e){
+if(!e||typeof e!=="object"||Array.isArray(e))return null;
+var n=plStr(e.n,PL_NAME_MAX);
+if(!n)return null;
+var t=Math.floor(+e.t);
+if(!isFinite(t)||t<1)return null;
+var r=Array.isArray(e.r)?e.r:[];
+return {
+n:n,
+f:plStr(e.f,PL_FULL_MAX)||n,
+r:[plStr(r[0],PL_PART_MAX),plStr(r[1],PL_PART_MAX),plStr(r[2],PL_PART_MAX)],
+c:plStr(e.c,PL_PART_MAX),
+t:t}}
+
+/* সবচেয়ে পুরোনোদের বাদ দিয়ে সীমার মধ্যে আনা (m বদলায়) */
+function plCacheTrim(m){
+var ks=Object.keys(m);
+if(ks.length<=PL_CACHE_MAX)return m;
+ks.sort(function(a,b){return m[a].t-m[b].t});
+for(var i=0;i<ks.length-PL_CACHE_MAX;i++)delete m[ks[i]];
+return m}
+
+function plCacheClean(o){
+var r={v:PL_CACHE_V,m:{}};
+if(!o||typeof o!=="object"||Array.isArray(o))return r;
+var m=o.m;
+if(!m||typeof m!=="object"||Array.isArray(m))return r;
+Object.keys(m).forEach(function(k){
+if(!plKeyOk(k))return;
+var e=plEntryClean(m[k]);
+if(e)r.m[k]=e});
+plCacheTrim(r.m);
+return r}
+
+function plCacheLoad(){
+try{
+var raw=localStorage.getItem(PL_CACHE_LS);
+if(!raw)return plCacheClean(null);
+return plCacheClean(JSON.parse(raw))}
+catch(e){plErr("ঠিকানা ক্যাশ পড়া",e);return plCacheClean(null)}}
+
+function plCacheSave(c){
+try{localStorage.setItem(PL_CACHE_LS,JSON.stringify(plCacheClean(c)));return true}
+catch(e){plErr("ঠিকানা ক্যাশ সংরক্ষণ",e);return false}}
+
+function plCachePut(lat,lng,res){
+try{
+var k=plCacheKey(lat,lng);
+if(!k)return false;
+if(!res||typeof res!=="object"||res.ok!==true)return false;
+var p=res.parts&&typeof res.parts==="object"?res.parts:{};
+var e=plEntryClean({n:res.name,f:res.full,r:[p.road,p.area,p.city],c:res.country,t:Date.now()});
+if(!e)return false;
+var c=plCacheLoad();
+c.m[k]=e;
+return plCacheSave(c)}
+catch(e){plErr("ঠিকানা ক্যাশে রাখা",e);return false}}
+
+function plCacheClear(){
+try{localStorage.removeItem(PL_CACHE_LS);return true}
+catch(e){plErr("ঠিকানা ক্যাশ মোছা",e);return false}}
+
+function plCacheCount(){return Object.keys(plCacheLoad().m).length}
+
+/* ───── ভাগ ৪.২: ক্যাশ যাচাই ও মেয়াদ (এক্সপায়ারি) চেক ─────
+   নতুন স্থানাঙ্ক এলে আগে ক্যাশে দেখা হয়। মেয়াদের মধ্যে থাকলে সেবায় না গিয়ে সরাসরি ক্যাশ থেকে নাম আসে। ডাকনেওয়ালা (ভাগ ৪.৩-এর পর্দা) এখন থেকে plReverse নয়, plPlace ডাকবে।
+   মেয়াদ: PL_CACHE_TTL (৩০ দিন)। জায়গার নাম খুব কম বদলায়, তাই লম্বা মেয়াদ। সংরক্ষণের সময় t ভবিষ্যতে পড়লে (ফোনের ঘড়ি পিছিয়ে দিলে, ৫ মিনিটের বেশি) সেটি ভরসাযোগ্য নয়, মেয়াদোত্তীর্ণ ধরা হয়।
+   plCacheGet(lat, lng, now?) → কিছু লেখে না, ত্রুটি ছোড়ে না। ফল:
+     {hit:true,  why:"",        key, name, full, parts:{road,area,city}, country, t, age}  মেয়াদের মধ্যে, ব্যবহার করা যায়
+     {hit:false, why:"expired", key, name, ...}  মেয়াদ গেছে। নাম আছে শুধু "নেট না থাকলে পুরোনোটাই দেখাব" বিকল্পের জন্য। এটিকে হিট ধরা চলবে না
+     {hit:false, why:"miss",    key}  ক্যাশে নেই
+     {hit:false, why:"coord",   key:""}  স্থানাঙ্ক ভুল
+     age = এখন - t (ms)। now না দিলে Date.now()।
+   plCachePrune(now?) → মেয়াদোত্তীর্ণ সব মুছে, কয়টি মোছা হলো সেই সংখ্যা (লেখা ব্যর্থ হলে 0)। কিছু মোছার না থাকলে কিছু লেখে না। অ্যাপ খোলার সময় একবার ডাকার জন্য, plPlace নিজে ডাকে না।
+   plPlace(lat, lng) → Promise, কখনো reject করে না। সফল: {ok:true, src:"cache"|"net", stale:false|true, name, full, parts, country, key, why:"", msg:""}। ব্যর্থ: plReverse-এর মতোই {ok:false, why, msg}।
+     ১) স্থানাঙ্ক ভুল হলে why "coord"।
+     ২) সুইচ বন্ধ → "off", সম্মতি নেই → "consent" (ক্যাশ থেকেও দেওয়া হয় না: ব্যবহারকারী বন্ধ করলে বা সম্মতি ফেরালে নাম আর দেখানো চলবে না)।
+     ৩) ক্যাশ হিট (মেয়াদের মধ্যে) → src "cache", কোনো নেটওয়ার্ক-কল নয়, ইন্টারনেট না থাকলেও চলে।
+     ৪) মিস বা মেয়াদোত্তীর্ণ → plReverse (সেটি নিজে গেট, সারি ও সময়-ফাঁক সামলায়)। সফল হলে ক্যাশে রেখে src "net"।
+     ৫) মেয়াদোত্তীর্ণ ছিল অথচ নতুন আনা ব্যর্থ (অফলাইন, সময় শেষ, ব্যস্ত সেবা...) → পুরোনো নামই ফেরত, stale:true। না থাকলে (মিস) সেই ব্যর্থতাই ফেরত। why "off"/"consent" হলে stale দেওয়া হয় না।
+     ৬) একই চাবির জন্য একসঙ্গে কয়েকবার ডাকলে একটিই কাজ চলে, সবাই সেই ফল পায় (লাইভ পর্দায় ঘন ডাকে বাড়তি কল নয়)।
+     ৭) সেবা "নাম নেই" (why empty: সাগর, মাঠ) বললে সেই চাবি ১০ মিনিট (PL_EMPTY_TTL) মনে রাখা হয়, এর মধ্যে আবার কল নয়। এটি শুধু মেমোরিতে, ফোনে লেখা হয় না। অন্য ব্যর্থতা (নেট, সময় শেষ) মনে রাখা হয় না, পরেরবার আবার চেষ্টা হবে।
+   ক্যাশ লেখা ব্যর্থ হলেও (জায়গা ভরা) নাম ফেরত আসে, শুধু পরেরবার আবার কল লাগবে। */
+
+var PL_CACHE_TTL=30*24*3600*1000,PL_FUTURE_SKEW=5*60*1000,PL_EMPTY_TTL=10*60*1000;
+var plPending={},plEmpty={};
+
+/* ঘরের বয়স দেখে: "ok" | "expired" */
+function plEntryState(e,now){
+var age=now-e.t;
+if(age<-PL_FUTURE_SKEW||age>PL_CACHE_TTL)return "expired";
+return "ok"}
+
+function plCacheGet(lat,lng,now){
+try{
+var key=plCacheKey(lat,lng);
+if(!key)return {hit:false,why:"coord",key:""};
+var n=typeof now==="number"&&isFinite(now)?now:Date.now();
+var e=plCacheLoad().m[key];
+if(!e)return {hit:false,why:"miss",key:key};
+var st=plEntryState(e,n);
+return {hit:st==="ok",why:st==="ok"?"":"expired",key:key,name:e.n,full:e.f,
+parts:{road:e.r[0],area:e.r[1],city:e.r[2]},country:e.c,t:e.t,age:n-e.t}}
+catch(x){plErr("ক্যাশে খোঁজা",x);return {hit:false,why:"miss",key:""}}}
+
+function plCachePrune(now){
+try{
+var n=typeof now==="number"&&isFinite(now)?now:Date.now();
+var c=plCacheLoad(),gone=0;
+Object.keys(c.m).forEach(function(k){
+if(plEntryState(c.m[k],n)==="expired"){delete c.m[k];gone++}});
+if(!gone)return 0;
+return plCacheSave(c)?gone:0}
+catch(x){plErr("পুরোনো ক্যাশ ছাঁটা",x);return 0}}
+
+/* গেটের ক্যাশ-সংস্করণ: নেটওয়ার্ক ধরা হয় না (ক্যাশ অফলাইনেও চলে), শুধু সুইচ ও সম্মতি */
+function plCacheGate(){
+var c=plCfgLoad();
+if(!c.on)return plFail("off");
+if(c.cn!==true)return plFail("consent");
+return null}
+
+function plShape(g,src,stale){
+return {ok:true,src:src,stale:stale===true,name:g.name,full:g.full,parts:g.parts,country:g.country,key:g.key,why:"",msg:""}}
+
+function plPlaceRun(lat,lng,key){
+var g=plCacheGet(lat,lng);
+if(g.hit)return Promise.resolve(plShape(g,"cache",false));
+var em=plEmpty[key];
+if(em&&Date.now()-em<PL_EMPTY_TTL)return Promise.resolve(plFail("empty"));
+return plReverse(lat,lng).then(function(r){
+if(r&&r.ok===true){
+delete plEmpty[key];
+plCachePut(lat,lng,r);
+return plShape({name:r.name,full:r.full,parts:r.parts,country:r.country,key:key},"net",false)}
+if(r&&r.why==="empty"){plEmpty[key]=Date.now();return r}
+if(g.why==="expired"&&r&&r.why!=="off"&&r.why!=="consent")return plShape(g,"cache",true);
+return r})}
+
+function plPlace(lat,lng){
+try{
+var key=plCacheKey(lat,lng);
+if(!key)return Promise.resolve(plFail("coord"));
+var bad=plCacheGate();
+if(bad)return Promise.resolve(bad);
+if(plPending[key])return plPending[key];
+var p=plPlaceRun(lat,lng,key).then(function(r){delete plPending[key];return r},function(e){
+delete plPending[key];plErr("জায়গার নাম (ক্যাশসহ)",e);return plFail("net")});
+plPending[key]=p;
+return p}
+catch(e){plErr("জায়গার নাম খোঁজা",e);return Promise.resolve(plFail("net"))}}
