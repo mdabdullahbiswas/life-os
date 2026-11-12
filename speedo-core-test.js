@@ -83,4 +83,22 @@ chk('speed: impossible jump NOT capped here (left to 7.5.2)',(r=>r.src==='calc'&
 chk('speed: constant SC_VMAX = 120',run('SC_VMAX')===120);
 chk('speed: result keys exactly v,src; input not mutated',(()=>{const p={lat:0,lng:0,t:T0},c={lat:0.0001,lng:0,t:T0+1000,v:null};const r=SS(p,c);return Object.keys(r).join()==='v,src'&&JSON.stringify(p)===JSON.stringify({lat:0,lng:0,t:T0})&&c.v===null&&Object.keys(c).join()==='lat,lng,t,v'})());
 chk('speed: works with scDistPt output consistency',(()=>{const p={lat:23.8103,lng:90.4125,t:T0},c={lat:23.8112,lng:90.4125,t:T0+4000};ctx.__p=p;ctx.__c=c;return near(run('scSpeed(__p,__c).v'),run('scDistPt(__p,__c)')/4,1e-9)})());
+/* ধাপ ৭.৪.৫: একক বদল */
+const U=(f,v,u)=>{ctx.__v=v;ctx.__u=u;return vm.runInContext(f.indexOf('scToUnit')===0||f.indexOf('scFromUnit')===0?f+'(__v,__u)':f+'(__v)',ctx)};
+chk('unit: 10 m/s = 36 km/h, 0 = 0',near(U('scKmh',10),36,1e-12)&&U('scKmh',0)===0);
+chk('unit: 10 m/s = 22.3694 mph (reference), 0 = 0',near(U('scMph',10),22.369362920544,1e-9)&&U('scMph',0)===0);
+chk('unit: 1609.344 m in 3600 s is exactly 1 mph',near(U('scMph',1609.344/3600),1,1e-12));
+chk('unit: 27.7778 m/s ~ 100 km/h ~ 62.137 mph',near(U('scKmh',100/3.6),100,1e-9)&&near(U('scMph',100/3.6),62.13711922,1e-6));
+chk('unit: scToUnit kmh/mph',near(U('scToUnit',10,'kmh'),36,1e-12)&&near(U('scToUnit',10,'mph'),22.369362920544,1e-9));
+chk('unit: scFromUnit kmh/mph',near(U('scFromUnit',36,'kmh'),10,1e-12)&&near(U('scFromUnit',22.369362920544,'mph'),10,1e-9));
+chk('unit: round trip both units over a range',(()=>{for(let v=0;v<=120;v+=0.37)for(const u of['kmh','mph']){ctx.__v=v;ctx.__u=u;const q=vm.runInContext('scFromUnit(scToUnit(__v,__u),__u)',ctx);if(!near(q,v,1e-9))return false}return true})());
+chk('unit: speed limit compare (lim in km/h vs m/s)',near(U('scFromUnit',80,'kmh'),22.2222222,1e-6));
+chk('unit: negative -> null (not clamped to 0)',U('scKmh',-1)===null&&U('scMph',-0.1)===null&&U('scToUnit',-1,'kmh')===null&&U('scFromUnit',-1,'mph')===null);
+chk('unit: not numbers -> null',[null,undefined,NaN,Infinity,-Infinity,"5",{},[]].every(x=>U('scKmh',x)===null&&U('scMph',x)===null&&U('scToUnit',x,'kmh')===null&&U('scFromUnit',x,'mph')===null));
+chk('unit: unknown/missing unit -> null',[undefined,null,'',"KMH","knots","km/h",5].every(u=>U('scToUnit',10,u)===null&&U('scFromUnit',10,u)===null));
+chk('unit: inherited key not a unit',U('scToUnit',10,'constructor')===null&&U('scToUnit',10,'toString')===null);
+chk('unit: negative zero ok',U('scKmh',-0)===0);
+chk('unit: no rounding done',U('scKmh',1.23456789)===1.23456789*3.6);
+chk('unit: consts',run('SC_KMH')===3.6&&near(run('SC_MPH'),2.2369362920544,1e-12));
+chk('unit: feeds from scSpeed',near(run('scKmh(scSpeed(null,{lat:1,lng:1,t:1,v:5}).v)'),18,1e-12));
 console.log(ok?'ALL OK':'SOME FAILED');
