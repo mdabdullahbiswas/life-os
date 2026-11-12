@@ -1,6 +1,6 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)।
-   নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম।
+   নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
    ফোনের localStorage-এর চাবি amarKajBag: {"t":[ছাঁচ, ছাঁচ, ...]}
@@ -163,3 +163,156 @@ function bgGetTrip(id){
 var a=bgLoadTrips();
 for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];
 return null}
+
+/* ───── ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনা ─────
+   #bgRoot-এ (পাতার ঘর index.html-এ বসবে ৫.৯-এ; তাই ফাইলটি এখনো কোথাও জোড়া হয়নি)।
+   দুটি দৃশ্য: (১) সব ছাঁচের তালিকা + "নতুন ছাঁচ" ফর্ম (শুধু নাম আবশ্যক)। (২) একটি ছাঁচ খুললে: বিভাগ অনুযায়ী জিনিস, প্রতি বিভাগের নিচে জিনিস যোগের ঘর (Enter চাপলেই যোগ, ঘর খালি হয়ে আবার ওখানেই ফোকাস, তাই পরপর অনেক জিনিস লেখা যায়), প্রতিটি জিনিসের পাশে ✕, নিচে নতুন বিভাগ যোগ। ছাঁচ বা বিভাগ মোছায় দুবার চাপতে হয় (ভুলে মোছা ঠেকাতে), জিনিস মোছা সরাসরি।
+   ডেটা বদলানোর সব ফাংশন (bgAddTpl, bgDelTpl, bgAddCat, bgDelCat, bgAddItem, bgDelItem) UI ছাড়াই চলে: সফল হলে {t: ছাঁচ}, ব্যর্থ হলে {err: বার্তা}। প্রতিবার ছাঁচের "u" বদলায়। সফরের তালিকা ("v") এতে কখনো বদলায় না, তাই ছাঁচ মুছলেও চলমান সফর থাকে।
+   একই বিভাগে একই নামের জিনিস আর একই ছাঁচে একই নামের বিভাগ দুবার নেওয়া হয় না (ছোট হাতের ও ফাঁকা বাদ দিয়ে মেলানো)। ছাঁচের নাম দুবার হতে পারে না (ভুল করে দুবার চাপলেও না)। */
+function bgEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function bgBn(s){return String(s).replace(/[0-9]/g,function(c){return"০১২৩৪৫৬৭৮৯".charAt(+c)})}
+function bgKey(n){return n.toLowerCase().replace(/\s+/g,"")}
+/* ফর্মের লেখা থেকে নাম: ফাঁকা বা বেশি লম্বা হলে {err}, ঠিক হলে {n} */
+function bgName(raw,max,what){
+var n=bgStr(raw,1000000);
+if(!n)return{err:what+" লিখুন"};
+if(n.length>max)return{err:what+" সর্বোচ্চ "+bgBn(max)+" অক্ষরের হতে পারে"};
+return{n:n}}
+
+function bgAddTpl(raw){
+var r=bgName(raw,BG_TPL,"ছাঁচের নাম");if(r.err)return r;
+var all=bgLoad();
+if(all.length>=BG_MAX_T)return{err:"সর্বোচ্চ "+bgBn(BG_MAX_T)+"টি ছাঁচ রাখা যায়"};
+for(var i=0;i<all.length;i++)if(bgKey(all[i].n)===bgKey(r.n))return{err:"এই নামে ছাঁচ আগে থেকেই আছে"};
+var t={id:bgNewId("bt_"),n:r.n,g:[],u:Date.now()};
+all.push(t);
+return bgSave(all)?{t:t}:{err:"সংরক্ষণ করা যায়নি"}}
+
+function bgDelTpl(id){
+var all=bgLoad(),k=all.map(function(t){return t.id}).indexOf(id);
+if(k<0)return{err:"ছাঁচটি পাওয়া যায়নি"};
+var t=all.splice(k,1)[0];
+return bgSave(all)?{t:t}:{err:"সংরক্ষণ করা যায়নি"}}
+
+/* একটি ছাঁচে বদল: fn(ছাঁচ) ত্রুটির বার্তা (স্ট্রিং) ফেরত দিলে কিছু সংরক্ষণ হয় না */
+function bgMut(tid,fn){
+var all=bgLoad(),t=null;
+for(var i=0;i<all.length;i++)if(all[i].id===tid){t=all[i];break}
+if(!t)return{err:"ছাঁচটি পাওয়া যায়নি"};
+var e=fn(t);if(e)return{err:e};
+t.u=Date.now();
+return bgSave(all)?{t:t}:{err:"সংরক্ষণ করা যায়নি"}}
+
+function bgAddCat(tid,raw){
+var r=bgName(raw,BG_CAT,"বিভাগের নাম");if(r.err)return r;
+return bgMut(tid,function(t){
+if(t.g.length>=BG_CATS)return"একটি ছাঁচে সর্বোচ্চ "+bgBn(BG_CATS)+"টি বিভাগ রাখা যায়";
+for(var i=0;i<t.g.length;i++)if(bgKey(t.g[i].n)===bgKey(r.n))return"এই নামে বিভাগ আগে থেকেই আছে";
+t.g.push({id:bgNewId("bc_"),n:r.n,i:[]})})}
+
+function bgDelCat(tid,cid){
+return bgMut(tid,function(t){
+var k=t.g.map(function(c){return c.id}).indexOf(cid);
+if(k<0)return"বিভাগটি পাওয়া যায়নি";
+t.g.splice(k,1)})}
+
+function bgAddItem(tid,cid,raw){
+var r=bgName(raw,BG_ITEM,"জিনিসের নাম");if(r.err)return r;
+return bgMut(tid,function(t){
+var c=null;t.g.forEach(function(x){if(x.id===cid)c=x});
+if(!c)return"বিভাগটি পাওয়া যায়নি";
+if(bgCount(t).items>=BG_ITEMS)return"একটি ছাঁচে সর্বোচ্চ "+bgBn(BG_ITEMS)+"টি জিনিস রাখা যায়";
+for(var i=0;i<c.i.length;i++)if(bgKey(c.i[i].n)===bgKey(r.n))return"এই বিভাগে \""+r.n+"\" আগে থেকেই আছে";
+c.i.push({id:bgNewId("bi_"),n:r.n})})}
+
+function bgDelItem(tid,iid){
+return bgMut(tid,function(t){
+for(var a=0;a<t.g.length;a++){var k=t.g[a].i.map(function(x){return x.id}).indexOf(iid);
+if(k>=0){t.g[a].i.splice(k,1);return}}
+return"জিনিসটি পাওয়া যায়নি"})}
+
+/* ── পাতা আঁকা ── */
+var bgCur="",bgFocus="";
+function bgOpen(){bgCur="";bgBuild()}
+/* দুবার চাপার বোতাম: প্রথম চাপে লেখা বদলায়, ৩ সেকেন্ডে না চাপলে ফিরে যায় */
+function bgSure(label,sure,cls,fn){
+var b=bgEl("button",cls,label),tm=null;b.type="button";
+b.onclick=function(){
+if(b.dataset.on){clearTimeout(tm);fn();return}
+b.dataset.on="1";b.textContent=sure;
+tm=setTimeout(function(){delete b.dataset.on;b.textContent=label},3000)};
+return b}
+function bgAddRow(ph,btn,max,onAdd,id){
+var row=bgEl("div","trow bg-add"),i=document.createElement("input");
+i.type="text";i.maxLength=max+20;i.autocomplete="off";i.placeholder=ph;if(id)i.id=id;
+var b=bgEl("button",null,btn);b.type="button";
+function go(){onAdd(i.value)}
+b.onclick=go;i.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}};
+row.appendChild(i);row.appendChild(b);return row}
+function bgDone(r,keepFocus){
+if(r.err){toast(r.err);return false}
+if(keepFocus)bgFocus=keepFocus;
+bgBuild();return true}
+
+function bgBuild(){
+var R=document.getElementById("bgRoot");if(!R)return;
+var list=bgLoad(),cur=null;
+list.forEach(function(t){if(t.id===bgCur)cur=t});
+if(bgCur&&!cur)bgCur="";
+R.textContent="";
+if(cur)bgPaintTpl(R,cur);else bgPaintList(R,list);
+if(bgFocus){var f=document.getElementById(bgFocus);bgFocus="";if(f)f.focus()}}
+
+function bgPaintList(R,list){
+var f=bgEl("div","card bg-form");
+f.appendChild(bgEl("h2",null,"নতুন ছাঁচ"));
+f.appendChild(bgAddRow("ছাঁচের নাম, যেমন: গ্রামে যাওয়া","তৈরি করুন",BG_TPL,function(v){
+var r=bgAddTpl(v);
+if(r.err){toast(r.err);return}
+toast("\""+r.t.n+"\" তৈরি হয়েছে");bgCur=r.t.id;bgFocus="bgNewCat";bgBuild()},"bgNewTpl"));
+f.appendChild(bgEl("small",null,"ছাঁচ একবার বানালে প্রতি সফরে কপি করে নেওয়া যায়।"));
+R.appendChild(f);
+if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);return}
+var box=bgEl("div","card bg-list");
+list.forEach(function(t){
+var c=bgCount(t),row=bgEl("div","hrow tap bg-row"),L=bgEl("span",null,""),m=bgEl("small",null,bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস");
+L.appendChild(bgEl("b",null,t.n));L.appendChild(m);
+row.appendChild(L);row.appendChild(bgEl("em",null,"›"));
+row.setAttribute("role","button");row.tabIndex=0;
+row.onclick=function(){bgCur=t.id;bgBuild()};
+row.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();row.onclick()}};
+box.appendChild(row)});
+R.appendChild(box)}
+
+function bgPaintTpl(R,t){
+var top=bgEl("div","hs-add"),back=bgEl("button","primary","← সব ছাঁচ");back.type="button";
+back.onclick=function(){bgCur="";bgBuild()};top.appendChild(back);R.appendChild(top);
+var c=bgCount(t);
+R.appendChild(bgEl("h2",null,t.n));
+R.appendChild(bgEl("div","hs-rsum",bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস"));
+if(!t.g.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো বিভাগ নেই"));e.appendChild(document.createTextNode("নিচে একটি বিভাগ যোগ করুন (যেমন: কাগজপত্র, কাপড়, ওষুধ)"));R.appendChild(e)}
+t.g.forEach(function(cat){
+var card=bgEl("div","card bg-cat"),h=bgEl("div","row");
+h.appendChild(bgEl("b",null,cat.n+" ("+bgBn(cat.i.length)+")"));
+h.appendChild(bgSure("বিভাগ মুছুন","নিশ্চিত?","rs",function(){bgDone(bgDelCat(t.id,cat.id))}));
+card.appendChild(h);
+cat.i.forEach(function(it){
+var r=bgEl("div","hrow bg-item");r.appendChild(bgEl("span",null,it.n));
+var x=bgEl("button","bg-x","✕");x.type="button";x.setAttribute("aria-label",it.n+" মুছুন");
+x.onclick=function(){bgDone(bgDelItem(t.id,it.id))};
+r.appendChild(x);card.appendChild(r)});
+var fid="bgI_"+cat.id;
+card.appendChild(bgAddRow("জিনিসের নাম","যোগ",BG_ITEM,function(v){bgDone(bgAddItem(t.id,cat.id,v),fid)},fid));
+R.appendChild(card)});
+var nc=bgEl("div","card bg-newcat");
+nc.appendChild(bgEl("h2",null,"নতুন বিভাগ"));
+nc.appendChild(bgAddRow("বিভাগের নাম","যোগ",BG_CAT,function(v){
+var r=bgAddCat(t.id,v);
+if(r.err){toast(r.err);return}
+var cc=r.t.g[r.t.g.length-1];bgFocus="bgI_"+cc.id;bgBuild()},"bgNewCat"));
+R.appendChild(nc);
+var dl=bgEl("div","hs-fine");
+dl.appendChild(bgSure("এই ছাঁচ মুছুন","সত্যিই মুছবেন? আবার চাপুন",null,function(){
+var r=bgDelTpl(t.id);if(r.err){toast(r.err);return}
+toast("\""+t.n+"\" মোছা হয়েছে");bgCur="";bgBuild()}));
+R.appendChild(dl)}
