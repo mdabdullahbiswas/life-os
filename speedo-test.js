@@ -1183,6 +1183,10 @@ chk('stats: miles unit',(()=>{const s=stat({id:'tp_1',s:1,st:'run',d:1609.344,mv
 chk('stats: fresh trip (no values): max/dist 0, time 00:00, avg dash',(()=>{const s=stat({id:'tp_1',s:1,st:'run'},'kmh');return /^০/.test(s.g('max')[0])&&s.g('dist')[0].startsWith('০')&&s.g('time')[0]==='০০:০০'&&s.g('avg')[0]==='—'})());
 chk('stats: repaint does not stack units',(()=>{const s=stat({id:'tp_1',s:1,st:'run',d:500,mv:60,pz:0,x:2},'kmh');ctx.__t={id:'tp_1',s:1,st:'run',d:600,mv:70,pz:0,x:2};run('spStatsPaint(__P,__t,"kmh")');return s.P.stats.dist.val.children.filter(c=>c.className==='sp-u').length===1})());
 chk('stats: bad P/page never throws',run('spStatsPaint(null,null,"kmh")')===false&&run('spStatsPaint({},null,"kmh")')===false);
+
+/* ধাপ ৭.৯.৯: spSigPaint */
+chk('sigPaint: acc -> quality via spSigQ; undefined -> no info; null -> weak; bad P -> false',withPage(()=>{const P=run('spPage()');const rec=[];P.sig={set:q=>rec.push(q)};ctx.__P=P;const a=run('spSigPaint(__P,10)'),b=run('spSigPaint(__P,35)'),c=run('spSigPaint(__P,80)'),d=run('spSigPaint(__P,undefined)'),e=run('spSigPaint(__P,null)');return a&&b&&c&&d&&e&&rec[0].code==="good"&&rec[1].code==="fair"&&rec[2].code==="weak"&&rec[3]===null&&rec[4].code==="weak"&&run('spSigPaint(null,5)')===false&&run('spSigPaint({},5)')===false}));
+chk('sigPaint: a throwing indicator is logged, false',withPage(()=>{const P=run('spPage()');P.sig={set(){throw new Error('s')}};ctx.__P=P;const n=errs.length;return run('spSigPaint(__P,5)')===false&&errs.length===n+1}));
 })();
 resetAll();
 

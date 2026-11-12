@@ -54,7 +54,12 @@
        set(ডিগ্রি): দিক জানা থাকলে তীর ওই দিকে ঘোরে আর নাম বদলায়। তীর সবসময় ছোট পথে ঘোরে (৩৫৮° থেকে ২°-এ গেলে ৪° এগোয়, ৩৫৬° পিছোয় না), তাই angle() একটানা বাড়ে-কমে (০..৩৬০-এ আটকে নয়)। ঘোরার মসৃণতা CSS-এর transition (প্রায় ০.৩ সে); নড়াচড়া কমানো চালু থাকলে (prefers-reduced-motion বা html-এ data-lite) transition বন্ধ, তীর লাফিয়ে বসে। অবৈধ (null, NaN, সংখ্যা না) হলে "দিক জানা নেই": তীর ঝাপসা (data-on="0"), নাম "—", তীর শেষ জায়গাতেই থাকে (ছিটকে ০-তে যায় না), নতুন বৈধ দিক এলে আবার সেখান থেকেই ঘোরে।
        deg() = শেষ বৈধ দিক (০..৩৬০-এর মধ্যে, গোল করা নয়) বা null · name() = এখনকার নাম বা null · angle() = তীরের একটানা কোণ · has() = দিক জানা আছে কি না।
      থেমে থাকলে বা খুব ধীরে গেলে জিপিএসের heading ভরসার নয়: কখন set(null) ডাকা হবে তা ডাকনেওয়ালার কাজ (পরের ধাপে সংযোগের সময়, ধীর গতিতে শেষ দিক রাখা হবে)।
-   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
+   ধাপ ৭.৯.৯: সিগন্যালের মানের ছোট সূচক (তিন দাগ ও পাশে নাম)।
+     sgSignalMake() → {el, set(q), bars(), code(), name()} বা null (document না থাকলে)। el = .sp-sig (তিনটি দাগ, ছোট থেকে বড়, আর পাশে নাম); পাতার .sp-signal-এ বসানো ডাকনেওয়ালার কাজ।
+       set(q): q = speedo.js-এর spSigQ-র ফল {code, bn, bars}। code "good" → ৩ দাগ জ্বলে, "fair" → ২, "weak" → ১ (নাম "ভালো", "মোটামুটি", "দুর্বল", রং সবুজ, কমলা, লাল, CSS-এর data-q দিয়ে)। কোড বা bars অবৈধ বা q না থাকলে "সিগন্যালের খবর নেই": ০ দাগ, নাম "—", ধূসর (data-q="none")। bars ০..৩-এ সীমিত (পূর্ণসংখ্যা), নাম code থেকে এই ফাইলের নিজের তালিকা থেকে (q.bn অবিশ্বাস্য হলে)।
+       bars() = জ্বলা দাগ (০..৩) · code() = "good"/"fair"/"weak" বা null · name() = নাম বা null।
+       অ্যাক্সেসিবিলিটি: el-এ role="img" ও aria-label "সিগন্যাল: <নাম>" (খবর না থাকলে "সিগন্যাল: জানা নেই")।
+   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
 kmh:{walk:12,run:24,cycle:48,moto:120,bus:120,car:160,train:160,boat:60,none:120},
@@ -272,6 +277,40 @@ name:function(){return cur.name},
 angle:function(){return cur.a},
 has:function(){return cur.name!==null}}}
 catch(e){sgErr("কম্পাস বানানো",e);return null}}
+
+/* ───── ধাপ ৭.৯.৯: সিগন্যালের সূচক ───── */
+var SG_SIG={good:{bn:"ভালো",bars:3},fair:{bn:"মোটামুটি",bars:2},weak:{bn:"দুর্বল",bars:1}};
+function sgSignalMake(){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var el=document.createElement("div");el.setAttribute("class","sp-sig");el.setAttribute("role","img");
+var box=document.createElement("span");box.setAttribute("class","sp-sg-bars");
+var bs=[],i,b;
+for(i=0;i<3;i++){b=document.createElement("i");b.setAttribute("class","sp-sg-b");box.appendChild(b);bs.push(b)}
+el.appendChild(box);
+var lb=document.createElement("span");lb.setAttribute("class","sp-sg-name");el.appendChild(lb);
+var cur={code:null,bars:0,name:null};
+function paint(){
+el.setAttribute("data-q",cur.code||"none");
+for(var k=0;k<3;k++)bs[k].setAttribute("class",k<cur.bars?"sp-sg-b on":"sp-sg-b");
+lb.textContent=cur.name||"—";
+el.setAttribute("aria-label","সিগন্যাল: "+(cur.name||"জানা নেই"))}
+paint();
+return {
+el:el,
+set:function(q){
+try{
+var c=q&&typeof q==="object"&&typeof q.code==="string"&&Object.prototype.hasOwnProperty.call(SG_SIG,q.code)?q.code:null;
+if(c===null){cur.code=null;cur.bars=0;cur.name=null}
+else{
+var n=typeof q.bars==="number"&&isFinite(q.bars)?Math.max(0,Math.min(3,Math.floor(q.bars))):SG_SIG[c].bars;
+cur.code=c;cur.bars=n;cur.name=SG_SIG[c].bn}
+paint()}
+catch(e){sgErr("সিগন্যালের সূচক",e)}},
+bars:function(){return cur.bars},
+code:function(){return cur.code},
+name:function(){return cur.name}}}
+catch(e){sgErr("সিগন্যালের সূচক বানানো",e);return null}}
 
 /* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */
 function sgRgb(c){

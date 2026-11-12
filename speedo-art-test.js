@@ -213,4 +213,20 @@ chk('compass: error is logged, never thrown',(()=>{const c=cm();const n=errs.len
 ctx.document=dsave;
 chk('css: compass pieces and reduced motion',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-cmp\{/.test(css)&&/\.sp-c-rot\{[^}]*transition/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-c-rot\{transition:none/.test(css)&&/data-lite\] \.sp-c-rot\{transition:none/.test(css)})());
 chk('wiring: speedo.js puts the compass in P.compass',/sgCompassMake\(\)/.test(spjs)&&/P\.compass\.appendChild\(P\.cmp\.el\)/.test(spjs));
+
+/* ধাপ ৭.৯.৯: সিগন্যালের সূচক */
+{const d0=ctx.document;ctx.document={createElementNS:(ns,t)=>el(t),createElement:t=>el(t)};
+const sg=()=>run('sgSignalMake()');
+const barsOn=c=>c.el.kids[0].kids.filter(b=>b.attrs['class']==='sp-sg-b on').length;
+chk('signal: starts with no info (0 bars, dash, data-q none, label)',(()=>{const c=sg();return c.el.attrs['data-q']==='none'&&barsOn(c)===0&&c.el.kids[1].textContent==='—'&&c.el.attrs['aria-label']==='সিগন্যাল: জানা নেই'&&c.el.attrs.role==='img'&&c.el.kids[0].kids.length===3&&c.code()===null&&c.bars()===0})());
+chk('signal: good -> 3 bars, fair -> 2, weak -> 1 (names, data-q)',(()=>{const c=sg(),r=[];[['good','ভালো',3],['fair','মোটামুটি',2],['weak','দুর্বল',1]].forEach(([k,n,b])=>{c.set({code:k,bn:'x',bars:b});r.push(barsOn(c)===b&&c.el.attrs['data-q']===k&&c.el.kids[1].textContent===n&&c.name()===n&&c.bars()===b&&c.el.attrs['aria-label']==='সিগন্যাল: '+n)});return r.every(Boolean)})());
+chk('signal: works with the real spSigQ shape (via set)',(()=>{const c=sg();c.set({code:'fair',bn:'মোটামুটি',bars:2});return barsOn(c)===2})());
+chk('signal: lit bars are the first ones (small to large)',(()=>{const c=sg();c.set({code:'fair',bars:2});return c.el.kids[0].kids.map(b=>b.attrs['class']).join()==='sp-sg-b on,sp-sg-b on,sp-sg-b'})());
+chk('signal: bars clamped 0..3, floored; missing bars use the code default',(()=>{const c=sg();c.set({code:'good',bars:9});const a=barsOn(c);c.set({code:'good',bars:-4});const b=barsOn(c);c.set({code:'good',bars:1.9});const d=barsOn(c);c.set({code:'fair'});return a===3&&b===0&&d===1&&barsOn(c)===2})());
+chk('signal: unknown/bad q -> back to no info',['good','x',null,undefined,5,{},{code:'toString'},{code:'constructor'}].every(q=>{const c=sg();c.set({code:'good',bars:3});c.set(q);return q==='good'?true:(barsOn(c)===0&&c.el.attrs['data-q']==='none'&&c.name()===null)}));
+chk('signal: name comes from own table, not an untrusted q.bn',(()=>{const c=sg();c.set({code:'weak',bn:'<b>hack</b>',bars:1});return c.name()==='দুর্বল'&&c.el.kids[1].textContent==='দুর্বল'})());
+chk('signal: no document -> null; error logged not thrown',(()=>{const c=sg();const n=errs.length;Object.defineProperty(c.el.kids[1],'textContent',{set(x){throw new Error('t')},get(){return''}});c.set({code:'good',bars:3});const e=errs.length===n+1;const dd=ctx.document;delete ctx.document;const r=run('sgSignalMake()');ctx.document=dd;return e&&r===null})());
+chk('css: signal bars and reduced motion',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-sg-b\.on\{background:var\(--q\)\}/.test(css)&&/data-q="good"\]\{--q:#22c55e\}/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-sg-b\{transition:none/.test(css)})());
+chk('wiring: speedo.js puts the indicator in P.signal and has spSigPaint',/sgSignalMake\(\)/.test(spjs)&&/P\.signal\.appendChild\(P\.sig\.el\)/.test(spjs)&&/function spSigPaint\(/.test(spjs));
+ctx.document=d0}
 console.log(ok?'ALL OK':'SOME FAILED');
