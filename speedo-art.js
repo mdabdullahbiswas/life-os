@@ -36,6 +36,11 @@
      গতির নিয়ম sgEase(দেখানো, লক্ষ্য, dt, max): প্রতি ফ্রেমে ফাঁকের একটি অংশ পেরোয় (e-র ঘাত): অংশ = ১ − e^(−dt/SG_TAU), SG_TAU = ২২০ ms, তাই ফ্রেমের হার যা-ই হোক একই গতি (৬০ বা ৩০ ফ্রেমে একই সময়ে পৌঁছায়), শুরুতে দ্রুত, শেষে ধীর। ফাঁক স্কেলের ০.০৫%-এর কম হলে সরাসরি লক্ষ্যে বসে (অনন্ত কাছাকাছি ঘোরা থামাতে)। dt সর্বোচ্চ SG_DT_MAX (১০০ ms) ধরা হয়, নইলে পাতা লুকিয়ে ফিরলে কাঁটা এক লাফে চলে যেত। স্কেল বদলালে (setScale) দেখানো ও লক্ষ্য গতি একই থাকে, কাঁটা নতুন কোণে বসে, নড়াচড়া চললে চলতে থাকে।
      নড়াচড়া কমানো: html-এ data-lite থাকলে বা ডিভাইসের prefers-reduced-motion: reduce চালু থাকলে (sgMotionOff, namaz-এর pzMotionOff-এর মতো) glide লাফিয়ে বসে। সেটিংয়ে আলাদা সুইচ ৭.৯.১২-এ।
      opts.raf / opts.caf (পরীক্ষার জন্য, না দিলে window-এর requestAnimationFrame / cancelAnimationFrame)। ত্রুটি ছোড়ে না (লগে যায়, নড়াচড়া থামে ও কাঁটা লক্ষ্যে বসে)।
+   ধাপ ৭.৯.৫: গতি বাড়লে রঙ নীল → সবুজ → কমলা → লাল।
+     রং ঠিক হয় স্কেলের কত অংশে কাঁটা আছে তা দিয়ে (গতি ÷ সর্বোচ্চ), তাই হাঁটার স্কেলে ১২ আর ট্রেনের স্কেলে ১৬০ দুটোই লাল, আর দুই এককে একই। চার থামে (০, ⅓, ⅔, ১): নীল #3b82f6, সবুজ #22c55e, কমলা #f97316, লাল #ef4444; মাঝের মান RGB-তে মসৃণ মেশানো (ঝটকা নেই)। আলো ও অন্ধকার দুই থিমেই পড়া যায় এমন মাঝারি রং।
+     sgSpeedColor(v, max) → "#rrggbb"। v অবৈধ বা ≤ ০ হলে নীল, v ≥ max হলে লাল; max অবৈধ হলে নীল। কিছু লেখে না, ত্রুটি ছোড়ে না।
+     sgMake-এর হাতিয়ারে color() = দেখানো গতির (shown) রং। প্রতিটি আঁকার সময় (set, glide-এর প্রতি ফ্রেম, stop, setScale) রং ও "গতির চাপ" (.sp-g-val, শূন্য থেকে কাঁটার কোণ পর্যন্ত ট্র্যাকের ওপর রঙিন রেখা) নতুন হয়: CSS ভ্যারিয়েবল --sp-s বসে SVG-তে ও তার মূল উপাদানে (.sp-gauge, যাতে বড় সংখ্যাও একই রঙে হয়)। কাঁটা, হাব, চাপ ও বড় সংখ্যা var(--sp-s)-এ, না থাকলে আগের মতো মোডের রং (--sp-c) বা থিমের (--accent)। পটভূমি (৭.৯.৩) মোডের রঙেই থাকে, গতির রঙ শুধু কাঁটা ও সংখ্যায়।
+     চাপ SVG-র শেষ সন্তান (কাঁটার ওপরে নয়, কারণ ব্যাসার্ধ ৯৪, কাঁটা ও সংখ্যার বলয়ের অনেক বাইরে), যাতে আগের সন্তানের ক্রম বদলায় না। কাঁটা শূন্যে থাকলে চাপ লুকানো (data-on="0")।
    রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
@@ -46,6 +51,14 @@ var SG_MAJOR_MAX=8;
 /* ব্যাসার্ধ (১০০ এককের ছবিতে): বাইরে থেকে ভেতরে খোলা পথ → দাগ → সংখ্যা → কাঁটার ডগা। কাঁটা সংখ্যার বলয়ের ভেতরে থামে, তাই কখনো সংখ্যা ঢাকে না (শূন্যের সময় "০" পড়া যায়) */
 var SG_TAU=220,SG_DT_MAX=100,SG_EPS=0.0005;
 var SG_R={track:94,tickOut:86,majIn:76,minIn:81,label:66,tip:56,tail:12};
+
+/* ───── ধাপ ৭.৯.৫: গতির রং ───── */
+var SG_RAMP=[[59,130,246],[34,197,94],[249,115,22],[239,68,68]];
+function sgHex2(n){var h=Math.round(n).toString(16);return h.length<2?"0"+h:h}
+function sgSpeedColor(v,max){
+var f=!sgOkMax(max)||typeof v!=="number"||!isFinite(v)||v<=0?0:(v>=max?1:v/max);
+var x=f*(SG_RAMP.length-1),i=Math.min(Math.floor(x),SG_RAMP.length-2),u=x-i,a=SG_RAMP[i],b=SG_RAMP[i+1];
+return "#"+sgHex2(a[0]+(b[0]-a[0])*u)+sgHex2(a[1]+(b[1]-a[1])*u)+sgHex2(a[2]+(b[2]-a[2])*u)}
 
 function sgErr(w,e){if(typeof logErr==="function")logErr(w,e)}
 
@@ -109,6 +122,9 @@ if(typeof document!=="undefined"&&document&&document.documentElement&&typeof doc
 return !!(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 catch(e){return false}}
 
+/* গতির রং উপাদানে বসানো (--sp-s); style না থাকলে (নকল/অদ্ভুত উপাদান) চুপচাপ বাদ */
+function sgTint(el,c){try{if(el&&el.style&&typeof el.style.setProperty==="function")el.style.setProperty("--sp-s",c)}catch(e){}}
+
 function sgClear(g){while(g.firstChild)g.removeChild(g.firstChild)}
 
 /* দাগ ও সংখ্যা আঁকা (g খালি করে নতুন করে) */
@@ -134,7 +150,8 @@ var needle=sgNode("g",null,"sp-g-needle");
 needle.appendChild(sgNode("polygon",{points:(SG_C-3.2)+","+SG_C+" "+SG_C+","+(SG_C-SG_R.tip)+" "+(SG_C+3.2)+","+SG_C+" "+SG_C+","+(SG_C+SG_R.tail)},"sp-g-hand"));
 svg.appendChild(needle);
 svg.appendChild(sgNode("circle",{cx:SG_C,cy:SG_C,r:7},"sp-g-hub"));
-var cur={max:max,v:val,d:val,a:SG_A0},id=null,last=null;
+var vArc=sgNode("path",{d:"","data-on":"0"},"sp-g-val");svg.appendChild(vArc);
+var cur={max:max,v:val,d:val,a:SG_A0,c:sgSpeedColor(val,max)},id=null,last=null;
 var raf=typeof o.raf==="function"?o.raf:(typeof requestAnimationFrame==="function"?requestAnimationFrame:null);
 var caf=typeof o.caf==="function"?o.caf:(typeof cancelAnimationFrame==="function"?cancelAnimationFrame:null);
 function halt(){if(id!==null){try{if(caf)caf(id)}catch(e){}id=null}last=null}
@@ -148,7 +165,10 @@ if(cur.d!==cur.v)id=raf(tick);else last=null}
 catch(e){sgErr("কাঁটার নড়াচড়া",e);halt();cur.d=cur.v;try{paint()}catch(x){}}}
 function paint(){
 cur.a=sgAngle(cur.d,cur.max);
-needle.setAttribute("transform","rotate("+sgR2(cur.a)+" "+SG_C+" "+SG_C+")")}
+needle.setAttribute("transform","rotate("+sgR2(cur.a)+" "+SG_C+" "+SG_C+")");
+cur.c=sgSpeedColor(cur.d,cur.max);
+if(cur.a>SG_A0){vArc.setAttribute("d",sgArc(SG_R.track,SG_A0,cur.a));vArc.setAttribute("data-on","1")}else vArc.setAttribute("data-on","0");
+sgTint(svg,cur.c);if(svg.parentNode)sgTint(svg.parentNode,cur.c)}
 sgDrawScale(scale,max);paint();
 return {
 el:svg,
@@ -169,6 +189,7 @@ setScale:function(m){
 try{if(!sgOkMax(m))return;cur.max=m;sgDrawScale(scale,m);paint()}catch(e){sgErr("গতিমিটারের স্কেল",e)}},
 max:function(){return cur.max},
 angle:function(){return cur.a},
+color:function(){return cur.c},
 value:function(){return cur.v}}}
 catch(e){sgErr("গতিমিটার বানানো",e);return null}}
 

@@ -59,7 +59,7 @@ chk('bn digits',run('sgBn(120)')==='১২০'&&run('sgBn(0)')==='০'&&run('sgB
 let g=run('sgMake({mode:"car",unit:"kmh"})');
 chk('make returns handle with svg element',g&&g.el&&g.el.tag==='svg'&&g.el.attrs.viewBox==='0 0 200 200'&&g.el.attrs['aria-hidden']==='true');
 chk('make: car kmh scale max 160',g.max()===160&&g.value()===0&&g.angle()===-135);
-chk('make: track, scale, needle, hub in order',g.el.kids.map(k=>k.attrs['class']).join()==='sp-g-track,sp-g-scale,sp-g-needle,sp-g-hub');
+chk('make: track, scale, needle, hub in order, then the speed arc (7.9.5)',g.el.kids.map(k=>k.attrs['class']).join()==='sp-g-track,sp-g-scale,sp-g-needle,sp-g-hub,sp-g-val');
 chk('make: track arc path from -135 to +135',/ A94 94 0 1 1 /.test(g.el.kids[0].attrs.d));
 const labels=()=>all(g.el,'sp-g-lb').map(x=>x.textContent);
 chk('make: labels are Bengali, 0..160 by 20 (9 labels)',labels().join()==='০,২০,৪০,৬০,৮০,১০০,১২০,১৪০,১৬০');
@@ -152,4 +152,19 @@ chk('a throwing frame is logged; loop stops; needle lands on the target',(()=>{c
 chk('opts.raf non-function is ignored (falls back to global/none)',(()=>{const h=run('sgMake(__v)',{max:120,raf:"x",caf:5});h.glide(60);return h.shown()===60})());
 chk('two gauges animate independently',(()=>{const a=mk(),b=mk();a.h.glide(100);a.r.step(0);a.r.step(30);return b.h.shown()===0&&a.h.shown()>0})());
 chk('wiring: speedo.js documents glide/set/stop for the page gauge',/P\.g\.glide\(/.test(spjs)&&/P\.g\.stop\(\)/.test(spjs));
+
+/* ধাপ ৭.৯.৫: গতির রং */
+const sc=(v,m)=>run('sgSpeedColor(__v[0],__v[1])',[v,m]);
+chk('color: 0 blue, 1/3 green, 2/3 orange, max red',sc(0,120)==='#3b82f6'&&sc(40,120)==='#22c55e'&&sc(80,120)==='#f97316'&&sc(120,120)==='#ef4444');
+chk('color: over max stays red, bad v/max -> blue',sc(500,120)==='#ef4444'&&sc(-3,120)==='#3b82f6'&&sc(NaN,120)==='#3b82f6'&&sc('x',120)==='#3b82f6'&&sc(50,0)==='#3b82f6'&&sc(50,NaN)==='#3b82f6');
+chk('color: relative to the scale (walk 12 = car 160 at full; same fraction same colour)',sc(12,12)===sc(160,160)&&sc(6,12)===sc(80,160));
+chk('color: midpoints blend smoothly (all valid hex, channels monotone blue->green on 0..1/3)',(()=>{let p=null;for(let i=0;i<=40;i++){const c=sc(i,120);if(!/^#[0-9a-f]{6}$/.test(c))return false;const g=parseInt(c.slice(3,5),16);if(p!==null&&g<p)return false;p=g}return true})());
+chk('color: every step of 0..120 is a valid hex',(()=>{for(let i=0;i<=120;i++)if(!/^#[0-9a-f]{6}$/.test(sc(i,120)))return false;return true})());
+chk('gauge color(): follows set, blue at 0, red at max',(()=>{const h=run('sgMake(__v)',{max:120});const a=h.color();h.set(120);const b=h.color();h.set(40);return a==='#3b82f6'&&b==='#ef4444'&&h.color()==='#22c55e'})());
+chk('gauge: colour & arc follow the shown value, not the target (glide)',(()=>{const r=(()=>{const q=[];return {q,raf:f=>{q.push(f);return q.length},caf:()=>{q.length=0},step:t=>{const f=q.shift();if(f)f(t)}}})();const h=run('sgMake(__v)',{max:120,raf:r.raf,caf:r.caf});h.glide(120);r.step(0);r.step(16);return h.color()!==sc(120,120)&&h.color()===sc(h.shown(),120)})());
+chk('gauge: setScale recolours at once (60 of 120 -> 60 of 60 = red)',(()=>{const h=run('sgMake(__v)',{max:120,value:60});const a=h.color();h.setScale(60);return a===sc(60,120)&&h.color()==='#ef4444'})());
+chk('value arc is the last child, hidden at 0, shown with a path otherwise',(()=>{const h=run('sgMake(__v)',{max:120});const arc=h.el.kids[h.el.kids.length-1];const z=arc.attrs['data-on']==='0';h.set(60);return z&&(arc.attrs['class']||'')==='sp-g-val'&&arc.attrs['data-on']==='1'&&/^M/.test(arc.attrs.d)&&h.el.kids.length===5})());
+chk('--sp-s is set on the svg and its parent when they have a style',(()=>{const h=run('sgMake(__v)',{max:120});const m={};const st={setProperty:(k,v)=>{m[k]=v}};h.el.style=st;const pm={};h.el.parentNode={style:{setProperty:(k,v)=>{pm[k]=v}}};h.set(120);return m['--sp-s']==='#ef4444'&&pm['--sp-s']==='#ef4444'})());
+chk('a throwing style never breaks painting',(()=>{const h=run('sgMake(__v)',{max:120});h.el.style={setProperty:()=>{throw new Error('s')}};const n=errs.length;h.set(60);return h.shown()===60&&errs.length===n})());
+chk('css: hand, hub, arc and number use --sp-s',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-g-hand\{fill:var\(--sp-s,/.test(css)&&/\.sp-g-hub\{[^}]*stroke:var\(--sp-s,/.test(css)&&/\.sp-g-val\{[^}]*stroke:var\(--sp-s,/.test(css)&&/\.sp-num\{[^}]*color:var\(--sp-s,/.test(css)})());
 console.log(ok?'ALL OK':'SOME FAILED');

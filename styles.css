@@ -365,10 +365,12 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-g-tk.maj{stroke:var(--text);stroke-width:2.2}
 .sp-g-tk.min{stroke-width:1.1;opacity:.7}
 .sp-g-lb{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
-.sp-g-hand{fill:var(--sp-c,var(--accent))}
-.sp-g-hub{fill:var(--surface);stroke:var(--sp-c,var(--accent));stroke-width:3}
+.sp-g-hand{fill:var(--sp-s,var(--sp-c,var(--accent)))}
+.sp-g-hub{fill:var(--surface);stroke:var(--sp-s,var(--sp-c,var(--accent)));stroke-width:3}
+.sp-g-val{fill:none;stroke:var(--sp-s,var(--sp-c,var(--accent)));stroke-width:6;stroke-linecap:round}
+.sp-g-val[data-on="0"]{display:none}
 .sp-digital{position:absolute;left:0;right:0;top:62%;display:flex;flex-direction:column;align-items:center}
-.sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--sp-s,var(--text))}
 .sp-unit{color:var(--muted);font-size:14px}
 .sp-meta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:24px}
 .sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
