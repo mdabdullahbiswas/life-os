@@ -117,4 +117,39 @@ chk('skin: throwing element is logged, false',(()=>{const n=errs.length;const e=
 chk('skin: all eight mode colours from speedo.js are valid',(()=>{const m=fs.readFileSync('speedo.js','utf8').match(/var SP_MODE_COLOR=\{([^}]*)\}/)[1].match(/#[0-9a-f]{6}/g);return m.length===8&&m.every(c=>run('sgRgb(__v)',c)!==null)})());
 chk('wiring: spPaintPage sets the mode colour on the page root, guarded',/typeof sgSkin==="function"\)sgSkin\(P\.root,spModeColor\(md\)\)/.test(spjs));
 chk('wiring: css has hero gradient and gauge glow driven by --sp-rgb with a theme default',/\.sp-hero\{--sp-def:[^}]*radial-gradient[^}]*var\(--sp-rgb,var\(--sp-def\)\)/.test(css)&&/\.sp-gauge::before\{[^}]*var\(--sp-rgb,var\(--sp-def\)\)/.test(css)&&(css.match(/--sp-def:157,134,255/g)||[]).length>=2);
+
+/* ধাপ ৭.৯.৪: কাঁটার মসৃণ ছুটে চলা */
+chk('ease: moves toward the target, never past it, one frame < full gap',(()=>{const n=run('sgEase(0,100,16,120)');return n>0&&n<100})());
+chk('ease: frame-rate independent (60 x 16.667ms ≈ 30 x 33.333ms ≈ 1 x 100ms chained)',(()=>{let a=0,b=0;for(let i=0;i<30;i++)a=run('sgEase(__v[0],100,16.6667,120)',[a]);for(let i=0;i<15;i++)b=run('sgEase(__v[0],100,33.3333,120)',[b]);return Math.abs(a-b)<0.01})());
+chk('ease: 220ms time constant -> about 63% of the gap after 220ms (two 100ms + one 20ms step)',(()=>{let v=0;[100,100,20].forEach(d=>v=run('sgEase(__v[0],100,__v[1],120)',[v,d]));return v>62&&v<64.5})());
+chk('ease: works downward too and never goes below the target',(()=>{let v=100;for(let i=0;i<500;i++)v=run('sgEase(__v[0],20,16,120)',[v]);return v===20})());
+chk('ease: snaps to target when the gap < 0.05% of the scale',run('sgEase(99.99,100,16,120)')===100&&run('sgEase(0,0.05,16,120)')===0.05);
+chk('ease: dt clamped to 100ms (a 5 s pause moves the same as 100ms)',run('sgEase(0,100,5000,120)')===run('sgEase(0,100,100,120)'));
+chk('ease: negative/NaN dt -> no movement; bad values -> jump to target',run('sgEase(10,100,-5,120)')===10&&run('sgEase(10,100,NaN,120)')===10&&run('sgEase(NaN,100,16,120)')===100&&run('sgEase(10,100,16,0)')===100&&run('sgEase(10,"x",16,120)')===0);
+chk('ease: converges in well under 2 s at 60 fps',(()=>{let v=0,n=0;while(v!==100&&n<1000){v=run('sgEase(__v[0],100,16.6667,120)',[v]);n++}return n<120})());
+const mkRaf=()=>{const q=[];let nid=1;return {q,raf:f=>{const id=nid++;q.push([id,f]);return id},caf:id=>{const i=q.findIndex(x=>x[0]===id);if(i>=0)q.splice(i,1)},step:ts=>{const c=q.splice(0);c.forEach(x=>x[1](ts))}}};
+const mk=(o)=>{const r=mkRaf();const h=run('sgMake(__v)',Object.assign({max:120,raf:r.raf,caf:r.caf},o||{}));return {r,h}};
+chk('glide: needle does not jump, steps towards the target over frames',(()=>{const {r,h}=mk();h.glide(60);const a0=h.angle();r.step(1000);const a1=h.angle();r.step(1016);const a2=h.angle();return a0===-135&&a1>-135&&a2>a1&&a2<0&&h.animating()&&h.value()===60&&h.shown()>0&&h.shown()<60})());
+chk('glide: first frame uses a 16 ms step (no huge first jump from an arbitrary timestamp)',(()=>{const {r,h}=mk();h.glide(60);r.step(987654);return h.shown()>0&&h.shown()<60*0.1})());
+chk('glide: arrives exactly at the target and stops the loop',(()=>{const {r,h}=mk();h.glide(60);let ts=1000;for(let i=0;i<200&&h.animating();i++){r.step(ts);ts+=16.67}return h.shown()===60&&h.angle()===0&&!h.animating()&&r.q.length===0})());
+chk('glide: new target mid-way continues from where the needle is (no restart, one loop only)',(()=>{const {r,h}=mk();h.glide(100);r.step(0);r.step(50);const m=h.shown();h.glide(20);h.glide(30);return r.q.length===1&&h.shown()===m&&h.value()===30})());
+chk('glide: slowing down moves the needle back smoothly',(()=>{const {r,h}=mk({value:100});h.glide(0);r.step(0);r.step(16);return h.shown()<100&&h.shown()>0&&h.angle()<sgA(100)})());
+function sgA(v){return run('sgAngle(__v,120)',v)}
+chk('glide: same value as shown -> no loop started',(()=>{const {r,h}=mk({value:50});h.glide(50);return !h.animating()&&r.q.length===0})());
+chk('glide: bad values glide to 0 (like set)',(()=>{const {r,h}=mk({value:60});h.glide(NaN);const a=h.value()===0;h.glide("x");h.glide(-5);h.glide(null);return a&&h.value()===0&&h.animating()})());
+chk('set: cancels animation and jumps',(()=>{const {r,h}=mk();h.glide(100);r.step(0);h.set(30);return !h.animating()&&r.q.length===0&&h.shown()===30&&h.value()===30&&h.angle()===run('sgAngle(30,120)')})());
+chk('stop: cancels the loop, needle sits at the target',(()=>{const {r,h}=mk();h.glide(90);r.step(0);h.stop();return !h.animating()&&r.q.length===0&&h.shown()===90&&h.angle()===run('sgAngle(90,120)')})());
+chk('stop/set twice is harmless',(()=>{const {h}=mk();h.stop();h.stop();h.set(5);h.set(5);return h.shown()===5})());
+chk('setScale mid-glide keeps shown/target and the loop keeps running',(()=>{const {r,h}=mk();h.glide(100);r.step(0);r.step(40);const d=h.shown();h.setScale(160);const ok=h.shown()===d&&h.value()===100&&h.animating();r.step(60);return ok&&h.shown()>d&&h.max()===160})());
+chk('setScale re-angles the needle at once (shown value on the new scale)',(()=>{const {h}=mk({value:60});h.setScale(12);return h.angle()===135&&h.shown()===60})());
+chk('no raf available -> glide behaves like set',(()=>{const h=run('sgMake(__v)',{max:120});h.glide(60);return !h.animating()&&h.shown()===60&&h.angle()===0})());
+chk('reduced motion (data-lite on <html>) -> glide jumps, no loop',(()=>{const {r,h}=mk();const d=ctx.document;ctx.document=Object.assign({},d,{documentElement:{hasAttribute:k=>k==='data-lite'}});h.glide(60);ctx.document=d;return !h.animating()&&r.q.length===0&&h.shown()===60})());
+chk('reduced motion (prefers-reduced-motion media) -> glide jumps',(()=>{const {r,h}=mk();ctx.matchMedia=q=>({matches:/reduce/.test(q)});h.glide(60);delete ctx.matchMedia;return h.shown()===60&&!h.animating()})());
+chk('matchMedia throwing -> motion stays on',(()=>{ctx.matchMedia=()=>{throw new Error('m')};const r=run('sgMotionOff()');delete ctx.matchMedia;return r===false})());
+chk('motion off is false by default (no <html>, no matchMedia)',run('sgMotionOff()')===false);
+chk('a throwing raf is logged; needle lands on the target',(()=>{const n=errs.length;const h=run('sgMake(__v)',{max:120,raf:()=>{throw new Error('r')},caf:()=>{}});h.glide(60);return errs.length===n+1&&h.shown()===60&&!h.animating()})());
+chk('a throwing frame is logged; loop stops; needle lands on the target',(()=>{const {r,h}=mk();h.glide(60);r.step(0);const n=errs.length;const orig=h.el.kids[2].setAttribute;h.el.kids[2].setAttribute=()=>{throw new Error('p')};r.step(16);h.el.kids[2].setAttribute=orig;return errs.length>=n+1&&!h.animating()&&h.shown()===60})());
+chk('opts.raf non-function is ignored (falls back to global/none)',(()=>{const h=run('sgMake(__v)',{max:120,raf:"x",caf:5});h.glide(60);return h.shown()===60})());
+chk('two gauges animate independently',(()=>{const a=mk(),b=mk();a.h.glide(100);a.r.step(0);a.r.step(30);return b.h.shown()===0&&a.h.shown()>0})());
+chk('wiring: speedo.js documents glide/set/stop for the page gauge',/P\.g\.glide\(/.test(spjs)&&/P\.g\.stop\(\)/.test(spjs));
 console.log(ok?'ALL OK':'SOME FAILED');

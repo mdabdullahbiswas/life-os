@@ -27,6 +27,15 @@
      sgRgb("#rrggbb") → "r,g,b" (০..২৫৫), অবৈধ হলে null (শুধু ৬ অঙ্কের হেক্স, বড়-ছোট দুই হাতের)।
      sgSkin(উপাদান, রং) → রং বৈধ হলে উপাদানে CSS ভ্যারিয়েবল --sp-c (রং) ও --sp-rgb (r,g,b) বসায় ও data-skin="1", true ফেরে; অবৈধ বা না থাকলে (মোড ঠিক হয়নি) দুটিই সরায় ও data-skin="0" (তখন CSS থিমের নিজের রং নেয়, কোনো মোডের রং ধার করা হয় না), false ফেরে। উপাদান ভুল হলে false। ত্রুটি ছোড়ে না।
      রং বসে পাতার মূল উপাদানে (.sp-page), তাই ভেতরের সব (পটভূমি, ঝলক, কাঁটা) একসঙ্গে বদলায়। মোড বদলের পর spPaintPage(spUi) আবার ডাকলেই রং ও স্কেল মেলে।
+   ধাপ ৭.৯.৪: কাঁটার মসৃণ ছুটে চলা (ধীরে বাড়ে/কমে, লাফায় না)।
+     দুটি মান আলাদা রাখা হয়: লক্ষ্য (শেষ জানানো গতি) আর দেখানো (কাঁটা এখন যেখানে)। হাতিয়ার:
+       glide(v)    লক্ষ্য বদলায়, কাঁটা মসৃণভাবে সেদিকে চলে (জিপিএসের প্রতিটি নতুন গতিতে এটি ডাকা হবে)। নড়াচড়া কমানো চালু থাকলে বা নড়াচড়ার ব্যবস্থা (requestAnimationFrame) না থাকলে set-এর মতো সঙ্গে সঙ্গে পৌঁছায়।
+       set(v)      লক্ষ্য ও দেখানো দুটোই সঙ্গে সঙ্গে বসায়, চলতি নড়াচড়া বাতিল (শুরুতে বা পাতা খোলায়)।
+       stop()      নড়াচড়া থামায় (পাতা ছাড়ার সময়), কাঁটা সঙ্গে সঙ্গে লক্ষ্যে বসে, অবস্থা ঠিক থাকে।
+       value()     লক্ষ্য গতি · shown() দেখানো গতি (কাঁটা এখন যে গতির দাগে) · angle() দেখানো কোণ · animating() নড়াচড়া চলছে কি না।
+     গতির নিয়ম sgEase(দেখানো, লক্ষ্য, dt, max): প্রতি ফ্রেমে ফাঁকের একটি অংশ পেরোয় (e-র ঘাত): অংশ = ১ − e^(−dt/SG_TAU), SG_TAU = ২২০ ms, তাই ফ্রেমের হার যা-ই হোক একই গতি (৬০ বা ৩০ ফ্রেমে একই সময়ে পৌঁছায়), শুরুতে দ্রুত, শেষে ধীর। ফাঁক স্কেলের ০.০৫%-এর কম হলে সরাসরি লক্ষ্যে বসে (অনন্ত কাছাকাছি ঘোরা থামাতে)। dt সর্বোচ্চ SG_DT_MAX (১০০ ms) ধরা হয়, নইলে পাতা লুকিয়ে ফিরলে কাঁটা এক লাফে চলে যেত। স্কেল বদলালে (setScale) দেখানো ও লক্ষ্য গতি একই থাকে, কাঁটা নতুন কোণে বসে, নড়াচড়া চললে চলতে থাকে।
+     নড়াচড়া কমানো: html-এ data-lite থাকলে বা ডিভাইসের prefers-reduced-motion: reduce চালু থাকলে (sgMotionOff, namaz-এর pzMotionOff-এর মতো) glide লাফিয়ে বসে। সেটিংয়ে আলাদা সুইচ ৭.৯.১২-এ।
+     opts.raf / opts.caf (পরীক্ষার জন্য, না দিলে window-এর requestAnimationFrame / cancelAnimationFrame)। ত্রুটি ছোড়ে না (লগে যায়, নড়াচড়া থামে ও কাঁটা লক্ষ্যে বসে)।
    রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
@@ -35,6 +44,7 @@ mph:{walk:8,run:16,cycle:32,moto:80,bus:80,car:100,train:100,boat:40,none:80}};
 var SG_STEPS=[1,2,4,5,8,10,20,25,40];
 var SG_MAJOR_MAX=8;
 /* ব্যাসার্ধ (১০০ এককের ছবিতে): বাইরে থেকে ভেতরে খোলা পথ → দাগ → সংখ্যা → কাঁটার ডগা। কাঁটা সংখ্যার বলয়ের ভেতরে থামে, তাই কখনো সংখ্যা ঢাকে না (শূন্যের সময় "০" পড়া যায়) */
+var SG_TAU=220,SG_DT_MAX=100,SG_EPS=0.0005;
 var SG_R={track:94,tickOut:86,majIn:76,minIn:81,label:66,tip:56,tail:12};
 
 function sgErr(w,e){if(typeof logErr==="function")logErr(w,e)}
@@ -85,6 +95,20 @@ if(cls)e.setAttribute("class",cls);
 if(attrs)for(k in attrs)if(Object.prototype.hasOwnProperty.call(attrs,k))e.setAttribute(k,String(attrs[k]));
 return e}
 
+/* এক ফ্রেমের চলা: দেখানো মান d লক্ষ্য t-র দিকে dt ms-এ কতটা এগোয়। বৈধ না হলে t (লাফিয়ে বসা)। ফেরত নতুন দেখানো মান */
+function sgEase(d,t,dt,max){
+if(typeof t!=="number"||!isFinite(t)||!sgOkMax(max)||typeof d!=="number"||!isFinite(d))return typeof t==="number"&&isFinite(t)?t:0;
+if(typeof dt!=="number"||!isFinite(dt)||dt<0)dt=0;
+if(dt>SG_DT_MAX)dt=SG_DT_MAX;
+var n=d+(t-d)*(1-Math.exp(-dt/SG_TAU));
+return Math.abs(t-n)<=max*SG_EPS?t:n}
+
+function sgMotionOff(){
+try{
+if(typeof document!=="undefined"&&document&&document.documentElement&&typeof document.documentElement.hasAttribute==="function"&&document.documentElement.hasAttribute("data-lite"))return true;
+return !!(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+catch(e){return false}}
+
 function sgClear(g){while(g.firstChild)g.removeChild(g.firstChild)}
 
 /* দাগ ও সংখ্যা আঁকা (g খালি করে নতুন করে) */
@@ -110,15 +134,37 @@ var needle=sgNode("g",null,"sp-g-needle");
 needle.appendChild(sgNode("polygon",{points:(SG_C-3.2)+","+SG_C+" "+SG_C+","+(SG_C-SG_R.tip)+" "+(SG_C+3.2)+","+SG_C+" "+SG_C+","+(SG_C+SG_R.tail)},"sp-g-hand"));
 svg.appendChild(needle);
 svg.appendChild(sgNode("circle",{cx:SG_C,cy:SG_C,r:7},"sp-g-hub"));
-var cur={max:max,v:val,a:SG_A0};
+var cur={max:max,v:val,d:val,a:SG_A0},id=null,last=null;
+var raf=typeof o.raf==="function"?o.raf:(typeof requestAnimationFrame==="function"?requestAnimationFrame:null);
+var caf=typeof o.caf==="function"?o.caf:(typeof cancelAnimationFrame==="function"?cancelAnimationFrame:null);
+function halt(){if(id!==null){try{if(caf)caf(id)}catch(e){}id=null}last=null}
+function tick(ts){
+id=null;
+try{
+var dt=typeof ts==="number"&&isFinite(ts)&&last!==null?ts-last:16;
+last=typeof ts==="number"&&isFinite(ts)?ts:null;
+cur.d=sgEase(cur.d,cur.v,dt,cur.max);paint();
+if(cur.d!==cur.v)id=raf(tick);else last=null}
+catch(e){sgErr("কাঁটার নড়াচড়া",e);halt();cur.d=cur.v;try{paint()}catch(x){}}}
 function paint(){
-cur.a=sgAngle(cur.v,cur.max);
+cur.a=sgAngle(cur.d,cur.max);
 needle.setAttribute("transform","rotate("+sgR2(cur.a)+" "+SG_C+" "+SG_C+")")}
 sgDrawScale(scale,max);paint();
 return {
 el:svg,
 set:function(v){
-try{cur.v=typeof v==="number"&&isFinite(v)&&v>0?v:0;paint()}catch(e){sgErr("গতিমিটারের কাঁটা",e)}},
+try{halt();cur.v=cur.d=typeof v==="number"&&isFinite(v)&&v>0?v:0;paint()}catch(e){sgErr("গতিমিটারের কাঁটা",e)}},
+glide:function(v){
+try{
+cur.v=typeof v==="number"&&isFinite(v)&&v>0?v:0;
+if(!raf||sgMotionOff()){halt();cur.d=cur.v;paint();return}
+if(cur.d===cur.v){halt();paint();return}
+if(id===null)id=raf(tick)}
+catch(e){sgErr("গতিমিটারের কাঁটা (মসৃণ)",e);halt();cur.d=cur.v;try{paint()}catch(x){}}},
+stop:function(){
+try{halt();cur.d=cur.v;paint()}catch(e){sgErr("কাঁটা থামানো",e)}},
+shown:function(){return cur.d},
+animating:function(){return id!==null},
 setScale:function(m){
 try{if(!sgOkMax(m))return;cur.max=m;sgDrawScale(scale,m);paint()}catch(e){sgErr("গতিমিটারের স্কেল",e)}},
 max:function(){return cur.max},
