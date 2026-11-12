@@ -249,4 +249,22 @@ chk('ctl: no document -> null',(()=>{const d=ctx.document;delete ctx.document;co
 chk('css: pulse keyframes, two speeds, reduced motion + lite off',(()=>{const css=fs.readFileSync('styles.css','utf8');return /@keyframes spPulse\{/.test(css)&&/\.sp-go\[data-st="idle"\]::before\{animation:spPulse 2s/.test(css)&&/\.sp-go\[data-st="run"\]::before\{animation:spPulse 1\.4s/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-go::before\{animation:none/.test(css)&&/data-lite\] \.sp-go::before\{animation:none/.test(css)&&/\.sp-go\[data-st="pause"\]::before/.test(css)===false})());
 chk('wiring: speedo.js puts the buttons in P.ctl',/sgCtlMake\(\)/.test(spjs)&&/P\.ctl\.appendChild\(P\.go\.el\)/.test(spjs));
 ctx.document=d0}
+
+/* ধাপ ৭.৯.১১: নতুন সর্বোচ্চ গতির ঝলক ও কম্পন */
+const rm=o=>run('sgRecMake(__v)',o);
+chk('rec: ramp-up from zero never fires (best below minV)',(()=>{const r=rm();return [0.2,0.5,0.9,0.99].every((v,i)=>r.feed(v,i*1000)===false)&&r.best()===0.99})());
+chk('rec: fires on a new max once best >= minV (1 m/s)',(()=>{const r=rm();r.feed(1,0);return r.feed(1.5,1000)===true&&r.best()===1.5})());
+chk('rec: not a new max (equal/lower) -> false, best kept',(()=>{const r=rm({best:5});return r.feed(5,0)===false&&r.feed(4,1000)===false&&r.best()===5})());
+chk('rec: cooldown 8 s between events, best still rises',(()=>{const r=rm({best:5});const a=r.feed(6,0),b=r.feed(7,1000),c=r.feed(8,7999),d=r.feed(9,8000);return a&&!b&&!c&&d&&r.best()===9})());
+chk('rec: custom minV/gapMs; bad ones fall back',(()=>{const r=rm({best:3,minV:5,gapMs:10});const a=r.feed(4,0);const r2=rm({best:5,gapMs:10});const b=r2.feed(6,0),c=r2.feed(7,5),d=r2.feed(8,10);const r3=rm({minV:-1,gapMs:'x',best:'q'});return !a&&b&&!c&&d&&r3.best()===0&&r3.feed(0.5,0)===false})());
+chk('rec: bad v ignored (no change, false)',(()=>{const r=rm({best:5});return [NaN,-1,'x',null,undefined,Infinity].every(v=>r.feed(v,0)===false)&&r.best()===5})());
+chk('rec: now missing/bad uses clock; a clock going backwards does not lock events',(()=>{const r=rm({best:5});const a=r.feed(6);const b=r.feed(7,NaN);r.reset(5);r.feed(6,10000);const c=r.feed(7,100);return a===true&&b===false&&c===true})());
+chk('rec: reset(best) clears cooldown and sets the baseline',(()=>{const r=rm({best:5});r.feed(6,0);r.reset(2);const a=r.best()===2&&r.feed(3,1)===true;r.reset();return a&&r.best()===0&&r.feed(5,2)===false})());
+chk('flash: toggles data-flash a/b (restarts the animation each time)',(()=>{const e={a:{},setAttribute(k,v){this.a[k]=v},getAttribute(k){return this.a[k]??null}};const r=[];for(let i=0;i<3;i++){run('sgFlash(__v)',e);r.push(e.a['data-flash'])}return r.join()==='a,b,a'})());
+chk('flash: element without getAttribute still gets "a"; bad element false',(()=>{const e={a:{},setAttribute(k,v){this.a[k]=v}};return run('sgFlash(__v)',e)===true&&e.a['data-flash']==='a'&&run('sgFlash(__v)',null)===false&&run('sgFlash(__v)',{})===false})());
+chk('buzz: vibrates two short pulses when available',(()=>{let got=null;ctx.navigator={vibrate:p=>{got=p;return true}};const r=run('sgBuzz()');delete ctx.navigator;return r===true&&JSON.stringify(got)==='[30,40,30]'})());
+chk('buzz: no vibrate API / throwing / reduced motion -> false, no throw',(()=>{const a=run('sgBuzz()');ctx.navigator={};const b=run('sgBuzz()');ctx.navigator={vibrate(){throw new Error('v')}};const c=run('sgBuzz()');ctx.navigator={vibrate:()=>true};ctx.matchMedia=()=>({matches:true});const d=run('sgBuzz()');delete ctx.matchMedia;delete ctx.navigator;return a===false&&b===false&&c===false&&d===false})());
+chk('buzz: vibrate returning false -> false',(()=>{ctx.navigator={vibrate:()=>false};const r=run('sgBuzz()');delete ctx.navigator;return r===false})());
+chk('css: flash keyframes on tile and gauge, off for reduced motion and lite',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-tile\[data-flash="a"\]\{animation:spFlashA/.test(css)&&/\.sp-tile\[data-flash="b"\]\{animation:spFlashB/.test(css)&&/@keyframes spFlashA/.test(css)&&/@keyframes spFlashB/.test(css)&&/\.sp-gauge\[data-flash="a"\]::before\{animation:spGlowA/.test(css)&&/@keyframes spGlowB/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-tile\[data-flash\]/.test(css)&&/data-lite\] \.sp-tile\[data-flash\]/.test(css)})());
+chk('wiring: speedo.js creates P.rec and has spRecordFeed',/P\.rec=typeof sgRecMake/.test(spjs)&&/function spRecordFeed\(/.test(spjs));
 console.log(ok?'ALL OK':'SOME FAILED');

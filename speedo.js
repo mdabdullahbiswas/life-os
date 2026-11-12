@@ -1584,7 +1584,7 @@ state:function(){return {n:n,fired:fired}}}}
      note     নিচের ছোট মুছে যাওয়ার মতো লেখা: পাতাটি এখনো তৈরি হচ্ছে। শেষ ধাপে মুছবে।
    spOpen() → পাতা খোলার ডাক (show() ডাকে, প্রতিবার #speedo-তে ঢুকলে)। #spRoot না থাকলে বা document না থাকলে null। প্রথমবার spPage() বানিয়ে #spRoot-এ বসায়, পরের বার একই গাছ রাখে (পরের ধাপের অবস্থা হারায় না), তবে প্রতিবার দুটি জিনিস নতুন করে মেলায়: জিপিএস চালানোর বাধা (spGpsProblem, নিরাপদ ঠিকানা বা জিপিএস নেই) থাকলে problem কার্ডে বাংলা কারণ ও root-এ data-blocked=\"1\", নইলে কার্ড লুকানো ও data-blocked=\"0\"; আর এককের নাম (সেটিং বদলে থাকতে পারে)। ফেরত spPage-এর বস্তু। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
    ধাপ ৭.৯.২: gauge-এর ভেতরে গোল গতিমিটার (speedo-art.js-এর sgMake, দাগ, সংখ্যা ও কাঁটা) বসে, digital-এর নিচে (আগে)। spPage-এর বস্তুতে P.g (হাতিয়ার: set(গতি), setScale, ...), speedo-art.js না থাকলে null। কাঁটা সরাতে জিপিএসের প্রতিটি গতিতে P.g.glide(গতি) (মসৃণ, ৭.৯.৪), শুরুতে P.g.set(০), পাতা ছাড়লে P.g.stop(); spOpen প্রতিবার স্কেল মেলায় (এককের ও চলতি ট্রিপের মোডের সর্বোচ্চ, sgMax)।
-   ধাপ ৭.৯.৬: বড় সংখ্যা P.num-এ বাংলা অঙ্কে, sgMake-এর opts.num দিয়ে কাঁটার (দেখানো) গতির সঙ্গে গুনে গুনে বদলায়, আলাদা কিছু ডাকতে হয় না।\n   ধাপ ৭.৯.৭: spPaintPage প্রতিবার spStatsPaint(P, spTripCur(), একক) ডাকে: সর্বোচ্চ গতি, দূরত্ব, সময় (চলার+থামার), গড় গতি (চলার সময় ধরে); ট্রিপ না থাকলে সব "—"। লেখা বানায় speedo-art.js-এর sgFmtSpeed/sgFmtDist/sgFmtTime।\n   ধাপ ৭.৯.৮: P.compass-এর ভেতরে কম্পাস (speedo-art.js-এর sgCompassMake, P.cmp; না থাকলে null)। দিক জানাতে P.cmp.set(ডিগ্রি) (জিপিএসের heading, উত্তর থেকে ঘড়ির কাঁটার দিকে), অজানা হলে P.cmp.set(null)। শুরুতে নাম "—"।\n   ধাপ ৭.৯.৯: P.signal-এ সিগন্যালের সূচক (sgSignalMake, P.sig; না থাকলে null)। জিপিএসের প্রতিটি নতুন বিন্দুতে spSigPaint(P, acc) ডাকলে তিন দাগ ও নাম মেলে (ভালো ৩, মোটামুটি ২, দুর্বল ১); শুরুতে "—", ০ দাগ।\n   ধাপ ৭.৯.১০: P.ctl-এ শুরু/বিরতি বাটন ও "শেষ" বাটন (sgCtlMake, P.go; না থাকলে null)। অবস্থা বসাতে P.go.set("idle"|"run"|"pause"|"off", {ask}), চাপার কাজ P.go.on({main, end}) (পরের ধাপে ৭.৬-এর spTripStart/Pause/Resume ও শেষের দুই ধাপের সঙ্গে জোড়া)। চলার সময় স্পন্দন CSS-এর।\n   ধাপ ৭.৯.৩: spPaintPage চলতি ট্রিপের মোডের রং (spModeColor) P.root-এ বসায় (sgSkin), মোড ঠিক না হলে থিমের রং। মোড বদলালে (৭.৭.৪) spPaintPage(spUi) আবার ডাকলে পটভূমি, কাঁটা ও স্কেল একসঙ্গে মেলে।\n   spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
+   ধাপ ৭.৯.৬: বড় সংখ্যা P.num-এ বাংলা অঙ্কে, sgMake-এর opts.num দিয়ে কাঁটার (দেখানো) গতির সঙ্গে গুনে গুনে বদলায়, আলাদা কিছু ডাকতে হয় না।\n   ধাপ ৭.৯.৭: spPaintPage প্রতিবার spStatsPaint(P, spTripCur(), একক) ডাকে: সর্বোচ্চ গতি, দূরত্ব, সময় (চলার+থামার), গড় গতি (চলার সময় ধরে); ট্রিপ না থাকলে সব "—"। লেখা বানায় speedo-art.js-এর sgFmtSpeed/sgFmtDist/sgFmtTime।\n   ধাপ ৭.৯.৮: P.compass-এর ভেতরে কম্পাস (speedo-art.js-এর sgCompassMake, P.cmp; না থাকলে null)। দিক জানাতে P.cmp.set(ডিগ্রি) (জিপিএসের heading, উত্তর থেকে ঘড়ির কাঁটার দিকে), অজানা হলে P.cmp.set(null)। শুরুতে নাম "—"।\n   ধাপ ৭.৯.৯: P.signal-এ সিগন্যালের সূচক (sgSignalMake, P.sig; না থাকলে null)। জিপিএসের প্রতিটি নতুন বিন্দুতে spSigPaint(P, acc) ডাকলে তিন দাগ ও নাম মেলে (ভালো ৩, মোটামুটি ২, দুর্বল ১); শুরুতে "—", ০ দাগ।\n   ধাপ ৭.৯.১০: P.ctl-এ শুরু/বিরতি বাটন ও "শেষ" বাটন (sgCtlMake, P.go; না থাকলে null)। অবস্থা বসাতে P.go.set("idle"|"run"|"pause"|"off", {ask}), চাপার কাজ P.go.on({main, end}) (পরের ধাপে ৭.৬-এর spTripStart/Pause/Resume ও শেষের দুই ধাপের সঙ্গে জোড়া)। চলার সময় স্পন্দন CSS-এর।\n   ধাপ ৭.৯.১১: P.rec (sgRecMake)। spRecordFeed(P, গতি, ms) জিপিএসের প্রতিটি গতিতে; নতুন সর্বোচ্চ হলে P.stats.max ও P.gauge-এ ঝলক (data-flash) ও কম্পন।\n   ধাপ ৭.৯.৩: spPaintPage চলতি ট্রিপের মোডের রং (spModeColor) P.root-এ বসায় (sgSkin), মোড ঠিক না হলে থিমের রং। মোড বদলালে (৭.৭.৪) spPaintPage(spUi) আবার ডাকলে পটভূমি, কাঁটা ও স্কেল একসঙ্গে মেলে।\n   spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
 var SP_PAGE_TXT={
 gauge:"গতিমিটার",
 problem:"জিপিএস চালানো যাচ্ছে না",
@@ -1627,6 +1627,7 @@ P.stats[k]=tile;tile.val=v;grid.appendChild(tile)});
 root.appendChild(grid);
 P.modes=spEl("div","sp-modes-box");root.appendChild(P.modes);
 P.ctl=spEl("div","sp-ctl");root.appendChild(P.ctl);
+P.rec=typeof sgRecMake==="function"?sgRecMake():null;
 P.go=typeof sgCtlMake==="function"?sgCtlMake():null;
 if(P.go)P.ctl.appendChild(P.go.el);
 P.note=spEl("p","sp-note",T.note);root.appendChild(P.note);
@@ -1663,6 +1664,17 @@ if(!P||!P.sig)return false;
 P.sig.set(acc===undefined?null:spSigQ(acc));
 return true}
 catch(e){spErr("সিগন্যালের সূচক",e);return false}}
+
+/* ধাপ ৭.৯.১১: জিপিএসের নতুন গতি v (মি/সে) জানানো; নতুন সর্বোচ্চ গতি হলে (sgRecMake-এর নিয়মে) সর্বোচ্চ-গতির ঘর ও গতিমিটারে ঝলক ও ছোট কম্পন। true = ঘটনা হয়েছে। P.rec বা P না থাকলে false। ট্রিপ শুরু/ফেরানোর সময় P.rec.reset(০ বা ট্রিপের x) ডাকতে হবে (পরের ধাপে সংযোগ)। */
+function spRecordFeed(P,v,now){
+try{
+if(!P||!P.rec)return false;
+if(!P.rec.feed(v,now))return false;
+if(P.stats&&P.stats.max&&typeof sgFlash==="function")sgFlash(P.stats.max);
+if(P.gauge&&typeof sgFlash==="function")sgFlash(P.gauge);
+if(typeof sgBuzz==="function")sgBuzz();
+return true}
+catch(e){spErr("নতুন সর্বোচ্চ গতি",e);return false}}
 
 function spPaintPage(P){
 var pr=spGpsProblem();

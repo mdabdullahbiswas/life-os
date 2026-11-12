@@ -65,7 +65,15 @@
        "শেষ" বাটন শুধু "run" ও "pause"-এ দেখা যায় (hidden নইলে)। set(অবস্থা, {ask: true}) হলে সে বাটনে "নিশ্চিত করুন" (দুই ধাপে শেষ, ৭.৬.৪-এর spEndGuard-এর "ask" অবস্থার সঙ্গে মেলে) ও data-ask="1" (লাল)। ask অন্য অবস্থায় বা না দিলে মোছা।
        on({main, end}): চাপলে ডাকার ফাংশন। main(অবস্থা) = চাপার সময়ের অবস্থা সহ, end() = শেষ চাপ। opts.onMain/opts.onEnd দিয়েও একই। বাটন চাপলে tapMain()/tapEnd() ডাকে (পরীক্ষায় সরাসরিও ডাকা যায়); "off"-এ বা "শেষ" লুকানো অবস্থায় কিছু ডাকে না। ফাংশনের ত্রুটি লগে যায়, ছোড়ে না। ফাংশন না থাকলে চুপচাপ।
        স্পন্দন শুধু CSS-এর (গোল বলয় ছড়িয়ে মিলিয়ে যায়, transform ও opacity, ব্যাটারি-বান্ধব)। নড়াচড়া কমানো চালু থাকলে (prefers-reduced-motion বা html-এ data-lite) স্পন্দন নেই। রং মোডের রঙে (--sp-c, না থাকলে --accent)। অ্যাক্সেসিবিলিটি: বাটনের aria-label ও লেখা একই, "শুরু"-তে aria-pressed নেই (ক্রিয়া বাটন)।
-   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*, .sp-ctl-row, .sp-go, .sp-end)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
+   ধাপ ৭.৯.১১: নতুন সর্বোচ্চ গতি হলে ঝলক ও ছোট কম্পন।
+     সিদ্ধান্ত নেয় sgRecMake (কখন "নতুন রেকর্ড"), দেখায় sgFlash (ঝলক), কাঁপায় sgBuzz।
+     sgRecMake(opts) → {feed(v, now), best(), reset(best)}। v = মি/সে, now = ms (না দিলে Date.now())।
+       feed true ফেরে (রেকর্ড-ঘটনা) যখন সবগুলো মেলে: v বৈধ (সংখ্যা, ≥০, সসীম) · v > এখনকার সর্বোচ্চ (best) · আগের সর্বোচ্চ ≥ minV (শুরুতে ০ থেকে ওঠার সময় প্রতিটি বাড়তি গতিই "রেকর্ড", তাই ঝলক নয়; শুরুর মান ১ মি/সে ≈ ৩.৬ কিমি/ঘণ্টা) · শেষ ঘটনার পর অন্তত gapMs (শুরুর মান ৮ সেকেন্ড, নইলে টানা গতি বাড়ার সময় প্রতি সেকেন্ডে ঝলকাত)। best সবসময় বাড়ে (ঘটনা না হলেও), তাই ঝলক চাপা পড়লেও রেকর্ড হারায় না। অবৈধ v-তে কিছু বদলায় না, false।
+       best() = এখনকার সর্বোচ্চ (মি/সে, শুরুতে opts.best বা ০) · reset(best) = নতুন ট্রিপে শূন্য থেকে (বা চলতি ট্রিপ ফেরানোর সময় ট্রিপের সর্বোচ্চ t.x থেকে), শেষ ঘটনার সময়ও মোছে। opts: minV, gapMs (ধনাত্মক সংখ্যা, অবৈধ হলে শুরুর মান), best। ত্রুটি ছোড়ে না।
+     sgFlash(উপাদান) → true/false। একবারের ঝলক (CSS animation): data-flash "a" ও "b"-তে পালা করে বদলায় (দুটি আলাদা keyframes, তাই সঙ্গে সঙ্গে দুবার ডাকলেও অ্যানিমেশন নতুন করে শুরু হয়, জোর করে reflow লাগে না)। উপাদান ভুল হলে false। নড়াচড়া কমানো চালু থাকলে CSS ঝলক দেখায় না (বদল তবুও বসে)।
+     sgBuzz() → true/false: navigator.vibrate([৩০, ৪০, ৩০]) (ছোট দুই কম্পন)। vibrate না থাকলে, নড়াচড়া কমানো চালু থাকলে (sgMotionOff), বা ত্রুটি হলে false (কিছু ছোড়ে না)। iPhone-এ কম্পন নেই, ঝলক একাই।
+     speedo.js-এর spRecordFeed(P, v, now): জিপিএসের প্রতিটি নতুন গতিতে ডাকা হবে; ঘটনা হলে সর্বোচ্চ-গতির ঘর (P.stats.max) ও গতিমিটারে (P.gauge) ঝলক ও কম্পন।
+   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*, .sp-ctl-row, .sp-go, .sp-end, [data-flash])। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
 kmh:{walk:12,run:24,cycle:48,moto:120,bus:120,car:160,train:160,boat:60,none:120},
@@ -359,6 +367,40 @@ if(typeof en.addEventListener==="function")en.addEventListener("click",function(
 paint();
 return self}
 catch(e){sgErr("শুরু বাটন বানানো",e);return null}}
+
+/* ───── ধাপ ৭.৯.১১: নতুন সর্বোচ্চ গতির ঝলক ও কম্পন ───── */
+function sgPos(v,d){return typeof v==="number"&&isFinite(v)&&v>0?v:d}
+function sgRecMake(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var minV=sgPos(o.minV,1),gap=sgPos(o.gapMs,8000);
+var s={best:typeof o.best==="number"&&isFinite(o.best)&&o.best>0?o.best:0,last:null};
+return {
+feed:function(v,now){
+try{
+if(typeof v!=="number"||!isFinite(v)||v<0)return false;
+var t=typeof now==="number"&&isFinite(now)?now:Date.now();
+var ev=v>s.best&&s.best>=minV&&(s.last===null||t-s.last>=gap||t<s.last);
+if(v>s.best)s.best=v;
+if(ev)s.last=t;
+return ev}
+catch(e){sgErr("রেকর্ডের হিসাব",e);return false}},
+best:function(){return s.best},
+reset:function(b){s.best=typeof b==="number"&&isFinite(b)&&b>0?b:0;s.last=null}}}
+
+function sgFlash(e){
+try{
+if(!e||typeof e.setAttribute!=="function")return false;
+var c=typeof e.getAttribute==="function"?e.getAttribute("data-flash"):null;
+e.setAttribute("data-flash",c==="a"?"b":"a");
+return true}
+catch(x){sgErr("ঝলক",x);return false}}
+
+function sgBuzz(){
+try{
+if(sgMotionOff())return false;
+if(typeof navigator==="undefined"||!navigator||typeof navigator.vibrate!=="function")return false;
+return navigator.vibrate([30,40,30])!==false}
+catch(e){return false}}
 
 /* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */
 function sgRgb(c){

@@ -1187,6 +1187,10 @@ chk('stats: bad P/page never throws',run('spStatsPaint(null,null,"kmh")')===fals
 /* ধাপ ৭.৯.৯: spSigPaint */
 chk('sigPaint: acc -> quality via spSigQ; undefined -> no info; null -> weak; bad P -> false',withPage(()=>{const P=run('spPage()');const rec=[];P.sig={set:q=>rec.push(q)};ctx.__P=P;const a=run('spSigPaint(__P,10)'),b=run('spSigPaint(__P,35)'),c=run('spSigPaint(__P,80)'),d=run('spSigPaint(__P,undefined)'),e=run('spSigPaint(__P,null)');return a&&b&&c&&d&&e&&rec[0].code==="good"&&rec[1].code==="fair"&&rec[2].code==="weak"&&rec[3]===null&&rec[4].code==="weak"&&run('spSigPaint(null,5)')===false&&run('spSigPaint({},5)')===false}));
 chk('sigPaint: a throwing indicator is logged, false',withPage(()=>{const P=run('spPage()');P.sig={set(){throw new Error('s')}};ctx.__P=P;const n=errs.length;return run('spSigPaint(__P,5)')===false&&errs.length===n+1}));
+
+/* ধাপ ৭.৯.১১: spRecordFeed */
+chk('recordFeed: new max flashes max tile + gauge and buzzes; no event -> nothing',withPage(()=>{const P=run('spPage()');const fl=[];let bz=0;ctx.sgFlash=e=>{fl.push(e);return true};ctx.sgBuzz=()=>{bz++;return true};P.rec.reset(5);ctx.__P=P;const a=run('spRecordFeed(__P,6,0)');const b=run('spRecordFeed(__P,5,100)');delete ctx.sgFlash;delete ctx.sgBuzz;return a===true&&b===false&&fl.length===2&&fl[0]===P.stats.max&&fl[1]===P.gauge&&bz===1}));
+chk('recordFeed: bad P / no P.rec -> false; throwing flash is logged',withPage(()=>{const P=run('spPage()');ctx.__P=P;const n=errs.length;P.rec.reset(5);ctx.sgFlash=()=>{throw new Error('f')};const r=run('spRecordFeed(__P,9,0)');delete ctx.sgFlash;return run('spRecordFeed(null,5,0)')===false&&run('spRecordFeed({},5,0)')===false&&r===false&&errs.length===n+1}));
 })();
 resetAll();
 
