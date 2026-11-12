@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা। ধাপ ৪.৯.২: হোমের কার্ড।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা। ধাপ ৪.৯.২: হোমের কার্ড। ধাপ ৪.৯.৩: ব্যাকআপ।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -634,3 +634,48 @@ if(!n||!s||!k||!b)return;
 var i=kbHomeInfo(kbLoad(),kbGoals(),kbToday());
 k.textContent=i.k;n.textContent=i.n;s.textContent=i.s;
 b.textContent="";if(i.pr)b.appendChild(kbBar(i.pr))}
+
+
+/* ───── ধাপ ৪.৯.৩: ব্যাকআপ (account.js ডাকে, জিকির ও রোজার zkBackup/rzBackup-এর মতো) ─────
+   ব্যাকআপ ফাইলের "books" অংশ: {b: বইয়ের তালিকা, y: বছরের লক্ষ্য}। ফোনের চাবি amarKajBooks-এর পুরো লেখাই (দুটি অংশ), যেটিতে কিছু নেই সেই অংশ বাদ; দুটিই খালি হলে "books" ঘরই থাকে না।
+   kbBackup(): ফাইলে যাওয়ার তথ্য (ফোনের তথ্য ছোঁয় না)।
+   kbBackupClean(n): ফাইল থেকে আসা তথ্য ছেঁকে নেওয়া (বই, লক্ষ্য দুটিই আগের মতো যাচাই হয়, ৫০০ বইয়ের সীমা, অবাস্তব তারিখ বাদ); কিছু না থাকলে null।
+   kbSnap()/kbUnsnap(s): ফেরানোর আগের অবস্থা হুবহু রাখা ও "ফিরিয়ে নিন"-এ ফেরানো।
+   kbRestore(n, mode): ফল = কয়টি জিনিস বদলাল (০ হলে কিছু লেখা হয় না)।
+     "merge" (মিলিয়ে নিন): এখন নেই এমন বই যোগ হয়; দুই জায়গাতেই থাকা বইয়ে যেটি নতুন (u বড়) সেটি থাকে, সমান হলে এখনকারটিই। বছরের লক্ষ্যে ফাইলের যে বছরের লক্ষ্য এখন নেই সেটি যোগ হয়; এখনকার লক্ষ্য বদলায় না।
+     "replace" (সব বদলে দিন): ফাইলে বই থাকলে এখনকার সব বই সরে ফাইলের বই বসে; ফাইলে লক্ষ্য থাকলে লক্ষ্যও ফাইলের। ফাইলে যে অংশ নেই সেটি যেমন আছে তেমনই থাকে। */
+function kbBackup(){
+var o={},b=kbLoad(),y=kbGoals();
+if(b.length)o.b=b;
+if(Object.keys(y).length)o.y=y;
+return o}
+function kbBackupClean(n){
+if(!n||typeof n!=="object"||Array.isArray(n))return null;
+var o={},b=kbCleanList(n.b,dsCut(KB_LOG_DAYS)),y=kbGoalsClean(n.y);
+if(b.length)o.b=b;
+if(Object.keys(y).length)o.y=y;
+return Object.keys(o).length?o:null}
+function kbSnap(){var s={};try{s[KB_LS]=localStorage.getItem(KB_LS)}catch(e){s[KB_LS]=null}return s}
+function kbUnsnap(s){
+try{Object.keys(s).forEach(function(k){if(s[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,s[k])})}catch(e){if(typeof logErr==="function")logErr("বইয়ের তথ্য ফেরানো",e)}
+kbSyncUI()}
+function kbSyncUI(){
+try{kbDraw()}catch(e){if(typeof logErr==="function")logErr("বইয়ের পাতা আঁকা",e)}
+try{if(typeof homeDraw==="function")homeDraw()}catch(e){}}
+function kbRestore(n,mode){
+if(!n)return 0;var ch=0;
+try{
+var list=kbLoad(),goals=kbGoals();
+if(n.b){
+if(mode==="replace"){list=n.b;ch+=n.b.length}
+else{
+var ix={};list.forEach(function(b,i){ix[b.id]=i});
+n.b.forEach(function(b){
+if(ix[b.id]===undefined){list.push(b);ix[b.id]=list.length-1;ch++}
+else if((b.u||0)>(list[ix[b.id]].u||0)){list[ix[b.id]]=b;ch++}})}}
+if(n.y){
+if(mode==="replace"){goals=n.y;ch+=Object.keys(n.y).length}
+else Object.keys(n.y).forEach(function(k){if(!goals[k]){goals[k]=n.y[k];ch++}})}
+if(ch&&!kbSave(list,goals))ch=0
+}catch(e){if(typeof logErr==="function")logErr("বইয়ের তথ্য ফেরানো",e);ch=0}
+kbSyncUI();return ch}
