@@ -1584,7 +1584,7 @@ state:function(){return {n:n,fired:fired}}}}
      note     নিচের ছোট মুছে যাওয়ার মতো লেখা: পাতাটি এখনো তৈরি হচ্ছে। শেষ ধাপে মুছবে।
    spOpen() → পাতা খোলার ডাক (show() ডাকে, প্রতিবার #speedo-তে ঢুকলে)। #spRoot না থাকলে বা document না থাকলে null। প্রথমবার spPage() বানিয়ে #spRoot-এ বসায়, পরের বার একই গাছ রাখে (পরের ধাপের অবস্থা হারায় না), তবে প্রতিবার দুটি জিনিস নতুন করে মেলায়: জিপিএস চালানোর বাধা (spGpsProblem, নিরাপদ ঠিকানা বা জিপিএস নেই) থাকলে problem কার্ডে বাংলা কারণ ও root-এ data-blocked=\"1\", নইলে কার্ড লুকানো ও data-blocked=\"0\"; আর এককের নাম (সেটিং বদলে থাকতে পারে)। ফেরত spPage-এর বস্তু। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
    ধাপ ৭.৯.২: gauge-এর ভেতরে গোল গতিমিটার (speedo-art.js-এর sgMake, দাগ, সংখ্যা ও কাঁটা) বসে, digital-এর নিচে (আগে)। spPage-এর বস্তুতে P.g (হাতিয়ার: set(গতি), setScale, ...), speedo-art.js না থাকলে null। কাঁটা সরাতে জিপিএসের প্রতিটি গতিতে P.g.glide(গতি) (মসৃণ, ৭.৯.৪), শুরুতে P.g.set(০), পাতা ছাড়লে P.g.stop(); spOpen প্রতিবার স্কেল মেলায় (এককের ও চলতি ট্রিপের মোডের সর্বোচ্চ, sgMax)।
-   ধাপ ৭.৯.৬: বড় সংখ্যা P.num-এ বাংলা অঙ্কে, sgMake-এর opts.num দিয়ে কাঁটার (দেখানো) গতির সঙ্গে গুনে গুনে বদলায়, আলাদা কিছু ডাকতে হয় না।\n   ধাপ ৭.৯.৭: spPaintPage প্রতিবার spStatsPaint(P, spTripCur(), একক) ডাকে: সর্বোচ্চ গতি, দূরত্ব, সময় (চলার+থামার), গড় গতি (চলার সময় ধরে); ট্রিপ না থাকলে সব "—"। লেখা বানায় speedo-art.js-এর sgFmtSpeed/sgFmtDist/sgFmtTime।\n   ধাপ ৭.৯.৩: spPaintPage চলতি ট্রিপের মোডের রং (spModeColor) P.root-এ বসায় (sgSkin), মোড ঠিক না হলে থিমের রং। মোড বদলালে (৭.৭.৪) spPaintPage(spUi) আবার ডাকলে পটভূমি, কাঁটা ও স্কেল একসঙ্গে মেলে।\n   spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
+   ধাপ ৭.৯.৬: বড় সংখ্যা P.num-এ বাংলা অঙ্কে, sgMake-এর opts.num দিয়ে কাঁটার (দেখানো) গতির সঙ্গে গুনে গুনে বদলায়, আলাদা কিছু ডাকতে হয় না।\n   ধাপ ৭.৯.৭: spPaintPage প্রতিবার spStatsPaint(P, spTripCur(), একক) ডাকে: সর্বোচ্চ গতি, দূরত্ব, সময় (চলার+থামার), গড় গতি (চলার সময় ধরে); ট্রিপ না থাকলে সব "—"। লেখা বানায় speedo-art.js-এর sgFmtSpeed/sgFmtDist/sgFmtTime।\n   ধাপ ৭.৯.৮: P.compass-এর ভেতরে কম্পাস (speedo-art.js-এর sgCompassMake, P.cmp; না থাকলে null)। দিক জানাতে P.cmp.set(ডিগ্রি) (জিপিএসের heading, উত্তর থেকে ঘড়ির কাঁটার দিকে), অজানা হলে P.cmp.set(null)। শুরুতে নাম "—"।\n   ধাপ ৭.৯.৩: spPaintPage চলতি ট্রিপের মোডের রং (spModeColor) P.root-এ বসায় (sgSkin), মোড ঠিক না হলে থিমের রং। মোড বদলালে (৭.৭.৪) spPaintPage(spUi) আবার ডাকলে পটভূমি, কাঁটা ও স্কেল একসঙ্গে মেলে।\n   spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
 var SP_PAGE_TXT={
 gauge:"গতিমিটার",
 problem:"জিপিএস চালানো যাচ্ছে না",
@@ -1610,6 +1610,8 @@ if(P.g)P.gauge.appendChild(P.g.el);
 P.gauge.appendChild(P.digital);hero.appendChild(P.gauge);
 var meta=spEl("div","sp-meta");
 P.compass=spEl("div","sp-compass");P.compass.setAttribute("aria-label",T.compass);
+P.cmp=typeof sgCompassMake==="function"?sgCompassMake():null;
+if(P.cmp)P.compass.appendChild(P.cmp.el);
 P.signal=spEl("div","sp-signal");P.signal.setAttribute("aria-label",T.signal);
 meta.appendChild(P.compass);meta.appendChild(P.signal);hero.appendChild(meta);
 root.appendChild(hero);

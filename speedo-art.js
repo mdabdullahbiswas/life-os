@@ -48,7 +48,13 @@
      sgFmtSpeed(মি/সে, একক) → {n, u} বা null। n = এককে বদলানো গতি (কিমি/ঘণ্টা ×৩.৬, মাইল/ঘণ্টা ×৩৬০০÷১৬০৯.৩৪৪; একক অচেনা হলে কিমি/ঘণ্টা), ১০০-র নিচে ১ দশমিক ঘর ("২২.৫"), ১০০ বা বেশি হলে পূর্ণসংখ্যা। u = "কিমি/ঘণ্টা" বা "মাইল/ঘণ্টা"। মান অবৈধ (সংখ্যা না, ঋণাত্মক, অসীম) হলে null।
      sgFmtDist(মিটার, একক) → {n, u} বা null। কিমি-এককে: ৯৯৯.৫ মিটারের নিচে পূর্ণ মিটার (u "মিটার"), তার ওপরে কিমি (১০-র নিচে ২ দশমিক ঘর, ১০০-র নিচে ১, নইলে পূর্ণ; u "কিমি")। মাইল-এককে: সবসময় মাইল (একই দশমিক নিয়ম; u "মাইল")। অবৈধ হলে null।
      sgFmtTime(সেকেন্ড) → "মিমি:সেসে" (এক ঘণ্টার নিচে, "০৫:২০") বা "ঘ:মিমি:সেসে" ("১:০৫:২০"), পূর্ণ সেকেন্ডে নামানো। অবৈধ বা ঋণাত্মক হলে null।
-   রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
+   ধাপ ৭.৯.৮: দিকের কম্পাস: ঘুরে যাওয়া তীর ও বাংলায় দিকের নাম (উত্তর, উত্তর-পূর্ব ... ৮ দিক)।
+     sgDirName(ডিগ্রি) → বাংলা নাম বা null (সংখ্যা না/অসীম হলে)। ডিগ্রি যেকোনো সংখ্যা (৩৬০-এর বেশি বা ঋণাত্মকও চলে), উত্তর = ০°, পূর্ব = ৯০° (ঘড়ির কাঁটার দিকে)। ৮ দিক, প্রতিটি ৪৫° জুড়ে (উত্তর = ৩৩৭.৫° থেকে ২২.৫° এর আগে পর্যন্ত)। speedo-core.js-এর scDirBn-এর সঙ্গে একই ফল, কিন্তু এই ফাইল একা চলে।
+     sgCompassMake(opts) → {el, set(ডিগ্রি), deg(), name(), angle(), has()} বা null (document না থাকলে)। el = .sp-cmp (ছোট গোল SVG: বলয়, উত্তরের চিহ্ন "উ", তীর, আর পাশে দিকের নাম); পাতার .sp-compass-এ বসানো ডাকনেওয়ালার কাজ।
+       set(ডিগ্রি): দিক জানা থাকলে তীর ওই দিকে ঘোরে আর নাম বদলায়। তীর সবসময় ছোট পথে ঘোরে (৩৫৮° থেকে ২°-এ গেলে ৪° এগোয়, ৩৫৬° পিছোয় না), তাই angle() একটানা বাড়ে-কমে (০..৩৬০-এ আটকে নয়)। ঘোরার মসৃণতা CSS-এর transition (প্রায় ০.৩ সে); নড়াচড়া কমানো চালু থাকলে (prefers-reduced-motion বা html-এ data-lite) transition বন্ধ, তীর লাফিয়ে বসে। অবৈধ (null, NaN, সংখ্যা না) হলে "দিক জানা নেই": তীর ঝাপসা (data-on="0"), নাম "—", তীর শেষ জায়গাতেই থাকে (ছিটকে ০-তে যায় না), নতুন বৈধ দিক এলে আবার সেখান থেকেই ঘোরে।
+       deg() = শেষ বৈধ দিক (০..৩৬০-এর মধ্যে, গোল করা নয়) বা null · name() = এখনকার নাম বা null · angle() = তীরের একটানা কোণ · has() = দিক জানা আছে কি না।
+     থেমে থাকলে বা খুব ধীরে গেলে জিপিএসের heading ভরসার নয়: কখন set(null) ডাকা হবে তা ডাকনেওয়ালার কাজ (পরের ধাপে সংযোগের সময়, ধীর গতিতে শেষ দিক রাখা হবে)।
+   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
 kmh:{walk:12,run:24,cycle:48,moto:120,bus:120,car:160,train:160,boat:60,none:120},
@@ -224,6 +230,48 @@ angle:function(){return cur.a},
 color:function(){return cur.c},
 value:function(){return cur.v}}}
 catch(e){sgErr("গতিমিটার বানানো",e);return null}}
+
+/* ───── ধাপ ৭.৯.৮: দিকের কম্পাস ───── */
+var SG_DIR=["উত্তর","উত্তর-পূর্ব","পূর্ব","দক্ষিণ-পূর্ব","দক্ষিণ","দক্ষিণ-পশ্চিম","পশ্চিম","উত্তর-পশ্চিম"];
+function sgDirName(deg){
+if(typeof deg!=="number"||!isFinite(deg))return null;
+var d=((deg%360)+360)%360;
+return SG_DIR[Math.floor((d+22.5)/45)%8]}
+
+function sgCompassMake(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function"||typeof document.createElementNS!=="function")return null;
+var el=document.createElement("div");el.setAttribute("class","sp-cmp");
+var svg=sgNode("svg",{viewBox:"0 0 100 100","aria-hidden":"true"},"sp-c-svg");
+svg.appendChild(sgNode("circle",{cx:50,cy:50,r:46},"sp-c-ring"));
+var n=sgNode("text",{x:50,y:17,dy:"0.35em"},"sp-c-n");n.textContent="উ";svg.appendChild(n);
+var rot=sgNode("g",null,"sp-c-rot");
+rot.appendChild(sgNode("polygon",{points:"50,24 59,56 50,50 41,56"},"sp-c-arrow"));
+rot.appendChild(sgNode("polygon",{points:"50,76 59,56 50,50 41,56"},"sp-c-tail"));
+svg.appendChild(rot);el.appendChild(svg);
+var lb=document.createElement("span");lb.setAttribute("class","sp-c-name");lb.textContent="—";el.appendChild(lb);
+el.setAttribute("data-on","0");
+var cur={d:null,a:0,name:null};
+function apply(){
+var t="rotate("+sgR2(cur.a)+"deg)";
+if(rot.style)rot.style.transform=t;else rot.setAttribute("transform","rotate("+sgR2(cur.a)+" 50 50)")}
+apply();
+return {
+el:el,
+set:function(deg){
+try{
+if(typeof deg!=="number"||!isFinite(deg)){el.setAttribute("data-on","0");lb.textContent="—";cur.name=null;return}
+var t=((deg%360)+360)%360;
+if(cur.d===null)cur.a=t;
+else cur.a+=((t-cur.d+540)%360)-180;
+cur.d=t;cur.name=sgDirName(t);
+lb.textContent=cur.name;el.setAttribute("data-on","1");apply()}
+catch(e){sgErr("কম্পাস",e)}},
+deg:function(){return cur.d},
+name:function(){return cur.name},
+angle:function(){return cur.a},
+has:function(){return cur.name!==null}}}
+catch(e){sgErr("কম্পাস বানানো",e);return null}}
 
 /* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */
 function sgRgb(c){

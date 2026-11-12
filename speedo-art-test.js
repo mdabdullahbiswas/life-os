@@ -191,4 +191,26 @@ chk('dist mph: always miles (1609.344 m = 1.00)',fd(1609.344,'mph')===JSON.strin
 chk('dist bad -> null',run('sgFmtDist(-5,"kmh")')===null&&run('sgFmtDist(NaN,"mph")')===null&&run('sgFmtDist(undefined,"kmh")')===null);
 chk('time: mm:ss under an hour, h:mm:ss otherwise, Bengali',run('sgFmtTime(320)')==='০৫:২০'&&run('sgFmtTime(3920)')==='১:০৫:২০'&&run('sgFmtTime(0)')==='০০:০০'&&run('sgFmtTime(3599.9)')==='৫৯:৫৯'&&run('sgFmtTime(36000)')==='১০:০০:০০');
 chk('time bad -> null',run('sgFmtTime(-1)')===null&&run('sgFmtTime(NaN)')===null&&run('sgFmtTime("5")')===null);
+
+/* ধাপ ৭.৯.৮: কম্পাস */
+chk('sgDirName: 8 directions at 0,45,..315',JSON.stringify([0,45,90,135,180,225,270,315].map(d=>run('sgDirName(__v)',d)))===JSON.stringify(["উত্তর","উত্তর-পূর্ব","পূর্ব","দক্ষিণ-পূর্ব","দক্ষিণ","দক্ষিণ-পশ্চিম","পশ্চিম","উত্তর-পশ্চিম"]));
+chk('sgDirName: boundaries 22.4 vs 22.5, 337.4 vs 337.5, 359.9',run('sgDirName(22.4)')==='উত্তর'&&run('sgDirName(22.5)')==='উত্তর-পূর্ব'&&run('sgDirName(337.4)')==='উত্তর-পশ্চিম'&&run('sgDirName(337.5)')==='উত্তর'&&run('sgDirName(359.9)')==='উত্তর');
+chk('sgDirName: wraps (360, 450, -90), bad -> null',run('sgDirName(360)')==='উত্তর'&&run('sgDirName(450)')==='পূর্ব'&&run('sgDirName(-90)')==='পশ্চিম'&&run('sgDirName(NaN)')===null&&run('sgDirName("x")')===null&&run('sgDirName(null)')===null&&run('sgDirName(Infinity)')===null);
+const dsave=ctx.document;ctx.document={createElementNS:(ns,t)=>el(t),createElement:t=>el(t)};
+const cm=()=>run('sgCompassMake()');
+chk('compass: starts unknown (dash, dim, no name)',(()=>{const c=cm();const lb=c.el.kids[1];return c.el.attrs['class']==='sp-cmp'&&c.el.attrs['data-on']==='0'&&lb.textContent==='—'&&!c.has()&&c.deg()===null&&c.name()===null})());
+chk('compass: set(90) -> east, arrow at 90, on',(()=>{const c=cm();c.set(90);return c.name()==='পূর্ব'&&c.angle()===90&&c.el.attrs['data-on']==='1'&&c.el.kids[1].textContent==='পূর্ব'&&c.has()})());
+chk('compass: arrow transform follows (attribute fallback without style)',(()=>{const c=cm();c.set(45);const rot=c.el.kids[0].kids.find(k=>k.attrs['class']==='sp-c-rot');return rot.attrs.transform==='rotate(45 50 50)'})());
+chk('compass: style transform used when style exists',(()=>{const c=cm();const rot=c.el.kids[0].kids.find(k=>k.attrs['class']==='sp-c-rot');rot.style={};c.set(200);return rot.style.transform==='rotate(200deg)'})());
+chk('compass: shortest turn 358 -> 2 goes +4 (no spin back)',(()=>{const c=cm();c.set(358);c.set(2);return c.angle()===362&&c.deg()===2})());
+chk('compass: shortest turn 2 -> 358 goes -4',(()=>{const c=cm();c.set(2);c.set(358);return c.angle()===-2})());
+chk('compass: 180 degree turn is stable, repeated same value no move',(()=>{const c=cm();c.set(10);c.set(10);const a=c.angle();c.set(190);return a===10&&Math.abs(c.angle()-10)===180})());
+chk('compass: many wraps stay continuous (full circle in 10 steps = +360)',(()=>{const c=cm();c.set(0);for(let i=1;i<=10;i++)c.set(i*36);return Math.abs(c.angle()-360)<1e-9})());
+chk('compass: input beyond 360 / negative normalised in deg()',(()=>{const c=cm();c.set(-90);const a=c.deg();c.set(450);return a===270&&c.deg()===90})());
+chk('compass: unknown keeps last angle, dims, dash; next valid turns from there',(()=>{const c=cm();c.set(100);c.set(null);const a=c.angle(),on=c.el.attrs['data-on'],t=c.el.kids[1].textContent;c.set(NaN);c.set("x");c.set(110);return a===100&&on==='0'&&t==='—'&&c.angle()===110&&c.el.attrs['data-on']==='1'})());
+chk('compass: no document -> null, no throw',(()=>{const d=ctx.document;delete ctx.document;const r=run('sgCompassMake()');ctx.document=d;return r===null})());
+chk('compass: error is logged, never thrown',(()=>{const c=cm();const n=errs.length;Object.defineProperty(c.el.kids[1],'textContent',{set(x){throw new Error('t')},get(){return''}});c.set(10);return errs.length===n+1})());
+ctx.document=dsave;
+chk('css: compass pieces and reduced motion',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-cmp\{/.test(css)&&/\.sp-c-rot\{[^}]*transition/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-c-rot\{transition:none/.test(css)&&/data-lite\] \.sp-c-rot\{transition:none/.test(css)})());
+chk('wiring: speedo.js puts the compass in P.compass',/sgCompassMake\(\)/.test(spjs)&&/P\.compass\.appendChild\(P\.cmp\.el\)/.test(spjs));
 console.log(ok?'ALL OK':'SOME FAILED');

@@ -373,6 +373,18 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--sp-s,var(--text))}
 .sp-unit{color:var(--muted);font-size:14px}
 .sp-meta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:24px}
+.sp-cmp{display:flex;align-items:center;gap:8px}
+.sp-c-svg{width:36px;height:36px;display:block;flex:none}
+.sp-c-ring{fill:none;stroke:var(--line);stroke-width:3}
+.sp-c-n{fill:var(--muted);font-size:13px;font-weight:600;text-anchor:middle}
+.sp-c-rot{transform-origin:50px 50px;transition:transform .3s ease-out}
+.sp-c-arrow{fill:var(--sp-c,var(--accent))}
+.sp-c-tail{fill:var(--muted);opacity:.55}
+.sp-cmp[data-on="0"] .sp-c-rot{opacity:.35}
+.sp-c-name{font-size:14px;font-weight:600}
+.sp-cmp[data-on="0"] .sp-c-name{color:var(--muted);font-weight:400}
+@media (prefers-reduced-motion:reduce){.sp-c-rot{transition:none}}
+:root[data-lite] .sp-c-rot{transition:none}
 .sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sp-tile{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
 .sp-tile span{display:block;color:var(--muted);font-size:13px}
