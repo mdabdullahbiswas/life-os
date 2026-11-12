@@ -1,0 +1,108 @@
+const fs=require('fs'),vm=require('vm');
+const errs=[];
+/* ছোট নকল DOM: শুধু createElementNS, setAttribute, appendChild, removeChild, firstChild, textContent */
+function el(tag){const e={tag,attrs:{},kids:[],textContent:'',
+setAttribute(k,v){this.attrs[k]=String(v)},
+appendChild(c){this.kids.push(c);return c},
+removeChild(c){this.kids.splice(this.kids.indexOf(c),1)},
+get firstChild(){return this.kids[0]||null}};return e}
+const doc={createElementNS:(ns,t)=>el(t)};
+const ctx={logErr:(w)=>errs.push(w),console,Math,Object,String,Number,isFinite,Array,document:doc};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('speedo-art.js','utf8'),ctx);
+const run=(c,v)=>{ctx.__v=v;return vm.runInContext(c,ctx)};
+let ok=true;const chk=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)ok=false};
+const walk=(e,f)=>{f(e);e.kids.forEach(k=>walk(k,f))};
+const all=(e,cls)=>{const r=[];walk(e,x=>{if((x.attrs['class']||'').split(' ').includes(cls))r.push(x)});return r};
+
+/* স্কেলের সর্বোচ্চ */
+const modes=['walk','run','cycle','moto','bus','car','train','boat'];
+chk('max kmh table',JSON.stringify(modes.map(m=>run('sgMax(__v,"kmh")',m)))===JSON.stringify([12,24,48,120,120,160,160,60]));
+chk('max mph table',JSON.stringify(modes.map(m=>run('sgMax(__v,"mph")',m)))===JSON.stringify([8,16,32,80,80,100,100,40]));
+chk('no/unknown mode -> unset value (120 / 80)',run('sgMax(null,"kmh")')===120&&run('sgMax("plane","kmh")')===120&&run('sgMax(undefined,"mph")')===80);
+chk('unknown unit -> kmh',run('sgMax("walk","x")')===12&&run('sgMax("walk")')===12);
+chk('prototype names are not modes',run('sgMax("toString","kmh")')===120&&run('sgMax("none","kmh")')===120&&run('sgMax("constructor","mph")')===80);
+
+/* বড় দাগ ≤ ৮ ঘর, সংখ্যা পূর্ণ */
+const maxes=[12,24,48,120,160,60,8,16,32,80,100,40];
+chk('every scale: 3..8 major cells',maxes.every(m=>{const s=run('sgStep(__v)',m),n=m/s.major;return Number.isInteger(n)&&n>=3&&n<=8}));
+chk('step table (12→2, 24→4, 48→8, 120→20, 160→20, 60→10, 8→1, 80→10, 100→20, 40→5)',JSON.stringify([12,24,48,120,160,60,8,80,100,40].map(m=>run('sgStep(__v)',m).major))===JSON.stringify([2,4,8,20,20,10,1,10,20,5]));
+chk('minor per major: step1→1, step 2/4/8→2, step 5/10/20/25/40→5',JSON.stringify([1,2,4,8,5,10,20,25,40].map(s=>{const m=run('sgStep(__v)',s*6);return m.per}))===JSON.stringify([1,2,2,2,5,5,5,5,5]));
+chk('step of bad max is safe',run('sgStep(__v)',0).major===1&&run('sgStep(__v)',NaN).major===1&&run('sgStep(__v)',"x").major===1&&run('sgStep(__v)',-5).per===1);
+chk('step: a max no table step fits (9) falls back to a quarter; 7 fits step 1',run('sgStep(__v)',9).major===9/4&&run('sgStep(__v)',9).per===1&&run('sgStep(__v)',7).major===1);
+
+/* দাগ */
+let tk=run('sgTicks(__v)',120);
+chk('ticks 120: first v=0 at -135, last v=120 at +135',tk[0].v===0&&tk[0].a===-135&&tk[tk.length-1].v===120&&tk[tk.length-1].a===135);
+chk('ticks 120: 7 major (0..120 by 20), 4 minor between each? count 31',tk.filter(t=>t.major).length===7&&tk.length===31);
+chk('ticks 120: majors are multiples of 20, increasing angles',tk.filter(t=>t.major).every(t=>t.v%20===0)&&tk.every((t,i)=>i===0||t.a>tk[i-1].a));
+chk('ticks 12 (step 2, per 2): 13 ticks, majors at even values',(()=>{const t=run('sgTicks(__v)',12);return t.length===13&&t.filter(x=>x.major).map(x=>x.v).join()==="0,2,4,6,8,10,12"})());
+chk('ticks 8 (step 1, per 1): all major, 9 ticks',(()=>{const t=run('sgTicks(__v)',8);return t.length===9&&t.every(x=>x.major)})());
+chk('all tick values are whole numbers for every scale',maxes.every(m=>run('sgTicks(__v)',m).every(t=>Number.isInteger(t.v))));
+chk('ticks bad max -> []',run('sgTicks(__v)',0).length===0&&run('sgTicks(__v)',"a").length===0&&run('sgTicks(__v)',NaN).length===0);
+
+/* কোণ */
+chk('angle 0/half/max',run('sgAngle(0,120)')===-135&&run('sgAngle(60,120)')===0&&run('sgAngle(120,120)')===135);
+chk('angle clamps above max, negative, NaN, string, bad max',run('sgAngle(500,120)')===135&&run('sgAngle(-3,120)')===-135&&run('sgAngle(NaN,120)')===-135&&run('sgAngle("5",120)')===-135&&run('sgAngle(5,0)')===-135&&run('sgAngle(5,NaN)')===-135);
+chk('angle is linear (30/120 = -67.5)',run('sgAngle(30,120)')===-67.5);
+
+/* জ্যামিতি */
+const p0=run('sgPolar(10,0)'),p90=run('sgPolar(10,90)'),p180=run('sgPolar(10,180)'),pm=run('sgPolar(10,-90)');
+chk('polar: 0° up, 90° right, 180° down, -90° left',p0[0]===100&&p0[1]===90&&p90[0]===110&&p90[1]===100&&p180[0]===100&&p180[1]===110&&pm[0]===90&&pm[1]===100);
+chk('arc path: big arc flag 1, clockwise',/^M[\d. -]+ A94 94 0 1 1 [\d. -]+$/.test(run('sgArc(94,-135,135)')));
+chk('arc path: short arc flag 0',/ 0 0 1 /.test(run('sgArc(94,0,90)')));
+chk('arc starts bottom-left, ends bottom-right (y>100, x<100 then x>100)',(()=>{const m=run('sgArc(94,-135,135)').match(/^M([\d.]+) ([\d.]+) A94 94 0 1 1 ([\d.]+) ([\d.]+)$/);return +m[1]<100&&+m[2]>100&&+m[3]>100&&+m[4]>100})());
+
+/* বাংলা অঙ্ক */
+chk('bn digits',run('sgBn(120)')==='১২০'&&run('sgBn(0)')==='০'&&run('sgBn(48)')==='৪৮'&&run('sgBn("a1")')==='a১');
+
+/* গতিমিটার বানানো */
+let g=run('sgMake({mode:"car",unit:"kmh"})');
+chk('make returns handle with svg element',g&&g.el&&g.el.tag==='svg'&&g.el.attrs.viewBox==='0 0 200 200'&&g.el.attrs['aria-hidden']==='true');
+chk('make: car kmh scale max 160',g.max()===160&&g.value()===0&&g.angle()===-135);
+chk('make: track, scale, needle, hub in order',g.el.kids.map(k=>k.attrs['class']).join()==='sp-g-track,sp-g-scale,sp-g-needle,sp-g-hub');
+chk('make: track arc path from -135 to +135',/ A94 94 0 1 1 /.test(g.el.kids[0].attrs.d));
+const labels=()=>all(g.el,'sp-g-lb').map(x=>x.textContent);
+chk('make: labels are Bengali, 0..160 by 20 (9 labels)',labels().join()==='০,২০,৪০,৬০,৮০,১০০,১২০,১৪০,১৬০');
+chk('make: ticks count 9 major + 4*8 minor lines = 41',all(g.el,'sp-g-tk').length===41&&all(g.el,'maj').length===9);
+chk('make: needle at 0 rotated -135 around the centre',g.el.kids[2].attrs.transform==='rotate(-135 100 100)');
+chk('needle hand is a polygon pointing up from the centre',(()=>{const h=g.el.kids[2].kids[0];return h.tag==='polygon'&&/^96\.8,100 100,44 103\.2,100 100,112$/.test(h.attrs.points)})());
+g.set(80);
+chk('set(80) on 160 -> rotate(0)',g.angle()===0&&g.el.kids[2].attrs.transform==='rotate(0 100 100)'&&g.value()===80);
+g.set(400);
+chk('set beyond max sticks at the end, value kept',g.angle()===135&&g.el.kids[2].attrs.transform==='rotate(135 100 100)'&&g.value()===400);
+g.set(-4);chk('set negative -> 0',g.value()===0&&g.angle()===-135);
+g.set(NaN);chk('set NaN -> 0',g.value()===0);g.set("9");chk('set string -> 0',g.value()===0);g.set(null);chk('set null -> 0',g.value()===0&&g.angle()===-135);
+g.set(40);
+g.setScale(12);
+chk('setScale(12): scale redrawn (labels 0..12 by 2), no leftover old ticks',labels().join()==='০,২,৪,৬,৮,১০,১২'&&all(g.el,'sp-g-tk').length===13&&g.el.kids[1].kids.length===13+7);
+chk('setScale keeps the speed: 40 on max 12 sticks at the end',g.max()===12&&g.value()===40&&g.angle()===135);
+g.set(6);g.setScale(120);
+chk('setScale back to 120: 6 -> -135+270*6/120 = -121.5',g.angle()===-121.5&&g.el.kids[2].attrs.transform==='rotate(-121.5 100 100)');
+const before=labels().join();g.setScale(0);g.setScale(NaN);g.setScale("5");g.setScale(-1);
+chk('setScale with bad max changes nothing',g.max()===120&&labels().join()===before);
+chk('make: explicit opts.max wins over mode/unit',run('sgMake(__v)',{max:60,mode:"car",unit:"kmh"}).max()===60);
+chk('make: bad opts.max falls back to mode scale',run('sgMake(__v)',{max:-5,mode:"walk",unit:"mph"}).max()===8&&run('sgMake(__v)',{max:"x",mode:"bus"}).max()===120);
+chk('make: no opts -> unset kmh scale',run('sgMake()').max()===120&&run('sgMake(5)').max()===120&&run('sgMake(null)').max()===120);
+chk('make: opts.value sets the starting needle',(()=>{const h=run('sgMake(__v)',{max:120,value:60});return h.value()===60&&h.angle()===0})());
+chk('make: bad opts.value -> 0',run('sgMake(__v)',{value:-3}).value()===0&&run('sgMake(__v)',{value:"x"}).value()===0&&run('sgMake(__v)',{value:NaN}).value()===0);
+chk('two gauges are independent',(()=>{const a=run('sgMake(__v)',{max:120}),b=run('sgMake(__v)',{max:60});a.set(60);return a.angle()===0&&b.angle()===-135&&a.max()===120&&b.max()===60})());
+chk('mph unit scale for car is 100 with labels 0..100 by 20',(()=>{const h=run('sgMake(__v)',{mode:"car",unit:"mph"});return h.max()===100&&all(h.el,'sp-g-lb').map(x=>x.textContent).join()==='০,২০,৪০,৬০,৮০,১০০'})());
+chk('no errors were logged so far',errs.length===0);
+
+/* document নেই বা অচল হলে */
+chk('no document -> null, no throw',(()=>{const d=ctx.document;delete ctx.document;const r=run('sgMake()');ctx.document=d;return r===null})());
+chk('document without createElementNS -> null',(()=>{const d=ctx.document;ctx.document={};const r=run('sgMake()');ctx.document=d;return r===null})());
+chk('createElementNS that throws -> null and logged',(()=>{const d=ctx.document,n=errs.length;ctx.document={createElementNS:()=>{throw new Error('boom')}};const r=run('sgMake()');ctx.document=d;return r===null&&errs.length===n+1})());
+chk('set/setScale errors are logged, not thrown',(()=>{const h=run('sgMake()'),n=errs.length;h.el.kids[2].setAttribute=()=>{throw new Error('x')};h.set(5);h.setScale(60);return errs.length===n+2})());
+chk('works when logErr is missing',(()=>{const l=ctx.logErr;delete ctx.logErr;const d=ctx.document;ctx.document={createElementNS:()=>{throw new Error('b')}};const r=run('sgMake()');ctx.document=d;ctx.logErr=l;return r===null})());
+
+/* ফাইলের মিল */
+const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),css=fs.readFileSync('styles.css','utf8'),spjs=fs.readFileSync('speedo.js','utf8');
+const scripts=[...idx.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+chk('wiring: speedo-art.js loads right after speedo.js, before home.js and app.js',(()=>{const i=scripts.indexOf('speedo.js'),j=scripts.indexOf('speedo-art.js');return i>=0&&j===i+1&&j<scripts.indexOf('home.js')&&j<scripts.indexOf('app.js')})());
+chk('wiring: speedo-art.js is cached by sw.js and the version is past v72',sw.includes('"./speedo-art.js"')&&+sw.match(/const V = "amar-kaj-v(\d+)"/)[1]>=73);
+chk('wiring: stylesheet has every gauge class the drawing uses',['.sp-g-svg','.sp-g-track','.sp-g-tk','.sp-g-lb','.sp-g-hand','.sp-g-hub'].every(k=>css.includes(k)));
+chk('wiring: the placeholder dashed border is gone',!/\.sp-gauge\{[^}]*dashed/.test(css));
+chk('wiring: spPage inserts the gauge before the digital and spPaintPage syncs the scale',/P\.g=typeof sgMake==="function"/.test(spjs)&&/P\.gauge\.insertBefore|P\.gauge\.appendChild\(P\.g\.el\)/.test(spjs)&&/P\.g\.setScale\(sgMax\(spTripCurMode\(\),un\)\)/.test(spjs));
+chk('wiring: every class the file draws exists in the stylesheet (scale/needle are unstyled groups)',[...fs.readFileSync('speedo-art.js','utf8').matchAll(/"(sp-g-[a-z]+)(?: (?:maj|min))?"/g)].map(m=>m[1]).filter(c=>c!=='sp-g-scale'&&c!=='sp-g-needle').every(c=>css.includes('.'+c)));
+console.log(ok?'ALL OK':'SOME FAILED');

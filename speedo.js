@@ -1583,6 +1583,7 @@ state:function(){return {n:n,fired:fired}}}}
      modes    বাহন বাছার সারির জায়গা (৭.৭.৩ spTripModeRow বসবে), ctl  শুরু/বিরতি/শেষ বাটনের জায়গা (৭.৬, ৭.৯.১০)।
      note     নিচের ছোট মুছে যাওয়ার মতো লেখা: পাতাটি এখনো তৈরি হচ্ছে। শেষ ধাপে মুছবে।
    spOpen() → পাতা খোলার ডাক (show() ডাকে, প্রতিবার #speedo-তে ঢুকলে)। #spRoot না থাকলে বা document না থাকলে null। প্রথমবার spPage() বানিয়ে #spRoot-এ বসায়, পরের বার একই গাছ রাখে (পরের ধাপের অবস্থা হারায় না), তবে প্রতিবার দুটি জিনিস নতুন করে মেলায়: জিপিএস চালানোর বাধা (spGpsProblem, নিরাপদ ঠিকানা বা জিপিএস নেই) থাকলে problem কার্ডে বাংলা কারণ ও root-এ data-blocked=\"1\", নইলে কার্ড লুকানো ও data-blocked=\"0\"; আর এককের নাম (সেটিং বদলে থাকতে পারে)। ফেরত spPage-এর বস্তু। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
+   ধাপ ৭.৯.২: gauge-এর ভেতরে গোল গতিমিটার (speedo-art.js-এর sgMake, দাগ, সংখ্যা ও কাঁটা) বসে, digital-এর নিচে (আগে)। spPage-এর বস্তুতে P.g (হাতিয়ার: set(গতি), setScale, ...), speedo-art.js না থাকলে null। spOpen প্রতিবার স্কেল মেলায় (এককের ও চলতি ট্রিপের মোডের সর্বোচ্চ, sgMax)।
    spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
 var SP_PAGE_TXT={
 gauge:"গতিমিটার",
@@ -1604,6 +1605,8 @@ P.gauge=spEl("div","sp-gauge");P.gauge.setAttribute("role","img");P.gauge.setAtt
 P.digital=spEl("div","sp-digital");
 P.num=spEl("b","sp-num","০");P.unit=spEl("span","sp-unit",SP_UNIT_BN.kmh);
 P.digital.appendChild(P.num);P.digital.appendChild(P.unit);
+P.g=typeof sgMake==="function"?sgMake({mode:spTripCurMode(),unit:spCfgLoad().un}):null;
+if(P.g)P.gauge.appendChild(P.g.el);
 P.gauge.appendChild(P.digital);hero.appendChild(P.gauge);
 var meta=spEl("div","sp-meta");
 P.compass=spEl("div","sp-compass");P.compass.setAttribute("aria-label",T.compass);
@@ -1631,7 +1634,9 @@ P.problem.appendChild(spEl("b",null,SP_PAGE_TXT.problem));
 P.problem.appendChild(spEl("p",null,pr.msg));
 P.problem.hidden=false;P.root.setAttribute("data-blocked","1")}
 else{P.problem.hidden=true;P.root.setAttribute("data-blocked","0")}
-P.unit.textContent=SP_UNIT_BN[spCfgLoad().un]||SP_UNIT_BN.kmh}
+var un=spCfgLoad().un;
+P.unit.textContent=SP_UNIT_BN[un]||SP_UNIT_BN.kmh;
+if(P.g)P.g.setScale(sgMax(spTripCurMode(),un))}
 
 function spOpen(){
 try{

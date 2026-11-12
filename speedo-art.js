@@ -1,0 +1,123 @@
+/* আমার কাজ · speedo-art.js — জিপিএস স্পিডোমিটারের নকশা (শুধু দেখানোর কাজ, কোনো হিসাব বা সংরক্ষণ নেই)
+   ধাপ ৭.৯.২: বড় গোল গতিমিটার (SVG): দাগ, সংখ্যা ও কাঁটা।
+   নির্ভর করে: speedo.js-এর spEl নয়, শুধু document। SP_MODES-এর মোড-নাম (walk, bus...) এখানে নিজের তালিকায় আছে, তাই speedo.js ছাড়াও এই ফাইল চলে (পরীক্ষা সহজ)।
+   লোড হয় speedo.js-এর পরে (index.html ও sw.js-এ); speedo.js-এর spPage প্রথম ডাকের সময় sgMake আছে কি না দেখে, না থাকলে গতিমিটারের জায়গা খালিই থাকে। */
+
+/* ───── ধাপ ৭.৯.২: বড় গোল গতিমিটার ─────
+   ছবি: viewBox ২০০×২০০, কেন্দ্র (১০০,১০০), SVG (ক্যানভাস নয়): যেকোনো মাপে ঝকঝকে, থিমের রং CSS ভ্যারিয়েবল থেকে (আলো/অন্ধকার নিজে বদলায়), আর কাঁটা ঘোরাতে শুধু একটি transform বদলায়, পুরো ছবি আবার আঁকতে হয় না।
+   কোণ: ওপর (উত্তর) থেকে ঘড়ির কাঁটার দিকে ডিগ্রি। স্কেল ২৭০° জুড়ে: শূন্য নিচের বাঁ দিকে (-১৩৫°), সর্বোচ্চ নিচের ডান দিকে (+১৩৫°), নিচের ৯০° খালি (ওখানে বড় সংখ্যা বসবে, ৭.৯.৬)।
+   স্কেলের সর্বোচ্চ মান (sgMax): মোড ও এককভেদে, যাতে হাঁটার গতি (৫ কিমি/ঘণ্টা) ১২০-র স্কেলে নড়ে না ওঠে আর গাড়ির ১০০ কিমি/ঘণ্টা ১২-র স্কেলে ছিটকে না যায়:
+     কিমি/ঘণ্টা: হাঁটা ১২ · দৌড় ২৪ · সাইকেল ৪৮ · মোটরসাইকেল ১২০ · বাস ১২০ · গাড়ি ১৬০ · ট্রেন ১৬০ · লঞ্চ ৬০ · মোড ঠিক হয়নি ১২০
+     মাইল/ঘণ্টা: ৮ · ১৬ · ৩২ · ৮০ · ৮০ · ১০০ · ১০০ · ৪০ · ৮০
+   দুই এককের সংখ্যাই "গোল", তাই দাগ ও সংখ্যা সবসময় পূর্ণসংখ্যা। স্কেলের চেয়ে বেশি গতি এলে কাঁটা শেষ দাগে আটকে থাকে (ছাড়ায় না), বড় সংখ্যায় আসল গতিই দেখাবে (৭.৯.৬)।
+   বড় দাগ (সংখ্যাসহ) সর্বোচ্চ ৮ ঘরের মধ্যে (sgStep): ১২→২, ২৪→৪, ৪৮→৮, ১২০→২০, ১৬০→২০, ৬০→১০, ৮→১, ১৬→২, ৩২→৪, ৮০→১০, ১০০→২০, ৪০→৫। ছোট দাগ প্রতি বড় ঘরে ২টি বা ৫টি (ধাপ ৫-এর গুণিতক হলে ৫, নইলে ২, ধাপ ১ হলে ছোট দাগ নেই)।
+   সংখ্যা বাংলা অঙ্কে (sgBn)।
+   ফাংশন (সবই কিছু লেখে না, ত্রুটি ছোড়ে না; সরল ফাংশন document ছাড়াও চলে):
+     sgMax(মোড, একক) → স্কেলের সর্বোচ্চ। মোড অচেনা বা না থাকলে "ঠিক হয়নি"-র মান, একক অচেনা হলে "kmh"।
+     sgStep(max) → {major, per} (বড় দাগের ব্যবধান, প্রতি বড় ঘরে কয় ঘর)।
+     sgTicks(max) → [{v, a, major}] ০ থেকে max পর্যন্ত সব দাগ (শুরু ও শেষ সহ), a = কোণ।
+     sgAngle(v, max) → কোণ -১৩৫..১৩৫। v অবৈধ (সংখ্যা না, ঋণাত্মক, NaN) হলে -১৩৫ (শূন্য), v>max হলে ১৩৫।
+     sgPolar(r, a) → [x, y] (২ দশমিক ঘরে), sgArc(r, a0, a1) → SVG পথের লেখা।
+     sgBn(n) → বাংলা অঙ্কের লেখা।
+     sgMake(opts) → গতিমিটারের হাতিয়ার {el, set(v), setScale(max), max(), angle(), value()}; el = SVG উপাদান (পাতার .sp-gauge-এ বসানো ডাকনেওয়ালার কাজ, speedo.js-এর spPage করে)।
+        opts.max (ধনাত্মক সংখ্যা) নয়তো opts.mode ও opts.unit দিয়ে sgMax; opts.value শুরুর গতি (এককে, শুরুর মান ০)।
+        set(v) কাঁটা সরায় (কোনো অ্যানিমেশন নেই, মসৃণ চলা ৭.৯.৪-এ)। setScale(max) দাগ ও সংখ্যা নতুন করে আঁকে, কাঁটা একই গতিতে থাকে (নতুন স্কেলে নতুন কোণে)। অবৈধ max হলে কিছু বদলায় না।
+        document না থাকলে বা SVG বানানো না গেলে null (ত্রুটি logErr-এ)।
+   রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
+var SG_A0=-135,SG_SPAN=270,SG_C=100;
+var SG_MAX={
+kmh:{walk:12,run:24,cycle:48,moto:120,bus:120,car:160,train:160,boat:60,none:120},
+mph:{walk:8,run:16,cycle:32,moto:80,bus:80,car:100,train:100,boat:40,none:80}};
+var SG_STEPS=[1,2,4,5,8,10,20,25,40];
+var SG_MAJOR_MAX=8;
+/* ব্যাসার্ধ (১০০ এককের ছবিতে): বাইরে থেকে ভেতরে খোলা পথ → দাগ → সংখ্যা → কাঁটার ডগা। কাঁটা সংখ্যার বলয়ের ভেতরে থামে, তাই কখনো সংখ্যা ঢাকে না (শূন্যের সময় "০" পড়া যায়) */
+var SG_R={track:94,tickOut:86,majIn:76,minIn:81,label:66,tip:56,tail:12};
+
+function sgErr(w,e){if(typeof logErr==="function")logErr(w,e)}
+
+function sgMax(mode,unit){
+var u=unit==="mph"?"mph":"kmh";
+var t=SG_MAX[u];
+return Object.prototype.hasOwnProperty.call(t,mode)&&mode!=="none"?t[mode]:t.none}
+
+function sgOkMax(m){return typeof m==="number"&&isFinite(m)&&m>0}
+
+function sgStep(max){
+if(!sgOkMax(max))return {major:1,per:1};
+for(var i=0;i<SG_STEPS.length;i++){
+var s=SG_STEPS[i];
+if(max%s===0&&max/s<=SG_MAJOR_MAX)return {major:s,per:s===1?1:(s%5===0?5:2)}}
+return {major:max/4,per:1}}
+
+function sgAngle(v,max){
+if(!sgOkMax(max)||typeof v!=="number"||!isFinite(v)||v<=0)return SG_A0;
+return v>=max?SG_A0+SG_SPAN:SG_A0+SG_SPAN*v/max}
+
+function sgTicks(max){
+var out=[];
+if(!sgOkMax(max))return out;
+var st=sgStep(max),n=Math.round(max/st.major*st.per);
+for(var i=0;i<=n;i++){
+var v=i*st.major/st.per;
+out.push({v:v,a:sgAngle(v,max),major:i%st.per===0})}
+return out}
+
+function sgR2(x){return Math.round(x*100)/100}
+function sgPolar(r,a){
+var t=a*Math.PI/180;
+return [sgR2(SG_C+r*Math.sin(t)),sgR2(SG_C-r*Math.cos(t))]}
+
+function sgArc(r,a0,a1){
+var p=sgPolar(r,a0),q=sgPolar(r,a1);
+return "M"+p[0]+" "+p[1]+" A"+r+" "+r+" 0 "+(Math.abs(a1-a0)>180?1:0)+" 1 "+q[0]+" "+q[1]}
+
+var SG_DIG="০১২৩৪৫৬৭৮৯";
+function sgBn(n){return String(n).replace(/[0-9]/g,function(d){return SG_DIG.charAt(+d)})}
+
+/* ছবির উপাদান (SVG নামস্থানে) */
+function sgNode(tag,attrs,cls){
+var e=document.createElementNS("http://www.w3.org/2000/svg",tag),k;
+if(cls)e.setAttribute("class",cls);
+if(attrs)for(k in attrs)if(Object.prototype.hasOwnProperty.call(attrs,k))e.setAttribute(k,String(attrs[k]));
+return e}
+
+function sgClear(g){while(g.firstChild)g.removeChild(g.firstChild)}
+
+/* দাগ ও সংখ্যা আঁকা (g খালি করে নতুন করে) */
+function sgDrawScale(g,max){
+sgClear(g);
+sgTicks(max).forEach(function(t){
+var p=sgPolar(SG_R.tickOut,t.a),q=sgPolar(t.major?SG_R.majIn:SG_R.minIn,t.a);
+g.appendChild(sgNode("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1]},t.major?"sp-g-tk maj":"sp-g-tk min"));
+if(t.major){
+var l=sgPolar(SG_R.label,t.a),tx=sgNode("text",{x:l[0],y:l[1],dy:"0.35em"},"sp-g-lb");
+tx.textContent=sgBn(t.v);g.appendChild(tx)}})}
+
+function sgMake(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElementNS!=="function")return null;
+var o=opts&&typeof opts==="object"?opts:{};
+var max=sgOkMax(o.max)?o.max:sgMax(o.mode,o.unit);
+var val=typeof o.value==="number"&&isFinite(o.value)&&o.value>0?o.value:0;
+var svg=sgNode("svg",{viewBox:"0 0 200 200",preserveAspectRatio:"xMidYMid meet","aria-hidden":"true"},"sp-g-svg");
+svg.appendChild(sgNode("path",{d:sgArc(SG_R.track,SG_A0,SG_A0+SG_SPAN)},"sp-g-track"));
+var scale=sgNode("g",null,"sp-g-scale");svg.appendChild(scale);
+var needle=sgNode("g",null,"sp-g-needle");
+needle.appendChild(sgNode("polygon",{points:(SG_C-3.2)+","+SG_C+" "+SG_C+","+(SG_C-SG_R.tip)+" "+(SG_C+3.2)+","+SG_C+" "+SG_C+","+(SG_C+SG_R.tail)},"sp-g-hand"));
+svg.appendChild(needle);
+svg.appendChild(sgNode("circle",{cx:SG_C,cy:SG_C,r:7},"sp-g-hub"));
+var cur={max:max,v:val,a:SG_A0};
+function paint(){
+cur.a=sgAngle(cur.v,cur.max);
+needle.setAttribute("transform","rotate("+sgR2(cur.a)+" "+SG_C+" "+SG_C+")")}
+sgDrawScale(scale,max);paint();
+return {
+el:svg,
+set:function(v){
+try{cur.v=typeof v==="number"&&isFinite(v)&&v>0?v:0;paint()}catch(e){sgErr("গতিমিটারের কাঁটা",e)}},
+setScale:function(m){
+try{if(!sgOkMax(m))return;cur.max=m;sgDrawScale(scale,m);paint()}catch(e){sgErr("গতিমিটারের স্কেল",e)}},
+max:function(){return cur.max},
+angle:function(){return cur.a},
+value:function(){return cur.v}}}
+catch(e){sgErr("গতিমিটার বানানো",e);return null}}
