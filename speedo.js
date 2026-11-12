@@ -1571,3 +1571,75 @@ return null}
 catch(e){spErr("মোডের সীমার পাহারা",e);return null}},
 reset:function(){mode=null;clear();tl=null;fired=false;calm=0},
 state:function(){return {n:n,fired:fired}}}}
+
+/* ───── ধাপ ৭.৯.১: পাতার কাঠামো ও #speedo পাতা ─────
+   index.html-এ <section class="view" id="speedo"><div id="spRoot"></div></section> (বাকি পাতার ধাঁচে), core.js-এর titles-এ speedo, আর show()-এ spOpen() ডাক। আরও পাতায় কার্ড #speedo-তে নিয়ে যায়।
+   spPage() → {root, problem, gauge, digital, num, unit, compass, signal, stats:{max, dist, time, avg}, modes, ctl, note} (সবই DOM উপাদান, root বাদে ভেতরের জায়গাগুলো খালি পাত্র)। প্রতিবার নতুন গাছ বানায়, কিছু লেখে না, পাতায় বসায় না। পরের ধাপগুলো এই পাত্রে ঢোকাবে, এই ধাপে ভেতরে কিছু আঁকা হয় না:
+     problem  জিপিএস চালানোর বাধার কার্ড (৭.২.২), শুরুতে লুকানো (hidden)। আসল ফাংশন spOpen-এ।
+     gauge    গোল গতিমিটারের জায়গা (৭.৯.২), গোল, aria-label সহ role=img। ভেতরে digital (৭.৯.৬) মাঝখানে বসে।
+     num, unit  digital-এর ভেতরে বড় সংখ্যা (শুরুতে \"০\") ও এখনকার এককের নাম (সেটিংয়ের un থেকে, spOpen-এ বসে)।
+     compass  দিকের কম্পাসের জায়গা (৭.৯.৮), signal  সিগন্যালের তিন দাগের জায়গা (৭.৯.৯), দুটি একই সারিতে।
+     stats    চার ঘর: max (সর্বোচ্চ গতি), dist (দূরত্ব), time (সময়), avg (গড় গতি) (৭.৯.৭)। প্রতিটি ঘরে লেবেল ও মান (শুরুতে \"—\"), stats.max.val ইত্যাদি মান-উপাদান।
+     modes    বাহন বাছার সারির জায়গা (৭.৭.৩ spTripModeRow বসবে), ctl  শুরু/বিরতি/শেষ বাটনের জায়গা (৭.৬, ৭.৯.১০)।
+     note     নিচের ছোট মুছে যাওয়ার মতো লেখা: পাতাটি এখনো তৈরি হচ্ছে। শেষ ধাপে মুছবে।
+   spOpen() → পাতা খোলার ডাক (show() ডাকে, প্রতিবার #speedo-তে ঢুকলে)। #spRoot না থাকলে বা document না থাকলে null। প্রথমবার spPage() বানিয়ে #spRoot-এ বসায়, পরের বার একই গাছ রাখে (পরের ধাপের অবস্থা হারায় না), তবে প্রতিবার দুটি জিনিস নতুন করে মেলায়: জিপিএস চালানোর বাধা (spGpsProblem, নিরাপদ ঠিকানা বা জিপিএস নেই) থাকলে problem কার্ডে বাংলা কারণ ও root-এ data-blocked=\"1\", নইলে কার্ড লুকানো ও data-blocked=\"0\"; আর এককের নাম (সেটিং বদলে থাকতে পারে)। ফেরত spPage-এর বস্তু। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
+   spUi এখনকার পাতার বস্তু (বা null), পরের ধাপ spOpen() ফেরত থেকে নেবে। */
+var SP_PAGE_TXT={
+gauge:"গতিমিটার",
+problem:"জিপিএস চালানো যাচ্ছে না",
+stats:{max:"সর্বোচ্চ গতি",dist:"দূরত্ব",time:"সময়",avg:"গড় গতি"},
+compass:"দিক",signal:"সিগন্যাল",
+note:"স্পিডোমিটার পাতাটি তৈরি হচ্ছে। শুরু বাটন, গতিমিটার ও পথের রেখা একটি একটি করে আসছে।"};
+var SP_STAT_KEYS=["max","dist","time","avg"];
+var spUi=null;
+
+function spPage(){
+var T=SP_PAGE_TXT,P={};
+var root=spEl("div","sp-page");root.setAttribute("data-blocked","0");
+P.root=root;
+P.problem=spEl("div","card sp-problem");P.problem.hidden=true;
+root.appendChild(P.problem);
+var hero=spEl("div","card sp-hero");
+P.gauge=spEl("div","sp-gauge");P.gauge.setAttribute("role","img");P.gauge.setAttribute("aria-label",T.gauge);
+P.digital=spEl("div","sp-digital");
+P.num=spEl("b","sp-num","০");P.unit=spEl("span","sp-unit",SP_UNIT_BN.kmh);
+P.digital.appendChild(P.num);P.digital.appendChild(P.unit);
+P.gauge.appendChild(P.digital);hero.appendChild(P.gauge);
+var meta=spEl("div","sp-meta");
+P.compass=spEl("div","sp-compass");P.compass.setAttribute("aria-label",T.compass);
+P.signal=spEl("div","sp-signal");P.signal.setAttribute("aria-label",T.signal);
+meta.appendChild(P.compass);meta.appendChild(P.signal);hero.appendChild(meta);
+root.appendChild(hero);
+P.stats={};
+var grid=spEl("div","sp-stats");
+SP_STAT_KEYS.forEach(function(k){
+var tile=spEl("div","sp-tile");tile.setAttribute("data-stat",k);
+tile.appendChild(spEl("span",null,T.stats[k]));
+var v=spEl("b","sp-val","—");tile.appendChild(v);
+P.stats[k]=tile;tile.val=v;grid.appendChild(tile)});
+root.appendChild(grid);
+P.modes=spEl("div","sp-modes-box");root.appendChild(P.modes);
+P.ctl=spEl("div","sp-ctl");root.appendChild(P.ctl);
+P.note=spEl("p","sp-note",T.note);root.appendChild(P.note);
+return P}
+
+function spPaintPage(P){
+var pr=spGpsProblem();
+P.problem.textContent="";
+if(pr){
+P.problem.appendChild(spEl("b",null,SP_PAGE_TXT.problem));
+P.problem.appendChild(spEl("p",null,pr.msg));
+P.problem.hidden=false;P.root.setAttribute("data-blocked","1")}
+else{P.problem.hidden=true;P.root.setAttribute("data-blocked","0")}
+P.unit.textContent=SP_UNIT_BN[spCfgLoad().un]||SP_UNIT_BN.kmh}
+
+function spOpen(){
+try{
+if(typeof document==="undefined"||!document||typeof document.getElementById!=="function")return null;
+var host=document.getElementById("spRoot");
+if(!host)return null;
+if(!spUi||spUi.root.parentNode!==host){
+spUi=spPage();host.textContent="";host.appendChild(spUi.root)}
+spPaintPage(spUi);
+return spUi}
+catch(e){spErr("স্পিডোমিটার পাতা খোলা",e);return null}}

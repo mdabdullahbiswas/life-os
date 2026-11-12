@@ -346,3 +346,20 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .lk-danger:disabled{opacity:.4;cursor:default}
 .lk-danger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lk-gap{visibility:hidden;pointer-events:none}
+
+/* ধাপ ৭.৯.১: স্পিডোমিটার পাতার কাঠামো */
+.sp-page{display:flex;flex-direction:column;gap:12px}
+.sp-problem[hidden]{display:none}
+.sp-problem b{display:block;margin-bottom:4px}
+.sp-problem p{margin:0;font-size:14px;color:var(--muted)}
+.sp-hero{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 16px}
+.sp-gauge{position:relative;width:min(100%,340px);aspect-ratio:1/1;border-radius:50%;border:2px dashed var(--line)}
+.sp-digital{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sp-num{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sp-unit{color:var(--muted);font-size:14px}
+.sp-meta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:24px}
+.sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sp-tile{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.sp-tile span{display:block;color:var(--muted);font-size:13px}
+.sp-tile b{font-size:20px}
+.sp-note{margin:4px 0 0;text-align:center;color:var(--muted);font-size:13px}
