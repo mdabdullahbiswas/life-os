@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)। ধাপ ৭.১১.৭: মোট পরিসংখ্যান (spStats, সপ্তাহ/মাস/বছরে কত কিমি, কোন বাহনে কত)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -2288,6 +2288,284 @@ if(spLoad().some(function(t){return t.id===id}))return spDelFail("save");
 spPtsDel(id);
 return {ok:true,trip:spCleanTrip(row)}}
 catch(e){spErr("ট্রিপ মোছা",e);return spDelFail("state")}}
+
+/* ───── ধাপ ৭.১১.৭: মোট পরিসংখ্যান ─────
+   spStats(opts) → ST বা null। শেষ-হওয়া ট্রিপগুলো থেকে একটি সময়ের (সপ্তাহ / মাস / বছর) মোট দূরত্ব, ট্রিপ সংখ্যা, মোট সময়, দিন বা মাস ধরে স্তম্ভের ছবি, আর বাহন ধরে কত কিমি (বা মাইল) ও কত শতাংশ। এই ধাপে কোথাও জোড়া হয়নি: "আরও" পাতায় বসানো ৭.১৩-এর কাজ।
+     opts.list    ট্রিপের তালিকা (spCleanList দিয়ে যাচাই)। না দিলে ফোন থেকে spLoad()। শেষ নয় (st "done" নয়) এমন ট্রিপ বাদ।
+     opts.period  "week" / "month" / "year" (শুরুর মান week)।   opts.unit  "kmh"/"mph" (না দিলে সেটিংয়ের; mph হলে মাইল)।
+     opts.now     "এখন" ঠিক করার সময় (ms, না দিলে Date.now())।   opts.weekStart  সপ্তাহ কোন বার থেকে (০ রবি … ৬ শনি, শুরুর মান ০: অ্যাপের ক্যালেন্ডার ও রোজার সপ্তাহের মতো রবি-শনি)।
+     opts.getPts  getPts(id) → পথের বিন্দু। না দিলে spPtsLoad। শুধু সেই ট্রিপের পড়া হয় যা দেখানো সময়ে পড়ে আর যাতে একাধিক বাহন ছিল (নিচের নিয়ম), তাই একসঙ্গে সব ট্রিপের পথ পড়া হয় না।
+   ST: root (div.card.sp-tot), tabs (সপ্তাহ/মাস/বছর, aria-pressed), prev / next (আগের / পরের সময়, নেই-এর দিকে যাওয়ার মতো ট্রিপ না থাকলে বা ভবিষ্যতের দিকে হলে disabled), label (যেমন "৮ – ১৪ নভেম্বর", "নভেম্বর ২০২৬", "২০২৬ সাল"), val ও unit (মোট দূরত্ব), meta (কয়টি ট্রিপ · মোট সময়), empty ("এই সময়ে কোনো ট্রিপ নেই", ট্রিপ থাকলে লুকানো; তখন ছবি ও বাহনের তালিকাও লুকানো), chart (সপ্তাহে ৭ দিন, মাসে প্রতিদিন, বছরে ১২ মাস; প্রতি স্তম্ভ বাহনের রঙে ভাগ করা), modes (বাহন ধরে সারি: আইকন, নাম, দূরত্ব, শতাংশ, দূরত্ব অনুযায়ী ভরা দাগ; বেশি দূরত্ব আগে), note (আন্দাজের সতর্কতা, না লাগলে লুকানো)।
+     setPeriod(p) → true/false (অচেনা হলে false, কিছু বদলায় না; বদলালে ওই ধরনের চলতি সময়ে ফিরে যায়, আগের দেখা সময়ে নয়: তাই সপ্তাহ থেকে মাসে গেলে সবসময় এই মাস)। go(n) → true/false: n সপ্তাহ/মাস/বছর পিছনে (ঋণাত্মক) বা সামনে। যে সময়ে আর কোনো শেষ-হওয়া ট্রিপ নেই তার আগে যাওয়া বা এখনের পরে যাওয়া যায় না (false)। today() চলতি সময়ে ফেরে। refresh(list?) আবার পড়ে ও আঁকে, দেখা সময় একই থাকে। period() / range() / data() এখনকার অবস্থা।
+   নিয়ম:
+     ১ কোন সময়ে পড়ে: ট্রিপ যে মুহূর্তে শুরু হয়েছে সেই সময়ে (ইতিহাসের তারিখ-ভাগের মতো ফোনের নিজের সময়-অঞ্চলে), পুরো দূরত্বসহ। রাত ১১:৩০-এ শুরু হয়ে পরের দিনে গড়ানো ট্রিপ শুরুর দিনেই। সময়ের শুরু ধরা হয়, শেষ ধরা হয় না: [from, to)।
+     ২ বাহন ধরে দূরত্ব (spStatSplit): এক বাহনের ট্রিপে (বেশিরভাগ) পুরো দূরত্ব সেই বাহনে, পথের বিন্দু না থাকলেও সঠিক। বাহন ঠিক হয়নি এমন ট্রিপ "ঠিক হয়নি" সারিতে। একাধিক বাহনের ট্রিপে (হেঁটে বাসে) পথের বিন্দু থেকে প্রতিটি অংশের পথের দৈর্ঘ্য মেপে (ফাঁক বাদ দিয়ে, সময়ের অংশ ধরে) ট্রিপের নিজের মোট দূরত্বে মিলিয়ে ভাগ করা হয়, তাই বাহনের যোগফল সবসময় ট্রিপের দূরত্বের সমান। বিন্দু না থাকলে (পথ মুছে গেছে, বা speedo-core.js নেই) অংশগুলোর চলমান সময়ের (ফাঁক বাদে) অনুপাতে আন্দাজ করা হয় ও note দেখায়।
+     ৩ দূরত্ব ০ বা না থাকা ট্রিপ সংখ্যা ও সময়ে গোনা হয়, কিন্তু কোনো বাহনের সারিতে আসে না (দূরত্ব ছাড়া দেখানোর কিছু নেই)।
+   সহায়ক (পরীক্ষা সহজ রাখতে আলাদা): spStatRange(period, ms, weekStart, now) → {period, from, to, label, buckets:[{from,to,label,show}]} · spStatShift(range, n, weekStart, now) · spStatSplit(trip, getPts) → {m:{walk:মিটার,…,none:মিটার}, approx} · spStatCalc(list, range, getPts) · spStatDist(মিটার, unit) → {n,u} · spStatDur(সেকেন্ড)।
+   ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। */
+var SP_TOT_PERIODS=["week","month","year"];
+var SP_TOT_WD=["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"];
+var SP_TOT_MON=["জানু","ফেব","মার্চ","এপ্র","মে","জুন","জুল","আগ","সেপ","অক্টো","নভে","ডিসে"];
+var SP_TOT_TXT={
+tabs:{week:"সপ্তাহ",month:"মাস",year:"বছর"},aria:"সময়ের ভাগ",
+prev:"আগের সময়",next:"পরের সময়",
+trip:"টি ট্রিপ",dot:" · ",year:" সাল",dash:" – ",
+empty:"এই সময়ে কোনো ট্রিপ নেই",modes:"বাহন ধরে",
+chart:{week:"প্রতিদিনের দূরত্ব",month:"প্রতিদিনের দূরত্ব",year:"প্রতি মাসের দূরত্ব"},
+approx:"কিছু ট্রিপে বাহন বদল হয়েছিল কিন্তু পথের বিন্দু নেই, তাই সেই ট্রিপের বাহনভেদে ভাগ আন্দাজে (সময়ের অনুপাতে)। মোট দূরত্ব ঠিকই আছে।",
+small:"<১%",under:"১ মিনিটের কম",hour:" ঘণ্টা",min:" মিনিট"};
+
+/* সময়ের সীমা। ms-এর সময়-অঞ্চলের স্থানীয় তারিখ ধরে: সপ্তাহ (ws বার থেকে ৭ দিন), মাস, বছর। to সীমার বাইরে (পরের সময়ের শুরু)। */
+function spStatLabel(R,now){
+var n=new Date(spTime(now)||Date.now()).getFullYear(),T=SP_TOT_TXT,f=new Date(R.from),y=f.getFullYear();
+if(R.period==="month")return SP_MONTH_BN[f.getMonth()]+" "+spBn(y);
+if(R.period==="year")return spBn(y)+T.year;
+var l=new Date(f.getFullYear(),f.getMonth(),f.getDate()+6),span=f.getFullYear()!==l.getFullYear(),cross=f.getMonth()!==l.getMonth();
+var a=spBn(f.getDate())+(cross||span?" "+SP_MONTH_BN[f.getMonth()]:"")+(span?" "+spBn(f.getFullYear()):"");
+var b=spBn(l.getDate())+" "+SP_MONTH_BN[l.getMonth()]+(span||l.getFullYear()!==n?" "+spBn(l.getFullYear()):"");
+return a+T.dash+b}
+
+function spStatRange(period,ms,ws,now){
+if(SP_TOT_PERIODS.indexOf(period)<0)period="week";
+ms=spTime(ms)||Date.now();
+ws=Math.floor(+ws);if(!(ws>=0&&ws<=6))ws=0;
+var d=new Date(ms),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),R={period:period,buckets:[]},i,a,b;
+if(period==="week"){
+var sd=dd-((d.getDay()-ws+7)%7);
+R.from=new Date(y,m,sd).getTime();R.to=new Date(y,m,sd+7).getTime();
+for(i=0;i<7;i++){
+a=new Date(y,m,sd+i);b=new Date(y,m,sd+i+1);
+R.buckets.push({from:a.getTime(),to:b.getTime(),label:SP_TOT_WD[a.getDay()],tip:spBn(a.getDate())+" "+SP_MONTH_BN[a.getMonth()],show:true})}}
+else if(period==="month"){
+R.from=new Date(y,m,1).getTime();R.to=new Date(y,m+1,1).getTime();
+var n=new Date(y,m+1,0).getDate();
+for(i=1;i<=n;i++){
+R.buckets.push({from:new Date(y,m,i).getTime(),to:new Date(y,m,i+1).getTime(),label:spBn(i),tip:spBn(i)+" "+SP_MONTH_BN[m],show:i===1||i%5===0})}}
+else{
+R.from=new Date(y,0,1).getTime();R.to=new Date(y+1,0,1).getTime();
+for(i=0;i<12;i++){
+R.buckets.push({from:new Date(y,i,1).getTime(),to:new Date(y,i+1,1).getTime(),label:SP_TOT_MON[i],tip:SP_MONTH_BN[i]+" "+spBn(y),show:true})}}
+R.label=spStatLabel(R,now);
+return R}
+
+function spStatShift(R,n,ws,now){
+n=Math.floor(+n);if(!isFinite(n))n=0;
+var d=new Date(R.from),t;
+if(R.period==="week")t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7*n);
+else if(R.period==="month")t=new Date(d.getFullYear(),d.getMonth()+n,1);
+else t=new Date(d.getFullYear()+n,0,1);
+return spStatRange(R.period,t.getTime(),ws,now)}
+
+/* ফাঁকের (gp, ট্রিপের শুরু থেকে সেকেন্ড) সঙ্গে [a, b] সেকেন্ডের ধাপ ছেদ করলে true */
+function spStatGapCut(gp,a,b){
+if(!Array.isArray(gp))return false;
+for(var i=0;i<gp.length;i++)if(gp[i][0]<b&&gp[i][1]>a)return true;
+return false}
+
+/* একটি ট্রিপের দূরত্ব বাহন ধরে ভাগ। ফেরত {m:{বাহনের id বা "none": মিটার}, approx}। যোগফল = c.d (c.d না থাকলে খালি) */
+function spStatSplit(c,getPts){
+var r={m:{},approx:false},d=c&&c.d>0?c.d:0;
+if(!(d>0))return r;
+var parts=spSegParts(c),keys=[],i,j,k;
+parts.forEach(function(p){k=spModeOk(p.m)?p.m:"none";if(keys.indexOf(k)<0)keys.push(k)});
+if(keys.length<=1){r.m[keys.length?keys[0]:"none"]=d;return r}
+var raw={},tot=0,pts=[],gp=c.gp||[];
+try{pts=typeof getPts==="function"?spCleanPts(getPts(c.id)):[]}
+catch(e){spErr("পরিসংখ্যানের পথ পড়া",e);pts=[]}
+if(typeof scDist==="function"&&pts.length>=2){
+var pi=0;
+for(i=1;i<pts.length;i++){
+var a=pts[i-1],b=pts[i];
+if(spStatGapCut(gp,a[2],b[2]))continue;
+var at=c.s+b[2]*1000;
+while(pi+1<parts.length&&at>=parts[pi+1].from)pi++;
+k=spModeOk(parts[pi].m)?parts[pi].m:"none";
+var v=scDist(a[0],a[1],b[0],b[1]);
+if(typeof v==="number"&&isFinite(v)&&v>0){raw[k]=(raw[k]||0)+v;tot+=v}}}
+if(tot>0){
+Object.keys(raw).forEach(function(x){r.m[x]=raw[x]*d/tot});
+return r}
+r.approx=true;
+var w=parts.map(function(p){
+var ms=p.to-p.from;
+for(j=0;j<gp.length;j++){
+var ov=Math.min(p.to,c.s+gp[j][1]*1000)-Math.max(p.from,c.s+gp[j][0]*1000);
+if(ov>0)ms-=ov}
+return ms>0?ms:0});
+var sum=w.reduce(function(x,y){return x+y},0);
+if(!(sum>0)){
+w=parts.map(function(p){return p.to-p.from>0?p.to-p.from:0});
+sum=w.reduce(function(x,y){return x+y},0)}
+if(!(sum>0)){
+var last=parts[parts.length-1];
+r.m[spModeOk(last.m)?last.m:"none"]=d;return r}
+parts.forEach(function(p,x){
+if(!(w[x]>0))return;
+k=spModeOk(p.m)?p.m:"none";
+r.m[k]=(r.m[k]||0)+d*w[x]/sum});
+return r}
+
+/* একটি সময়ের হিসাব। list-এর শেষ-হওয়া ট্রিপ, R = spStatRange-এর ফল। ইনপুট বদলায় না */
+function spStatCalc(list,R,getPts){
+var out={period:R.period,from:R.from,to:R.to,label:R.label,trips:0,dist:0,time:0,max:0,approx:false,modes:[],buckets:[]},by={},cnt={},tot=0;
+R.buckets.forEach(function(b){out.buckets.push({from:b.from,to:b.to,label:b.label,tip:b.tip,show:b.show,dist:0,modes:{}})});
+spHistSort(list).forEach(function(c){
+if(c.s<R.from||c.s>=R.to)return;
+out.trips++;out.time+=(c.mv||0)+(c.pz||0);
+var sp=spStatSplit(c,getPts),bk=null,i;
+if(sp.approx)out.approx=true;
+for(i=0;i<out.buckets.length;i++)if(c.s>=out.buckets[i].from&&c.s<out.buckets[i].to){bk=out.buckets[i];break}
+Object.keys(sp.m).forEach(function(k){
+var v=sp.m[k];if(!(v>0))return;
+by[k]=(by[k]||0)+v;cnt[k]=(cnt[k]||0)+1;tot+=v;
+if(bk){bk.dist+=v;bk.modes[k]=(bk.modes[k]||0)+v}})});
+out.dist=Math.round(tot);
+out.buckets.forEach(function(b){if(b.dist>out.max)out.max=b.dist});
+SP_MODES.concat(["none"]).forEach(function(k){
+if(!(by[k]>0))return;
+out.modes.push({key:k,m:k==="none"?null:k,dist:Math.round(by[k]),trips:cnt[k],share:tot>0?by[k]/tot:0})});
+out.modes=out.modes.map(function(x,i){return {x:x,i:i}}).sort(function(a,b){return b.x.dist-a.x.dist||a.i-b.i}).map(function(o){return o.x});
+return out}
+
+/* মিটার → {n: বাংলা অঙ্কে সংখ্যা, u: "কিমি"/"মাইল"}। সবসময় কিমি বা মাইলে (মিটারে নয়), যাতে এক তালিকায় একক মিশে না যায়। ১০-এর নিচে ২, ১০০-র নিচে ১, তার বেশি হলে ০ দশমিক (গোল করার পরের মান দেখে বাছা হয়, তাই ৯.৯৯৯ কিমি "১০.০০" নয়, "১০.০")। */
+function spStatDist(m,un){
+if(typeof m!=="number"||!isFinite(m)||m<0)m=0;
+var mi=un==="mph",v=m/(mi?1609.344:1000),s;
+if(m<=0)s="0";else if(v<0.01)s="0.01";else{s=v.toFixed(2);if(+s>=10)s=v.toFixed(1);if(+s>=100)s=v.toFixed(0)}
+return {n:spBn(s),u:mi?"মাইল":"কিমি"}}
+
+/* সেকেন্ড → "৩ ঘণ্টা ১০ মিনিট" / "২৫ মিনিট" / "১ মিনিটের কম"; ০ বা অবৈধ হলে "" */
+function spStatDur(s){
+s=Math.floor(+s);if(!(s>0))return "";
+var T=SP_TOT_TXT,h=Math.floor(s/3600),mi=Math.floor(s%3600/60);
+if(h<=0)return mi<1?T.under:spBn(mi)+T.min;
+return spBn(h)+T.hour+(mi?" "+spBn(mi)+T.min:"")}
+
+function spStatPct(share){
+var p=Math.round(share*100);
+return p<1?SP_TOT_TXT.small:spBn(p)+"%"}
+
+function spStatTxt(m,un){var f=spStatDist(m,un);return f.n+" "+f.u}
+
+/* ছবির একটি স্তম্ভ: নিচে দিন/মাসের নাম, ওপরে বাহনের রঙে ভাগ করা স্তূপ (উচ্চতা সবচেয়ে লম্বা স্তম্ভের অনুপাতে, ছোট হলেও অন্তত ৫%) */
+function spStatCol(b,max,un){
+var col=spEl("div","sp-tot-col"),plot=spEl("div","sp-tot-plot");
+col.setAttribute("title",(b.tip||b.label)+": "+spStatTxt(b.dist,un));
+if(b.dist>0&&max>0){
+var st=spEl("div","sp-tot-stack");
+st.style.height=Math.max(5,Math.round(b.dist/max*100))+"%";
+SP_MODES.concat(["none"]).forEach(function(k){
+if(!(b.modes[k]>0))return;
+var sg=spEl("span","sp-tot-seg");
+sg.setAttribute("data-mode",k);
+sg.style.setProperty("--c",k==="none"?"var(--muted)":SP_MODE_COLOR[k]);
+sg.style.flexGrow=String(Math.round(b.modes[k]*100)/100);
+st.appendChild(sg)});
+plot.appendChild(st)}
+col.appendChild(plot);
+col.appendChild(spEl("span","sp-tot-lab",b.show?b.label:""));
+return col}
+
+/* বাহনের একটি সারি: আইকন, নাম, দূরত্ব ও শতাংশ, নিচে ভরা দাগ */
+function spStatModeRow(x,un){
+var row=spEl("div","sp-tot-mode");row.setAttribute("data-mode",x.key);
+row.style.setProperty("--c",x.m?SP_MODE_COLOR[x.m]:"var(--muted)");
+var ic=x.m?spModeIcon(x.m,28):null;
+row.appendChild(ic||spEl("span","sp-tot-dot"));
+var body=spEl("div","sp-tot-minfo"),top=spEl("div","sp-tot-mtop");
+top.appendChild(spEl("b","sp-tot-mname",x.m?spModeBn(x.m):SP_MODE_NONE));
+top.appendChild(spEl("span","sp-tot-mval",spStatTxt(x.dist,un)+SP_TOT_TXT.dot+spStatPct(x.share)));
+body.appendChild(top);
+var track=spEl("div","sp-tot-track"),fill=spEl("span","sp-tot-fill");
+fill.style.width=Math.max(2,Math.round(x.share*100))+"%";
+track.appendChild(fill);body.appendChild(track);row.appendChild(body);
+return row}
+
+function spStats(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var T=SP_TOT_TXT,ST={};
+var un=o.unit==="mph"||o.unit==="kmh"?o.unit:spCfgLoad().un;
+var ws=Math.floor(+o.weekStart);if(!(ws>=0&&ws<=6))ws=0;
+var fixed=spTime(o.now)||0;
+function nowMs(){return fixed||Date.now()}
+var getPts=typeof o.getPts==="function"?o.getPts:spPtsLoad;
+var src=Array.isArray(o.list)?o.list:null,every=[],minS=0,data=null;
+var per=SP_TOT_PERIODS.indexOf(o.period)>=0?o.period:"week";
+var range=spStatRange(per,nowMs(),ws,nowMs());
+ST.un=un;ST.root=spEl("div","card sp-tot");
+ST.tabs=spEl("div","chips sp-tot-tabs");
+ST.tabs.setAttribute("role","group");ST.tabs.setAttribute("aria-label",T.aria);
+var tabBtns=[];
+SP_TOT_PERIODS.forEach(function(p){
+var b=spEl("button","sp-tot-tab",T.tabs[p]);b.type="button";
+b.setAttribute("data-period",p);b.style.setProperty("--c","var(--accent)");
+b.addEventListener("click",function(){ST.setPeriod(p)});
+tabBtns.push({p:p,el:b});ST.tabs.appendChild(b)});
+ST.root.appendChild(ST.tabs);
+var nav=spEl("div","sp-tot-nav");
+ST.prev=spEl("button","sp-tot-step","‹");ST.prev.type="button";ST.prev.setAttribute("aria-label",T.prev);
+ST.next=spEl("button","sp-tot-step","›");ST.next.type="button";ST.next.setAttribute("aria-label",T.next);
+ST.label=spEl("span","sp-tot-label","");ST.label.setAttribute("aria-live","polite");
+nav.appendChild(ST.prev);nav.appendChild(ST.label);nav.appendChild(ST.next);ST.root.appendChild(nav);
+var head=spEl("div","sp-tot-head"),big=spEl("div","sp-tot-big");
+ST.val=spEl("b","sp-tot-val","০");ST.unit=spEl("span","sp-tot-unit","");
+big.appendChild(ST.val);big.appendChild(ST.unit);head.appendChild(big);
+ST.meta=spEl("div","sp-tot-meta","");head.appendChild(ST.meta);ST.root.appendChild(head);
+ST.empty=spEl("p","sp-tot-empty",T.empty);ST.empty.hidden=true;ST.root.appendChild(ST.empty);
+ST.chartBox=spEl("div","sp-tot-chartbox");
+ST.chart=spEl("div","sp-tot-chart");ST.chart.setAttribute("role","img");
+ST.chartBox.appendChild(ST.chart);ST.root.appendChild(ST.chartBox);
+ST.modesBox=spEl("div","sp-tot-modesbox");
+ST.modesBox.appendChild(spEl("h3","sp-tot-h",T.modes));
+ST.modes=spEl("div","sp-tot-modes");ST.modesBox.appendChild(ST.modes);ST.root.appendChild(ST.modesBox);
+ST.note=spEl("p","sp-tot-note",T.approx);ST.note.hidden=true;ST.root.appendChild(ST.note);
+function limits(){
+var now=nowMs();
+ST.prev.disabled=!(minS>0&&range.from>minS);
+ST.next.disabled=!(spStatShift(range,1,ws,now).from<=now)}
+function paint(){
+data=spStatCalc(every,range,getPts);
+tabBtns.forEach(function(b){b.el.setAttribute("aria-pressed",b.p===range.period?"true":"false")});
+ST.label.textContent=range.label;
+var f=spStatDist(data.dist,un);ST.val.textContent=f.n;ST.unit.textContent=f.u;
+var has=data.trips>0;
+var meta=[spBn(data.trips)+T.trip],dur=spStatDur(data.time);
+if(dur)meta.push(dur);
+ST.meta.textContent=has?meta.join(T.dot):"";ST.meta.hidden=!has;
+ST.empty.hidden=has;ST.chartBox.hidden=!has;ST.modesBox.hidden=!has;
+ST.note.hidden=!(has&&data.approx);
+ST.chart.setAttribute("aria-label",T.chart[range.period]);
+ST.chart.setAttribute("data-period",range.period);
+ST.chart.textContent="";ST.modes.textContent="";
+if(has){
+data.buckets.forEach(function(b){ST.chart.appendChild(spStatCol(b,data.max,un))});
+data.modes.forEach(function(x){ST.modes.appendChild(spStatModeRow(x,un))})}
+limits()}
+ST.refresh=function(list){
+if(Array.isArray(list))src=list;
+every=spHistSort(src||spLoad());
+minS=0;every.forEach(function(c){if(!minS||c.s<minS)minS=c.s});
+paint();return data.trips};
+ST.setPeriod=function(p){
+if(SP_TOT_PERIODS.indexOf(p)<0)return false;
+range=spStatRange(p,nowMs(),ws,nowMs());paint();return true};
+ST.today=function(){range=spStatRange(range.period,nowMs(),ws,nowMs());paint();return true};
+ST.go=function(n){
+n=Math.floor(+n);if(!isFinite(n)||n===0)return false;
+var now=nowMs(),t=spStatShift(range,n,ws,now);
+if(n<0&&!(minS>0&&t.to>minS))return false;
+if(n>0&&!(t.from<=now))return false;
+range=t;paint();return true};
+ST.prev.addEventListener("click",function(){ST.go(-1)});
+ST.next.addEventListener("click",function(){ST.go(1)});
+ST.period=function(){return range.period};
+ST.range=function(){return range};
+ST.data=function(){return data};
+ST.refresh();
+return ST}
+catch(e){spErr("মোট পরিসংখ্যান",e);return null}}
 
 function spOpen(){
 try{

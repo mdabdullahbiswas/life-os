@@ -516,3 +516,41 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-det-delbox{display:flex;flex-direction:column;gap:4px}
 .sp-det-delbox[hidden]{display:none}
 .sp-det-delbox p{margin:0;font-size:14px;overflow-wrap:anywhere}
+/* ৭.১১.৭: মোট পরিসংখ্যান (spStats)। রং শুধু থিমের ভ্যারিয়েবলে, বাহনের রং JS থেকে --c-তে। নড়াচড়া নেই, তাই প্রিফারস-রিডিউসড-মোশনে আলাদা নিয়ম লাগে না */
+.sp-tot{display:flex;flex-direction:column;gap:14px;padding:16px}
+.sp-tot-tabs{flex-wrap:nowrap}
+.sp-tot-tabs button{flex:1;justify-content:center;min-height:44px}
+.sp-tot-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sp-tot-step{flex:none;width:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.sp-tot-step:disabled{opacity:.35;cursor:default}
+.sp-tot-label{flex:1;min-width:0;text-align:center;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.sp-tot-head{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.sp-tot-big{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.sp-tot-val{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sp-tot-unit{font-size:16px;color:var(--muted)}
+.sp-tot-meta{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.sp-tot-meta[hidden]{display:none}
+.sp-tot-empty{margin:4px 0;text-align:center;color:var(--muted);font-size:14px}
+.sp-tot-empty[hidden]{display:none}
+.sp-tot-chartbox[hidden],.sp-tot-modesbox[hidden]{display:none}
+.sp-tot-chart{display:flex;align-items:stretch;gap:3px}
+.sp-tot-chart[data-period="week"]{gap:8px}
+.sp-tot-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.sp-tot-plot{display:flex;align-items:flex-end;height:96px;border-bottom:1px solid var(--line)}
+.sp-tot-stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden}
+.sp-tot-seg{display:block;flex-basis:0;min-height:0;background:var(--c)}
+.sp-tot-lab{display:flex;justify-content:center;min-height:14px;font-size:10px;line-height:14px;color:var(--muted);white-space:nowrap}
+.sp-tot-chart[data-period="week"] .sp-tot-lab{font-size:12px}
+.sp-tot-h{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.sp-tot-modes{display:flex;flex-direction:column;gap:12px}
+.sp-tot-mode{display:flex;align-items:center;gap:12px;min-height:44px}
+.sp-tot-dot{flex:none;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.sp-tot-minfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sp-tot-mtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sp-tot-mname{font-size:15px;overflow-wrap:anywhere}
+.sp-tot-mval{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sp-tot-track{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.sp-tot-fill{display:block;height:100%;border-radius:999px;background:var(--c)}
+.sp-tot-note{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.sp-tot-note[hidden]{display:none}
+@media (max-width:360px){.sp-tot{padding:12px}.sp-tot-val{font-size:34px}.sp-tot-chart[data-period="year"] .sp-tot-lab{font-size:9px}}
