@@ -229,4 +229,24 @@ chk('signal: no document -> null; error logged not thrown',(()=>{const c=sg();co
 chk('css: signal bars and reduced motion',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-sg-b\.on\{background:var\(--q\)\}/.test(css)&&/data-q="good"\]\{--q:#22c55e\}/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-sg-b\{transition:none/.test(css)})());
 chk('wiring: speedo.js puts the indicator in P.signal and has spSigPaint',/sgSignalMake\(\)/.test(spjs)&&/P\.signal\.appendChild\(P\.sig\.el\)/.test(spjs)&&/function spSigPaint\(/.test(spjs));
 ctx.document=d0}
+
+/* ধাপ ৭.৯.১০: শুরু/থামা বাটন */
+{const d0=ctx.document;ctx.document={createElementNS:(ns,t)=>el(t),createElement:t=>{const e=el(t);e.hidden=false;e.disabled=false;e.listeners={};e.addEventListener=(n,f)=>{e.listeners[n]=f};return e}};
+const cm2=o=>run('sgCtlMake(__v)',o);
+const go=c=>c.el.kids[0],en=c=>c.el.kids[1];
+chk('ctl: starts off (disabled, grey, no end button)',(()=>{const c=cm2();return c.el.attrs['class']==='sp-ctl-row'&&go(c).attrs['data-st']==='off'&&go(c).disabled===true&&go(c).attrs['aria-disabled']==='true'&&en(c).hidden===true&&c.state()==='off'})());
+chk('ctl: texts per state (idle শুরু, run বিরতি, pause আবার শুরু), aria-label same',(()=>{const c=cm2();return [['idle','শুরু'],['run','বিরতি'],['pause','আবার শুরু']].every(([s,t])=>{c.set(s);return go(c).textContent===t&&go(c).attrs['aria-label']===t&&go(c).attrs['data-st']===s&&go(c).disabled===false})})());
+chk('ctl: end button only in run/pause',(()=>{const c=cm2();return ['idle','off','x',null].every(s=>{c.set(s);return en(c).hidden===true})&&['run','pause'].every(s=>{c.set(s);return en(c).hidden===false})})());
+chk('ctl: bad state -> off (safe side)',(()=>{const c=cm2();c.set('run');c.set('toString');const a=c.state();c.set('run');c.set(undefined);return a==='off'&&c.state()==='off'&&go(c).disabled===true})());
+chk('ctl: ask shows confirm text + red flag only on run/pause',(()=>{const c=cm2();c.set('run',{ask:true});const a=en(c).textContent==='নিশ্চিত করুন'&&en(c).attrs['data-ask']==='1'&&c.ask();c.set('run');const b=en(c).textContent==='শেষ'&&en(c).attrs['data-ask']==='0'&&!c.ask();c.set('idle',{ask:true});return a&&b&&!c.ask()&&en(c).attrs['data-ask']==='0'&&en(c).textContent==='শেষ'})());
+chk('ctl: ask must be exactly true',(()=>{const c=cm2();c.set('run',{ask:1});const a=c.ask();c.set('run',{ask:'yes'});return !a&&!c.ask()})());
+chk('ctl: tapMain calls main(state); off does nothing',(()=>{const r=[];const c=cm2({onMain:s=>r.push(s)});const a=c.tapMain();c.set('idle');c.tapMain();c.set('run');c.tapMain();c.set('pause');c.tapMain();return a===false&&r.join()==='idle,run,pause'})());
+chk('ctl: tapEnd only in run/pause',(()=>{let n=0;const c=cm2({onEnd:()=>n++});const a=[c.tapEnd()];c.set('idle');a.push(c.tapEnd());c.set('run');a.push(c.tapEnd());c.set('pause');a.push(c.tapEnd());return a.join()==='false,false,true,true'&&n===2})());
+chk('ctl: on({main,end}) replaces handlers; bad values clear',(()=>{const r=[];const c=cm2({onMain:()=>r.push('old')});c.on({main:()=>r.push('m'),end:()=>r.push('e')});c.set('run');c.tapMain();c.tapEnd();c.on({main:5,end:'x'});c.tapMain();c.tapEnd();c.on(null);return r.join()==='m,e'})());
+chk('ctl: clicks reach the taps',(()=>{const r=[];const c=cm2({onMain:s=>r.push('m'+s),onEnd:()=>r.push('e')});c.set('run');go(c).listeners.click();en(c).listeners.click();return r.join()==='mrun,e'})());
+chk('ctl: handler error logged, never thrown, tap still true',(()=>{const n=errs.length;const c=cm2({onMain:()=>{throw new Error('x')},onEnd:()=>{throw new Error('y')}});c.set('run');const a=c.tapMain(),b=c.tapEnd();return a&&b&&errs.length===n+2})());
+chk('ctl: no document -> null',(()=>{const d=ctx.document;delete ctx.document;const r=run('sgCtlMake()');ctx.document=d;return r===null})());
+chk('css: pulse keyframes, two speeds, reduced motion + lite off',(()=>{const css=fs.readFileSync('styles.css','utf8');return /@keyframes spPulse\{/.test(css)&&/\.sp-go\[data-st="idle"\]::before\{animation:spPulse 2s/.test(css)&&/\.sp-go\[data-st="run"\]::before\{animation:spPulse 1\.4s/.test(css)&&/prefers-reduced-motion:reduce\)\{\.sp-go::before\{animation:none/.test(css)&&/data-lite\] \.sp-go::before\{animation:none/.test(css)&&/\.sp-go\[data-st="pause"\]::before/.test(css)===false})());
+chk('wiring: speedo.js puts the buttons in P.ctl',/sgCtlMake\(\)/.test(spjs)&&/P\.ctl\.appendChild\(P\.go\.el\)/.test(spjs));
+ctx.document=d0}
 console.log(ok?'ALL OK':'SOME FAILED');

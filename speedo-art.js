@@ -59,7 +59,13 @@
        set(q): q = speedo.js-এর spSigQ-র ফল {code, bn, bars}। code "good" → ৩ দাগ জ্বলে, "fair" → ২, "weak" → ১ (নাম "ভালো", "মোটামুটি", "দুর্বল", রং সবুজ, কমলা, লাল, CSS-এর data-q দিয়ে)। কোড বা bars অবৈধ বা q না থাকলে "সিগন্যালের খবর নেই": ০ দাগ, নাম "—", ধূসর (data-q="none")। bars ০..৩-এ সীমিত (পূর্ণসংখ্যা), নাম code থেকে এই ফাইলের নিজের তালিকা থেকে (q.bn অবিশ্বাস্য হলে)।
        bars() = জ্বলা দাগ (০..৩) · code() = "good"/"fair"/"weak" বা null · name() = নাম বা null।
        অ্যাক্সেসিবিলিটি: el-এ role="img" ও aria-label "সিগন্যাল: <নাম>" (খবর না থাকলে "সিগন্যাল: জানা নেই")।
-   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
+   ধাপ ৭.৯.১০: শুরু/থামা বাটনে স্পন্দনের (pulse) অ্যানিমেশন।
+     sgCtlMake(opts) → {el, set(অবস্থা, o), state(), on(h), tapMain(), tapEnd(), ask()} বা null (document না থাকলে)। el = .sp-ctl-row: বড় গোল মূল বাটন (.sp-go) আর পাশে ছোট "শেষ" বাটন (.sp-end)। পাতার .sp-ctl-এ বসানো ডাকনেওয়ালার কাজ।
+       অবস্থা (ট্রিপের অবস্থার সঙ্গে মেলানো, ৭.৬.১): "idle" ট্রিপ নেই → মূল বাটনে "শুরু", ধীর স্পন্দন (ডাকছে); "run" চলছে → "বিরতি", দ্রুত স্পন্দন (রেকর্ড চলছে, জীবন্ত); "pause" বিরতি → "আবার শুরু", স্পন্দন নেই (শান্ত); "off" বন্ধ (জিপিএস চালানো যাচ্ছে না, ৭.২) → "শুরু", ধূসর, disabled, চাপলে কিছু হয় না। অবৈধ অবস্থা "off" ধরা হয় (ভুল হলে নিরাপদ দিকে)।
+       "শেষ" বাটন শুধু "run" ও "pause"-এ দেখা যায় (hidden নইলে)। set(অবস্থা, {ask: true}) হলে সে বাটনে "নিশ্চিত করুন" (দুই ধাপে শেষ, ৭.৬.৪-এর spEndGuard-এর "ask" অবস্থার সঙ্গে মেলে) ও data-ask="1" (লাল)। ask অন্য অবস্থায় বা না দিলে মোছা।
+       on({main, end}): চাপলে ডাকার ফাংশন। main(অবস্থা) = চাপার সময়ের অবস্থা সহ, end() = শেষ চাপ। opts.onMain/opts.onEnd দিয়েও একই। বাটন চাপলে tapMain()/tapEnd() ডাকে (পরীক্ষায় সরাসরিও ডাকা যায়); "off"-এ বা "শেষ" লুকানো অবস্থায় কিছু ডাকে না। ফাংশনের ত্রুটি লগে যায়, ছোড়ে না। ফাংশন না থাকলে চুপচাপ।
+       স্পন্দন শুধু CSS-এর (গোল বলয় ছড়িয়ে মিলিয়ে যায়, transform ও opacity, ব্যাটারি-বান্ধব)। নড়াচড়া কমানো চালু থাকলে (prefers-reduced-motion বা html-এ data-lite) স্পন্দন নেই। রং মোডের রঙে (--sp-c, না থাকলে --accent)। অ্যাক্সেসিবিলিটি: বাটনের aria-label ও লেখা একই, "শুরু"-তে aria-pressed নেই (ক্রিয়া বাটন)।
+   রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*, .sp-ctl-row, .sp-go, .sp-end)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
 kmh:{walk:12,run:24,cycle:48,moto:120,bus:120,car:160,train:160,boat:60,none:120},
@@ -311,6 +317,48 @@ bars:function(){return cur.bars},
 code:function(){return cur.code},
 name:function(){return cur.name}}}
 catch(e){sgErr("সিগন্যালের সূচক বানানো",e);return null}}
+
+/* ───── ধাপ ৭.৯.১০: শুরু/থামা বাটন ───── */
+var SG_CTL={idle:"শুরু",run:"বিরতি",pause:"আবার শুরু",off:"শুরু"};
+var SG_END_TXT={end:"শেষ",ask:"নিশ্চিত করুন"};
+function sgCtlMake(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var o=opts&&typeof opts==="object"?opts:{};
+var row=document.createElement("div");row.setAttribute("class","sp-ctl-row");
+var go=document.createElement("button");go.setAttribute("class","sp-go");go.setAttribute("type","button");
+var en=document.createElement("button");en.setAttribute("class","sp-end");en.setAttribute("type","button");
+row.appendChild(go);row.appendChild(en);
+var cur={st:"off",ask:false},h={main:typeof o.onMain==="function"?o.onMain:null,end:typeof o.onEnd==="function"?o.onEnd:null};
+function paint(){
+go.setAttribute("data-st",cur.st);
+go.textContent=SG_CTL[cur.st];go.setAttribute("aria-label",SG_CTL[cur.st]);
+var off=cur.st==="off",show=cur.st==="run"||cur.st==="pause";
+go.disabled=off;go.setAttribute("aria-disabled",off?"true":"false");
+en.hidden=!show;
+var t=cur.ask&&show?SG_END_TXT.ask:SG_END_TXT.end;
+en.textContent=t;en.setAttribute("aria-label",t);en.setAttribute("data-ask",cur.ask&&show?"1":"0")}
+function call(f,a){try{if(f)f(a)}catch(e){sgErr("বাটনের কাজ",e)}}
+var self={
+el:row,
+set:function(st,x){
+try{
+cur.st=Object.prototype.hasOwnProperty.call(SG_CTL,st)?st:"off";
+cur.ask=!!(x&&typeof x==="object"&&x.ask===true);
+paint()}
+catch(e){sgErr("শুরু বাটন",e)}},
+state:function(){return cur.st},
+ask:function(){return cur.ask&&(cur.st==="run"||cur.st==="pause")},
+on:function(x){
+try{if(x&&typeof x==="object"){h.main=typeof x.main==="function"?x.main:null;h.end=typeof x.end==="function"?x.end:null}}
+catch(e){sgErr("বাটনের কাজ বসানো",e)}},
+tapMain:function(){if(cur.st==="off")return false;call(h.main,cur.st);return true},
+tapEnd:function(){if(cur.st!=="run"&&cur.st!=="pause")return false;call(h.end);return true}};
+if(typeof go.addEventListener==="function")go.addEventListener("click",function(){self.tapMain()});
+if(typeof en.addEventListener==="function")en.addEventListener("click",function(){self.tapEnd()});
+paint();
+return self}
+catch(e){sgErr("শুরু বাটন বানানো",e);return null}}
 
 /* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */
 function sgRgb(c){
