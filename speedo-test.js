@@ -478,4 +478,23 @@ errs.length=0;
 chk('fix: throwing getter -> null, no throw, not logged',run('spFix(__v)',new ThrowPos())===null&&errs.length===0);
 /* ৭.৩.১-এর সঙ্গে জোড়া: onPos-এ আসা কাঁচা মান থেকে সরাসরি, আর ৭.১.২-এর spPt-এ খাপ খায় */
 chk('fix: feeds spPt (7.1.2) directly',J(run('(function(f){return spPt(f.lat,f.lng,f.t,f.v,__s)})(spFix(__v))',RAW({latitude:23.8103314,longitude:90.4125214,speed:5.44},S+3600400)))===J([23.810331,90.412521,3600,5.4]));
+/* ধাপ ৭.৩.৩: ত্রুটির ধরন */
+const ge=x=>run('spGpsErr(__v)',x);
+chk('err: code 1 -> denied, fatal',(r=>r.code==='denied'&&r.fatal===true)(ge({code:1,message:'User denied'})));
+chk('err: code 2 -> nosignal, not fatal',(r=>r.code==='nosignal'&&r.fatal===false)(ge({code:2})));
+chk('err: code 3 -> timeout, not fatal',(r=>r.code==='timeout'&&r.fatal===false)(ge({code:3})));
+chk('err: only denied is fatal',[null,undefined,{},{code:0},{code:4},{code:'1'},{code:NaN},{code:2},{code:3},5,'x'].every(x=>ge(x).fatal===false));
+chk('err: odd input -> unknown',[null,undefined,{},{code:0},{code:4},{code:'1'},{code:NaN},{code:1.5},{code:-1},5,'x',[]].every(x=>ge(x).code==='unknown'));
+chk('err: inherited keys not treated as codes',ge({code:'constructor'}).code==='unknown'&&ge({code:'toString'}).code==='unknown');
+chk('err: every result has Bengali msg',[1,2,3,9].every(c=>{const m=ge({code:c}).msg;return typeof m==='string'&&/[\u0980-\u09FF]/.test(m)}));
+chk('err: four distinct messages',new Set([1,2,3,9].map(c=>ge({code:c}).msg)).size===4);
+chk('err: result has exactly code,msg,fatal',Object.keys(ge({code:1})).join()==='code,msg,fatal');
+class ThrowErr{get code(){throw new Error('boom')}}
+errs.length=0;
+chk('err: throwing getter -> unknown, no throw',ge(new ThrowErr()).code==='unknown');
+const ein={code:2,message:'m'};ge(ein);
+chk('err: input not mutated',J(ein)===J({code:2,message:'m'}));
+class FakeErr{get code(){return 3}get PERMISSION_DENIED(){return 1}}
+chk('err: reads real-browser getter object',ge(new FakeErr()).code==='timeout');
+chk('err: nothing logged',errs.length===0);
 console.log(ok?'ALL OK':'SOME FAILED');
