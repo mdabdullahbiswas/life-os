@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -15,12 +15,14 @@
      d   মোট দূরত্ব, মিটারে (০..SP_DIST_MAX, ১ মিটারে গোল)। ০ হলে থাকে না
      mv  চলার সময়, সেকেন্ডে (পূর্ণসংখ্যা)       pz  থামার সময়, সেকেন্ডে (পূর্ণসংখ্যা)। ০ হলে থাকে না
      x   সর্বোচ্চ গতি, মি/সে-তে (০.০১ পর্যন্ত, ০..SP_VMAX)। ০ হলে থাকে না
-     n   ট্রিপের নাম (ঐচ্ছিক, সর্বোচ্চ SP_NAME অক্ষর)      c   ছোট নোট (ঐচ্ছিক, সর্বোচ্চ SP_NOTE অক্ষর)
+     gp  পথের ফাঁক (৭.৬.৮): যে সময়ে রেকর্ড ছিল না (বিরতি, ব্যাকগ্রাউন্ড, অ্যাপ বন্ধ)। [[শুরু, শেষ], ...], দুটোই ট্রিপের শুরু (s) থেকে সেকেন্ডে (পথের বিন্দুর t-র মতো), পূর্ণসংখ্যা, শুরু < শেষ, বাড়ন্ত ক্রমে, মিলে গেলে জোড়া, সর্বোচ্চ SP_GAP_MAX টি। এর মধ্যে পড়া দুই বিন্দুর মাঝে সোজা রেখা টানা বা দূরত্ব ধরা চলবে না। না থাকলে ফাঁক নেই
+   n   ট্রিপের নাম (ঐচ্ছিক, সর্বোচ্চ SP_NAME অক্ষর)      c   ছোট নোট (ঐচ্ছিক, সর্বোচ্চ SP_NOTE অক্ষর)
      u   শেষ বদলানোর সময় (মিলিসেকেন্ড)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্কের সময় দুই ডিভাইসে কোনটি নতুন তা বোঝার জন্য।
    গড় গতি রাখা হয় না: d÷mv (চলার সময় ধরে) আর d÷(mv+pz) (মোট সময় ধরে) থেকে যেকোনো সময় বের হয় (৭.৪.৮), রাখলে দূরত্ব বা সময় ঠিক করার পর গড় বেমিল হয়ে যেত।
    পথের বিন্দু এই রো-তে নেই: বিন্দু অনেক, তাই আলাদা জায়গায় থাকবে (৭.১.২, ৭.১.৩), ট্রিপের id দিয়ে মেলানো হবে। এতে ইতিহাসের তালিকা ও সারসংক্ষেপ হালকা থাকে।
    একটি তথ্যও অবৈধ হলে শুধু সেই ঘরটি বাদ যায়, ট্রিপ বাদ যায় না। ট্রিপ বাদ যায় কেবল id বা s ভুল হলে, অথবা আগের কোনো ট্রিপের একই id হলে। SP_MAX-এর বেশি হলে সবচেয়ে পুরোনো শেষ-হওয়া ট্রিপ যায় (spFit, ৭.১.৪)।
    সতর্কতা: নিজের ইচ্ছায় ফাইল সম্পাদনা করলে "t"-র বাইরের কিছু রাখা হবে না, পরের সংরক্ষণে মুছে যাবে। */
+var SP_GAP_MAX=100,SP_GAP_MIN=2000;
 var SP_LS="amarKajTrips",SP_MAX=2000,SP_NAME=60,SP_NOTE=300,SP_SEG_MAX=50,SP_DIST_MAX=20000000,SP_VMAX=120,SP_SPAN=30*86400000,SP_T_MIN=946684800000;
 var SP_MODES=["walk","run","cycle","moto","bus","car","train","boat"];
 var SP_STATES=["run","pause","done"];
@@ -53,6 +55,20 @@ if(!t||t<s||t<=last||!spModeOk(x[1]))continue;
 last=t;r.push([t,x[1]])}
 return r.length?r:null}
 
+/* ফাঁকের তালিকা বৈধ করা: [[শুরু, শেষ], ...] (ট্রিপের শুরু থেকে সেকেন্ড)। দশমিক হলে শুরু নিচে ও শেষ উপরে গোল (ফাঁক কখনো ছোট হয় না), খারাপ বা শুরু ≥ শেষ বা ০-র নিচে বা ৩০ দিনের বেশি হলে বাদ, আগের ফাঁকের শুরুর আগে এলে বাদ, আগেরটির সঙ্গে মিললে জোড়া, SP_GAP_MAX-এর বেশি হলে পুরোনো বাদ। খালি হলে null */
+function spCleanGaps(a){
+if(!Array.isArray(a))return null;
+var r=[],max=SP_SPAN/1000;
+for(var i=0;i<a.length;i++){
+var x=a[i];if(!Array.isArray(x)||x.length<2)continue;
+var lo=Math.floor(+x[0]),hi=Math.ceil(+x[1]);
+if(!isFinite(lo)||!isFinite(hi)||lo<0||hi>max||hi<=lo)continue;
+var pv=r.length?r[r.length-1]:null;
+if(pv){if(lo<pv[0])continue;if(lo<=pv[1]){if(hi>pv[1])pv[1]=hi;continue}}
+r.push([lo,hi])}
+if(r.length>SP_GAP_MAX)r=r.slice(r.length-SP_GAP_MAX);
+return r.length?r:null}
+
 /* একটি ট্রিপকে বৈধ গঠনে আনা। ফেরত দেয় নতুন পরিষ্কার বস্তু (ইনপুট বদলায় না), id বা s ভুল হলে null। */
 function spCleanTrip(o){
 if(!o||typeof o!=="object"||Array.isArray(o))return null;
@@ -66,6 +82,7 @@ t.st=spStateOk(o.st)?o.st:(e?"done":"pause");
 if(t.st==="done"){if(e)t.e=e;else t.st="pause"}
 if(spModeOk(o.m))t.m=o.m;
 if((v=spCleanSeg(o.g,s)))t.g=v;
+if((v=spCleanGaps(o.gp)))t.gp=v;
 if((v=spNum(o.d,SP_DIST_MAX,0)))t.d=v;
 if((v=Math.floor(spNum(o.mv,SP_SPAN/1000,0))))t.mv=v;
 if((v=Math.floor(spNum(o.pz,SP_SPAN/1000,0))))t.pz=v;
@@ -883,7 +900,11 @@ var pr=spGpsProblem();
 if(pr)return spStartFail(pr.code,pr.msg);
 var on=typeof c.o.onPos==="function"?c.o.onPos:cb.onPos,er=typeof c.o.onErr==="function"?c.o.onErr:cb.onErr,wk=typeof c.o.onWake==="function"?c.o.onWake:cb.onWake;
 if(!spGpsStart(on,er))return spStartFail("gps",SP_PAUSE_TXT.gps);
+var inf=typeof c.f.info==="function"?c.f.info():null,pf=inf&&typeof inf.p==="number"?inf.p:null;
 if(!c.f.resume(c.t)){spGpsStop();return spStartFail("time",SP_PAUSE_TXT.time)}
+if(spTripRow){
+var gf=pf!==null?pf:(spRec.buf.length?spTripRow.s+spRec.buf[spRec.buf.length-1][2]*1000:spTripRow.s);
+spGapMem(gf,c.t)}
 var row=spBreakRow("run",c.t);
 var saved=row?spTripPersist(row):false;
 spRecRun();
@@ -1135,7 +1156,7 @@ catch(e){spErr("অসমাপ্ত ট্রিপ বাদ",e);return spSta
      ৩ ৫ সেকেন্ডের কম বাইরে থাকলে (নোটিফিকেশন নামানো, ছোট অ্যাপ বদল) কোনো সতর্কতা বা নজর পুনঃচালু নেই, শুধু (১)।
    spTripGaps() → [[from, to], ...] ফাঁকের নতুন কপি (পরম ms), সর্বোচ্চ SP_BG_GAPS_MAX (১০০) টি, পুরোনো আগে, বেশি হলে সবচেয়ে পুরোনোটি বাদ। বিরতি ও আবার শুরুর ফাঁক এখানে ধরা হয় না (সেটা ইচ্ছাকৃত, ৭.৬.৩)। ট্রিপ শেষ বা spTripClear-এ খালি।
    spBgHint() → ট্রিপ চলছে অথচ স্ক্রিন জাগানো নেই হলে SP_BG_TXT.hint ("স্ক্রিন জাগিয়ে রাখুন..."), নইলে "": চলার সময় পর্দায় স্থায়ী ছোট সতর্কতার জন্য (৭.৯-এ)।
-   এই ধাপ করে না: পথে ফাঁক বসানো ও ফিল্টারের স্মৃতি মোছা (৭.৬.৮), সতর্কতার চেহারা (৭.৯)। ত্রুটি ছোড়ে না। */
+   ফাঁক পথে বসানো ও ফিল্টারের স্মৃতি মোছা ৭.৬.৮-এ (spTripGapAdd, onBreak("gap")), এই ধাপ করে না: সতর্কতার চেহারা (৭.৯)। ত্রুটি ছোড়ে না। */
 var SP_BG_MIN=5000,SP_BG_GAPS_MAX=100;
 var SP_BG_TXT={
 hint:"স্ক্রিন জাগিয়ে রাখুন। অ্যাপ থেকে বেরোলে বা স্ক্রিন বন্ধ হলে রেকর্ড থেমে থাকতে পারে।",
@@ -1168,7 +1189,9 @@ var gps=true;
 if(far){
 spRec.gaps.push([from,t]);
 if(spRec.gaps.length>SP_BG_GAPS_MAX)spRec.gaps.shift();
-if(spGpsOn()){spGpsStop();gps=!!spGpsStart(cb.onPos,cb.onErr)}}
+if(spGpsOn()){spGpsStop();gps=!!spGpsStart(cb.onPos,cb.onErr)}
+spTripGapAdd(from,t);
+spSafeCb(cb.onBreak,"gap","ফাঁকের কলব্যাক")}
 var e={type:"back",t:t,from:from,away:away,warn:far,msg:far?(gps?SP_BG_TXT.back:SP_BG_TXT.gps):"",wake:wake,gps:gps};
 spSafeCb(cb.onBg,e,"ব্যাকগ্রাউন্ড কলব্যাক");
 return e}
@@ -1177,3 +1200,47 @@ catch(x){spErr("ব্যাকগ্রাউন্ড যাচাই",x);retu
 function spTripGaps(){return spRec.gaps.map(function(g){return [g[0],g[1]]})}
 
 function spBgHint(){return spTripRunning()&&!spWakeOn()?SP_BG_TXT.hint:""}
+
+/* ───── ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা ─────
+   যে সময়ে রেকর্ড ছিল না, সেই সময়ের আগের শেষ বিন্দু আর পরের প্রথম বিন্দুর মাঝে সোজা রেখা টানলে পথ বেঁকে যায়, আর সেই দূরত্ব ও গতি ভুল ধরা হয়। তাই ফাঁক চিহ্নিত রাখা হয়, আর ফাঁক শুরু হওয়ার সময় ফিল্টারের স্মৃতি মুছতে ডাকনেওয়ালাকে বলা হয়।
+   ফাঁক তিন কারণে হয়, তিনটিই এখানে ধরা হয়:
+     ১ বিরতি → আবার শুরু (৭.৬.৩): ফাঁক = [বিরতির সময়, আবার শুরুর সময়]। spTripResume নিজে বসায়, ডাকনেওয়ালার কিছু করার নেই। বিরতি ইচ্ছাকৃত, তবু মাঝের পথ অজানা, তাই রেখা ভাঙে।
+     ২ ব্যাকগ্রাউন্ডে ৫ সেকেন্ড বা বেশি (৭.৬.৭): ফাঁক = [লুকানোর সময়, ফেরার সময়]। spBgVis নিজে বসায় আর onBreak("gap") ডাকে।
+     ৩ অ্যাপ বন্ধ হয়ে ফেরানো ট্রিপ (৭.৬.৬): আবার শুরুর সময় ফাঁক = [শেষ সংরক্ষিত বিন্দুর সময়, আবার শুরুর সময়], বিন্দু একটিও না থাকলে ট্রিপের শুরু থেকে। ফেরানো ট্রিপ বিরতি অবস্থায় ওঠে (pause-এর সময় জানা থাকে না), তাই (১)-এর পথেই আসে।
+   ২ সেকেন্ডের (SP_GAP_MIN) কম ফাঁক ধরা হয় না (সোজা রেখায় ক্ষতি নেই)। ফাঁক ট্রিপের রো-র gp ঘরে (৭.১.১), ফোনে সেভ ৭.৬.৫-এর নিয়মে: ব্যাকগ্রাউন্ডের ফাঁক বসার সঙ্গে সঙ্গে সেভ, আবার শুরুর ফাঁক সেই লেখার সঙ্গেই।
+   onBreak কলব্যাকের তৃতীয় ধরন: onBreak("gap") (আগের "pause"/"resume"-র পাশে, ৭.৬.২): ব্যাকগ্রাউন্ড থেকে ফিরে ডাকা হয়। মালিক সেখানে একই কাজ করবে: ফিল্টারের স্মৃতি (gate, স্পাইক-ছাঁকনি, মসৃণকারী, শেষ বিন্দু) মুছবে, যাতে ফাঁকের আগের শেষ বিন্দু থেকে পরের প্রথম বিন্দু পর্যন্ত দূরত্ব না যোগ হয়। (ফাঁকের পর প্রথম বিন্দু ঢোকে কোনো দূরত্ব ছাড়াই, কারণ আগের বিন্দু নেই।)
+   spTripGapAdd(fromMs, toMs) → true/false: হাতে ফাঁক বসানো (ট্রিপ থাকতে হবে; এখনই সেভ)। ২ সেকেন্ডের কম, অবৈধ বা উল্টো সময়ে false। spBgVis ও spTripResume ভেতরে এটাই (বা সেভ ছাড়া রূপ spGapMem) ব্যবহার করে।
+   spSplitPts(pts, gp) → [[বিন্দু...], ...]: পথকে ফাঁকে ভেঙে নিরবচ্ছিন্ন টুকরো করে (৭.১০-এ রেখা আঁকা ও দূরত্ব নতুন করে হিসাবে এটাই কাজে লাগবে)। দুই পরপর বিন্দু a, b-র মাঝে কোনো ফাঁক [g1, g2] পড়লে (g1 < b.t আর g2 > a.t) সেখানে ভাঙে। gp না থাকলে একটিই টুকরো। pts খালি বা ভুল হলে []। ইনপুট বদলায় না। ত্রুটি ছোড়ে না। */
+function spGapMem(fromMs,toMs){
+try{
+if(!spTripRow)return false;
+var a0=+fromMs,b0=+toMs;
+if(!isFinite(a0)||!isFinite(b0)||!(b0-a0>=SP_GAP_MIN))return false;
+var s0=spTripRow.s;
+var a=Math.max(0,Math.floor((a0-s0)/1000)),b=Math.ceil((b0-s0)/1000);
+var gp=(spTripRow.gp||[]).map(function(g){return [g[0],g[1]]});
+gp.push([a,b]);
+gp.sort(function(x,y){return x[0]-y[0]});
+var row=spCleanTrip(Object.assign({},spTripRow,{gp:gp}));
+if(!row||!row.gp)return false;
+spTripRow=row;spRec.dirty=true;
+return true}
+catch(e){spErr("ফাঁক বসানো",e);return false}}
+
+function spTripGapAdd(fromMs,toMs){
+if(!spGapMem(fromMs,toMs))return false;
+spTripSaveNow();
+return true}
+
+function spSplitPts(pts,gp){
+var out=[];
+try{
+if(!Array.isArray(pts)||!pts.length)return out;
+var gs=spCleanGaps(gp)||[],cur=[pts[0]];
+for(var i=1;i<pts.length;i++){
+var a=pts[i-1],b=pts[i],cut=false;
+for(var k=0;k<gs.length;k++){if(gs[k][0]<b[2]&&gs[k][1]>a[2]){cut=true;break}}
+if(cut){out.push(cur);cur=[b]}else cur.push(b)}
+out.push(cur)}
+catch(e){spErr("পথ ভাঙা",e);return[]}
+return out}
