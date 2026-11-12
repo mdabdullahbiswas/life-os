@@ -183,7 +183,7 @@ chk('prune: empty/bad list never deletes paths as orphans',run('spPrune()').leng
 
 /* ধাপ ৭.১.৫: সেটিং */
 clr();
-const DEF=J({un:"kmh",lim:0,wl:true,au:true,u:1});
+const DEF=J({un:"kmh",lim:0,wl:true,au:true,ex:false,u:1});
 chk('cfg load empty -> defaults',J(run('spCfgLoad()'))===DEF);
 before=sets;run('spCfgLoad()');
 chk('cfg load writes nothing',sets===before);
@@ -191,13 +191,13 @@ store.amarKajSpeedo="{bad";
 chk('cfg corrupt -> defaults',J(run('spCfgLoad()'))===DEF);
 chk('cfg non-object -> defaults',J(run('spCfgClean(__v)',null))===DEF&&J(run('spCfgClean(__v)',[1]))===DEF&&J(run('spCfgClean(__v)',"x"))===DEF);
 let cc=run('spCfgClean(__v)',{un:"mph",lim:80.9,wl:false,au:false,u:123.7,zz:5});
-chk('cfg good values kept, unknown key dropped',J(cc)===J({un:"mph",lim:80,wl:false,au:false,u:123}));
+chk('cfg good values kept, unknown key dropped',J(cc)===J({un:"mph",lim:80,wl:false,au:false,ex:false,u:123}));
 cc=run('spCfgClean(__v)',{un:"knots",lim:"80",wl:"no",au:0,u:"x"});
 chk('cfg bad values -> defaults',J(cc)===DEF);
 chk('lim range',run('spLimOk(4)')===0&&run('spLimOk(5)')===5&&run('spLimOk(300)')===300&&run('spLimOk(301)')===0&&run('spLimOk(-1)')===0&&run('spLimOk(NaN)')===0&&run('spLimOk(null)')===0);
 const cin={un:"mph",lim:50};run('spCfgClean(__v)',cin);
 chk('cfg input not mutated',J(cin)===J({un:"mph",lim:50}));
-chk('cfg save/load roundtrip, u kept',run('spCfgSave(__v)',{un:"mph",lim:60,wl:false,au:true,u:777})===true&&J(run('spCfgLoad()'))===J({un:"mph",lim:60,wl:false,au:true,u:777}));
+chk('cfg save/load roundtrip, u kept',run('spCfgSave(__v)',{un:"mph",lim:60,wl:false,au:true,u:777})===true&&J(run('spCfgLoad()'))===J({un:"mph",lim:60,wl:false,au:true,ex:false,u:777}));
 chk('cfg save cleans',(run('spCfgSave(__v)',{un:"x",lim:2}),J(run('spCfgLoad()'))===DEF));
 clr();
 let t0=Date.now();cc=run('spCfgSet(__v)',{lim:70,wl:false});
@@ -336,4 +336,31 @@ late=null;ctx.navigator={permissions:{query:()=>({then:a=>{late=a}})}};
 status={state:"prompt",addEventListener:(e,f)=>{handlers[e]=f},removeEventListener:()=>{}};handlers={};
 stop=run('spPermWatch(__v)',()=>{});stop();late(status);
 chk('watch: stopped before answer -> no listener added',!("change" in handlers));
+
+/* ধাপ ৭.২.৫: ব্যাখ্যার কার্ড */
+chk('cfg ex: true kept, others -> false',run('spCfgClean(__v)',{ex:true}).ex===true&&run('spCfgClean(__v)',{ex:1}).ex===false&&run('spCfgClean(__v)',{}).ex===false);
+chk('card needed: ask',run('spPermCardNeeded("ask",{ex:true})')===true&&run('spPermCardNeeded("ask",null)')===true);
+chk('card needed: unknown until ex',run('spPermCardNeeded("unknown",{ex:false})')===true&&run('spPermCardNeeded("unknown",null)')===true&&run('spPermCardNeeded("unknown",{ex:true})')===false);
+chk('card not needed: ok/off/other',run('spPermCardNeeded("ok",{})')===false&&run('spPermCardNeeded("off",{})')===false&&run('spPermCardNeeded("x",{})')===false);
+const mkEl=tag=>({tag,className:"",textContent:"",children:[],ls:{},disabled:false,type:"",appendChild(c){this.children.push(c);return c},addEventListener(e,f){this.ls[e]=f}});
+ctx.document={createElement:mkEl};
+const walk=(e,f)=>{f(e);e.children.forEach(c=>walk(c,f))};
+clr();
+let goN=0,noN=0;
+ctx.__g=()=>goN++;ctx.__n=()=>noN++;
+let card=run('spPermCard(__g,__n)');
+
+const all=[];walk(card,e=>all.push(e));
+const btn=cls=>all.find(e=>e.tag==="button"&&e.className===cls);
+chk('card: div.card with title + 3 paragraphs + acts',card.tag==="div"&&/card/.test(card.className)&&card.children[0].tag==="h2"&&card.children.filter(c=>c.tag==="p").length===3&&card.children[4].className==="acts");
+const txt=all.map(e=>e.textContent).join(" ");
+chk('card: Bangla text, explains why/privacy/Precise',/জিপিএস/.test(txt)&&/কোথাও পাঠানো হয় না/.test(txt)&&/Precise/.test(txt)&&/[\u0980-\u09FF]/.test(txt));
+chk('card: two buttons, existing classes',btn("primary")&&btn("ghost")&&btn("primary").type==="button"&&btn("primary").textContent===run('SP_PERM_TXT.go'));
+btn("primary").ls.click();btn("primary").ls.click();btn("ghost").ls.click();
+chk('card: go fires once, sets ex, locks both',goN===1&&noN===0&&run('spCfgLoad()').ex===true&&btn("primary").disabled&&btn("ghost").disabled);
+clr();goN=noN=0;card=run('spPermCard(__g,__n)');all.length=0;walk(card,e=>all.push(e));
+btn("ghost").ls.click();btn("ghost").ls.click();btn("primary").ls.click();
+chk('card: "not now" fires once, keeps ex false, locks',noN===1&&goN===0&&run('spCfgLoad()').ex===false&&btn("primary").disabled);
+card=run('spPermCard()');all.length=0;walk(card,e=>all.push(e));
+chk('card: no callbacks -> no throw',(()=>{try{btn("primary").ls.click();return true}catch(e){return false}})());
 console.log(ok?'ALL OK':'SOME FAILED');

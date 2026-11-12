@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -258,11 +258,12 @@ return gone}
 
 /* ───── ধাপ ৭.১.৫: সেটিংয়ের গঠন ─────
    ফোনের localStorage-এর চাবি amarKajSpeedo, পুরোটা একটি ঘর (ট্রিপের তালিকার মতো আলাদা চাবি, ইতিহাসের সঙ্গে মেশে না):
-     {"un":"kmh", "lim":0, "wl":true, "au":true, "u":১}
+     {"un":"kmh", "lim":0, "wl":true, "au":true, "ex":false, "u":১}
      un   গতির একক: "kmh" = কিমি/ঘণ্টা, "mph" = মাইল/ঘণ্টা। শুরুর মান "kmh"। ভুল হলে "kmh"
      lim  গতিসীমার সতর্কতা, সবসময় কিমি/ঘণ্টায় রাখা (একক বদলালে সংখ্যা না নড়ে, দেখানোর সময় বদলানো হয়)। ০ = বন্ধ (শুরুর মান)। চালু হলে SP_LIM_MIN..SP_LIM_MAX পূর্ণসংখ্যা, এর বাইরে বা ভুল হলে ০ (বন্ধ)
      wl   ট্রিপ চলার সময় স্ক্রিন জাগিয়ে রাখা (Wake Lock)। শুরুর মান true, কারণ বন্ধ থাকলে ব্রাউজার জিপিএস থামিয়ে দেয়। true/false ছাড়া কিছু হলে true
      au   মোড স্বয়ংক্রিয়ভাবে চেনা (৭.৮)। শুরুর মান true। true/false ছাড়া কিছু হলে true
+     ex   অনুমতির আগের ব্যাখ্যার কার্ড (৭.২.৫) একবার দেখে "বুঝেছি" চাপা হয়েছে কি না। শুরুর মান false। true হলে অনুমতির অবস্থা "জানা যাচ্ছে না" থাকলেও কার্ড আর দেখানো হয় না
      u    শেষ বদলানোর সময় (ms)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্ক হলে (৭.১১.১০ ঠিক করবে) কোন ডিভাইসের সেটিং নতুন তা বোঝার জন্য
    ঘরে সবসময় সব চাবি থাকে (শুরুর মান সহ), অচেনা চাবি বাদ। এতে পরে নতুন সেটিং যোগ করলেও পুরোনো ডেটা ঠিকঠাক পড়া যায়। */
 var SP_CFG_LS="amarKajSpeedo",SP_UNITS=["kmh","mph"],SP_UNIT_BN={kmh:"কিমি/ঘণ্টা",mph:"মাইল/ঘণ্টা"},SP_LIM_MIN=5,SP_LIM_MAX=300;
@@ -275,12 +276,13 @@ n=Math.floor(n);return n>=SP_LIM_MIN&&n<=SP_LIM_MAX?n:0}
 
 /* সেটিং যাচাই: সবসময় পুরো, বৈধ নতুন বস্তু ফেরত দেয় (ইনপুট বদলায় না)। ভুল ঘরে শুরুর মান */
 function spCfgClean(o){
-var r={un:"kmh",lim:0,wl:true,au:true,u:1};
+var r={un:"kmh",lim:0,wl:true,au:true,ex:false,u:1};
 if(!o||typeof o!=="object"||Array.isArray(o))return r;
 if(spUnitOk(o.un))r.un=o.un;
 r.lim=spLimOk(o.lim);
 if(o.wl===false)r.wl=false;
 if(o.au===false)r.au=false;
+if(o.ex===true)r.ex=true;
 var v=Math.floor(+o.u);if(isFinite(v)&&v>=1)r.u=v;
 return r}
 
@@ -298,7 +300,7 @@ catch(e){spErr("স্পিডোমিটারের সেটিং সং�
 function spCfgSet(patch){
 var c=spCfgLoad();
 if(patch&&typeof patch==="object"&&!Array.isArray(patch)){
-["un","lim","wl","au"].forEach(function(k){if(k in patch)c[k]=patch[k]})}
+["un","lim","wl","au","ex"].forEach(function(k){if(k in patch)c[k]=patch[k]})}
 c=spCfgClean(c);c.u=Date.now();
 spCfgSave(c);
 return c}
@@ -399,3 +401,44 @@ catch(e){}
 return function(){
 stopped=true;
 try{if(st&&h){if(typeof st.removeEventListener==="function")st.removeEventListener("change",h);else st.onchange=null}}catch(e){}}}
+
+/* ───── ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড ─────
+   ব্রাউজারের অনুমতির প্রশ্ন একবার "না" বললে আর ফেরানো যায় না (৭.২.৬-এ সেটিংয়ে গিয়ে চালু করতে হয়), তাই প্রশ্নের আগে নিজেদের সহজ বাংলা কার্ড: কেন লাগবে, কোথাও পাঠানো হয় কি না, প্রশ্ন এলে কী বাছবেন।
+   spPermCardNeeded(অবস্থা, সেটিং)  কার্ড দেখানো দরকার কি না: অবস্থা "ask" হলে হ্যাঁ। "unknown" হলে (জানার উপায় নেই) শুধু যতক্ষণ সেটিংয়ের ex false, অর্থাৎ একবারও "বুঝেছি" চাপা হয়নি। "ok" বা "off" হলে না (দেওয়া আছে, আর বন্ধ থাকলে কার্ড নয়, ৭.২.৬-এর নির্দেশ)।
+   spPermCard(onGo, onNo)  কার্ডের উপাদান (div.card) বানিয়ে ফেরত দেয়, পাতায় বসানো ডাকনেওয়ালার কাজ। বাটন দুটি, বিদ্যমান ক্লাসেই (card, acts, primary, ghost), নতুন CSS লাগে না:
+        "বুঝেছি, চালিয়ে যান" → সেটিংয়ে ex=true রেখে onGo() ডাকে (আসল অনুমতি চাওয়া ও ট্রিপ শুরু ডাকনেওয়ালার দায়, ৭.৩.১/৭.৬.২)
+        "এখন নয়" → onNo() ডাকে, কিছু রাখে না (পরের বার আবার দেখাবে)
+      যেকোনো একটি একবারই কাজ করে (দুবার চাপলেও), এরপর দুটি বাটনই বন্ধ।
+   লেখার সত্যতা: "অবস্থান কোথাও পাঠানো হয় না" তখনই সত্য যতক্ষণ পথের বিন্দু ফোনেই থাকে (৭.১১.১০-এর প্রস্তাব)। সিঙ্কে বিন্দু যোগ করলে বা ৭.১২.৪ (জায়গার নাম) চালু করলে এই লেখা বদলাতে হবে। */
+var SP_PERM_TXT={
+title:"জিপিএসের অনুমতি কেন লাগবে?",
+why:"গতি, দূরত্ব আর পথ মাপতে ফোনের জিপিএস লাগে। এটা শুধু ট্রিপ চালু থাকার সময় ব্যবহার হয়।",
+priv:"আপনার অবস্থান কোথাও পাঠানো হয় না। পথ শুধু এই ফোনে জমা থাকে।",
+how:"পরের ধাপে ফোন জিজ্ঞেস করবে। \"অনুমতি দিন\" (Allow) চাপুন। \"সঠিক\" (Precise) অবস্থান বেছে নিন, \"আনুমানিক\" (Approximate) দিলে গতি ঠিক আসবে না।",
+go:"বুঝেছি, চালিয়ে যান",no:"এখন নয়"};
+
+function spPermCardNeeded(state,cfg){
+if(state==="ask")return true;
+return state==="unknown"&&!(cfg&&cfg.ex===true)}
+
+function spEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+function spPermCard(onGo,onNo){
+var T=SP_PERM_TXT,c=spEl("div","card sp-perm");
+c.appendChild(spEl("h2",null,T.title));
+c.appendChild(spEl("p",null,T.why));
+c.appendChild(spEl("p",null,T.priv));
+c.appendChild(spEl("p",null,T.how));
+var a=spEl("div","acts"),no=spEl("button","ghost",T.no),go=spEl("button","primary",T.go);
+no.type=go.type="button";
+a.appendChild(no);a.appendChild(go);c.appendChild(a);
+var used=false;
+function lock(){used=true;no.disabled=go.disabled=true}
+go.addEventListener("click",function(){
+if(used)return;lock();
+spCfgSet({ex:true});
+if(typeof onGo==="function")onGo()});
+no.addEventListener("click",function(){
+if(used)return;lock();
+if(typeof onNo==="function")onNo()});
+return c}
