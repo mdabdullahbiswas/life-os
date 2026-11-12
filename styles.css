@@ -322,3 +322,6 @@ button.rz-c{display:block;width:100%;font:inherit;color:var(--text);cursor:point
 .lk-dots.shake{animation:lkShake .45s ease-in-out}
 .lk-dots.shake i{background:#e5484d;border-color:#e5484d}
 @media (prefers-reduced-motion:reduce){.lk-dots.shake{animation:none}}
+
+/* ধাপ ৬.৪.১: লক চালু থাকলে লক পর্দা ছাড়া সব লুকানো (lock.js <html>-এ lk-locked বসায়) */
+html.lk-locked body>*:not(#lkScreen){visibility:hidden}

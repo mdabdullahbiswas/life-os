@@ -1,6 +1,6 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪ থেকে ৬.১০ এখনো আসেনি।
-   নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫ থেকে ৬.১০ এখনো আসেনি।
+   নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। index.html-এ <body>-এর ঠিক পরেই defer ছাড়া জোড়া (৬.৪.১), কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে। sw.js-এর CODE তালিকায়ও আছে। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
    নিয়ম ১: পিন (যেমন 1234) কোথাও লেখা হবে না: না localStorage-এ, না IndexedDB-তে, না কোনো ভেরিয়েবলে যা পরে সংরক্ষিত হয়, না লগে (errlog.js-এ), না টোস্টে।
@@ -217,3 +217,29 @@ var d=document.getElementById("lkDots");if(!d)return;
 d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");
 try{if(navigator.vibrate)navigator.vibrate([50,40,50])}catch(e){}
 clearTimeout(lkShakeT);lkShakeT=setTimeout(function(){d.classList.remove("shake")},500)}
+
+/* ───── ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক (রেন্ডারিং ব্লকিং) ─────
+   এই ফাইল index.html-এ <body>-এর ঠিক পরে, defer ছাড়া বসেছে। তাই ব্রাউজার বাকি পাতা আঁকার বা বাকি কোড (core.js থেকে app.js, সবই defer) চালানোর আগেই এটা চলে।
+   লক চালু থাকলে (amarKajLock-এ পিন আছে) এখনই দুটি কাজ: <html>-এ lk-locked ক্লাস বসে (styles.css তখন #lkScreen ছাড়া body-র সব কিছু visibility:hidden করে, তাই নিচের অ্যাপের কিছুই দেখা যায় না, ট্যাবেও ধরা যায় না), আর লক পর্দা ও নাম্বার প্যাড বসে। অ্যাপ নিচে সাধারণ নিয়মেই লোড হয়, শুধু লুকানো থাকে।
+   সঠিক পিন দিলে lkUnlock(): ক্লাস ও পর্দা সরে। ভুল দিলে lkShake() (৬.৩.৩)। যাচাইয়ের সময় প্যাড বন্ধ থাকে। ৬.৫-এ ব্যাকগ্রাউন্ড থেকে ফিরলে lkLock() আবার ডাকা হবে।
+   লক বন্ধ (পিন সেট করা নেই) হলে কিছুই বদলায় না, অ্যাপ আগের মতো খোলে। */
+function lkOnPin(pin){
+lkPadEnable(false);
+lkCheckPin(pin).then(function(ok){
+pin=null;
+if(ok)lkUnlock();else{lkPadEnable(true);lkShake()}
+}).catch(function(){pin=null;lkPadEnable(true);lkShake()})}
+function lkUnlock(){
+document.documentElement.classList.remove("lk-locked");
+lkHide()}
+function lkLock(){
+if(!lkRead())return false;
+document.documentElement.classList.add("lk-locked");
+lkShow(lkOnPin);
+if(!lkCryptoOk()){lkMsg("এই ব্রাউজারে আনলক করা যাচ্ছে না (https লাগে)",true);lkPadEnable(false)}
+return true}
+(function lkBoot(){
+if(!lkRead())return;
+if(document.body)lkLock();
+else{document.documentElement.classList.add("lk-locked");document.addEventListener("DOMContentLoaded",lkLock)}
+})();
