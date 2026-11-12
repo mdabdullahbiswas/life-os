@@ -170,4 +170,17 @@ chk('time: a trip simulation — walk 60 s, wait 30 s, walk 60 s',(()=>{let m=0,
 chk('time: mv+pz equals total elapsed over a mixed stream',(()=>{let m=0,p=0,el=0;for(let i=0;i<400;i++){const dt=1000+Math.floor(Math.random()*2000),v=Math.random()<0.5?0.1:4;const r=AX(m,p,dt,v);m=r.mv;p=r.pz;el+=dt}return near(m+p,el/1000,1e-6)})());
 chk('time: feeds avg (7.4.8): d/(mv+pz) after a stop lowers total avg only',(()=>{const r=AX(100,0,50000,0);ctx.__r=r;return vm.runInContext('scAvgMoving(500,__r.mv)',ctx)===5&&near(vm.runInContext('scAvgTotal(500,__r.mv,__r.pz)',ctx),500/150,1e-12)})());
 chk('time: works with scSpeed output',(()=>{ctx.__s=run('scSpeed(null,{lat:1,lng:1,t:1,v:0.1})');return J2(vm.runInContext('scAddTime(0,0,1000,__s.v)',ctx))===J2({mv:0,pz:1})})());
+/* ধাপ ৭.৫.১: accuracy খুব খারাপ হলে বাদ */
+const AO=(a,m)=>{ctx.__a=a;ctx.__m=m;return vm.runInContext('scAccOk(__a,__m)',ctx)};
+chk('acc: good accuracy kept',AO(3)===true&&AO(20)===true&&AO(49.9)===true);
+chk('acc: exactly 50 kept, 50.01 dropped',AO(50)===true&&AO(50.01)===false);
+chk('acc: bad accuracy dropped (cold start 800 m, indoor 120 m)',AO(800)===false&&AO(120)===false&&AO(1e6)===false);
+chk('acc: tiny positive accuracy kept',AO(0.5)===true&&AO(1e-9)===true);
+chk('acc: unknown/invalid accuracy dropped',[null,undefined,NaN,0,-5,Infinity,-Infinity,"10",{},[]].every(a=>AO(a)===false));
+chk('acc: custom max honored, bad max -> 50',AO(30,25)===false&&AO(25,25)===true&&AO(30,100)===true&&[0,-1,NaN,"9",null,Infinity].every(m=>AO(40,m)===true&&AO(60,m)===false));
+chk('acc: constant 50',run('SC_ACC_MAX')===50);
+chk('acc: same limit as speedo.js SP_ACC_FAIR (7.3.4) — files stay in sync',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);return vm.runInContext('SP_ACC_FAIR',c2)===run('SC_ACC_MAX')})());
+chk('acc: "weak" signal (7.3.4) is exactly the dropped set',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);for(const a of [0.5,10,20,20.5,49,50,50.5,80,300,null,NaN,0,-1]){c2.__a=a;const weak=vm.runInContext('spSigQ(__a).code',c2)==='weak';if(weak===AO(a))return false}return true})());
+chk('acc: feeds from spFix',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);const g=a=>{c2.__r={coords:{latitude:23.8,longitude:90.4,accuracy:a},timestamp:1760000000000};return vm.runInContext('spFix(__r).acc',c2)};return AO(g(8))===true&&AO(g(400))===false&&AO(g(undefined))===false})());
+chk('acc: order with gate — a dropped bad fix does not block a good one a moment later',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);const gate=vm.runInContext('spGate()',c2);const S0=1760000000000;const fixes=[{t:S0,acc:500},{t:S0+400,acc:6},{t:S0+1500,acc:8}];const kept=fixes.filter(f=>AO(f.acc)&&gate.ok(f.t));return kept.length===2&&kept[0].t===S0+400&&kept[1].t===S0+1500})());
 console.log(ok?'ALL OK':'SOME FAILED');
