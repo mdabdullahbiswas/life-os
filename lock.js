@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) দিয়ে আনলক, ডিভাইসে সমর্থন থাকলে ও চালু করলে। ধাপ ৬.৭.২: বায়োমেট্রিক না হলে পিনে ফেরা। ধাপ ৬.৮ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। index.html-এ <body>-এর ঠিক পরেই defer ছাড়া জোড়া (৬.৪.১), কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে। sw.js-এর CODE তালিকায়ও আছে। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -10,11 +10,13 @@
    নিয়ম ৫: পিন ভুলে গেলে ফেরানোর কোনো পথ নেই, শুধু রিসেট (৬.৮)। কারণ পিন কোথাও রাখাই হয় না।
 
    ফোনের localStorage-এর চাবি amarKajLock: {"v":1,"s":"সল্ট (hex)","h":"হ্যাশ (hex)"}
-   ঐচ্ছিক ঘর "t" = লক হওয়ার মিনিট (১, ৫ বা ১৫; ৬.৫.২), না থাকলে ১। ঐচ্ছিক ঘর "f" = পরপর ভুল পিনের সংখ্যা (৬.৬.১), না থাকলে ০। ঐচ্ছিক ঘর "u" = কুল-ডাউন শেষ হওয়ার সময় (Date.now()-এর মিলিসেকেন্ড, ৬.৬.২), না থাকলে অপেক্ষা নেই।
+   ঐচ্ছিক ঘর "t" = লক হওয়ার মিনিট (১, ৫ বা ১৫; ৬.৫.২), না থাকলে ১। ঐচ্ছিক ঘর "f" = পরপর ভুল পিনের সংখ্যা (৬.৬.১), না থাকলে ০। ঐচ্ছিক ঘর "u" = কুল-ডাউন শেষ হওয়ার সময় (Date.now()-এর মিলিসেকেন্ড, ৬.৬.২), না থাকলে অপেক্ষা নেই। ঐচ্ছিক ঘর "b" = বায়োমেট্রিকের তথ্য {i,k,a} (৬.৭.১), না থাকলে বায়োমেট্রিক বন্ধ।
    (পরের ধাপে এখানেই যোগ হবে: ভুল গণনা, কুল-ডাউন সময়, বায়োমেট্রিক চালু কি না)। */
 var LK_KEY="amarKajLock",LK_TIMEOUTS=[1,5,15],LK_TIMEOUT_DEF=1;
 /* ধাপ ৬.৬.২-এর ধ্রুবক এখানে, কারণ ৬.৪.১-এর lkBoot ফাইল লোডের সময়ই চলে, তার আগে এগুলোর মান বসা চাই */
 var LK_COOL_AT=5,LK_COOL_BASE=30,LK_COOL_MAX=3600,lkCoolT=null;
+/* ধাপ ৬.৭-এর ধ্রুবক ও অবস্থা, একই কারণে এখানে (lkBoot ফাইল লোডের সময়ই lkShow ডাকে) */
+var LK_BIO_ALGS=[-7,-257],lkBioBusy=false;
 
 /* সংরক্ষণযোগ্য কি না যাচাই: সল্ট ও হ্যাশ দুটোই কমপক্ষে ৩২ অক্ষরের hex হতে হবে। ৪-৮ অঙ্কের কোনো সংখ্যা বা অন্য কোনো লেখা এখানে আটকে যাবে, তাই ভুল করেও প্লেন পিন সেভ হতে পারে না। */
 function lkCountOk(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n<=1000&&Math.floor(n)===n}
@@ -33,7 +35,7 @@ try{var r=localStorage.getItem(LK_KEY);if(!r)return null;var o=JSON.parse(r);ret
 /* লেখা: শুধু যাচাইয়ে পাশ করা {v,s,h} লেখে। ব্যর্থ হলে false ফেরায় (ত্রুটির লগে পিন যাবে না, শুধু কারণের নাম) */
 function lkWrite(o){
 if(!lkShapeOk(o)){try{if(typeof logErr==="function")logErr("লক সংরক্ষণ বাতিল",new Error("আকৃতি ঠিক নেই"))}catch(e){}return false}
-var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;if(typeof o.u==="number"&&isFinite(o.u)&&o.u>0)r.u=Math.floor(o.u);
+var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;if(typeof o.u==="number"&&isFinite(o.u)&&o.u>0)r.u=Math.floor(o.u);var bb=lkBioShape(o.b);if(bb)r.b=bb;
 try{localStorage.setItem(LK_KEY,JSON.stringify(r));return true}catch(e){return false}}
 
 /* ───── ধাপ ৬.১.২: হ্যাশ ও সল্ট ─────
@@ -50,8 +52,8 @@ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin)).th
 function lkSetPin(pin){
 if(typeof pin!=="string"||!/^\d{4,8}$/.test(pin))return Promise.resolve(false);
 if(!lkCryptoOk())return Promise.resolve(false);
-var s=lkSalt(),old=lkRead(),keepT=old?old.t:0;
-return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h,t:keepT})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
+var s=lkSalt(),old=lkRead(),keepT=old?old.t:0,keepB=old?old.b:null;
+return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h,t:keepT,b:keepB})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
 
 /* পিন মেলানো: সংরক্ষিত সল্ট দিয়ে হ্যাশ করে তুলনা। তুলনা অক্ষর ধরে ধরে, মাঝপথে থামে না (সময় মেপে আন্দাজ ঠেকাতে)। Promise<true|false> */
 function lkCheckPin(pin){
@@ -67,7 +69,7 @@ return lkHash(pin,o.s).then(function(h){pin=null;var d=h.length^o.h.length;for(v
 
 /* যাচাই: ব্যাকআপ-ফাইলের লেখা আর সিঙ্কের অপেক্ষা-তালিকায় লকের সল্ট, হ্যাশ বা চাবির নাম আছে কি না দেখে। ফল = সমস্যার তালিকা (খালি মানে ঠিক আছে)। লক সেটআপ না থাকলে হ্যাশ নেই, তখন শুধু চাবির নাম দেখা হয়। পিন নিজে কোথাও নেই, তাই পিন খোঁজার কিছু নেই। */
 function lkLeakCheck(){
-var bad=[],o=lkRead(),needles=[LK_KEY];if(o){needles.push(o.s);needles.push(o.h)}
+var bad=[],o=lkRead(),needles=[LK_KEY];if(o){needles.push(o.s);needles.push(o.h);if(lkBioShape(o.b)){needles.push(o.b.i);needles.push(o.b.k)}}
 function has(txt){for(var i=0;i<needles.length;i++)if(txt.indexOf(needles[i])>=0)return true;return false}
 try{if(typeof bkData==="function"&&has(bkData()))bad.push("ব্যাকআপ ফাইলে লকের তথ্য আছে")}catch(e){bad.push("ব্যাকআপ যাচাই করা যায়নি")}
 try{if(typeof outbox!=="undefined"&&has(JSON.stringify(outbox)))bad.push("সিঙ্কের অপেক্ষা-তালিকায় লকের তথ্য আছে")}catch(e){bad.push("সিঙ্ক যাচাই করা যায়নি")}
@@ -148,7 +150,7 @@ var b=lkEl("div","lk-box"),ic=lkEl("div","lk-ic");ic.appendChild(lkIcon());
 b.appendChild(ic);b.appendChild(lkEl("h1","lk-ttl","আমার কাজ"));b.appendChild(lkEl("p","lk-sub","পিন দিন"));
 var d=lkEl("div","lk-dots");d.id="lkDots";d.setAttribute("aria-hidden","true");b.appendChild(d);
 var m=lkEl("p","lk-msg","");m.id="lkMsg";m.setAttribute("role","status");b.appendChild(m);
-var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);
+var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);var bw=lkEl("div","lk-bio");bw.id="lkBio";b.appendChild(bw);
 w.appendChild(b);return w}
 function lkDots(n){
 var d=document.getElementById("lkDots");if(!d)return;
@@ -161,7 +163,7 @@ var e=lkScreen();if(e)return e;
 e=lkBuild();document.body.appendChild(e);lkDots(0);
 var app=document.querySelector(".app");if(app){app.setAttribute("inert","");app.setAttribute("aria-hidden","true")}
 document.body.style.overflow="hidden";
-if(typeof onSubmit==="function")lkPadBuild(onSubmit);
+if(typeof onSubmit==="function"){lkPadBuild(onSubmit);lkBioMount()}
 try{e.focus()}catch(x){}
 return e}
 function lkHide(){
@@ -172,7 +174,7 @@ document.body.style.overflow=""}
 
 /* ───── ধাপ ৬.৩.২: নাম্বার প্যাড ─────
    lkShow(onSubmit) দিলে প্যাড নিজে বসে; আলাদা করে lkPadBuild(onSubmit)-ও ডাকা যায়। ৩ কলাম × ৪ সারি: ১-৯, তারপর নিচের সারিতে [✓ নিশ্চিত] [০] [⌫ মুছুন]। বোতামের লেখা বাংলা অঙ্কে, ভেতরে ধরা হয় ইংরেজি অঙ্ক।
-   পিনের দৈর্ঘ্য ৪ থেকে ৮ (৬.২.২), তাই নিজে থেকে যাচাই হয় না: কমপক্ষে ৪ অঙ্ক হলে ✓ চালু হয়, চাপলে onSubmit(পিন) ডাকে। (নিচের বাঁ ঘর আপাতত ✓; ৬.৭-এ বায়োমেট্রিক বোতাম আলাদা ঘরে আসবে।)
+   পিনের দৈর্ঘ্য ৪ থেকে ৮ (৬.২.২), তাই নিজে থেকে যাচাই হয় না: কমপক্ষে ৪ অঙ্ক হলে ✓ চালু হয়, চাপলে onSubmit(পিন) ডাকে। (নিচের বাঁ ঘর ✓; বায়োমেট্রিক বোতাম প্যাডের নিচে আলাদা ঘরে, ৬.৭.১-এ।)
    ডেস্কটপের কিবোর্ডেও চলে: অঙ্ক চাপলে যোগ, Backspace মোছে, Enter নিশ্চিত করে।
    পিন (৬.১.১): প্যাডের ভেতরে শুধু একটি স্ট্রিং (lkBuf), onSubmit-এ কপি দিয়েই বিন্দু ও স্ট্রিং খালি হয়। পরদায় বিন্দু ছাড়া অঙ্ক কখনো দেখায় না।
    lkPadEnable(false): যাচাইয়ের সময় বা কুল-ডাউনে (৬.৬) সব বোতাম ও কিবোর্ড বন্ধ রাখতে; true দিলে আবার চালু। lkPadClear(): লেখা খালি (ভুল পিনের পর কাজে লাগবে, ৬.৩.৩-এ)। */
@@ -187,6 +189,7 @@ if(!lkOn||lkBuf.length<4||typeof lkSubmitFn!=="function")return;
 var p=lkBuf;lkPadClear();lkSubmitFn(p);p=null}
 function lkPadEnable(on){
 lkOn=!!on;var h=lkPadHost();if(h){var b=h.querySelectorAll("button");for(var i=0;i<b.length;i++)b[i].disabled=!lkOn}
+var bx=document.getElementById("lkBioBtn");if(bx)bx.disabled=!lkOn;
 lkPadSync()}
 function lkKey(label,cls,aria,fn){
 var b=lkEl("button","lk-key"+(cls?" "+cls:""),label);b.type="button";if(aria)b.setAttribute("aria-label",aria);b.onclick=fn;return b}
@@ -298,7 +301,7 @@ paint();return card}
    এই ধাপে শুধু গোনা হয়; অপেক্ষার কাজ নিচের ৬.৬.২-এ। */
 function lkPatch(ch){
 var o=lkRead();if(!o)return false;
-var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f,u:o.u};for(var k in ch)n[k]=ch[k];
+var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f,u:o.u,b:o.b};for(var k in ch)n[k]=ch[k];
 return lkWrite(n)}
 function lkFails(){var o=lkRead();return o&&lkCountOk(o.f)?o.f:0}
 function lkFailAdd(){var n=Math.min(1000,lkFails()+1),c=lkCoolSec(n);return lkPatch({f:n,u:c?Date.now()+c*1000:0})?n:lkFails()}
@@ -336,3 +339,139 @@ clearInterval(lkCoolT);lkCoolT=null;
 lkMsg("");if(lkCryptoOk())lkPadEnable(true)}
 tick();
 if(lkCoolLeft()>0)lkCoolT=setInterval(tick,250)}
+
+/* ───── ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) ─────
+   ব্রাউজার WebAuthn আর ডিভাইসের নিজস্ব বায়োমেট্রিক (আঙুলের ছাপ, মুখ, বা ডিভাইসের স্ক্রিন-লক) সমর্থন করলে লক পর্দার নাম্বার প্যাডের নিচে একটি বোতাম আসে। চালু করা না থাকলে বা সমর্থন না থাকলে বোতাম আসেই না, শুধু পিন চলে।
+   সার্ভার নেই, তাই পুরোটা ফোনেই হয়: চালু করার সময় ডিভাইসে একটি নতুন চাবির জোড়া তৈরি হয় (private চাবি ডিভাইস থেকে বের হয় না)। amarKajLock-এর "b" ঘরে শুধু পরিচয়-নম্বর (i), public চাবি (k, SPKI) আর অ্যালগরিদম (a: -7 = ES256, -257 = RS256) থাকে। এগুলো গোপন নয়, কিন্তু পিনের মতোই সিঙ্ক ও ব্যাকআপের বাইরে (lkLeakCheck এখন এগুলোও খোঁজে)।
+   আনলকের সময় প্রতিবার নতুন এলোমেলো challenge যায়, আর ফেরত উত্তর ফোনেই যাচাই হয় (lkBioVerify): ধরন ও challenge মেলা, origin মেলা, ডোমেইনের হ্যাশ মেলা, "ব্যবহারকারী উপস্থিত" ও "ব্যবহারকারী যাচাই হয়েছে" দুটি ফ্ল্যাগই থাকা, আর সবশেষে সংরক্ষিত public চাবি দিয়ে সইয়ের মিল। শুধু "ব্রাউজার সফল বলল" ধরে নেওয়া হয় না।
+   সীমা: পুরো যাচাই ক্লায়েন্টে চলে, তাই ডিভাইস দখলে থাকা কেউ কোড বদলাতে পারলে এড়াতে পারবে, পিনের লকেরও একই সীমা। এটি সাধারণ হাত-বদলের সুরক্ষা।
+   বায়োমেট্রিক ঠিকঠাক চালু থাকলেও পিন সবসময় কাজ করে। কুল-ডাউনের (৬.৬.২) সময় বোতামও বন্ধ থাকে, নইলে পিন আটকানোর মানে থাকত না। সফল হলে ভুল গণনা ও অপেক্ষা শূন্য হয়।
+   lkBioSupported(): এই ব্রাউজারে WebAuthn আছে কি না (সিঙ্ক)। lkBioAvail(): ডিভাইসে বায়োমেট্রিক আসলেই আছে কি না (Promise<bool>)। lkBioRead(): সেভ করা তথ্য বা null। lkBioEnable(): চালু করে, Promise<"" বা বাংলায় কারণ>। lkBioDisable(): বন্ধ। lkBioForm(onChange): চালু/বন্ধের কার্ড, ৬.৯-এ সেটিংস পাতায় বসবে।
+   পিন বদলালে বায়োমেট্রিক থেকে যায় (lkSetPin পুরোনো b রাখে)। */
+function lkB64(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function lkUnb64(t){var s=atob(String(t).replace(/-/g,"+").replace(/_/g,"/")+"===".slice((String(t).length+3)%4)),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function lkBioShape(b){
+if(!b||typeof b!=="object")return null;
+var re=/^[A-Za-z0-9_-]{8,}$/;
+if(typeof b.i!=="string"||typeof b.k!=="string"||!re.test(b.i)||!re.test(b.k)||LK_BIO_ALGS.indexOf(b.a)<0)return null;
+return {i:b.i,k:b.k,a:b.a}}
+function lkBioRead(){var o=lkRead();return o?lkBioShape(o.b):null}
+function lkBioSupported(){
+try{return !!(window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.create==="function"&&typeof navigator.credentials.get==="function"&&window.isSecureContext!==false&&lkCryptoOk())}catch(e){return false}}
+function lkBioAvail(){
+if(!lkBioSupported()||typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable!=="function")return Promise.resolve(false);
+return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){return v===true}).catch(function(){return false})}
+function lkRand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
+
+/* চালু করা: নতুন চাবি তৈরি করে amarKajLock-এ রাখে। পিন সেট না থাকলে হবে না (বায়োমেট্রিক পিনের বিকল্প নয়, পিনের পাশের পথ)। */
+function lkBioEnable(){
+if(!lkRead())return Promise.resolve("আগে অ্যাপ লকের পিন সেট করুন");
+if(!lkBioSupported())return Promise.resolve("এই ব্রাউজারে বায়োমেট্রিক চলবে না (https ও আধুনিক ব্রাউজার লাগে)");
+return lkBioAvail().then(function(ok){
+if(!ok)return "এই ডিভাইসে আঙুলের ছাপ বা মুখ আনলক চালু নেই";
+return navigator.credentials.create({publicKey:{
+challenge:lkRand(32),rp:{name:"আমার কাজ"},
+user:{id:lkRand(16),name:"amar-kaj",displayName:"আমার কাজ"},
+pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},
+attestation:"none",timeout:60000}}).then(function(c){
+var r=c&&c.response;
+if(!r||typeof r.getPublicKey!=="function"||typeof r.getPublicKeyAlgorithm!=="function")return "এই ব্রাউজার বায়োমেট্রিক নিরাপদে যাচাই করতে পারে না";
+var pk=r.getPublicKey(),alg=r.getPublicKeyAlgorithm();
+var b=lkBioShape(pk?{i:lkB64(c.rawId),k:lkB64(pk),a:alg}:null);
+if(!b)return "এই ডিভাইসের বায়োমেট্রিক ধরন সমর্থিত নয়";
+return lkPatch({b:b})?"":"সেভ করা যায়নি, আবার চেষ্টা করুন"})
+}).catch(function(e){
+var n=e&&e.name;
+if(n==="NotAllowedError"||n==="AbortError")return "বাতিল হয়েছে বা সময় শেষ, আবার চেষ্টা করুন";
+return "বায়োমেট্রিক চালু করা যায়নি"})}
+function lkBioDisable(){return lkBioRead()?lkPatch({b:null}):true}
+
+/* উত্তর যাচাই (ওপরের নিয়ম)। Promise<true|false>, কখনো throw করে না। a = credentials.get()-এর ফল, ch = আমাদের পাঠানো challenge, b = সংরক্ষিত তথ্য */
+function lkDerToRaw(d){
+/* ES256-এর সই DER থেকে r||s (৬৪ বাইট)। P-256-এ দৈর্ঘ্য ১২৮-এর কম, তাই এক বাইটের দৈর্ঘ্যই যথেষ্ট */
+if(d.length<8||d[0]!==0x30||d[1]!==d.length-2||d[2]!==0x02)return null;
+var rl=d[3],so=4+rl;if(rl<1||so+2>d.length||d[so]!==0x02)return null;
+var sl=d[so+1];if(sl<1||so+2+sl!==d.length)return null;
+function fit(x){while(x.length>32&&x[0]===0)x=x.slice(1);if(x.length>32)return null;var o=new Uint8Array(32);o.set(x,32-x.length);return o}
+var r=fit(d.slice(4,4+rl)),s=fit(d.slice(so+2,so+2+sl));if(!r||!s)return null;
+var o=new Uint8Array(64);o.set(r,0);o.set(s,32);return o}
+function lkBioVerify(a,ch,b){
+try{
+var r=a.response,cd=new Uint8Array(r.clientDataJSON),ad=new Uint8Array(r.authenticatorData),sig=new Uint8Array(r.signature);
+var j=JSON.parse(new TextDecoder().decode(cd));
+if(j.type!=="webauthn.get"||j.challenge!==lkB64(ch)||j.origin!==location.origin)return Promise.resolve(false);
+if(lkB64(a.rawId)!==b.i||ad.length<37||(ad[32]&5)!==5)return Promise.resolve(false);
+return Promise.all([crypto.subtle.digest("SHA-256",new TextEncoder().encode(location.hostname)),crypto.subtle.digest("SHA-256",cd)]).then(function(h){
+var rp=new Uint8Array(h[0]),i;for(i=0;i<32;i++)if(rp[i]!==ad[i])return false;
+var data=new Uint8Array(ad.length+32);data.set(ad,0);data.set(new Uint8Array(h[1]),ad.length);
+var spki=lkUnb64(b.k);
+if(b.a===-7){var raw=lkDerToRaw(sig);if(!raw)return false;
+return crypto.subtle.importKey("spki",spki,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]).then(function(k){return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,raw,data)})}
+return crypto.subtle.importKey("spki",spki,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]).then(function(k){return crypto.subtle.verify("RSASSA-PKCS1-v1_5",k,sig,data)})
+}).then(function(ok){return ok===true}).catch(function(){return false})
+}catch(e){return Promise.resolve(false)}}
+
+/* ───── ধাপ ৬.৭.২: ফলব্যাক মেকানিজম (বায়োমেট্রিক না হলে পিনে ফেরা) ─────
+   lkBioAuth(b) এই পাঁচটির একটি ফেরায়: true (সফল) · "cancel" (ব্যবহারকারী বাতিল বা সময় শেষ) · "fail" (উত্তর যাচাইয়ে মেলেনি) · "gone" (ডিভাইসে ওই চাবি আর নেই, যেমন বায়োমেট্রিক মুছে ফেলা বা ডোমেইন বদল) · "err" (অন্য সমস্যা)।
+   সফল না হলে lkBioBack(কারণ) বার্তা দেখিয়ে নাম্বার প্যাড আবার চালু করে, পিন আগের মতোই চলে। বায়োমেট্রিক ব্যর্থ হওয়া ভুল পিন গোনা হয় না (৬.৬ শুধু পিনের জন্য)। বাতিল করলে বার্তা লাল নয়, বাকিগুলো লাল।
+   বায়োমেট্রিক চলার সময় প্যাড বন্ধ থাকে, যাতে দুটি যাচাই একসাথে না চলে। বার্তা পরের অঙ্ক টিপলে মুছে যায়। */
+function lkBioAuth(b){
+var ch=lkRand(32);
+return navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:"public-key",id:lkUnb64(b.i),transports:["internal"]}],userVerification:"required",timeout:60000}}).then(function(a){
+if(!a)return "err";
+return lkBioVerify(a,ch,b).then(function(ok){return ok?true:"fail"})
+}).catch(function(e){
+var n=e&&e.name;
+if(n==="NotAllowedError"||n==="AbortError")return "cancel";
+if(n==="InvalidStateError"||n==="NotFoundError")return "gone";
+return "err"})}
+function lkBioBack(why){
+lkBioBusy=false;
+if(!lkScreen())return;
+if(lkCryptoOk()&&lkCoolLeft()<=0)lkPadEnable(true);
+var t={cancel:"বায়োমেট্রিক বাতিল হয়েছে, পিন দিন",fail:"বায়োমেট্রিক মেলেনি, পিন দিন",gone:"সেভ করা বায়োমেট্রিক পাওয়া যায়নি, পিন দিন"}[why]||"বায়োমেট্রিক কাজ করছে না, পিন দিন";
+lkMsg(t,why!=="cancel");lkWrongMsg=true;
+lkCoolRun()}
+function lkBioGo(){
+var b=lkBioRead();
+if(!b||lkBioBusy||!lkOn||!lkScreen()||lkCoolLeft()>0||!lkCryptoOk())return;
+lkBioBusy=true;lkPadEnable(false);lkWrongMsg=false;lkMsg("আঙুলের ছাপ বা মুখ দিয়ে যাচাই করুন…");
+var p;try{p=lkBioAuth(b)}catch(e){p=Promise.resolve("err")}
+p.then(function(res){
+if(res===true&&lkScreen()){lkBioBusy=false;lkFailReset();lkUnlock();return}
+lkBioBack(res===true?"err":res)
+}).catch(function(){lkBioBack("err")})}
+/* লক পর্দায় বোতাম বসানো: চালু থাকলে এবং ডিভাইস পারলে। বসে অ্যাসিঙ্কে (ডিভাইস দেখার পরে), তাই বসার সময় প্যাড বন্ধ থাকলে বোতামও বন্ধ থাকে। */
+function lkBioMount(){
+if(!lkBioRead()||!lkCryptoOk())return;
+lkBioAvail().then(function(ok){
+var h=document.getElementById("lkBio");
+if(!ok||!h||h.firstChild||!lkBioRead())return;
+var x=lkEl("button","lk-bio-btn","আঙুলের ছাপ বা মুখ দিয়ে খুলুন");
+x.type="button";x.id="lkBioBtn";x.disabled=!lkOn||lkCoolLeft()>0;x.onclick=lkBioGo;h.appendChild(x)})}
+
+/* সেটিংসের কার্ড (৬.৯-এ বসবে): চালু/বন্ধের বোতাম। পিন না থাকলে বা সমর্থন না থাকলে বোতাম বন্ধ ও কারণ লেখা। */
+function lkBioForm(onChange){
+var card=lkEl("div","card lk-form");
+card.appendChild(lkEl("h2",null,"আঙুলের ছাপ বা মুখ দিয়ে খোলা"));
+var st=lkEl("small",null,""),er=lkEl("small","lk-err","");er.setAttribute("role","alert");
+var acts=lkEl("div","acts"),btn=lkEl("button","primary","");btn.type="button";acts.appendChild(btn);
+var avail=null,busy=false;
+function paint(){
+var on=!!lkBioRead(),hasPin=!!lkRead();
+btn.textContent=on?"বন্ধ করুন":"চালু করুন";
+btn.disabled=busy||!hasPin||(!on&&avail===false);
+st.textContent=!hasPin?"আগে অ্যাপ লকের পিন সেট করুন।":on?"চালু আছে। পিনও সবসময় কাজ করবে।":avail===false?"এই ডিভাইস বা ব্রাউজারে সমর্থন নেই (https, আধুনিক ব্রাউজার ও ডিভাইসে বায়োমেট্রিক চালু থাকা লাগে)।":"বন্ধ আছে। চালু করলে লক পর্দায় পিনের পাশাপাশি এই পথও পাবেন।"}
+btn.onclick=function(){
+if(busy)return;er.textContent="";
+if(lkBioRead()){lkBioDisable();paint();if(typeof toast==="function")toast("বায়োমেট্রিক বন্ধ হয়েছে");if(typeof onChange==="function")onChange(false);return}
+busy=true;paint();
+lkBioEnable().then(function(why){busy=false;paint();
+if(why){er.textContent=why;return}
+if(typeof toast==="function")toast("বায়োমেট্রিক চালু হয়েছে");if(typeof onChange==="function")onChange(true)
+}).catch(function(){busy=false;paint();er.textContent="বায়োমেট্রিক চালু করা যায়নি"})};
+card.appendChild(st);card.appendChild(er);card.appendChild(acts);
+paint();
+lkBioAvail().then(function(ok){avail=ok;paint()});
+return card}

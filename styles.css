@@ -325,3 +325,8 @@ button.rz-c{display:block;width:100%;font:inherit;color:var(--text);cursor:point
 
 /* ধাপ ৬.৪.১: লক চালু থাকলে লক পর্দা ছাড়া সব লুকানো (lock.js <html>-এ lk-locked বসায়) */
 html.lk-locked body>*:not(#lkScreen){visibility:hidden}
+/* ধাপ ৬.৭.১: বায়োমেট্রিক বোতাম (নাম্বার প্যাডের নিচে) */
+.lk-bio{margin-top:14px;min-height:44px;display:flex;justify-content:center}
+.lk-bio-btn{border:0;background:transparent;color:var(--accent);font:inherit;font-size:15px;padding:10px 14px;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.lk-bio-btn:disabled{opacity:.4;cursor:default}
+.lk-bio-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
