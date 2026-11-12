@@ -44,6 +44,10 @@
    ধাপ ৭.৯.৬: মাঝে বড় ডিজিটাল গতির সংখ্যা (বাংলা অঙ্কে, বদলের অ্যানিমেশনসহ)।
      sgShow(v) → দেখানোর পূর্ণসংখ্যা (কাছের পূর্ণসংখ্যায় গোল; অবৈধ, NaN বা ≤ ০ হলে ০, "-০" কখনো নয়)। sgNumText(v) = sgBn(sgShow(v)), যেমন ৪৬.৭ → "৪৭"।
      sgMake-এর opts.num (একটি উপাদান, speedo.js-এ P.num) থাকলে প্রতিবার আঁকার সময় তার লেখা বসে দেখানো (shown) গতির সংখ্যা। কাঁটা মসৃণ ছুটলে (৭.৯.৪) সংখ্যাও একই ছন্দে গুনে গুনে বদলায় (অ্যানিমেশন আলাদা নেই, তাই কাঁটা ও সংখ্যা কখনো আলাদা হয় না)। লেখা না বদলালে আবার লেখা হয় না। নড়াচড়া কমানো চালু থাকলে সঙ্গে সঙ্গে লক্ষ্যে বসে। রং ৭.৯.৫-এর --sp-s। ত্রুটি ছোড়ে না।
+   ধাপ ৭.৯.৭: নিচের ছোট তথ্যের সারি (সর্বোচ্চ গতি, দূরত্ব, সময়, গড় গতি): এখানে শুধু দেখানোর লেখা বানানো (সংখ্যা বাংলা অঙ্কে, দশমিক বিন্দু "."), হিসাব নয়; ঘরে বসানো speedo.js-এর spStatsPaint-এ।
+     sgFmtSpeed(মি/সে, একক) → {n, u} বা null। n = এককে বদলানো গতি (কিমি/ঘণ্টা ×৩.৬, মাইল/ঘণ্টা ×৩৬০০÷১৬০৯.৩৪৪; একক অচেনা হলে কিমি/ঘণ্টা), ১০০-র নিচে ১ দশমিক ঘর ("২২.৫"), ১০০ বা বেশি হলে পূর্ণসংখ্যা। u = "কিমি/ঘণ্টা" বা "মাইল/ঘণ্টা"। মান অবৈধ (সংখ্যা না, ঋণাত্মক, অসীম) হলে null।
+     sgFmtDist(মিটার, একক) → {n, u} বা null। কিমি-এককে: ৯৯৯.৫ মিটারের নিচে পূর্ণ মিটার (u "মিটার"), তার ওপরে কিমি (১০-র নিচে ২ দশমিক ঘর, ১০০-র নিচে ১, নইলে পূর্ণ; u "কিমি")। মাইল-এককে: সবসময় মাইল (একই দশমিক নিয়ম; u "মাইল")। অবৈধ হলে null।
+     sgFmtTime(সেকেন্ড) → "মিমি:সেসে" (এক ঘণ্টার নিচে, "০৫:২০") বা "ঘ:মিমি:সেসে" ("১:০৫:২০"), পূর্ণ সেকেন্ডে নামানো। অবৈধ বা ঋণাত্মক হলে null।
    রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
@@ -130,6 +134,26 @@ function sgTint(el,c){try{if(el&&el.style&&typeof el.style.setProperty==="functi
 
 function sgShow(v){var n=typeof v==="number"&&isFinite(v)&&v>0?Math.round(v):0;return n>0?n:0}
 function sgNumText(v){return sgBn(sgShow(v))}
+
+/* ───── ধাপ ৭.৯.৭: তথ্যের সারির লেখা ───── */
+function sgFx(n,dp){return sgBn(n.toFixed(dp))}
+function sgDec(n){return n<10?sgFx(n,2):n<100?sgFx(n,1):sgFx(n,0)}
+function sgOkNum(v){return typeof v==="number"&&isFinite(v)&&v>=0}
+function sgFmtSpeed(ms,unit){
+if(!sgOkNum(ms))return null;
+var mph=unit==="mph",v=ms*(mph?3600/1609.344:3.6);
+return {n:v<100?sgFx(v,1):sgFx(v,0),u:mph?"মাইল/ঘণ্টা":"কিমি/ঘণ্টা"}}
+function sgFmtDist(m,unit){
+if(!sgOkNum(m))return null;
+if(unit==="mph")return {n:sgDec(m/1609.344),u:"মাইল"};
+if(m<999.5)return {n:sgBn(Math.round(m)),u:"মিটার"};
+return {n:sgDec(m/1000),u:"কিমি"}}
+function sgFmtTime(s){
+if(!sgOkNum(s))return null;
+s=Math.floor(s);
+var h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60;
+function p(n){return n<10?"0"+n:String(n)}
+return sgBn(h>0?h+":"+p(mi)+":"+p(se):p(mi)+":"+p(se))}
 
 function sgClear(g){while(g.firstChild)g.removeChild(g.firstChild)}
 

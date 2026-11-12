@@ -176,4 +176,19 @@ chk('num starts at the initial value; bad num option ignored',(()=>{const num={t
 chk('num is not rewritten when text is unchanged',(()=>{let w=0,t='০';const num={get textContent(){return t},set textContent(x){w++;t=x}};const h=run('sgMake(__v)',{max:120,num});const n=w;h.set(0);h.set(0);return w===n})());
 chk('num reduced motion: glide lands at once',(()=>{const num={textContent:''};const h=run('sgMake(__v)',{max:120,num,raf:()=>1});ctx.matchMedia=()=>({matches:true});h.glide(80);delete ctx.matchMedia;return num.textContent==='৮০'})());
 chk('wiring: speedo.js passes num:P.num to sgMake',/num:P\.num/.test(spjs));
+
+/* ধাপ ৭.৯.৭: তথ্যের সারির লেখা */
+const fs_=(v,u)=>JSON.stringify(run('sgFmtSpeed(__v[0],__v[1])',[v,u]));
+chk('speed kmh: 6.25 m/s -> 22.5',fs_(6.25,'kmh')===JSON.stringify({n:'২২.৫',u:'কিমি/ঘণ্টা'}));
+chk('speed mph: 10 m/s -> 22.4',fs_(10,'mph')===JSON.stringify({n:'২২.৪',u:'মাইল/ঘণ্টা'}));
+chk('speed unknown/missing unit -> kmh; >=100 whole number',run('sgFmtSpeed(1,"x")').u==='কিমি/ঘণ্টা'&&run('sgFmtSpeed(30,"kmh")').n==='১০৮'&&run('sgFmtSpeed(0,"kmh")').n==='০.০');
+chk('speed bad -> null',run('sgFmtSpeed(-1,"kmh")')===null&&run('sgFmtSpeed(NaN,"kmh")')===null&&run('sgFmtSpeed("x","kmh")')===null&&run('sgFmtSpeed(Infinity,"kmh")')===null&&run('sgFmtSpeed(null,"kmh")')===null);
+const fd=(v,u)=>JSON.stringify(run('sgFmtDist(__v[0],__v[1])',[v,u]));
+chk('dist km: <1 km in metres',fd(850,'kmh')===JSON.stringify({n:'৮৫০',u:'মিটার'})&&fd(0,'kmh')===JSON.stringify({n:'০',u:'মিটার'}));
+chk('dist km: 999.6 m is 1.00 km (no "1000 m")',fd(999.6,'kmh')===JSON.stringify({n:'১.০০',u:'কিমি'}));
+chk('dist km decimals: 2 (<10), 1 (<100), 0',fd(1234,'kmh').includes('১.২৩')&&fd(12345,'kmh').includes('১২.৩')&&fd(123456,'kmh').includes('"১২৩"'));
+chk('dist mph: always miles (1609.344 m = 1.00)',fd(1609.344,'mph')===JSON.stringify({n:'১.০০',u:'মাইল'})&&fd(100,'mph').includes('০.০৬'));
+chk('dist bad -> null',run('sgFmtDist(-5,"kmh")')===null&&run('sgFmtDist(NaN,"mph")')===null&&run('sgFmtDist(undefined,"kmh")')===null);
+chk('time: mm:ss under an hour, h:mm:ss otherwise, Bengali',run('sgFmtTime(320)')==='০৫:২০'&&run('sgFmtTime(3920)')==='১:০৫:২০'&&run('sgFmtTime(0)')==='০০:০০'&&run('sgFmtTime(3599.9)')==='৫৯:৫৯'&&run('sgFmtTime(36000)')==='১০:০০:০০');
+chk('time bad -> null',run('sgFmtTime(-1)')===null&&run('sgFmtTime(NaN)')===null&&run('sgFmtTime("5")')===null);
 console.log(ok?'ALL OK':'SOME FAILED');

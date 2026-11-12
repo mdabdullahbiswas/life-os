@@ -1174,6 +1174,16 @@ chk('wiring: core.js has the title, the more-tab highlight and the spOpen call',
 chk('wiring: every script in index.html is cached by sw.js (and the new two are)',scripts.every(f=>sw.includes('"./'+f+'"'))&&sw.includes('"./speedo-core.js"')&&sw.includes('"./speedo.js"'));
 chk('wiring: sw.js version bumped past v71',/const V = "amar-kaj-v(\d+)"/.test(sw)&&+sw.match(/const V = "amar-kaj-v(\d+)"/)[1]>=72);
 chk('wiring: stylesheet has the speedo page rules for the containers',['.sp-page','.sp-gauge','.sp-digital','.sp-stats','.sp-tile','.sp-problem[hidden]'].every(k=>fs.readFileSync('styles.css','utf8').includes(k)));
+/* ধাপ ৭.৯.৭: তথ্যের সারি */
+vm.runInContext(fs.readFileSync('speedo-art.js','utf8'),ctx);vm.runInContext(fs.readFileSync('speedo-core.js','utf8'),ctx);
+const stat=(t,un)=>withPage(()=>{const P=run('spPage()');ctx.__t=t;ctx.__P=P;const r=run('spStatsPaint(__P,__t,'+JSON.stringify(un)+')');const g=k=>{const v=P.stats[k].val;const u=v.children&&v.children.find(c=>c.className==='sp-u');return [v.textContent,u?u.textContent:null]};return {r,P,g}});
+chk('stats: no trip -> all dashes, no units',(()=>{const s=stat(null,'kmh');return s.r===true&&['max','dist','time','avg'].every(k=>s.g(k)[0]==='—'&&s.g(k)[1]===null)})());
+chk('stats: running trip fills four tiles (km/h)',(()=>{const s=stat({id:'tp_1',s:1,st:'run',d:12345,mv:1800,pz:120,x:6.25},'kmh');return s.g('max')[1]==='কিমি/ঘণ্টা'&&/২২\.৫/.test(s.g('max')[0])&&s.g('dist')[1]==='কিমি'&&/১২\.৩/.test(s.g('dist')[0])&&/৩২:০০/.test(s.g('time')[0])&&/২৪\.৭/.test(s.g('avg')[0])})());
+chk('stats: miles unit',(()=>{const s=stat({id:'tp_1',s:1,st:'run',d:1609.344,mv:600,pz:0,x:10},'mph');return s.g('dist')[1]==='মাইল'&&/১\.০০/.test(s.g('dist')[0])&&s.g('max')[1]==='মাইল/ঘণ্টা'})());
+chk('stats: fresh trip (no values): max/dist 0, time 00:00, avg dash',(()=>{const s=stat({id:'tp_1',s:1,st:'run'},'kmh');return /^০/.test(s.g('max')[0])&&s.g('dist')[0].startsWith('০')&&s.g('time')[0]==='০০:০০'&&s.g('avg')[0]==='—'})());
+chk('stats: repaint does not stack units',(()=>{const s=stat({id:'tp_1',s:1,st:'run',d:500,mv:60,pz:0,x:2},'kmh');ctx.__t={id:'tp_1',s:1,st:'run',d:600,mv:70,pz:0,x:2};run('spStatsPaint(__P,__t,"kmh")');return s.P.stats.dist.val.children.filter(c=>c.className==='sp-u').length===1})());
+chk('stats: bad P/page never throws',run('spStatsPaint(null,null,"kmh")')===false&&run('spStatsPaint({},null,"kmh")')===false);
 })();
 resetAll();
+
 console.log(ok?'ALL OK':'SOME FAILED');
