@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -160,7 +160,7 @@ if(typeof onSubmit==="function")lkPadBuild(onSubmit);
 try{e.focus()}catch(x){}
 return e}
 function lkHide(){
-lkPadOff();
+lkPadOff();clearTimeout(lkShakeT);lkWrongMsg=false;
 var e=lkScreen();if(e&&e.parentNode)e.parentNode.removeChild(e);
 var app=document.querySelector(".app");if(app){app.removeAttribute("inert");app.removeAttribute("aria-hidden")}
 document.body.style.overflow=""}
@@ -171,11 +171,11 @@ document.body.style.overflow=""}
    ডেস্কটপের কিবোর্ডেও চলে: অঙ্ক চাপলে যোগ, Backspace মোছে, Enter নিশ্চিত করে।
    পিন (৬.১.১): প্যাডের ভেতরে শুধু একটি স্ট্রিং (lkBuf), onSubmit-এ কপি দিয়েই বিন্দু ও স্ট্রিং খালি হয়। পরদায় বিন্দু ছাড়া অঙ্ক কখনো দেখায় না।
    lkPadEnable(false): যাচাইয়ের সময় বা কুল-ডাউনে (৬.৬) সব বোতাম ও কিবোর্ড বন্ধ রাখতে; true দিলে আবার চালু। lkPadClear(): লেখা খালি (ভুল পিনের পর কাজে লাগবে, ৬.৩.৩-এ)। */
-var lkBuf="",lkOn=true,lkSubmitFn=null,lkKeyFn=null,lkOkBtn=null;
+var lkWrongMsg=false,lkShakeT=null,lkBuf="",lkOn=true,lkSubmitFn=null,lkKeyFn=null,lkOkBtn=null;
 var LK_BN="০১২৩৪৫৬৭৮৯";
 function lkPadClear(){lkBuf="";lkDots(0);lkPadSync()}
 function lkPadSync(){if(lkOkBtn)lkOkBtn.disabled=!lkOn||lkBuf.length<4}
-function lkPadPush(d){if(!lkOn||lkBuf.length>=8)return;lkBuf+=d;lkDots(lkBuf.length);lkPadSync()}
+function lkPadPush(d){if(!lkOn||lkBuf.length>=8)return;if(lkWrongMsg){lkWrongMsg=false;lkMsg("")}lkBuf+=d;lkDots(lkBuf.length);lkPadSync()}
 function lkPadBack(){if(!lkOn||!lkBuf)return;lkBuf=lkBuf.slice(0,-1);lkDots(lkBuf.length);lkPadSync()}
 function lkPadGo(){
 if(!lkOn||lkBuf.length<4||typeof lkSubmitFn!=="function")return;
@@ -205,3 +205,15 @@ lkDots(0);lkPadSync()}
 function lkPadOff(){
 if(lkKeyFn){document.removeEventListener("keydown",lkKeyFn);lkKeyFn=null}
 lkBuf="";lkSubmitFn=null;lkOkBtn=null}
+
+/* ───── ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি ─────
+   lkShake(লেখা?): ভুল পিন দিলে ডাকা হবে (৬.৪-এর যাচাইয়ের পরে)। যা ঘটে: পিনের লেখা খালি, বিন্দুগুলো প্রায় আধা সেকেন্ড লাল হয়ে ডানে-বাঁয়ে কেঁপে ওঠে, নিচে লাল বার্তা ("ভুল পিন, আবার চেষ্টা করুন", অন্য লেখা দিলে সেটা), আর ফোনে সম্ভব হলে ছোট কম্পন (navigator.vibrate)।
+   পরপর ভুল হলেও প্রতিবার নতুন করে কাঁপে। পরের অঙ্ক টিপলেই এই ভুলের বার্তা মুছে যায় (অন্য বার্তা, যেমন কুল-ডাউনের, নিজে থেকে মোছে না)।
+   যাঁরা অ্যানিমেশন কমাতে সেট করেছেন (prefers-reduced-motion) তাঁদের কাঁপুনি নেই, শুধু লাল রং ও বার্তা। */
+function lkShake(text){
+lkPadClear();
+lkMsg(text||"ভুল পিন, আবার চেষ্টা করুন",true);lkWrongMsg=!text;
+var d=document.getElementById("lkDots");if(!d)return;
+d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");
+try{if(navigator.vibrate)navigator.vibrate([50,40,50])}catch(e){}
+clearTimeout(lkShakeT);lkShakeT=setTimeout(function(){d.classList.remove("shake")},500)}
