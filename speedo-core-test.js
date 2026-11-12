@@ -135,4 +135,21 @@ chk('max: never decreases over a random stream',(()=>{let m=0,prev=0;for(let i=0
 chk('max: running max over a trip equals true max of valid speeds',(()=>{const vs=[0,1.2,3.4,2.2,9.9,4,0,9.8,NaN,-2,200,5];let m=0;vs.forEach(v=>{m=MX(m,v)});return m===9.9})());
 chk('max: new-record test is plain comparison',MX(5,6)>5&&!(MX(5,4)>5)&&!(MX(5,5)>5));
 chk('max: feeds from scSpeed',(()=>{ctx.__s=run('scSpeed(null,{lat:1,lng:1,t:1,v:7.5})');return vm.runInContext('scMaxSpeed(3,__s.v)',ctx)===7.5})());
+/* ধাপ ৭.৪.৮: গড় গতি */
+const AM=(d,m)=>{ctx.__d=d;ctx.__m=m;return vm.runInContext('scAvgMoving(__d,__m)',ctx)},AT=(d,m,p)=>{ctx.__d=d;ctx.__m=m;ctx.__p=p;return vm.runInContext('scAvgTotal(__d,__m,__p)',ctx)},AR=t=>{ctx.__t=t;return vm.runInContext('scAvgTrip(__t)',ctx)};
+chk('avg: moving = d/mv',AM(3000,600)===5&&AM(0,600)===0);
+chk('avg: total = d/(mv+pz)',AT(3000,600,300)===3.3333333333333335&&AT(3000,600,0)===5&&AT(0,600,300)===0);
+chk('avg: total <= moving always',(()=>{for(let i=0;i<300;i++){const d=Math.random()*1e5,m=1+Math.random()*1e4,p=Math.random()*1e4;if(AT(d,m,p)>AM(d,m)+1e-12)return false}return true})());
+chk('avg: zero moving time -> moving null (no divide by zero)',AM(100,0)===null);
+chk('avg: zero total time -> total null; only stopped time -> total 0',AT(100,0,0)===null&&AT(0,0,300)===0&&AT(100,0,300)===100/300);
+chk('avg: invalid values -> null',[-1,NaN,Infinity,"5",null,undefined,{}].every(x=>AM(x,10)===null&&AM(10,x)===null&&AT(x,10,5)===null&&AT(10,x,5)===null&&AT(10,10,x)===null));
+chk('avg: not rounded; unit conversion afterwards',near(vm.runInContext('scToUnit(scAvgMoving(5000,1000),"kmh")',ctx),18,1e-12));
+const TR=AR({id:"tp_1",s:1,d:12000,mv:3000,pz:600});
+chk('avgTrip: reads d/mv/pz',TR.mov===4&&near(TR.tot,12000/3600,1e-12)&&Object.keys(TR).join()==='mov,tot');
+chk('avgTrip: absent fields (zeros not stored) -> 0',(r=>r.mov===null&&r.tot===null)(AR({id:"tp_1",s:1}))&&(r=>r.mov===null&&r.tot===0)(AR({id:"tp_1",s:1,pz:300}))&&(r=>r.mov===0&&r.tot===0)(AR({id:"tp_1",s:1,mv:60})));
+chk('avgTrip: no distance, some moving time -> 0 not null',AR({mv:100}).mov===0);
+chk('avgTrip: bad field types -> null, not 0',(r=>r.mov===null&&r.tot===null)(AR({d:"x",mv:10,pz:5}))&&(r=>r.mov===null)(AR({d:10,mv:"5"})));
+chk('avgTrip: non-trip -> both null',[null,undefined,5,"x",[]].every(x=>{const r=AR(x);return r.mov===null&&r.tot===null}));
+chk('avgTrip: input not mutated',(()=>{const o={id:"tp_1",s:1,d:10};const s0=JSON.stringify(o);AR(o);return JSON.stringify(o)===s0})());
+chk('avgTrip: works on a real cleaned trip from speedo.js',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);c2.__x={id:"tp_z",s:1760000000000,e:1760003600000,st:"done",d:12345.6,mv:3000,pz:600};const tr=vm.runInContext('spCleanTrip(__x)',c2);const r=AR(tr);return near(r.mov,12346/3000,1e-12)&&near(r.tot,12346/3600,1e-12)})());
 console.log(ok?'ALL OK':'SOME FAILED');
