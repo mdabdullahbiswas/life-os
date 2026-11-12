@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। index.html-এ <body>-এর ঠিক পরেই defer ছাড়া জোড়া (৬.৪.১), কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে। sw.js-এর CODE তালিকায়ও আছে। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -10,9 +10,11 @@
    নিয়ম ৫: পিন ভুলে গেলে ফেরানোর কোনো পথ নেই, শুধু রিসেট (৬.৮)। কারণ পিন কোথাও রাখাই হয় না।
 
    ফোনের localStorage-এর চাবি amarKajLock: {"v":1,"s":"সল্ট (hex)","h":"হ্যাশ (hex)"}
-   ঐচ্ছিক ঘর "t" = লক হওয়ার মিনিট (১, ৫ বা ১৫; ৬.৫.২), না থাকলে ১। ঐচ্ছিক ঘর "f" = পরপর ভুল পিনের সংখ্যা (৬.৬.১), না থাকলে ০।
+   ঐচ্ছিক ঘর "t" = লক হওয়ার মিনিট (১, ৫ বা ১৫; ৬.৫.২), না থাকলে ১। ঐচ্ছিক ঘর "f" = পরপর ভুল পিনের সংখ্যা (৬.৬.১), না থাকলে ০। ঐচ্ছিক ঘর "u" = কুল-ডাউন শেষ হওয়ার সময় (Date.now()-এর মিলিসেকেন্ড, ৬.৬.২), না থাকলে অপেক্ষা নেই।
    (পরের ধাপে এখানেই যোগ হবে: ভুল গণনা, কুল-ডাউন সময়, বায়োমেট্রিক চালু কি না)। */
 var LK_KEY="amarKajLock",LK_TIMEOUTS=[1,5,15],LK_TIMEOUT_DEF=1;
+/* ধাপ ৬.৬.২-এর ধ্রুবক এখানে, কারণ ৬.৪.১-এর lkBoot ফাইল লোডের সময়ই চলে, তার আগে এগুলোর মান বসা চাই */
+var LK_COOL_AT=5,LK_COOL_BASE=30,LK_COOL_MAX=3600,lkCoolT=null;
 
 /* সংরক্ষণযোগ্য কি না যাচাই: সল্ট ও হ্যাশ দুটোই কমপক্ষে ৩২ অক্ষরের hex হতে হবে। ৪-৮ অঙ্কের কোনো সংখ্যা বা অন্য কোনো লেখা এখানে আটকে যাবে, তাই ভুল করেও প্লেন পিন সেভ হতে পারে না। */
 function lkCountOk(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n<=1000&&Math.floor(n)===n}
@@ -31,7 +33,7 @@ try{var r=localStorage.getItem(LK_KEY);if(!r)return null;var o=JSON.parse(r);ret
 /* লেখা: শুধু যাচাইয়ে পাশ করা {v,s,h} লেখে। ব্যর্থ হলে false ফেরায় (ত্রুটির লগে পিন যাবে না, শুধু কারণের নাম) */
 function lkWrite(o){
 if(!lkShapeOk(o)){try{if(typeof logErr==="function")logErr("লক সংরক্ষণ বাতিল",new Error("আকৃতি ঠিক নেই"))}catch(e){}return false}
-var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;
+var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;if(typeof o.u==="number"&&isFinite(o.u)&&o.u>0)r.u=Math.floor(o.u);
 try{localStorage.setItem(LK_KEY,JSON.stringify(r));return true}catch(e){return false}}
 
 /* ───── ধাপ ৬.১.২: হ্যাশ ও সল্ট ─────
@@ -163,7 +165,7 @@ if(typeof onSubmit==="function")lkPadBuild(onSubmit);
 try{e.focus()}catch(x){}
 return e}
 function lkHide(){
-lkPadOff();clearTimeout(lkShakeT);lkWrongMsg=false;
+lkPadOff();clearTimeout(lkShakeT);clearInterval(lkCoolT);lkCoolT=null;lkWrongMsg=false;
 var e=lkScreen();if(e&&e.parentNode)e.parentNode.removeChild(e);
 var app=document.querySelector(".app");if(app){app.removeAttribute("inert");app.removeAttribute("aria-hidden")}
 document.body.style.overflow=""}
@@ -231,8 +233,8 @@ lkPadEnable(false);
 lkFailAdd();
 lkCheckPin(pin).then(function(ok){
 pin=null;
-if(ok){lkFailReset();lkUnlock()}else{lkPadEnable(true);lkShake()}
-}).catch(function(){pin=null;lkPadEnable(true);lkShake()})}
+if(ok){lkFailReset();lkUnlock()}else{lkPadEnable(true);lkShake();lkCoolRun()}
+}).catch(function(){pin=null;lkPadEnable(true);lkShake();lkCoolRun()})}
 function lkUnlock(){
 document.documentElement.classList.remove("lk-locked");
 lkHide()}
@@ -241,6 +243,7 @@ if(!lkRead())return false;
 document.documentElement.classList.add("lk-locked");
 lkShow(lkOnPin);
 if(!lkCryptoOk()){lkMsg("এই ব্রাউজারে আনলক করা যাচ্ছে না (https লাগে)",true);lkPadEnable(false)}
+else lkCoolRun();
 return true}
 (function lkBoot(){
 if(!lkRead())return;
@@ -292,11 +295,44 @@ paint();return card}
    পরপর কতবার ভুল পিন দেওয়া হয়েছে তা amarKajLock-এর "f" ঘরে থাকে (মেমোরিতে নয়), তাই পাতা রিলোড বা অ্যাপ বন্ধ করে খুললেও গণনা হারায় না, গণনা মুছে ফেলার ফাঁকি চলে না।
    lkFails(): এখনকার সংখ্যা (০ বা তার বেশি পূর্ণসংখ্যা; ঘরে ভুল কিছু থাকলে ০)। lkFailAdd(): ১ বাড়িয়ে সেভ করে, নতুন সংখ্যা ফেরায় (১০০০-এর বেশি যায় না)। lkFailReset(): ০ করে। সঠিক পিনে বা নতুন পিন বসালে ০ হয়।
    যাচাইয়ের আগেই গণনা বাড়ানো হয় (lkOnPin), ফল আসার পর নয়। তাই যাচাই চলাকালীন পাতা বন্ধ বা রিলোড করে ভুলটা এড়ানো যায় না; সঠিক হলে সঙ্গে সঙ্গে আবার ০ হয়।
-   এই ধাপে শুধু গোনা হয়, কোনো অপেক্ষা বা নিষেধ নেই (সেটা ৬.৬.২: ৫ বার ভুলে ৩০ সেকেন্ড, তারপর দ্বিগুণ)। */
+   এই ধাপে শুধু গোনা হয়; অপেক্ষার কাজ নিচের ৬.৬.২-এ। */
 function lkPatch(ch){
 var o=lkRead();if(!o)return false;
-var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f};for(var k in ch)n[k]=ch[k];
+var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f,u:o.u};for(var k in ch)n[k]=ch[k];
 return lkWrite(n)}
 function lkFails(){var o=lkRead();return o&&lkCountOk(o.f)?o.f:0}
-function lkFailAdd(){var n=Math.min(1000,lkFails()+1);return lkPatch({f:n})?n:lkFails()}
-function lkFailReset(){if(lkFails()>0)lkPatch({f:0})}
+function lkFailAdd(){var n=Math.min(1000,lkFails()+1),c=lkCoolSec(n);return lkPatch({f:n,u:c?Date.now()+c*1000:0})?n:lkFails()}
+function lkFailReset(){var o=lkRead();if(o&&(lkFails()>0||o.u))lkPatch({f:0,u:0})}
+
+/* ───── ধাপ ৬.৬.২: কুল-ডাউন সময় ─────
+   নিয়ম: পরপর ৫ বার ভুল হলে ৩০ সেকেন্ড অপেক্ষা। এরপর প্রতিটি ভুলে দ্বিগুণ: ৬ষ্ঠ ভুলে ৬০ সেকেন্ড, ৭মে ১২০, ৮মে ২৪০ ... সর্বোচ্চ ১ ঘণ্টা (LK_COOL_MAX), নইলে সংখ্যা বাড়তে বাড়তে বছরের অপেক্ষা হয়ে যেত। সঠিক পিন দিলে গণনা ও অপেক্ষা দুটোই শূন্য।
+   অপেক্ষার শেষ সময় amarKajLock-এর \"u\" ঘরে সেভ হয় (মেমোরিতে নয়), তাই পাতা রিলোড বা অ্যাপ বন্ধ করে খুললেও অপেক্ষা থাকে। শেষ সময় বসে ভুল গণনা বাড়ার সাথে সাথেই (lkFailAdd), যাচাইয়ের ফলের অপেক্ষায় নয়। সঠিক পিন হলে lkFailReset সেটি মুছে দেয়।
+   ঘড়ি পিছিয়ে অপেক্ষা বাড়ানোর ফাঁকি ঠেকাতে বাকি সময় কখনো ওই গণনার পূর্ণ অপেক্ষার বেশি ধরা হয় না। (ঘড়ি এগিয়ে দিলে অপেক্ষা পার হয়ে যায়, এটা ফোনের ঘড়ির ওপর নির্ভর করা যেকোনো লকেরই সীমা, ৬.১০-এর পরীক্ষায় নোট থাকবে।)
+   অপেক্ষার সময় নাম্বার প্যাড ও কিবোর্ড বন্ধ (lkPadEnable(false)) থাকে আর পর্দায় লাল বার্তায় বাকি সময় প্রতি সেকেন্ডে কমে। সময় শেষ হলে প্যাড নিজে চালু হয়। */
+/* ভুল গণনা n হলে কত সেকেন্ড অপেক্ষা (n < ৫ হলে ০) */
+function lkCoolSec(n){
+if(!lkCountOk(n)||n<LK_COOL_AT)return 0;
+return Math.min(LK_COOL_MAX,LK_COOL_BASE*Math.pow(2,Math.min(n-LK_COOL_AT,20)))}
+/* বাকি অপেক্ষা (মিলিসেকেন্ড, না থাকলে ০) */
+function lkCoolLeft(){
+var o=lkRead();if(!o||typeof o.u!=="number"||!isFinite(o.u))return 0;
+var left=o.u-Date.now(),max=lkCoolSec(lkFails())*1000;
+if(left>max)left=max;
+return left>0?left:0}
+function lkBn(n){return String(n).replace(/[0-9]/g,function(c){return LK_BN.charAt(+c)})}
+function lkCoolText(ms){
+var s=Math.ceil(ms/1000),m=Math.floor(s/60);s=s%60;
+return m?lkBn(m)+" মিনিট"+(s?" "+lkBn(s)+" সেকেন্ড":""):lkBn(s)+" সেকেন্ড"}
+/* কুল-ডাউন চালু: প্যাড বন্ধ, বার্তা প্রতি সেকেন্ডে বদলায়, শেষ হলে প্যাড চালু। বারবার ডাকলে ক্ষতি নেই। লক পর্দা না থাকলে কিছু করে না। */
+function lkCoolRun(){
+clearInterval(lkCoolT);lkCoolT=null;
+if(!lkScreen()||lkCoolLeft()<=0)return;
+lkPadEnable(false);
+function tick(){
+if(!lkScreen()){clearInterval(lkCoolT);lkCoolT=null;return}
+var left=lkCoolLeft();
+if(left>0){lkWrongMsg=false;lkMsg("অনেকবার ভুল পিন। "+lkCoolText(left)+" পরে চেষ্টা করুন",true);return}
+clearInterval(lkCoolT);lkCoolT=null;
+lkMsg("");if(lkCryptoOk())lkPadEnable(true)}
+tick();
+if(lkCoolLeft()>0)lkCoolT=setInterval(tick,250)}
