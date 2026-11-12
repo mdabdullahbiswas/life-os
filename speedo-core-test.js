@@ -152,4 +152,22 @@ chk('avgTrip: bad field types -> null, not 0',(r=>r.mov===null&&r.tot===null)(AR
 chk('avgTrip: non-trip -> both null',[null,undefined,5,"x",[]].every(x=>{const r=AR(x);return r.mov===null&&r.tot===null}));
 chk('avgTrip: input not mutated',(()=>{const o={id:"tp_1",s:1,d:10};const s0=JSON.stringify(o);AR(o);return JSON.stringify(o)===s0})());
 chk('avgTrip: works on a real cleaned trip from speedo.js',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);c2.__x={id:"tp_z",s:1760000000000,e:1760003600000,st:"done",d:12345.6,mv:3000,pz:600};const tr=vm.runInContext('spCleanTrip(__x)',c2);const r=AR(tr);return near(r.mov,12346/3000,1e-12)&&near(r.tot,12346/3600,1e-12)})());
+const J2=JSON.stringify;
+/* ধাপ ৭.৪.৯: চলার ও থামার সময় */
+const ST=v=>{ctx.__v=v;return vm.runInContext('scIsStopped(__v)',ctx)},AX=(m,p,d,v)=>{ctx.__m=m;ctx.__p=p;ctx.__d=d;ctx.__v=v;return vm.runInContext('scAddTime(__m,__p,__d,__v)',ctx)};
+chk('stop: threshold 0.5 m/s — below stopped, exactly 0.5 moving',ST(0)===true&&ST(0.49)===true&&ST(0.4999999)===true&&ST(0.5)===false&&ST(0.51)===false&&ST(30)===false);
+chk('stop: invalid speed -> null (unknown, not false)',[null,undefined,NaN,-1,Infinity,"2",{}].every(x=>ST(x)===null));
+chk('stop: constant',run('SC_STOP_V')===0.5);
+chk('time: moving interval goes to mv',J2(AX(10,5,1000,3))===J2({mv:11,pz:5}));
+chk('time: stopped interval goes to pz',J2(AX(10,5,1000,0.2))===J2({mv:10,pz:6}));
+chk('time: fractional seconds kept (2.5 s)',J2(AX(0,0,2500,1))===J2({mv:2.5,pz:0}));
+chk('time: invalid/zero/negative dt adds nothing',[0,-1000,NaN,Infinity,"1000",null,undefined].every(d=>J2(AX(7,3,d,5))===J2({mv:7,pz:3})));
+chk('time: unknown speed adds nothing (neither bucket)',[null,undefined,NaN,-2].every(v=>J2(AX(7,3,1000,v))===J2({mv:7,pz:3})));
+chk('time: invalid mv/pz -> 0 base',J2(AX(NaN,-5,1000,3))===J2({mv:1,pz:0})&&J2(AX(undefined,"x",1000,0))===J2({mv:0,pz:1}));
+chk('time: capped at 30 days',AX(2592000,0,5000,5).mv===2592000&&AX(0,2592000-1,5000,0).pz===2592000&&AX(9999999999,0,1000,0).mv===2592000);
+chk('time: returns new object, input untouched',(()=>{const a=AX(1,1,1000,1),b=AX(1,1,1000,1);return a!==b&&Object.keys(a).join()==='mv,pz'})());
+chk('time: a trip simulation — walk 60 s, wait 30 s, walk 60 s',(()=>{let m=0,p=0;const seq=[[60,1.4],[30,0],[60,1.4]];for(const [n,v] of seq)for(let i=0;i<n;i++){const r=AX(m,p,1000,v);m=r.mv;p=r.pz}return m===120&&p===30})());
+chk('time: mv+pz equals total elapsed over a mixed stream',(()=>{let m=0,p=0,el=0;for(let i=0;i<400;i++){const dt=1000+Math.floor(Math.random()*2000),v=Math.random()<0.5?0.1:4;const r=AX(m,p,dt,v);m=r.mv;p=r.pz;el+=dt}return near(m+p,el/1000,1e-6)})());
+chk('time: feeds avg (7.4.8): d/(mv+pz) after a stop lowers total avg only',(()=>{const r=AX(100,0,50000,0);ctx.__r=r;return vm.runInContext('scAvgMoving(500,__r.mv)',ctx)===5&&near(vm.runInContext('scAvgTotal(500,__r.mv,__r.pz)',ctx),500/150,1e-12)})());
+chk('time: works with scSpeed output',(()=>{ctx.__s=run('scSpeed(null,{lat:1,lng:1,t:1,v:0.1})');return J2(vm.runInContext('scAddTime(0,0,1000,__s.v)',ctx))===J2({mv:0,pz:1})})());
 console.log(ok?'ALL OK':'SOME FAILED');
