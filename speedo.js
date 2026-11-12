@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -772,7 +772,7 @@ return true}
 
 /* চলতি ট্রিপের রো (মেমোরিতে): নতুন কপি বা null। ৭.৬.৩-৭.৬.৫ এটি ধরে কাজ করবে */
 function spTripCur(){return spTripRow?spCleanTrip(spTripRow):null}
-function spTripClear(){spTripRow=null;spTripCb=null}
+function spTripClear(){spTripRow=null;spTripCb=null;spRecReset()}
 
 /* নতুন ট্রিপের রো: শুরুর সময় t (বৈধ), মোড ঐচ্ছিক। ফেরত spCleanTrip-এর ফল (m ভুল হলে বাদ), অথবা null */
 function spTripNew(t,mode,ids){
@@ -807,6 +807,7 @@ spSave(list);
 return spStartFail("flow",SP_START_TXT.flow)}
 spTripRow=trip;
 spTripCb={onPos:o.onPos,onErr:o.onErr,onWake:o.onWake,onBreak:o.onBreak};
+spRecReset();spRecRun();
 var w=spTripWake(o.onWake);
 return {ok:true,trip:spCleanTrip(trip),wake:w.wake,msg:w.msg}}
 
@@ -867,8 +868,9 @@ if(c.fail)return c.fail;
 if(!c.f.pause(c.t))return spStartFail("time",SP_PAUSE_TXT.time);
 spGpsStop();
 spWakeRelease();
+var pw=spRecHalt();
 var row=spBreakRow("pause",c.t);
-var saved=row?spTripPersist(row):false;
+var saved=(row?spTripPersist(row):false)&&pw;
 var cb=spTripCb;
 if(cb)spSafeCb(cb.onBreak,"pause","বিরতির কলব্যাক");
 return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,msg:saved?"":SP_PAUSE_TXT.save}}
@@ -884,6 +886,7 @@ if(!spGpsStart(on,er))return spStartFail("gps",SP_PAUSE_TXT.gps);
 if(!c.f.resume(c.t)){spGpsStop();return spStartFail("time",SP_PAUSE_TXT.time)}
 var row=spBreakRow("run",c.t);
 var saved=row?spTripPersist(row):false;
+spRecRun();
 spTripCb={onPos:on,onErr:er,onWake:wk,onBreak:cb.onBreak};
 var w=spTripWake(wk);
 spSafeCb(cb.onBreak,"resume","আবার শুরুর কলব্যাক");
@@ -937,9 +940,97 @@ if(g.press(t)!=="confirm")return spStartFail("confirm",SP_END_TXT.confirm);
 if(!f.finish(t))return spStartFail("flow",SP_END_TXT.flow);
 spGpsStop();
 spWakeRelease();
+var pw=spRecHalt();
 var row=spTripRow?spCleanTrip(spTripRow):null,saved=false,pruned=[];
-if(row){row.st="done";row.e=t;row.u=t;row=spCleanTrip(row);spTripRow=row;saved=spTripPersist(row)}
+if(row){row.st="done";row.e=t;row.u=t;row=spCleanTrip(row);spTripRow=row;saved=spTripPersist(row)&&pw}
+spRecReset();
 try{pruned=spPrune()}catch(e){spErr("শেষের ছাঁটাই",e)}
 var cb=spTripCb;spTripCb=null;
 if(cb)spSafeCb(cb.onBreak,"finish","শেষের কলব্যাক");
 return {ok:true,trip:row?spCleanTrip(row):null,saved:saved,pruned:pruned,msg:saved?"":SP_END_TXT.save}}
+
+/* ───── ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ ─────
+   ট্রিপ চলার সময় অ্যাপ বন্ধ বা ফোন বন্ধ হলেও যেন পথ ও হিসাব না হারায়। দুটি জিনিস ফোনে রাখা হয়: ট্রিপের রো (দূরত্ব d, চলার সময় mv, থামার সময় pz, সর্বোচ্চ গতি x, শেষ বদল u) আর পথের বিন্দু (amarKajTp_<id>, ৭.১.৩)। শুরুতেই রো একবার সেভ হয় (৭.৬.২), এই ধাপ বাকি পথ চালু রাখে।
+   spTripAdd(pt, stats) → true/false: ডাকনেওয়ালা (৭.৫-এর ফিল্টার ও ৭.৪-এর হিসাবের পর) প্রতিটি রাখা-বিন্দু ও এখনকার হিসাব এখানে দেবে।
+     pt     [lat,lng,t,v] (spPt-র ফল, t = ট্রিপের শুরু থেকে সেকেন্ড)। অবৈধ বা আগের বিন্দুর সমান/আগের t হলে false।
+     stats  {d, mv, pz, x} (সব ঐচ্ছিক, মেমোরির ট্রিপের রোতে বসে spCleanTrip-এর নিয়মে; অবৈধ ঘর বাদ)। না দিলে শুধু বিন্দু।
+     ট্রিপ চলছে না (বিরতি, শেষ, শুরু হয়নি) হলে false: বিরতির পরে আসা দেরি-করা বিন্দু ঢোকে না।
+   সেভ কখন হয় (spTripSaveNow):
+     ১ প্রতি SP_SAVE_EVERY (৫ সেকেন্ড) টাইমারে, কিছু বদলালে তবেই (কিছু না বদলালে ফোনে লেখা হয় না, ব্যাটারি ও ফ্ল্যাশ বাঁচে)।
+     ২ পাতা লুকালে (visibilitychange → hidden) আর পাতা বন্ধ হলে (pagehide): সঙ্গে সঙ্গে, টাইমারের অপেক্ষা না করে। ব্যাকগ্রাউন্ডে ব্রাউজার টাইমার থামিয়ে দিতে পারে বলে এটাই আসল রক্ষা।
+     ৩ বিরতি ও শেষে (৭.৬.৩, ৭.৬.৪): টাইমার থামিয়ে শেষবারের মতো।
+   ব্যর্থ হলে (জায়গা ভরা): মেমোরির বিন্দু ও হিসাব থাকে, পরের টাইমারে আবার চেষ্টা, ট্রিপ থামে না। spTripSaveInfo() → {on, n, dirty, fail, last}: on টাইমার চলছে কি না, n মেমোরির বিন্দুর সংখ্যা, dirty লেখা বাকি আছে কি না, fail পরপর কতবার ব্যর্থ (পর্দা ৩ বা বেশি হলে সতর্কতা দেখাবে, ৭.৯-এ), last শেষ সফল লেখার সময় (ms বা null)।
+   মেমোরির বিন্দু SP_PTS_MAX-এর দ্বিগুণ হলে সমানভাবে SP_PTS_MAX-এ পাতলা করা হয় (শুরু ও শেষ থাকে), যাতে বহু ঘণ্টার ট্রিপে মেমোরি না ফোলে।
+   এই ধাপ করে না: অসমাপ্ত ট্রিপের বিন্দু মেমোরিতে ফেরানো (৭.৬.৬), ব্যাকগ্রাউন্ডের সতর্কতা বার্তা (৭.৬.৭), পথের ফাঁক চিহ্ন (৭.৬.৮)। ত্রুটি ছোড়ে না। */
+var SP_SAVE_EVERY=5000;
+var spRec={buf:[],dirty:false,timer:null,fail:0,last:null,bound:false};
+
+function spRecReset(){
+spRecStopTimer();
+spRec.buf=[];spRec.dirty=false;spRec.fail=0;spRec.last=null}
+
+function spRecStopTimer(){
+if(spRec.timer!==null){try{if(typeof clearInterval==="function")clearInterval(spRec.timer)}catch(e){}spRec.timer=null}}
+
+function spRecRun(){
+spRecBind();
+spRecStopTimer();
+try{if(typeof setInterval==="function")spRec.timer=setInterval(function(){spTripSaveNow()},SP_SAVE_EVERY)}
+catch(e){spErr("সেভের টাইমার",e);spRec.timer=null}}
+
+/* বিরতি/শেষের আগে: টাইমার থামিয়ে শেষবার লেখা। সব লেখা গেলে true */
+function spRecHalt(){
+spRecStopTimer();
+var r=spTripSaveNow();
+return r.pts&&r.row}
+
+function spRecBind(){
+if(spRec.bound)return;
+try{
+var ok=false;
+if(typeof document!=="undefined"&&document&&typeof document.addEventListener==="function"){
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")spTripSaveNow()});ok=true}
+if(typeof addEventListener==="function"){addEventListener("pagehide",function(){spTripSaveNow()});ok=true}
+spRec.bound=ok}
+catch(e){spErr("সেভের শ্রোতা",e)}}
+
+function spTripAdd(pt,stats){
+try{
+if(!spTripRow||spRec.timer===null)return false;
+var p=spCleanPt(pt);if(!p)return false;
+var n=spRec.buf.length;
+if(n&&p[2]<=spRec.buf[n-1][2])return false;
+spRec.buf.push(p);
+if(spRec.buf.length>=SP_PTS_MAX*2)spRec.buf=spLimitPts(spRec.buf,SP_PTS_MAX);
+if(stats&&typeof stats==="object"){
+var cur=spCleanTrip(spTripRow);
+["d","mv","pz","x"].forEach(function(k){
+if(stats[k]===undefined)return;
+var m=Object.assign({},cur);m[k]=stats[k];
+var c=spCleanTrip(m);
+/* অবৈধ মান হলে আগের মান থাকে; ০ বৈধ (রোতে ঘরটি না থাকাই ০) */
+if(c&&c[k]!==undefined)cur=c;
+else if(stats[k]===0){delete cur[k]}});
+if(cur)spTripRow=cur}
+spRec.dirty=true;
+return true}
+catch(e){spErr("ট্রিপের বিন্দু যোগ",e);return false}}
+
+/* এখনই ফোনে লেখা। ফেরত {pts, row, wrote}: pts পথ লেখা গেল (বা লেখার কিছু ছিল না), row রো লেখা গেল (বা কিছু ছিল না), wrote কিছু লেখার চেষ্টা হয়েছিল। now (ms) না দিলে Date.now() */
+function spTripSaveNow(now){
+var res={pts:true,row:true,wrote:false};
+try{
+if(!spTripRow)return res;
+if(!spRec.dirty)return res;
+var t=spTime(now===undefined?Date.now():now)||spTime(Date.now());
+res.wrote=true;
+res.pts=spRec.buf.length?spPtsSave(spTripRow.id,spRec.buf):true;
+var row=spCleanTrip(spTripRow);
+if(row){if(t&&t>row.u)row.u=t;spTripRow=row;res.row=spTripPersist(row)}
+if(res.pts&&res.row){spRec.dirty=false;spRec.fail=0;spRec.last=t||null}
+else spRec.fail++}
+catch(e){spErr("ট্রিপ সেভ",e);res.pts=false;res.row=false;spRec.fail++}
+return res}
+
+function spTripSaveInfo(){
+return {on:spRec.timer!==null,n:spRec.buf.length,dirty:spRec.dirty,fail:spRec.fail,last:spRec.last}}
