@@ -1,7 +1,7 @@
 /* আমার কাজ · speedo-core.js — জিপিএস স্পিডোমিটারের হিসাবের ইঞ্জিন (শুধু হিসাব, কোনো পর্দা বা সংরক্ষণ নেই)
    ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে। ধাপ ৭.৪.৪: গতি বের করা। ধাপ ৭.৪.৫: গতির একক বদল। ধাপ ৭.৪.৬: মোট দূরত্ব যোগ। ধাপ ৭.৪.৭: সর্বোচ্চ গতি রাখা। ধাপ ৭.৪.৮: গড় গতি। ধাপ ৭.৪.৯: চলার ও থামার সময় আলাদা গোনা।
    ধাপ ৭.৫.১: খুব খারাপ সঠিকতার বিন্দু বাদ। ধাপ ৭.৫.২: অসম্ভব লাফ বাদ। ধাপ ৭.৫.৩: থেমে থাকলে কাঁপুনির দূরত্ব না যোগ। ধাপ ৭.৫.৪: সর্বোচ্চ গতিতে ভুল স্পাইক আটকানো। ধাপ ৭.৫.৫: দেখানোর গতি মসৃণ করা।
-   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার।
+   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার। ধাপ ৭.৮.৫: প্রতিটি আন্দাজে আস্থা নম্বর।
    নির্ভরতা নেই: speedo.js বা অন্য কোনো ফাইল ছাড়াই চলে, তাই কম্পিউটারে নকল বিন্দু দিয়ে সরাসরি পরীক্ষা করা যায় (৭.১৪.১)। সব নাম sc দিয়ে শুরু (speedo.js-এর sp-র সঙ্গে না মেশার জন্য)।
    index.html-এ এই ফাইল speedo.js-এর আগে বা পরে, যেকোনো ক্রমে বসতে পারে (৭.১৩-এ ঠিক হবে)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
@@ -525,3 +525,51 @@ last=calc();return last},
 reset:function(){clear();lt=null},
 size:function(){return st.length},
 last:function(){return last}}}
+
+/* ───── ধাপ ৭.৮.৫: প্রতিটি আন্দাজে একটি "আস্থা" নম্বর ─────
+   ৭.৮.১-৭.৮.৪-এর চারটি ইঙ্গিত (গতির ব্যান্ড, ওঠানামা, থামার ধরন, দিক বদল) একসঙ্গে মিলিয়ে একটি মোড আর তার আস্থা। ৭.৮.৬ (মোড বদলাবে কি না) ও ৭.৮.৭ ("বাস মনে হচ্ছে, ঠিক?" প্রস্তাব) এই আস্থা দেখেই সিদ্ধান্ত নেবে।
+   scGuess(v, ev) → {mode, conf, band, p, margin, used} অথবা null।
+     v গতি (মি/সে), দেখানোর জন্য মসৃণ করা (৭.৫.৫), যেমন scBand-এ দেওয়া হয়। অবৈধ বা SC_VMAX-এর বেশি হলে null (scBand-এর নিয়ম)।
+     ev = {gait, stops, turns}: যথাক্রমে scGait (৭.৮.২), scStops (৭.৮.৩), scTurns (৭.৮.৪)-এর সর্বশেষ ফল। কোনোটি না থাকলে (null, undefined, জানলা এখনো ভরেনি) সেটি বাদ যায়; ev পুরোটাই বাদ দিলেও চলে। কোনো ফলের দরকারি ক্ষেত্র (gait.cv সংখ্যা, stops.pat ও turns.pat চেনা মান) না থাকলে সেই ইঙ্গিতও বাদ। gait.cv null হলে (প্রায় থেমে থাকা, ৭.৮.২) বাদ।
+     mode ব্যান্ডের (scBand) প্রার্থী মোডগুলোর মধ্যে সবচেয়ে সম্ভাব্যটি। ব্যান্ড "still" (থেমে আছে) হলে null (কোনো আন্দাজ নেই, আগের মোডই থাকবে), conf = ০, p = {}।
+     conf ০..১: আস্থা। conf = (প্রার্থীদের মধ্যে সেরার ভাগ p) × (সেরার নিজের সবগুলো ইঙ্গিতের গুণফল, যা কখনো ১-এর বেশি নয়) × (কতগুলো ইঙ্গিত পাওয়া গেছে, cov)। তাই আস্থা তিন কারণে কমে: ১) কয়েকটি মোড প্রায় সমান সম্ভাব্য (বাস, গাড়ি, মোটরসাইকেল এই তিন ইঙ্গিতে আলাদা হয় না, তাই এই দলে আস্থা সব সময় কম হবে, এটা ঠিকই); ২) ইঙ্গিতগুলো সেরা মোডের বিপক্ষে (যেমন "হাঁটা" অথচ ঘন ঘন থামছে); ৩) ইঙ্গিত কম পাওয়া গেছে: cov = ০.৫ + ০.৫ × (পাওয়া ইঙ্গিত ÷ ৩), অর্থাৎ শুধু গতি দিয়ে আস্থা সর্বোচ্চ ০.৫, তিনটি পেলে ১।
+     p = {মোড: সম্ভাবনা}, প্রার্থীদের যোগফল ১ (প্রতিবার নতুন বস্তু)। margin = সেরা ও দ্বিতীয় সেরার p-এর ফারাক (একটিই প্রার্থী হলে = ১, সমান হলে ০: তখন mode প্রার্থী-তালিকার ক্রমে প্রথমটি, কিন্তু margin ০ দেখে ডাকনেওয়ালা বুঝবে এটা কিছুই ঠিক করে না)। used = {gait, stops, turns} (প্রতিটি true/false)।
+   হিসাব: প্রতিটি প্রার্থীর ওজন ১ থেকে শুরু, তারপর গুণ হয়: গতি সেই মোডের সাধারণ ব্যান্ডের (SC_GUESS_RANGE, কিমি/ঘণ্টা) বাইরে হলে SC_GUESS_OUT (০.২); gait.cv কম (< ০.০৮) / মাঝারি / বেশি (≥ ০.২) অনুযায়ী SC_GUESS_W.cv; stops.pat "frequent" বা "smooth" হলে SC_GUESS_W.stops; turns.pat "winding" বা "straight" হলে SC_GUESS_W.turns। "unclear" কিছু গুণ করে না, তবে ইঙ্গিত পাওয়া গেছে বলে cov-এ গোনা হয়।
+   সতর্কতা: SC_GUESS_W-এর সংখ্যাগুলো প্রাথমিক আন্দাজ (আমার অনুমান, মাপা তথ্য নয়): ট্রেনে ওঠানামা কম, বাসে থামা ঘন, শহরে মোড় বেশি, এমন সাধারণ বোঝাপড়া থেকে। ৭.১৪.২ (নকল ট্রিপ) ও ৭.১৪.৩ (আসল ট্রিপ)-এ পরীক্ষা করে বদলাতে হবে; তাই সব সংখ্যা একই তালিকায়, যুক্তিতে ছড়ানো নেই। SC_GUESS_RANGE speedo.js-এর SP_MODE_RANGE-এর হুবহু কপি (এই ফাইল নির্ভরতাহীন), পরীক্ষা (speedo-core-test.js) দুটি মিলিয়ে দেখে, না মিললে ব্যর্থ হয়।
+   কিছু লেখে না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না, কোনো স্মৃতি নেই। */
+var SC_GUESS_RANGE={walk:[2,7],run:[7,18],cycle:[8,28],moto:[15,80],bus:[10,70],car:[15,100],train:[30,110],boat:[10,35]};
+var SC_GUESS_OUT=0.2,SC_GUESS_CV={low:0.08,high:0.2};
+var SC_GUESS_W={
+cv:{
+low:{walk:0.6,run:0.5,cycle:0.8,moto:1,bus:0.8,car:1,train:1,boat:1},
+mid:{walk:1,run:1,cycle:1,moto:1,bus:1,car:1,train:0.7,boat:0.9},
+high:{walk:1,run:1,cycle:0.8,moto:0.8,bus:1,car:0.8,train:0.3,boat:0.4}},
+stops:{
+frequent:{walk:0.6,run:0.5,cycle:0.8,moto:0.8,bus:1,car:0.9,train:0.4,boat:0.3},
+smooth:{walk:1,run:1,cycle:1,moto:0.7,bus:0.3,car:0.7,train:1,boat:1}},
+turns:{
+winding:{walk:0.9,run:0.8,cycle:0.9,moto:0.9,bus:1,car:0.9,train:0.2,boat:0.4},
+straight:{walk:1,run:1,cycle:1,moto:0.8,bus:0.5,car:0.8,train:1,boat:1}}};
+
+function scGuess(v,ev){
+var b=scBand(v);
+if(b===null)return null;
+var e=ev&&typeof ev==="object"?ev:{},g=e.gait,s=e.stops,t=e.turns;
+var lv=null,sp=null,tp=null;
+if(g&&typeof g==="object"&&typeof g.cv==="number"&&isFinite(g.cv)&&g.cv>=0)lv=g.cv<SC_GUESS_CV.low?"low":g.cv<SC_GUESS_CV.high?"mid":"high";
+if(s&&typeof s==="object"&&(s.pat==="frequent"||s.pat==="smooth"||s.pat==="unclear"))sp=s.pat;
+if(t&&typeof t==="object"&&(t.pat==="winding"||t.pat==="straight"||t.pat==="unclear"))tp=t.pat;
+var used={gait:lv!==null,stops:sp!==null,turns:tp!==null};
+if(b.modes.length===0)return {mode:null,conf:0,band:b.band,p:{},margin:0,used:used};
+var kmh=v*SC_KMH,ws=[],tot=0,i,best=0;
+for(i=0;i<b.modes.length;i++){
+var m=b.modes[i],r=SC_GUESS_RANGE[m],w=kmh>=r[0]&&kmh<=r[1]?1:SC_GUESS_OUT;
+if(lv!==null)w*=SC_GUESS_W.cv[lv][m];
+if(sp==="frequent"||sp==="smooth")w*=SC_GUESS_W.stops[sp][m];
+if(tp==="winding"||tp==="straight")w*=SC_GUESS_W.turns[tp][m];
+ws.push(w);tot+=w;
+if(w>ws[best])best=i}
+var p={},p1=ws[best]/tot,p2=0;
+for(i=0;i<ws.length;i++){p[b.modes[i]]=ws[i]/tot;if(i!==best&&ws[i]/tot>p2)p2=ws[i]/tot}
+var cnt=(used.gait?1:0)+(used.stops?1:0)+(used.turns?1:0);
+return {mode:b.modes[best],conf:p1*ws[best]*(0.5+0.5*cnt/3),band:b.band,p:p,margin:p1-p2,used:used}}
