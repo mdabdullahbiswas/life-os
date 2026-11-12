@@ -37,7 +37,7 @@ try{var r=localStorage.getItem(LK_KEY);if(!r)return null;var o=JSON.parse(r);ret
 /* লেখা: শুধু যাচাইয়ে পাশ করা {v,s,h} লেখে। ব্যর্থ হলে false ফেরায় (ত্রুটির লগে পিন যাবে না, শুধু কারণের নাম) */
 function lkWrite(o){
 if(!lkShapeOk(o)){try{if(typeof logErr==="function")logErr("লক সংরক্ষণ বাতিল",new Error("আকৃতি ঠিক নেই"))}catch(e){}return false}
-var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;if(typeof o.u==="number"&&isFinite(o.u)&&o.u>0)r.u=Math.floor(o.u);var bb=lkBioShape(o.b);if(bb)r.b=bb;
+var r={v:1,s:o.s,h:o.h};if(LK_TIMEOUTS.indexOf(o.t)>=0)r.t=o.t;if(lkCountOk(o.f)&&o.f>0)r.f=o.f;if(typeof o.u==="number"&&isFinite(o.u)&&o.u>0)r.u=Math.floor(o.u);var bb=lkBioShape(o.b);if(bb)r.b=bb;if(typeof o.n==="number"&&o.n>=4&&o.n<=8&&Math.floor(o.n)===o.n)r.n=o.n;
 try{localStorage.setItem(LK_KEY,JSON.stringify(r));return true}catch(e){return false}}
 
 /* ───── ধাপ ৬.১.২: হ্যাশ ও সল্ট ─────
@@ -54,8 +54,8 @@ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin)).th
 function lkSetPin(pin){
 if(typeof pin!=="string"||!/^\d{4,8}$/.test(pin))return Promise.resolve(false);
 if(!lkCryptoOk())return Promise.resolve(false);
-var s=lkSalt(),old=lkRead(),keepT=old?old.t:0,keepB=old?old.b:null;
-return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h,t:keepT,b:keepB})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
+var s=lkSalt(),old=lkRead(),keepT=old?old.t:0,keepB=old?old.b:null,pn=pin.length;
+return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h,t:keepT,b:keepB,n:pn})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
 
 /* পিন মেলানো: সংরক্ষিত সল্ট দিয়ে হ্যাশ করে তুলনা। তুলনা অক্ষর ধরে ধরে, মাঝপথে থামে না (সময় মেপে আন্দাজ ঠেকাতে)। Promise<true|false> */
 function lkCheckPin(pin){
@@ -156,7 +156,7 @@ var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);var bw=lkEl("div","l
 w.appendChild(b);return w}
 function lkDots(n){
 var d=document.getElementById("lkDots");if(!d)return;
-n=Math.max(0,Math.min(8,n|0));var total=Math.max(4,n);d.textContent="";
+n=Math.max(0,Math.min(8,n|0));var total=Math.max(lkPinLen()||4,n);d.textContent="";
 for(var i=0;i<total;i++){var x=document.createElement("i");if(i<n)x.className="on";d.appendChild(x)}}
 function lkMsg(text,bad){var m=document.getElementById("lkMsg");if(!m)return;m.textContent=text||"";m.className="lk-msg"+(bad?" bad":"")}
 function lkPadHost(){return document.getElementById("lkPad")}
@@ -184,10 +184,13 @@ var lkWrongMsg=false,lkShakeT=null,lkBuf="",lkOn=true,lkSubmitFn=null,lkKeyFn=nu
 var LK_BN="০১২৩৪৫৬৭৮৯";
 function lkPadClear(){lkBuf="";lkDots(0);lkPadSync()}
 function lkPadSync(){if(lkOkBtn)lkOkBtn.disabled=!lkOn||lkBuf.length<4}
-function lkPadPush(d){if(!lkOn||lkBuf.length>=8)return;if(lkWrongMsg){lkWrongMsg=false;lkMsg("")}lkBuf+=d;lkDots(lkBuf.length);lkPadSync()}
+function lkPinLen(){var o=lkRead();return o&&typeof o.n==="number"&&o.n>=4&&o.n<=8&&Math.floor(o.n)===o.n?o.n:0}
+function lkPadPush(d){var n=lkPinLen();if(!lkOn||lkBuf.length>=(n||8))return;if(lkWrongMsg){lkWrongMsg=false;lkMsg("")}lkBuf+=d;lkDots(lkBuf.length);lkPadSync();
+if(n&&lkBuf.length===n)setTimeout(function(){if(lkOn&&lkBuf.length===n)lkPadGo()},90)}
 function lkPadBack(){if(!lkOn||!lkBuf)return;lkBuf=lkBuf.slice(0,-1);lkDots(lkBuf.length);lkPadSync()}
 function lkPadGo(){
 if(!lkOn||lkBuf.length<4||typeof lkSubmitFn!=="function")return;
+var n=lkPinLen();if(n&&lkBuf.length!==n)return;
 var p=lkBuf;lkPadClear();lkSubmitFn(p);p=null}
 function lkPadEnable(on){
 lkOn=!!on;var h=lkPadHost();if(h){var b=h.querySelectorAll("button");for(var i=0;i<b.length;i++)b[i].disabled=!lkOn}
@@ -200,7 +203,7 @@ var h=lkPadHost();if(!h)return;
 lkPadOff();lkSubmitFn=onSubmit;lkOn=true;lkBuf="";h.textContent="";
 function num(d){return lkKey(LK_BN.charAt(d),"",null,function(){lkPadPush(String(d))})}
 for(var d=1;d<=9;d++)h.appendChild(num(d));
-lkOkBtn=lkKey("✓","ok","নিশ্চিত করুন",lkPadGo);h.appendChild(lkOkBtn);
+if(lkPinLen()){lkOkBtn=null;var gp=lkEl("span","lk-key lk-gap");gp.setAttribute("aria-hidden","true");h.appendChild(gp)}else{lkOkBtn=lkKey("✓","ok","নিশ্চিত করুন",lkPadGo);h.appendChild(lkOkBtn)}
 h.appendChild(num(0));
 h.appendChild(lkKey("⌫","fn","মুছুন",lkPadBack));
 lkKeyFn=function(ev){
@@ -234,11 +237,12 @@ clearTimeout(lkShakeT);lkShakeT=setTimeout(function(){d.classList.remove("shake"
    সঠিক পিন দিলে lkUnlock(): ক্লাস ও পর্দা সরে। ভুল দিলে lkShake() (৬.৩.৩)। যাচাইয়ের সময় প্যাড বন্ধ থাকে। ৬.৫-এ ব্যাকগ্রাউন্ড থেকে ফিরলে lkLock() আবার ডাকা হবে।
    লক বন্ধ (পিন সেট করা নেই) হলে কিছুই বদলায় না, অ্যাপ আগের মতো খোলে। */
 function lkOnPin(pin){
+var pl=pin.length;
 lkPadEnable(false);
 lkFailAdd();
 lkCheckPin(pin).then(function(ok){
 pin=null;
-if(ok){lkFailReset();lkUnlock()}else{lkPadEnable(true);lkShake();lkCoolRun()}
+if(ok){lkFailReset();if(!lkPinLen())lkPatch({n:pl});lkUnlock()}else{lkPadEnable(true);lkShake();lkCoolRun()}
 }).catch(function(){pin=null;lkPadEnable(true);lkShake();lkCoolRun()})}
 function lkUnlock(){
 document.documentElement.classList.remove("lk-locked");
@@ -304,7 +308,7 @@ paint();return card}
    এই ধাপে শুধু গোনা হয়; অপেক্ষার কাজ নিচের ৬.৬.২-এ। */
 function lkPatch(ch){
 var o=lkRead();if(!o)return false;
-var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f,u:o.u,b:o.b};for(var k in ch)n[k]=ch[k];
+var n={v:1,s:o.s,h:o.h,t:o.t,f:o.f,u:o.u,b:o.b,n:o.n};for(var k in ch)n[k]=ch[k];
 return lkWrite(n)}
 function lkFails(){var o=lkRead();return o&&lkCountOk(o.f)?o.f:0}
 function lkFailAdd(){var n=Math.min(1000,lkFails()+1),c=lkCoolSec(n);return lkPatch({f:n,u:c?Date.now()+c*1000:0})?n:lkFails()}
@@ -429,22 +433,24 @@ var n=e&&e.name;
 if(n==="NotAllowedError"||n==="AbortError")return "cancel";
 if(n==="InvalidStateError"||n==="NotFoundError")return "gone";
 return "err"})}
-function lkBioBack(why){
+function lkBioBack(why,auto){
 lkBioBusy=false;
 if(!lkScreen())return;
 if(lkCryptoOk()&&lkCoolLeft()<=0)lkPadEnable(true);
 var t={cancel:"বায়োমেট্রিক বাতিল হয়েছে, পিন দিন",fail:"বায়োমেট্রিক মেলেনি, পিন দিন",gone:"সেভ করা বায়োমেট্রিক পাওয়া যায়নি, পিন দিন"}[why]||"বায়োমেট্রিক কাজ করছে না, পিন দিন";
+if(auto&&why==="cancel")t="পিন দিন, অথবা আঙুলের ছাপের বোতাম চাপুন";
 lkMsg(t,why!=="cancel");lkWrongMsg=true;
 lkCoolRun()}
-function lkBioGo(){
+function lkBioGo(auto){
+auto=auto===true;
 var b=lkBioRead();
 if(!b||lkBioBusy||!lkOn||!lkScreen()||lkCoolLeft()>0||!lkCryptoOk())return;
 lkBioBusy=true;lkPadEnable(false);lkWrongMsg=false;lkMsg("আঙুলের ছাপ বা মুখ দিয়ে যাচাই করুন…");
 var p;try{p=lkBioAuth(b)}catch(e){p=Promise.resolve("err")}
 p.then(function(res){
 if(res===true&&lkScreen()){lkBioBusy=false;lkFailReset();lkUnlock();return}
-lkBioBack(res===true?"err":res)
-}).catch(function(){lkBioBack("err")})}
+lkBioBack(res===true?"err":res,auto)
+}).catch(function(){lkBioBack("err",auto)})}
 /* লক পর্দায় বোতাম বসানো: চালু থাকলে এবং ডিভাইস পারলে। বসে অ্যাসিঙ্কে (ডিভাইস দেখার পরে), তাই বসার সময় প্যাড বন্ধ থাকলে বোতামও বন্ধ থাকে। */
 function lkBioMount(){
 if(!lkBioRead()||!lkCryptoOk())return;
@@ -452,7 +458,8 @@ lkBioAvail().then(function(ok){
 var h=document.getElementById("lkBio");
 if(!ok||!h||h.firstChild||!lkBioRead())return;
 var x=lkEl("button","lk-bio-btn","আঙুলের ছাপ বা মুখ দিয়ে খুলুন");
-x.type="button";x.id="lkBioBtn";x.disabled=!lkOn||lkCoolLeft()>0;x.onclick=lkBioGo;h.appendChild(x)})}
+x.type="button";x.id="lkBioBtn";x.disabled=!lkOn||lkCoolLeft()>0;x.onclick=function(){lkBioGo()};h.appendChild(x);
+if(lkOn&&lkCoolLeft()<=0&&!lkResetPanel())lkBioGo(true)})}
 
 /* সেটিংসের কার্ড (৬.৯-এ বসবে): চালু/বন্ধের বোতাম। পিন না থাকলে বা সমর্থন না থাকলে বোতাম বন্ধ ও কারণ লেখা। */
 function lkBioForm(onChange){
@@ -632,7 +639,8 @@ function cancel(){lkSetMode="";lkSettingsDraw()}
 var on=!!lkRead();
 if(!on){
 if(lkSetMode==="setup"){
-var fl=lkSetupFlow(function(){done("অ্যাপ লক চালু হয়েছে")});
+var fl=lkSetupFlow(function(){
+lkBioAvail().then(function(ok){if(ok&&lkRead()&&!lkBioRead()){lkSetMode="bio";lkSettingsDraw()}else done("অ্যাপ লক চালু হয়েছে")}).catch(function(){done("অ্যাপ লক চালু হয়েছে")})});
 var ca=lkEl("div","acts"),cb=lkEl("button","ghost","বাতিল");cb.type="button";cb.onclick=cancel;ca.appendChild(cb);
 host.appendChild(fl);host.appendChild(gap(lkEl("div")));host.lastChild.appendChild(ca);return}
 var c0=lkEl("div","card lk-form");
@@ -644,6 +652,16 @@ b0.onclick=function(){lkSetMode="setup";lkSettingsDraw()};
 a0.appendChild(b0);c0.appendChild(a0);
 if(!lkCryptoOk())c0.appendChild(lkEl("small","lk-err","এই ব্রাউজারে লক চালু করা যাবে না (https ও আধুনিক ব্রাউজার লাগে)।"));
 host.appendChild(c0);return}
+if(lkSetMode==="bio"){
+var cb2=lkEl("div","card lk-form");
+cb2.appendChild(lkEl("h2",null,"আঙুলের ছাপ বা মুখ দিয়ে খুলবেন?"));
+cb2.appendChild(lkEl("small",null,"চালু করলে অ্যাপ খুলতে আগে আঙুলের ছাপ বা মুখ চাইবে। না দিলে বা না মিললে পিন দেওয়া যাবে।"));
+var er2=lkEl("small","lk-err","");er2.setAttribute("role","alert");cb2.appendChild(er2);
+var ba=lkEl("div","acts"),by=lkEl("button","primary","চালু করুন"),bn=lkEl("button","ghost","এখন না");by.type=bn.type="button";
+bn.onclick=function(){done("অ্যাপ লক চালু হয়েছে")};
+by.onclick=function(){by.disabled=true;er2.textContent="";
+lkBioEnable().then(function(why){by.disabled=false;if(why){er2.textContent=why;return}done("অ্যাপ লক ও বায়োমেট্রিক চালু হয়েছে")}).catch(function(){by.disabled=false;er2.textContent="বায়োমেট্রিক চালু করা যায়নি"})};
+ba.appendChild(by);ba.appendChild(bn);cb2.appendChild(ba);host.appendChild(cb2);return}
 if(lkSetMode==="off"){
 host.appendChild(lkVerifyForm("লক বন্ধ করতে পিন দিন","লক বন্ধ করুন",function(){
 if(!lkRemove()){lkSettingsDraw();if(typeof toast==="function")toast("লক বন্ধ করা যায়নি, আবার চেষ্টা করুন");return}
@@ -695,3 +713,8 @@ if(lkScreen()&&!lkRead())lkUnlock();
 try{lkSettingsReset()}catch(e){}
 }catch(e){try{if(typeof logErr==="function")logErr("লকের storage ইভেন্ট",e)}catch(x){}}}
 addEventListener("storage",lkOnStorage);
+
+/* ───── ধাপ ৬.১১: আঙুলের ছাপ আগে, পিন নিজে জমা (ব্যবহারকারীর অনুরোধে) ─────
+   ১) বায়োমেট্রিক আগে: বায়োমেট্রিক চালু থাকলে লক পর্দা আসামাত্র নিজে থেকে আঙুলের ছাপ বা মুখ চায় (lkBioMount → lkBioGo(true)), কুল-ডাউনে বা রিসেটের পাতায় চায় না। না দিলে বা বাতিল করলে নাম্বার প্যাড আগের মতোই চালু হয়, "পিন দিন, অথবা আঙুলের ছাপের বোতাম চাপুন" লেখা আসে (লাল নয়)। কিছু ব্রাউজারে (যেমন iOS Safari) ব্যবহারকারীর স্পর্শ ছাড়া এটি চালু হয় না, তখন ওই লেখা আসে আর বোতাম চাপলেই চলে। সেটিংসে পিন সেট করার ঠিক পরে ডিভাইস পারলে বায়োমেট্রিক চালুর প্রস্তাব আসে ("চালু করুন" / "এখন না")।
+   ২) ✓ ছাড়া পিন: পিন সেট করার সময় দৈর্ঘ্য (৪-৮) amarKajLock-এর "n" ঘরে থাকে (পিন নয়, শুধু সংখ্যা, সিঙ্ক ও ব্যাকআপের বাইরে একই নিয়মে)। "n"-টি অঙ্ক হলেই নিজে যাচাই হয়, ✓ বোতামের জায়গা ফাঁকা। ভুল হলে আগের মতোই গোনা, কাঁপুনি, কুল-ডাউন (৬.৬)। এর আগের তৈরি পিনে "n" নেই: ✓ ও Enter আগের মতো চলে, আর প্রথমবার সঠিক পিনে ঢুকলে দৈর্ঘ্য নিজে শিখে নেয়, এরপর থেকে নিজে জমা। দৈর্ঘ্য জানা থাকলে Enter অসম্পূর্ণ পিন জমা দেয় না।
+   (প্রতি অঙ্কে নীরবে পিন মেলানোর পথ ইচ্ছা করে নেওয়া হয়নি: তাহলে ভুল গণনা ও কুল-ডাউন ছাড়াই অসংখ্য অনুমান চলত।) */
