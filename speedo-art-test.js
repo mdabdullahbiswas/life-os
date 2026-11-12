@@ -103,6 +103,18 @@ chk('wiring: speedo-art.js loads right after speedo.js, before home.js and app.j
 chk('wiring: speedo-art.js is cached by sw.js and the version is past v72',sw.includes('"./speedo-art.js"')&&+sw.match(/const V = "amar-kaj-v(\d+)"/)[1]>=73);
 chk('wiring: stylesheet has every gauge class the drawing uses',['.sp-g-svg','.sp-g-track','.sp-g-tk','.sp-g-lb','.sp-g-hand','.sp-g-hub'].every(k=>css.includes(k)));
 chk('wiring: the placeholder dashed border is gone',!/\.sp-gauge\{[^}]*dashed/.test(css));
-chk('wiring: spPage inserts the gauge before the digital and spPaintPage syncs the scale',/P\.g=typeof sgMake==="function"/.test(spjs)&&/P\.gauge\.insertBefore|P\.gauge\.appendChild\(P\.g\.el\)/.test(spjs)&&/P\.g\.setScale\(sgMax\(spTripCurMode\(\),un\)\)/.test(spjs));
+chk('wiring: spPage inserts the gauge before the digital and spPaintPage syncs the scale',/P\.g=typeof sgMake==="function"/.test(spjs)&&/P\.gauge\.insertBefore|P\.gauge\.appendChild\(P\.g\.el\)/.test(spjs)&&/P\.g\.setScale\(sgMax\(md,un\)\)/.test(spjs));
 chk('wiring: every class the file draws exists in the stylesheet (scale/needle are unstyled groups)',[...fs.readFileSync('speedo-art.js','utf8').matchAll(/"(sp-g-[a-z]+)(?: (?:maj|min))?"/g)].map(m=>m[1]).filter(c=>c!=='sp-g-scale'&&c!=='sp-g-needle').every(c=>css.includes('.'+c)));
+
+/* ধাপ ৭.৯.৩: পটভূমির রং */
+chk('rgb: hex -> r,g,b (both cases)',run('sgRgb("#22a55b")')==='34,165,91'&&run('sgRgb("#E5484D")')==='229,72,77'&&run('sgRgb("#000000")')==='0,0,0');
+chk('rgb: bad input -> null',['','#fff','22a55b','#22a55','#22a55bb','#gggggg',null,undefined,5,{},'red'].every(v=>run('sgRgb(__v)',v)===null));
+const styleOf=()=>{const m={};return {m,style:{setProperty:(k,v)=>{m[k]=v},removeProperty:k=>{delete m[k]}},attrs:{},setAttribute(k,v){this.attrs[k]=v}}};
+chk('skin: valid colour sets --sp-c, --sp-rgb, data-skin=1',(()=>{const e=styleOf();const r=run('sgSkin(__v[0],__v[1])',[e,'#3b82f6']);return r===true&&e.m['--sp-c']==='#3b82f6'&&e.m['--sp-rgb']==='59,130,246'&&e.attrs['data-skin']==='1'})());
+chk('skin: empty/invalid colour clears both, data-skin=0 (no borrowed mode colour)',(()=>{const e=styleOf();run('sgSkin(__v[0],__v[1])',[e,'#3b82f6']);const r=run('sgSkin(__v[0],__v[1])',[e,'']);return r===false&&!('--sp-c' in e.m)&&!('--sp-rgb' in e.m)&&e.attrs['data-skin']==='0'})());
+chk('skin: bad element -> false, no throw',run('sgSkin(null,"#3b82f6")')===false&&run('sgSkin({},"#3b82f6")')===false&&run('sgSkin(5,"#3b82f6")')===false);
+chk('skin: throwing element is logged, false',(()=>{const n=errs.length;const e={style:{setProperty(){throw new Error('x')}},setAttribute(){}};const r=run('sgSkin(__v,"#3b82f6")',e);return r===false&&errs.length===n+1})());
+chk('skin: all eight mode colours from speedo.js are valid',(()=>{const m=fs.readFileSync('speedo.js','utf8').match(/var SP_MODE_COLOR=\{([^}]*)\}/)[1].match(/#[0-9a-f]{6}/g);return m.length===8&&m.every(c=>run('sgRgb(__v)',c)!==null)})());
+chk('wiring: spPaintPage sets the mode colour on the page root, guarded',/typeof sgSkin==="function"\)sgSkin\(P\.root,spModeColor\(md\)\)/.test(spjs));
+chk('wiring: css has hero gradient and gauge glow driven by --sp-rgb with a theme default',/\.sp-hero\{--sp-def:[^}]*radial-gradient[^}]*var\(--sp-rgb,var\(--sp-def\)\)/.test(css)&&/\.sp-gauge::before\{[^}]*var\(--sp-rgb,var\(--sp-def\)\)/.test(css)&&(css.match(/--sp-def:157,134,255/g)||[]).length>=2);
 console.log(ok?'ALL OK':'SOME FAILED');

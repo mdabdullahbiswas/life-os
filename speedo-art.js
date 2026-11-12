@@ -23,6 +23,10 @@
         opts.max (ধনাত্মক সংখ্যা) নয়তো opts.mode ও opts.unit দিয়ে sgMax; opts.value শুরুর গতি (এককে, শুরুর মান ০)।
         set(v) কাঁটা সরায় (কোনো অ্যানিমেশন নেই, মসৃণ চলা ৭.৯.৪-এ)। setScale(max) দাগ ও সংখ্যা নতুন করে আঁকে, কাঁটা একই গতিতে থাকে (নতুন স্কেলে নতুন কোণে)। অবৈধ max হলে কিছু বদলায় না।
         document না থাকলে বা SVG বানানো না গেলে null (ত্রুটি logErr-এ)।
+   ধাপ ৭.৯.৩: ঝকঝকে গ্রেডিয়েন্টের পটভূমি, মোডের রঙে বদলায়। ছবি আঁকা CSS-এ (.sp-hero ও .sp-gauge::before/::after, styles.css), এখানে শুধু রং বসানো:
+     sgRgb("#rrggbb") → "r,g,b" (০..২৫৫), অবৈধ হলে null (শুধু ৬ অঙ্কের হেক্স, বড়-ছোট দুই হাতের)।
+     sgSkin(উপাদান, রং) → রং বৈধ হলে উপাদানে CSS ভ্যারিয়েবল --sp-c (রং) ও --sp-rgb (r,g,b) বসায় ও data-skin="1", true ফেরে; অবৈধ বা না থাকলে (মোড ঠিক হয়নি) দুটিই সরায় ও data-skin="0" (তখন CSS থিমের নিজের রং নেয়, কোনো মোডের রং ধার করা হয় না), false ফেরে। উপাদান ভুল হলে false। ত্রুটি ছোড়ে না।
+     রং বসে পাতার মূল উপাদানে (.sp-page), তাই ভেতরের সব (পটভূমি, ঝলক, কাঁটা) একসঙ্গে বদলায়। মোড বদলের পর spPaintPage(spUi) আবার ডাকলেই রং ও স্কেল মেলে।
    রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
@@ -121,3 +125,17 @@ max:function(){return cur.max},
 angle:function(){return cur.a},
 value:function(){return cur.v}}}
 catch(e){sgErr("গতিমিটার বানানো",e);return null}}
+
+/* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */
+function sgRgb(c){
+if(typeof c!=="string"||!/^#[0-9a-fA-F]{6}$/.test(c))return null;
+return parseInt(c.slice(1,3),16)+","+parseInt(c.slice(3,5),16)+","+parseInt(c.slice(5,7),16)}
+
+function sgSkin(el,color){
+try{
+if(!el||!el.style||typeof el.style.setProperty!=="function"||typeof el.setAttribute!=="function")return false;
+var rgb=sgRgb(color);
+if(!rgb){el.style.removeProperty("--sp-c");el.style.removeProperty("--sp-rgb");el.setAttribute("data-skin","0");return false}
+el.style.setProperty("--sp-c",color);el.style.setProperty("--sp-rgb",rgb);el.setAttribute("data-skin","1");
+return true}
+catch(e){sgErr("গতিমিটারের রং",e);return false}}
