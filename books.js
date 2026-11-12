@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা। ধাপ ৪.৯.২: হোমের কার্ড।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -284,6 +284,7 @@ var other=KB_TAB_ORDER.filter(function(x){return cnt[x]}).map(function(x){return
 box.appendChild(kbEl("small","kb-hint",other.length?"অন্য ভাগে মিলেছে: "+other.join(", "):"কোনো বই মেলেনি"))}
 box.appendChild(kbList(list,kbTab,kbQuery.trim()))}
 function kbDraw(){
+try{kbHomeUpd()}catch(e){if(typeof logErr==="function")logErr("হোমের বইয়ের কার্ড",e)}
 var v=document.getElementById("books"),R=document.getElementById("bkRoot");
 if(!v||!v.classList.contains("on")||!R)return;
 var ae=document.activeElement;
@@ -594,3 +595,42 @@ var x=kbEl("button","kb-clear","✕");x.type="button";x.setAttribute("aria-label
 inp.oninput=function(){kbQuery=inp.value;x.hidden=!kbQuery;kbPaintFind()};
 x.onclick=function(){kbQuery="";inp.value="";x.hidden=true;kbPaintFind();inp.focus()};
 wrap.appendChild(inp);wrap.appendChild(x);return wrap}
+
+
+/* ───── ধাপ ৪.৯.২: হোমের কার্ড ─────
+   kbHomeCard() হোমের ছোট কার্ড (home.js ডাকে, "হোম সাজান"-এর "বই পড়া" দিয়ে চালু/বন্ধ); চাপলে #books পাতা খোলে।
+   কার্ডে: ডানে এ বছরের হিসাব (লক্ষ্য থাকলে "এ বছর ৩/১২", না থাকলে শেষ করা বই থাকলে "এ বছর ৩টি"), মাঝে এখন যে বই পড়ছেন তার নাম (একাধিক হলে সবচেয়ে নতুন শুরু করাটি), মোট পৃষ্ঠা জানা থাকলে অগ্রগতির বার, নিচে ছোট লাইনে পড়া পৃষ্ঠা, আজ কত পড়া হয়েছে (০ হলে লেখা হয় না) ও আনুমানিক শেষের তারিখ। আরও বই পড়ছেন থাকলে তার সংখ্যা।
+   কিছু না পড়ার সময় কার্ড লুকায় না (জিকিরের কার্ডের মতোই): বই না থাকলে "প্রথম বইটি যোগ করুন", পড়ছি ফাঁকা কিন্তু পড়ব-তে আছে তো সেই সংখ্যা, নইলে শেষ করা বইয়ের সংখ্যা।
+   kbHomeInfo(তালিকা, লক্ষ্য {বছর:সংখ্যা}, আজ): বিশুদ্ধ হিসাব। ফেরত {k: ডানের লেখা, n: মাঝের লাইন, s: নিচের লাইন, pr: অগ্রগতি (kbProgCalc-এর ফল) বা null}।
+   kbHomeUpd(): কার্ড হোমে থাকলে লেখা ও বার নতুন করে বসায় (kbDraw-এর শুরুতে ডাকা হয়, তাই অন্য ডিভাইস থেকে ডেটা এলে সিঙ্কের পর হালনাগাদ হবে)। */
+function kbHomeInfo(list,goals,today){
+var year=today.slice(0,4),st=kbYearStats(list,year),goal=goals[year]||0;
+var now=kbSorted(list,"now"),cnt=kbCounts(list),r={k:"",n:"",s:"",pr:null};
+r.k=goal?"এ বছর "+kbBn(st.count)+"/"+kbBn(goal):st.count?"এ বছর "+kbBn(st.count)+"টি":"";
+if(now.length){
+var b=now[0],pr=kbProgCalc(b,today),s=[];
+r.n=b.n;if(b.t)r.pr=pr;
+s.push(pr.read||b.t?"পড়া "+kbBn(pr.read)+(b.t?"/"+kbBn(b.t):"")+" পৃষ্ঠা":"এখনো পৃষ্ঠা লেখা হয়নি");
+var td=b.l&&b.l[today]||0;
+if(td>0)s.push("আজ "+kbBn(td));
+if(pr.estEnd)s.push("আনুমানিক শেষ "+kbBn(pr.estEnd));
+if(now.length>1)s.push("আরও "+kbBn(now.length-1)+"টি পড়ছেন");
+r.s=s.join(" · ");return r}
+if(!list.length){r.n="প্রথম বইটি যোগ করুন";r.s="পড়ব, পড়ছি ও শেষ করেছি, তিন ভাগে হিসাব";return r}
+r.n="এখন কোনো বই পড়ছেন না";
+r.s=cnt.want?"পড়ার তালিকায় "+kbBn(cnt.want)+"টি বই":"শেষ করেছেন "+kbBn(cnt.done)+"টি বই";
+return r}
+function kbHomeCard(){
+var a=kbEl("a","card hm hm-bk"),t=kbEl("div","hm-top"),k=kbEl("small",null,"");
+a.href="#books";a.id="hmBk";
+t.appendChild(kbEl("b",null,"বই পড়া"));k.id="hmBkK";t.appendChild(k);a.appendChild(t);
+var n=kbEl("div","hm-bk-n","");n.id="hmBkN";a.appendChild(n);
+var b=kbEl("div",null,"");b.id="hmBkB";a.appendChild(b);
+var s=kbEl("small","hm-bk-s","");s.id="hmBkS";a.appendChild(s);
+kbHomeUpd();return a}
+function kbHomeUpd(){
+var n=document.getElementById("hmBkN"),s=document.getElementById("hmBkS"),k=document.getElementById("hmBkK"),b=document.getElementById("hmBkB");
+if(!n||!s||!k||!b)return;
+var i=kbHomeInfo(kbLoad(),kbGoals(),kbToday());
+k.textContent=i.k;n.textContent=i.n;s.textContent=i.s;
+b.textContent="";if(i.pr)b.appendChild(kbBar(i.pr))}
