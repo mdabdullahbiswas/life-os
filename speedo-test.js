@@ -941,5 +941,127 @@ chk('modeRow: disabled -> all buttons disabled, taps ignored; spDisable toggles'
 chk('modeRow: disabled must be exactly true (truthy strings do not disable)',withRow(()=>btnsOf(run('spModeRow({disabled:"yes"})')).every(b=>b.disabled===false)));
 chk('modeRow: two rows are independent',withRow(()=>{const a=run('spModeRow({value:"walk"})'),b=run('spModeRow({value:"walk"})');tap(a,"bus");return a.spGet()==="bus"&&b.spGet()==="walk"&&J(pressed(b))===J(["walk"])}));
 chk('modeRow: builder does not touch the trip store or settings',(()=>{const before=J(store);withRow(()=>{const r=run('spModeRow({value:"walk"})');tap(r,"bus");tap(r,"car")});return J(store)===before})());
+/* ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা */
+const M4S=(m,now)=>{ctx.__m=m;ctx.__n=now;return run('spTripSetMode(__m,__n===undefined?undefined:{now:__n})')};
+const M4C=()=>run('spTripCur()');
+const M4T=()=>{const l=run('spLoad()');return l[l.length-1]};
+const M4E=(a,b)=>J(a)===J(b);
+const M4G=(g)=>M4E(g,M4C().g);
+(()=>{
+resetAll();startT({mode:"walk",now:S});
+let r=M4S("bus",S+600000);
+chk('setmode: walk then bus -> ok, changed, two parts starting at trip start and at the change',r.ok&&r.changed&&!r.replaced&&!r.retro&&M4G([[S,"walk"],[S+600000,"bus"]]));
+chk('setmode: main mode m = longest time (walk 10 min vs bus 0) and u = change time',M4C().m==="walk"&&M4C().u===S+600000&&r.trip.m==="walk");
+chk('setmode: saved to the phone too, same row',r.saved===true&&r.msg===""&&M4E(M4T().g,[[S,"walk"],[S+600000,"bus"]])&&M4T().m==="walk");
+chk('curMode: last part\'s mode',run('spTripCurMode()')==="bus");
+const before=sets;const same=M4S("bus",S+700000);
+chk('setmode: same mode again -> ok, changed false, nothing written',same.ok&&same.changed===false&&same.saved===true&&sets===before&&M4G([[S,"walk"],[S+600000,"bus"]]));
+r=M4S("train",S+1200000);
+chk('setmode: third part appended; m recomputed (walk 600s = bus 600s, tie -> later = bus)',r.ok&&M4G([[S,"walk"],[S+600000,"bus"],[S+1200000,"train"]])&&M4C().m==="bus");
+chk('setmode: parts are strictly increasing and pass the stored-row cleaner as is',(()=>{const c=run('spCleanTrip(__v)',M4C());return M4E(c.g,M4C().g)})());
+const bad=(m,n)=>{const a=J(M4C());const x=M4S(m,n);return x.ok===false&&J(M4C())===a?x.why:null};
+chk('setmode: bad mode -> badmode, nothing changes (incl. prototype names)',["plane","constructor","__proto__",null,undefined,5,""].every(m=>bad(m,S+1300000)==="badmode"));
+chk('setmode: bad / pre-start / backwards time -> time, nothing changes',bad("car",NaN)==="time"&&bad("car","x")==="time"&&bad("car",S-1)==="time"&&bad("car",S+1100000)==="time");
+chk('setmode: messages exist for every failure kind',["badmode","notrip","time","full","state","save"].every(k=>run('SP_MODESET_TXT')[k].length>5));
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});
+let r=M4S("bus",S+4000);
+chk('setmode: change within 10 s of the part start corrects it (replaced), no new part',r.ok&&r.changed&&r.replaced&&!M4C().g&&M4C().m==="bus"&&run('spTripCurMode()')==="bus");
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);M4S("car",S+700000);const mg=M4S("bus",S+705000);
+chk('setmode: correcting the new part to the previous part\'s mode merges them (walk,bus,car -> bus again within 10 s)',mg.ok&&mg.replaced&&M4G([[S,"walk"],[S+600000,"bus"]])&&M4C().m==="walk"&&run('spTripCurMode()')==="bus");
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);const x=M4S("walk",S+605000);
+chk('setmode: bus tapped by mistake then walk within 10 s -> back to one part, g removed, m=walk',x.ok&&x.replaced&&!M4C().g&&M4C().m==="walk"&&!("g" in M4T())&&M4T().m==="walk");
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);const y=M4S("car",S+603000);
+chk('setmode: bus tapped by mistake then car within 10 s -> the bus part becomes car, no extra part',y.ok&&y.replaced&&M4G([[S,"walk"],[S+600000,"car"]]));
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);const z=M4S("car",S+610000);
+chk('setmode: exactly 10 s later is a new part (fix window is < 10 s)',z.ok&&!z.replaced&&M4G([[S,"walk"],[S+600000,"bus"],[S+610000,"car"]]));
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);const w=M4S("walk",S+600000);
+chk('setmode: same millisecond as the part start is allowed (replaces)',w.ok&&w.replaced&&!M4C().g&&M4C().m==="walk");
+})();
+(()=>{
+resetAll();startT({now:S});
+chk('setmode: trip started with no mode has no m',M4C().m===undefined&&run('spTripCurMode()')===null);
+const r=M4S("walk",S+300000);
+chk('setmode: first pick on an undecided trip becomes the whole trip\'s mode (retro), no parts',r.ok&&r.changed&&r.retro&&!r.replaced&&M4C().m==="walk"&&!M4C().g&&M4T().m==="walk");
+M4S("bus",S+900000);
+chk('setmode: after that, normal parts',M4G([[S,"walk"],[S+900000,"bus"]]));
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});
+const p=run('spTripPause({flow:__F,now:'+(S+60000)+'})');
+const r=M4S("bus",S+120000);
+chk('setmode: allowed while paused (you board the bus during the break)',p.ok&&r.ok&&M4C().st==="pause"&&M4G([[S,"walk"],[S+120000,"bus"]]));
+})();
+(()=>{
+resetAll();
+chk('setmode: no trip started -> notrip',M4S("bus",S).ok===false&&M4S("bus",S).why==="notrip");
+startT({mode:"walk",now:S});run('spTripRow=Object.assign({},spTripRow,{st:"done",e:'+(S+1000)+'})');
+const a=J(M4C());const r=M4S("bus",S+2000);
+chk('setmode: finished trip -> notrip, nothing changes',r.ok===false&&r.why==="notrip"&&J(M4C())===a);
+resetAll();startT({mode:"walk",now:S});run('spTripClear()');
+chk('setmode: after the trip is cleared -> notrip; curMode null',M4S("bus",S+1000).why==="notrip"&&run('spTripCurMode()')===null);
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});
+let okN=0,fail=null,tm=S;const modes=["bus","walk"];
+for(let i=0;i<60;i++){tm+=20000;const r=M4S(modes[i%2],tm);if(r.ok)okN++;else{fail=r;break}}
+chk('setmode: part limit — 49 changes fit (50 parts), the next is refused with "full"',okN===49&&fail&&fail.why==="full"&&M4C().g.length===50);
+const a=J(M4C());M4S("car",tm+20000);
+chk('setmode: refused change leaves the trip untouched, same mode still accepted as no-op',J(M4C())===a&&run('spTripCurMode()')===modes[(48)%2]&&M4S(run('spTripCurMode()'),tm+40000).ok===true);
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);
+run('spTripAdd(__v,{d:1234,mv:500,pz:20,x:8.5})',[23.8,90.4,1,2]);
+chk('setmode: later stats (spTripAdd) keep parts and m',(()=>{const c=M4C();return M4E(c.g,[[S,"walk"],[S+600000,"bus"]])&&c.d===1234&&c.m==="walk"})());
+chk('setmode: periodic save writes the parts too',(()=>{run('spTripSaveNow('+(S+700000)+')');return M4E(M4T().g,[[S,"walk"],[S+600000,"bus"]])&&M4T().d===1234})());
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});
+ls.quota=1;const r=M4S("bus",S+600000);ls.quota=Infinity;
+chk('setmode: phone write fails -> change still applied in memory, saved false, warning',r.ok&&r.changed&&r.saved===false&&r.msg===run('SP_MODESET_TXT.save')&&M4G([[S,"walk"],[S+600000,"bus"]]));
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);
+const b=Date.now();ctx.__e=null;const r=run('spTripSetMode("car")');
+chk('setmode: no now given uses Date.now (later than the fake start -> a new part)',r.ok&&r.changed&&M4C().g.length===3&&M4C().g[2][0]>=b);
+})();
+(()=>{
+resetAll();startT({mode:"walk",now:S});M4S("bus",S+600000);
+const c=M4C();const a=J(c);const parts=run('spSegParts(__v,'+(S+1800000)+')',c);
+chk('segParts: two parts with from/to; last runs to the given end',M4E(parts,[{m:"walk",from:S,to:S+600000},{m:"bus",from:S+600000,to:S+1800000}]));
+chk('segParts: parts add up to the whole span',parts.reduce((s,p)=>s+p.to-p.from,0)===1800000);
+chk('segParts: a finished trip ends at e, ignoring the end argument',(()=>{const d=run('spCleanTrip(__v)',Object.assign({},c,{st:"done",e:S+1000000}));const q=run('spSegParts(__v,'+(S+9999999)+')',d);return q[1].to===S+1000000})());
+chk('segParts: single mode trip -> one part; no m -> m null',M4E(run('spSegParts(__v,'+(S+100)+')',{id:"tp_a1",s:S,m:"car"}),[{m:"car",from:S,to:S+100}])&&M4E(run('spSegParts(__v,'+(S+100)+')',{id:"tp_a1",s:S}),[{m:null,from:S,to:S+100}]));
+chk('segParts: no end given -> zero-length; end before start clamped; bad trip -> []',run('spSegParts(__v)',{id:"tp_a1",s:S,m:"car"})[0].to===S&&run('spSegParts(__v,'+(S-5000)+')',{id:"tp_a1",s:S,m:"car"})[0].to===S&&[null,undefined,5,"x",{}].every(v=>M4E(run('spSegParts(__v)',v),[])));
+chk('segParts: parts starting after trip start get the m part first; without m they merge into the first part',(()=>{const a=run('spSegParts(__v,'+(S+900)+')',{id:"tp_a1",s:S,m:"walk",g:[[S+500,"bus"]]});const b=run('spSegParts(__v,'+(S+900)+')',{id:"tp_a1",s:S,g:[[S+500,"bus"]]});return M4E(a,[{m:"walk",from:S,to:S+500},{m:"bus",from:S+500,to:S+900}])&&M4E(b,[{m:"bus",from:S,to:S+900}])})());
+chk('segParts: does not mutate the trip it is given',J(c)===a);
+})();
+chk('mainMode: longest time wins; tie -> the later part; null parts ignored; empty / bad -> null',run('spMainMode(__v)',[{m:"walk",from:0,to:10},{m:"bus",from:10,to:15}])==="walk"&&run('spMainMode(__v)',[{m:"walk",from:0,to:10},{m:"bus",from:10,to:20}])==="bus"&&run('spMainMode(__v)',[{m:"walk",from:0,to:10},{m:"bus",from:10,to:15},{m:"walk",from:15,to:20}])==="walk"&&run('spMainMode(__v)',[{m:null,from:0,to:99},{m:"car",from:99,to:100}])==="car"&&run('spMainMode(__v)',[])===null&&[null,undefined,5,"x",[null],[{m:"plane",from:0,to:5}],[{m:null,from:0,to:5}]].every(v=>run('spMainMode(__v)',v)===null));
+chk('mainMode: same mode in two separated parts adds up',run('spMainMode(__v)',[{m:"bus",from:0,to:6},{m:"walk",from:6,to:12},{m:"bus",from:12,to:18}])==="bus");
+(()=>{
+const mk=(t)=>({t,className:"",textContent:"",attrs:{},children:[],ls:{},style:{props:{},setProperty(k,v){this.props[k]=v}},disabled:false,type:"",setAttribute(k,v){this.attrs[k]=String(v)},appendChild(c){this.children.push(c);return c},addEventListener(e,f){this.ls[e]=f}});
+const press=r=>r.children.filter(b=>b.attrs["aria-pressed"]==="true").map(b=>b.attrs["data-mode"]);
+const tp=(r,m)=>r.children.find(b=>b.attrs["data-mode"]===m).ls.click();
+resetAll();startT({mode:"walk",now:S});
+ctx.document={createElement:mk,createElementNS:(ns,t)=>mk(t)};
+try{
+const seen=[];ctx.__rc=x=>seen.push(x);
+const row=run('spTripModeRow({onResult:__rc,now:'+(S+600000)+'})');
+chk('tripModeRow: starts on the trip\'s current mode',M4E(press(row),["walk"]));
+tp(row,"bus");
+chk('tripModeRow: tap changes the trip (new part) and the row, result reported',M4E(press(row),["bus"])&&M4G([[S,"walk"],[S+600000,"bus"]])&&seen.length===1&&seen[0].ok===true);
+run('spTripRow=Object.assign({},spTripRow,{st:"done",e:'+(S+700000)+'})');
+tp(row,"car");
+chk('tripModeRow: refused change (trip finished) puts the row back and reports the failure',M4E(press(row),["bus"])&&seen.length===2&&seen[1].ok===false&&seen[1].why==="notrip");
+resetAll();
+const row2=run('spTripModeRow()');
+chk('tripModeRow: no trip -> nothing pressed; tapping is refused without error or callback',press(row2).length===0&&(()=>{const n=errs.length;tp(row2,"bus");return press(row2).length===0&&errs.length===n})());
+ctx.__rc=()=>{throw new Error("x")};startT({mode:"walk",now:S});const n0=errs.length;const row3=run('spTripModeRow({onResult:__rc,now:'+(S+600000)+'})');tp(row3,"bus");
+chk('tripModeRow: throwing onResult is contained (error logged), the change still stands',errs.length===n0+1&&M4G([[S,"walk"],[S+600000,"bus"]])&&M4E(press(row3),["bus"]));
+const row4=run('spTripModeRow({disabled:true})');
+chk('tripModeRow: disabled passes through',row4.children.every(b=>b.disabled===true));
+}finally{delete ctx.document}
+})();
 resetAll();
 console.log(ok?'ALL OK':'SOME FAILED');

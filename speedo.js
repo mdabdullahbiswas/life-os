@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -1358,3 +1358,107 @@ row.spGet=function(){return cur};
 row.spSet=function(id){cur=spModeOk(id)?id:null;paint()};
 row.spDisable=function(v){off=v===true;paint()};
 paint();return row}
+
+/* ───── ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা ─────
+   ট্রিপের রো-তে অংশ থাকে g-তে (৭.১.১): [[শুরুর সময় (ms), মোড], ...], প্রতিটি এন্ট্রি একটি অংশের শুরু, অংশ চলে পরের এন্ট্রির শুরু পর্যন্ত (শেষটি ট্রিপের শেষ বা এখন পর্যন্ত)। প্রথম এন্ট্রি ট্রিপের শুরুর সময়েই। হেঁটে বাসে উঠলে g = [[শুরু,"walk"],[ওঠার সময়,"bus"]]। একটি অংশই থাকলে g থাকে না, তখন সব m।
+   spTripSetMode(মোড, {now}) → চলতি (চলছে বা বিরতির) ট্রিপের মোড বদল। ফল {ok:true, changed, replaced, retro, trip, saved, msg} বা {ok:false, why, msg}। ব্যর্থ হলে কিছু বদলায় না।
+     why: "badmode" (অচেনা মোড) · "notrip" (চলতি ট্রিপ নেই, শেষ বা শুরু হয়নি) · "time" (সময় অবৈধ, ট্রিপের শুরুর বা এখনকার অংশের শুরুর আগে) · "full" (অংশ SP_SEG_MAX-এ পৌঁছেছে) · "state" (ভেতরের ত্রুটি)।
+     এখনকার মোডেই আবার বাছলে {ok:true, changed:false}, কিছু লেখা হয় না।
+     নিয়ম তিনটি:
+       ১ ভুল চাপ শোধরানো: এখনকার অংশ SP_SEG_FIX (১০ সেকেন্ড)-এর কম পুরোনো হলে নতুন অংশ খোলা হয় না, ওই অংশের মোডই বদলে যায় (replaced:true)। এতে আগের অংশের মোডের সমান হলে দুই অংশ জুড়ে একটি হয়। নইলে ভুল চাপে ১ সেকেন্ডের অংশ জমত।
+       ২ মোড তখনো ঠিক হয়নি (m নেই, অংশও নেই) হলে প্রথম বাছাই পুরো ট্রিপের মোড হয়ে যায়, আগের অংশ আলাদা করা হয় না (retro:true), কারণ আগে কিছু ঠিক ছিল না।
+       ৩ নইলে এখনকার সময়ে নতুন অংশ খোলে।
+     m (প্রধান মোড) প্রতিটি বদলে নতুন করে বসে: যে মোডে সবচেয়ে বেশি সময় (বিরতির সময়সহ) গেছে, সমান হলে পরেরটি। দূরত্ব দিয়ে নয়, কারণ অংশভেদে দূরত্ব এখানে হাতে নেই। ৭.১১-এর সারসংক্ষেপে দরকার হলে দূরত্ব দিয়ে আবার বের করা যাবে (spSegParts-এ অংশের সময়সীমা আছে)।
+     রো মেমোরিতে বসে ও ফোনে লেখা হয়। লেখা না গেলে (জায়গা ভরা) বদল তবু কার্যকর, saved:false ও msg-তে সতর্কতা (বিরতির মতো, ৭.৬.৩)।
+   spTripCurMode() → চলতি ট্রিপের এখনকার মোড (শেষ অংশের), না থাকলে বা ট্রিপ না থাকলে null।
+   spSegParts(ট্রিপ, শেষ) → [{m, from, to}, ...], অংশগুলো সময়ের ক্রমে। শেষ ট্রিপের e, না থাকলে দেওয়া সময় (ms), তা-ও না থাকলে শুরু। m অংশের মোড, ঠিক না হলে null। পরে পথের রেখায় মোড বদলের চিহ্ন (৭.১০.৬), ইতিহাসে মোডভেদে হিসাব (৭.১১.৭) ও মোডভেদে গতিসীমা (৭.৭.৫) এটি ব্যবহার করবে। কিছু লেখে না।
+   spMainMode(অংশের তালিকা) → সবচেয়ে বেশি সময়ের মোড (সমান হলে পরেরটি), মোড ঠিক না থাকলে null।
+   spTripModeRow(opts) → ৭.৭.৩-এর সারি, চলতি ট্রিপের সঙ্গে জোড়া: শুরুর বাছাই এখনকার মোড, চাপলে spTripSetMode, ব্যর্থ হলে সারি আগের বাছাইয়ে ফেরে। opts.onResult(ফল) প্রতিবার ডাকা হয় (ব্যর্থ বা saved:false হলে পর্দা msg দেখাবে)। opts.now (পরীক্ষার জন্য), disabled।
+   যা এই ধাপ করে না: অটো মোড (৭.৭.৫-এ সীমার সন্দেহ, ৭.৮-এ চেনা)। শুরুর আগে মোড বাছা spTripStart-এর mode দিয়ে, এখানে নয়। ত্রুটি ছোড়ে না। */
+var SP_SEG_FIX=10000;
+var SP_MODESET_TXT={
+badmode:"এই বাহন চেনা গেল না।",
+notrip:"এখন কোনো ট্রিপ চলছে না, তাই বাহন বদলানো যাবে না।",
+time:"ফোনের ঘড়ি ঠিক নেই বা সময় আগের অংশের আগে পড়ে গেছে। ফোনের সেটিংয়ে ঘড়ি ঠিক করে আবার চেষ্টা করুন।",
+full:"এই ট্রিপে বাহন বদলের সীমা শেষ। আগের বাহনেই ট্রিপ চলবে।",
+state:"ভেতরের ত্রুটি: বাহন বদলানো যায়নি। আবার চেষ্টা করুন।",
+save:"নতুন বাহন ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে)। ট্রিপ চলবে, কিন্তু অ্যাপ হঠাৎ বন্ধ হলে এই বদল ফিরবে না।"};
+
+/* ট্রিপের রো থেকে অংশের তালিকা [[শুরু, মোড বা null], ...]। প্রথম এন্ট্রি সবসময় ট্রিপের শুরুতে। g প্রথমে শুরুর পরে এলে (পুরোনো বা বাইরের ডেটা) আগের অংশ m দিয়ে, m না থাকলে সেই অংশ পরের অংশে মিলিয়ে নেওয়া হয় (ঠিক না-হওয়া অংশ আলাদা রাখার মানে নেই) */
+function spSegList(c){
+var g=c.g||[];
+if(!g.length)return [[c.s,spModeOk(c.m)?c.m:null]];
+var L=g.map(function(x){return [x[0],x[1]]});
+if(L[0][0]>c.s){
+if(spModeOk(c.m))L.unshift([c.s,c.m]);
+else L[0][0]=c.s}
+return L}
+
+function spPartsOf(L,end){
+return L.map(function(x,i){
+var to=i+1<L.length?L[i+1][0]:end;
+return {m:x[1],from:x[0],to:to>x[0]?to:x[0]}})}
+
+function spMainMode(parts){
+if(!Array.isArray(parts))return null;
+var tot={},idx={},best=null;
+parts.forEach(function(p,i){
+if(!p||!spModeOk(p.m))return;
+var d=+p.to-+p.from;if(!isFinite(d)||d<0)d=0;
+tot[p.m]=(tot[p.m]||0)+d;idx[p.m]=i});
+Object.keys(tot).forEach(function(m){
+if(best===null||tot[m]>tot[best]||(tot[m]===tot[best]&&idx[m]>idx[best]))best=m});
+return best}
+
+function spSegParts(trip,end){
+var c=trip&&typeof trip==="object"?spCleanTrip(trip):null;
+if(!c)return [];
+var e=c.e||spTime(end)||c.s;
+if(e<c.s)e=c.s;
+return spPartsOf(spSegList(c),e)}
+
+function spTripCurMode(){
+var c=spTripCur();
+if(!c)return null;
+var L=spSegList(c);
+return L[L.length-1][1]}
+
+function spModeSetFail(why){return {ok:false,why:why,msg:SP_MODESET_TXT[why]}}
+
+function spTripSetMode(mode,opts){
+try{
+var o=opts&&typeof opts==="object"?opts:{};
+if(!spModeOk(mode))return spModeSetFail("badmode");
+var row=spTripRow?spCleanTrip(spTripRow):null;
+if(!row||(row.st!=="run"&&row.st!=="pause"))return spModeSetFail("notrip");
+var t=spTime(o.now===undefined?Date.now():o.now);
+if(!t||t<row.s)return spModeSetFail("time");
+var L=spSegList(row),last=L[L.length-1];
+if(t<last[0])return spModeSetFail("time");
+if(last[1]===mode)return {ok:true,changed:false,replaced:false,retro:false,trip:row,saved:true,msg:""};
+var replaced=false,retro=false;
+if(L.length===1&&last[1]===null){last[1]=mode;retro=true}
+else if(t-last[0]<SP_SEG_FIX){
+last[1]=mode;replaced=true;
+if(L.length>=2&&L[L.length-2][1]===mode)L.pop()}
+else{
+if(L.length>=SP_SEG_MAX)return spModeSetFail("full");
+L.push([t,mode])}
+var nr=Object.assign({},row);
+if(L.length===1){nr.m=L[0][1];delete nr.g}
+else{nr.g=L.map(function(x){return [x[0],x[1]]});nr.m=spMainMode(spPartsOf(L,t))}
+nr.u=t;
+var c=spCleanTrip(nr);
+var good=!!c&&(L.length===1?(c.m===L[0][1]&&!c.g):(!!c.g&&c.g.length===L.length&&L.every(function(x,i){return c.g[i][0]===x[0]&&c.g[i][1]===x[1]})));
+if(!good)return spModeSetFail("state");
+spTripRow=c;spRec.dirty=true;
+var saved=spTripPersist(c);
+return {ok:true,changed:true,replaced:replaced,retro:retro,trip:spCleanTrip(c),saved:saved,msg:saved?"":SP_MODESET_TXT.save}}
+catch(e){spErr("ট্রিপের মোড বদল",e);return spModeSetFail("state")}}
+
+function spTripModeRow(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+return spModeRow({value:spTripCurMode(),disabled:o.disabled===true,onPick:function(m){
+var r=spTripSetMode(m,{now:o.now});
+spSafeCb(o.onResult,r,"মোড বদলের কলব্যাক");
+return r.ok}})}
