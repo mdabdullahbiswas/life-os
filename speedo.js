@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -137,3 +137,45 @@ return r}
 /* ইঞ্জিনের জন্য বিন্দুকে পড়ার মতো বস্তুতে খোলা: {lat,lng,t (পরম ms), v (মি/সে বা null)}। s = ট্রিপের শুরু (ms) */
 function spPtOut(p,s){
 return {lat:p[0],lng:p[1],t:s+p[2]*1000,v:p.length>3?p[3]:null}}
+
+/* ───── ধাপ ৭.১.৩: সীমা ─────
+   ফোনের localStorage সীমিত (সাধারণত ~৫ MB, পুরো অ্যাপের সব চাবি মিলিয়ে), তাই তিনটি সীমা:
+     SP_MAX (৭.১.১-এ ঠিক আছে)  ইতিহাসে সর্বোচ্চ ২০০০ ট্রিপ। সারসংক্ষেপের রো ~১৫০ বাইট, মোট ~৩০০ KB।
+     SP_PTS_MAX = ৭২০০         এক ট্রিপে সর্বোচ্চ বিন্দু (প্রতি ২ সেকেন্ডে একটি ধরলে ~৪ ঘণ্টা, ~২১৬ KB)। বেশি হলে সমানভাবে পাতলা করা হয়, শুরু ও শেষের বিন্দু থাকে, পথের আকার প্রায় একই থাকে।
+     SP_PTS_TOTAL = ৬০০০০      সব ট্রিপের বিন্দু মিলিয়ে সর্বোচ্চ (~১.৮ MB)। ছাড়ালে সবচেয়ে পুরোনো শেষ-হওয়া ট্রিপগুলোর পথ মোছা হয়; ট্রিপের সারসংক্ষেপ (দূরত্ব, সময়, গতি) থেকে যায়, শুধু পথের ছবি যায়। ৭.১১.৯-এ পুরোনো পথ সংকুচিত হলে আরও বেশি ট্রিপের পথ থাকবে।
+   চলমান (run) বা বিরতির (pause) ট্রিপ কখনো বাদ বা মোছা হয় না। সংখ্যাগুলো বদলাতে হলে শুধু এই লাইনে বদলান।
+   বিন্দু থাকবে ট্রিপ-পিছু আলাদা চাবিতে: "amarKajTp_" + ট্রিপের id, মান {"p":[বিন্দু, ...]}। এতে চলার সময় প্রতি কয়েক সেকেন্ডে (৭.৬.৫) শুধু চলতি ট্রিপের চাবি লেখা হয়, পুরো ইতিহাস নয়, আর একটি ট্রিপ মুছলে একটি চাবি মোছে।
+   এই ধাপে শুধু হিসাবের ফাংশন; আসল পড়া-লেখা-মোছা ৭.১.৪-এ। */
+var SP_PTS_MAX=7200,SP_PTS_TOTAL=60000,SP_PTS_LS="amarKajTp_";
+
+/* ট্রিপের বিন্দুর চাবি। id ভুল হলে null */
+function spPtsKey(id){return spIdOk(id)?SP_PTS_LS+id:null}
+
+/* বিন্দুর (পরিষ্কার) তালিকা max-এর মধ্যে আনা: বেশি হলে সমান ব্যবধানে বেছে নেওয়া, প্রথম ও শেষ বিন্দু থাকে, t বাড়ন্ত থাকে। নতুন অ্যারে ফেরত দেয় */
+function spLimitPts(a,max){
+if(!Array.isArray(a))return [];
+max=Math.floor(+max);if(!(max>=2))max=SP_PTS_MAX;
+if(a.length<=max)return a.slice();
+var r=[],n=a.length-1;
+for(var i=0;i<max;i++)r.push(a[Math.round(i*n/(max-1))]);
+return r}
+
+/* ট্রিপের তালিকা (শুরুর ক্রমে, পুরোনো আগে) SP_MAX-এর মধ্যে আনা: বেশি হলে সবচেয়ে পুরোনো "শেষ" ট্রিপ বাদ। চলমান/বিরতির ট্রিপ বাদ যায় না।
+   ফেরত: {keep:[নতুন তালিকা], gone:[বাদ পড়া ট্রিপের id]} (সংরক্ষণের স্তর gone-এর পথের চাবিও মুছবে) */
+function spTrimTrips(list){
+var gone=[],g={},need=Array.isArray(list)?list.length-SP_MAX:0;
+if(!Array.isArray(list))return {keep:[],gone:gone};
+for(var i=0;i<list.length&&need>0;i++){
+if(list[i]&&list[i].st==="done"){gone.push(list[i].id);g[list[i].id]=1;need--}}
+return {keep:list.filter(function(t){return !g[t&&t.id]}),gone:gone}}
+
+/* সব ট্রিপের বিন্দু মিলিয়ে SP_PTS_TOTAL ছাড়ালে কোন ট্রিপগুলোর পথ মুছতে হবে। list = ট্রিপের তালিকা (পুরোনো আগে), counts = {id: সংরক্ষিত বিন্দুর সংখ্যা}।
+   ফেরত: পথ মোছার id-র অ্যারে (পুরোনো "শেষ" ট্রিপ আগে)। ট্রিপ নিজে মোছা হয় না, শুধু পথ */
+function spPtsOverBudget(list,counts){
+var out=[],total=0,i,n;
+if(!Array.isArray(list)||!counts||typeof counts!=="object")return out;
+for(i=0;i<list.length;i++){n=list[i]&&counts[list[i].id];if(n>0)total+=n}
+for(i=0;i<list.length&&total>SP_PTS_TOTAL;i++){
+var t=list[i];n=t&&counts[t.id];
+if(t&&t.st==="done"&&n>0){out.push(t.id);total-=n}}
+return out}
