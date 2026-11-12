@@ -330,3 +330,9 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .lk-bio-btn{border:0;background:transparent;color:var(--accent);font:inherit;font-size:15px;padding:10px 14px;border-radius:12px;cursor:pointer;touch-action:manipulation}
 .lk-bio-btn:disabled{opacity:.4;cursor:default}
 .lk-bio-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ধাপ ৬.৮.১: রিকভারি ওয়ার্নিং কার্ড */
+.lk-bkst{display:block;margin:8px 0;font-weight:600}
+.lk-bkst.bad{color:#e5484d}
+.lk-bkst.warn{color:#b7791f}
+.lk-ack{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:14px;cursor:pointer}
+.lk-ack input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
