@@ -1,6 +1,6 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু। ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা, টিক ও গণনা।
-   নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু। ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা, টিক ও গণনা। ধাপ ৫.৭: সফরের আগের দিনের রিমাইন্ডার।
+   নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। ৫.৭-এর রিমাইন্ডার app.js-এর showNt, ntState, askNt ডাকে (আছে কি না দেখে, না থাকলে চুপ)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
    ফোনের localStorage-এর চাবি amarKajBag: {"t":[ছাঁচ, ছাঁচ, ...]}
@@ -274,7 +274,7 @@ if(r.err){toast(r.err);return}
 toast("\""+r.t.n+"\" তৈরি হয়েছে");bgCur=r.t.id;bgFocus="bgNewCat";bgBuild()},"bgNewTpl"));
 f.appendChild(bgEl("small",null,"ছাঁচ একবার বানালে প্রতি সফরে কপি করে নেওয়া যায়।"));
 R.appendChild(f);
-if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);bgPaintTrips(R);bgPaintRestore(R);return}
+if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);bgPaintTrips(R);bgPaintRm(R);bgPaintRestore(R);return}
 var box=bgEl("div","card bg-list");
 list.forEach(function(t){
 var c=bgCount(t),row=bgEl("div","hrow tap bg-row"),L=bgEl("span",null,""),m=bgEl("small",null,bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস");
@@ -284,7 +284,7 @@ row.setAttribute("role","button");row.tabIndex=0;
 row.onclick=function(){bgCur=t.id;bgBuild()};
 row.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();row.onclick()}};
 box.appendChild(row)});
-R.appendChild(box);bgPaintTrips(R);bgPaintRestore(R)}
+R.appendChild(box);bgPaintTrips(R);bgPaintRm(R);bgPaintRestore(R)}
 /* "ডিফল্ট ছাঁচ ফিরিয়ে আনুন": শুধু যেগুলো এখন নেই সেগুলো যোগ হয়। সব ডিফল্ট থাকলে বোতামই দেখানো হয় না */
 function bgPaintRestore(R){
 var have={};bgLoad().forEach(function(t){have[t.id]=1});
@@ -433,7 +433,9 @@ var acts=bgEl("div","acts"),go=bgEl("button","primary","সফর শুরু �
 go.onclick=function(){
 var r=bgStartTrip(t.id,{d:di.value,n:ni.value});
 if(r.err){toast(r.err);return}
-toast("\""+r.v.n+"\" সফর শুরু হয়েছে");bgCur="";bgBuild()};
+toast("\""+r.v.n+"\" সফর শুরু হয়েছে");bgCur="";bgBuild();
+/* তারিখ দিয়ে সফর বানালে ও রিমাইন্ডার চালু থাকলে অনুমতি চাওয়া (আগে না চাওয়া থাকলে) */
+if(r.v.d&&bgRmLoad().on&&typeof ntState==="function"&&ntState()==="default"&&typeof askNt==="function")askNt()};
 acts.appendChild(go);card.appendChild(acts);
 card.appendChild(bgEl("small",null,"এই ছাঁচের একটি কপি তৈরি হবে। পরে ছাঁচ বদলালেও চলমান সফর বদলাবে না।"));
 return card}
@@ -504,3 +506,87 @@ bgBuild();
 if(x.on&&bgTripAll(x.v))toast("সব হয়েছে ✓ ব্যাগ প্রস্তুত")};
 card.appendChild(r)});
 R.appendChild(card)})}
+
+/* ───── ধাপ ৫.৭: সফরের আগের দিনের রিমাইন্ডার ─────
+   app.js-এর remind() (প্রতি ৩০ সেকেন্ড ও অ্যাপে ফিরলে) যেভাবে চলে, রোজার রিমাইন্ডারের (roza.js rzRemind) মতো একই ছাঁচে: bgRemind() নিজেই setInterval ও visibilitychange-এ বসানো, app.js বদলাতে হয় না। নোটিফিকেশন দেখানো app.js-এর showNt দিয়ে।
+   কখন: যে সফরের তারিখ (d) কাল, আর সফর শেষ (z) হয়নি, তার জন্য আজ নির্বাচিত সময়ে (ডিফল্ট রাত ৮:০০) একবার। তারিখহীন সফরে রিমাইন্ডার নেই। সময় পেরিয়ে অ্যাপ খুললেও (আজ রাতের মধ্যে) আসে; কালই সফর হলে আজ রাতে সফর বানালে সময় পার হয়ে গেছে বলে সঙ্গে সঙ্গে আসে।
+   লেখা: "কাল সফর: <নাম>" ও "ব্যাগ ১৮/২৪ প্যাক, ৬টি জিনিস বাকি" (সব প্যাক হলে "ব্যাগ প্রস্তুত ✓")। প্রতিটি সফরের জন্য আলাদা। সফরের তারিখ বদলালে নতুন তারিখের জন্য আবার আসে।
+   সেটিং ফোনে amarKajBagRm: {on, t} (ডিফল্ট চালু, ২০:০০); "পাঠানো হয়েছে" চিহ্ন amarKajBagRmFired: {"সফরের-id_তারিখ": তারিখ}, পুরোনো চিহ্ন নিজে ঝরে যায়। চিহ্নটি ব্যাকআপে যাবে না; সেটিং ব্যাকআপে নেবেন কি না ৫.৯-এ ঠিক হবে।
+   সীমা: রোজার মতোই, অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে আসে; পুরো বন্ধ থাকলে সার্ভার-পুশ নেই। */
+var BG_RM_LS="amarKajBagRm",BG_RM_FIRED="amarKajBagRmFired",BG_RM_DEF="20:00";
+function bgTimeOk(t){return typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
+function bgRmLoad(){
+var o=dsLs(BG_RM_LS);
+return{on:o.on===0?0:1,t:bgTimeOk(o.t)?o.t:BG_RM_DEF}}
+function bgRmSave(c){
+try{localStorage.setItem(BG_RM_LS,JSON.stringify({on:c.on?1:0,t:c.t}));return true}
+catch(e){if(typeof logErr==="function")logErr("সফরের রিমাইন্ডার সংরক্ষণ",e);return false}}
+
+/* কাল যে সফর, তার তালিকা (চলমান, তারিখ থাকা) */
+function bgTripsTomorrow(){
+var tm=bgAddDays(bgToday(),1);
+return bgLoadTrips().filter(function(t){return t.d===tm&&!t.z})}
+/* রিমাইন্ডারের লেখা: {title, body} */
+function bgRmText(t){
+var c=bgTripCount(t),left=c.total-c.done;
+return{title:"কাল সফর: "+t.n,
+body:!c.total?"ব্যাগ গুছিয়ে নিন।":left<=0?"ব্যাগ প্রস্তুত ✓":"ব্যাগ "+bgBn(c.done)+"/"+bgBn(c.total)+" প্যাক, "+bgBn(left)+"টি জিনিস বাকি"}}
+
+/* আজ কিছু পাঠানোর থাকলে পাঠায়; কয়টি পাঠালো ফেরত দেয় (পরীক্ষার জন্য)। now দিলে (Date) সেই সময় ধরে চলে */
+function bgRemind(now){
+try{
+var c=bgRmLoad();if(!c.on)return 0;
+if(!("Notification" in window)||Notification.permission!=="granted"||typeof showNt!=="function")return 0;
+now=now||new Date();
+var hm=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
+if(hm<c.t)return 0;
+var list=bgTripsTomorrow();
+var f=dsLs(BG_RM_FIRED),td=ymd(now),nf={},n=0;
+Object.keys(f).forEach(function(k){if(typeof f[k]==="string"&&f[k]>=td)nf[k]=f[k]});
+var send=[];
+list.forEach(function(t){var k=t.id+"_"+t.d;if(!nf[k]){nf[k]=t.d;send.push(t)}});
+if(!send.length)return 0;
+/* আগে চিহ্ন সংরক্ষণ, না পারলে পাঠানো নয় (নইলে প্রতি ৩০ সেকেন্ডে আবার আসত) */
+try{localStorage.setItem(BG_RM_FIRED,JSON.stringify(nf))}catch(e){return 0}
+send.forEach(function(t){var m=bgRmText(t);showNt(m.title,m.body,"bg-"+t.id+"-"+t.d);n++});
+return n
+}catch(e){if(typeof logErr==="function")logErr("সফরের রিমাইন্ডার",e);return 0}}
+setInterval(bgRemind,30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)bgRemind()});
+setTimeout(bgRemind,4000);
+
+/* ছাঁচের তালিকার নিচের রিমাইন্ডার কার্ড (চালু/বন্ধ, সময়, অনুমতির অবস্থা, পরীক্ষা) */
+function bgPaintRm(R){var box=bgEl("div","card bg-rm");bgRmFill(box);R.appendChild(box)}
+function bgRmFill(box){
+var c=bgRmLoad(),st=typeof ntState==="function"?ntState():("Notification" in window?Notification.permission:"unsupported");
+box.textContent="";
+var hd=bgEl("div","bg-rmh");
+hd.appendChild(bgEl("b",null,"সফরের আগের দিন রিমাইন্ডার"));
+var sw=bgEl("button",null,c.on?"চালু":"বন্ধ");sw.type="button";sw.className="bg-sw"+(c.on?" on":"");
+sw.setAttribute("aria-pressed",String(!!c.on));sw.setAttribute("aria-label","রিমাইন্ডার চালু বা বন্ধ");
+sw.onclick=function(){
+var n=bgRmLoad();n.on=n.on?0:1;
+if(!bgRmSave(n)){toast("সংরক্ষণ করা যায়নি");return}
+if(n.on&&st==="default"&&typeof askNt==="function")askNt();
+bgRmFill(box)};
+hd.appendChild(sw);box.appendChild(hd);
+box.appendChild(bgEl("small","bg-hint","তারিখ দেওয়া সফরের আগের দিন নিচের সময়ে ব্যাগ কতটা প্যাক হয়েছে তা জানিয়ে একটি নোটিফিকেশন আসবে।"));
+var row=bgEl("label","bg-rmt","রিমাইন্ডারের সময় ");
+var inp=document.createElement("input");inp.type="time";inp.value=c.t;inp.disabled=!c.on;
+inp.onchange=function(){
+var n=bgRmLoad();
+if(!bgTimeOk(inp.value)){inp.value=n.t;return}
+n.t=inp.value;if(!bgRmSave(n)){toast("সংরক্ষণ করা যায়নি");inp.value=bgRmLoad().t}};
+row.appendChild(inp);box.appendChild(row);
+var msg="";
+if(c.on){
+if(st==="unsupported")msg="এই ব্রাউজারে নোটিফিকেশন চলে না।";
+else if(st==="ios")msg="আইফোনে নোটিফিকেশন পেতে অ্যাপটি হোম স্ক্রিনে যোগ করে সেখান থেকে খুলতে হবে।";
+else if(st==="denied")msg="নোটিফিকেশনের অনুমতি বন্ধ করা আছে। ব্রাউজার বা ফোনের সেটিং থেকে চালু করুন।";
+else if(st==="default")msg="নোটিফিকেশনের অনুমতি এখনও দেওয়া হয়নি।";
+else msg="অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে আসবে। অ্যাপ পুরো বন্ধ থাকলে আসবে না।"}
+if(msg)box.appendChild(bgEl("small","bg-why",msg));
+if(c.on&&st==="granted"){
+var tb=bgEl("button","ghost bg-test","পরীক্ষা করুন");tb.type="button";
+tb.onclick=function(){if(typeof showNt==="function")showNt("সফরের রিমাইন্ডার পরীক্ষা","এভাবে সফরের আগের দিন রিমাইন্ডার আসবে","bg-test")};
+box.appendChild(tb)}}
