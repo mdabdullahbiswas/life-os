@@ -1648,7 +1648,7 @@ var SP_PAGE_TXT={
 gauge:"গতিমিটার",
 problem:"জিপিএস চালানো যাচ্ছে না",
 stats:{max:"সর্বোচ্চ গতি",dist:"দূরত্ব",time:"সময়",avg:"গড় গতি"},
-compass:"দিক",signal:"সিগন্যাল",
+compass:"দিক",signal:"সিগন্যাল",route:"পথের রেখা",
 note:"স্পিডোমিটার পাতাটি তৈরি হচ্ছে। শুরু বাটন, গতিমিটার ও পথের রেখা একটি একটি করে আসছে।"};
 var SP_STAT_KEYS=["max","dist","time","avg"];
 var spUi=null;
@@ -1684,6 +1684,10 @@ tile.appendChild(spEl("span",null,T.stats[k]));
 var v=spEl("b","sp-val","—");tile.appendChild(v);
 P.stats[k]=tile;tile.val=v;grid.appendChild(tile)});
 root.appendChild(grid);
+P.routeBox=spEl("div","card sp-route-card");P.routeBox.hidden=true;
+P.route=typeof sgRouteMake==="function"?sgRouteMake():null;
+if(P.route)P.routeBox.appendChild(P.route.el);
+root.appendChild(P.routeBox);
 P.modes=spEl("div","sp-modes-box");root.appendChild(P.modes);
 P.ctl=spEl("div","sp-ctl");root.appendChild(P.ctl);
 P.rec=typeof sgRecMake==="function"?sgRecMake():null;
@@ -1749,7 +1753,17 @@ P.unit.textContent=SP_UNIT_BN[un]||SP_UNIT_BN.kmh;
 var md=spTripCurMode();
 if(P.g)P.g.setScale(sgMax(md,un));
 if(typeof sgSkin==="function")sgSkin(P.root,spModeColor(md));
-spStatsPaint(P,spTripCur(),un)}
+spStatsPaint(P,spTripCur(),un);
+spRoutePaint(P)}
+
+/* ধাপ ৭.১০.১: চলতি ট্রিপের পথের রেখা পাতায়। বিন্দু spRec.buf (মেমোরির বিন্দু, ৭.৬.৫), ফাঁক spTripGaps() (৭.৬.৮); ট্রিপ না থাকলে খালি। ২টির কম বিন্দু আঁকা গেলে কার্ড লুকানো (একটি ফোঁটা দেখানোর মানে নেই)। ফেরত: আঁকা বিন্দুর সংখ্যা। speedo-art.js না থাকলে ০। জিপিএসের নতুন বিন্দুতে ডাকার সংযোগ পরের ধাপে (৭.৯.৭-এর spStatsPaint-এর মতো)। ত্রুটি ছোড়ে না। */
+function spRoutePaint(P){
+try{
+if(!P||!P.route||!P.routeBox)return 0;
+var n=spTripCur()?P.route.draw(spRec.buf,spTripGaps()):P.route.clear()&&0;
+P.routeBox.hidden=!(n>=2);
+return n}
+catch(e){spErr("পথের রেখা পাতায় আঁকা",e);return 0}}
 
 function spOpen(){
 try{

@@ -1150,7 +1150,7 @@ chk('page: spPage builds the skeleton with all containers',withPage(()=>{const P
 chk('page: problem card hidden at first, root not blocked',withPage(()=>{const P=run('spPage()');return P.problem.hidden===true&&P.root.attrs["data-blocked"]==="0"&&P.problem.className==="card sp-problem"}));
 chk('page: gauge is a round img with a label and holds the digital readout in the middle',withPage(()=>{const P=run('spPage()');return P.gauge.attrs.role==="img"&&P.gauge.attrs["aria-label"]==="গতিমিটার"&&P.gauge.children[0]===P.digital&&P.digital.children[0]===P.num&&P.digital.children[1]===P.unit&&P.num.textContent==="০"&&P.unit.textContent==="কিমি/ঘণ্টা"}));
 chk('page: four stat tiles with Bengali labels and dash values',withPage(()=>{const P=run('spPage()');const T=run('SP_PAGE_TXT').stats;return Object.keys(P.stats).every(k=>{const t=P.stats[k];return t.attrs["data-stat"]===k&&t.children[0].textContent===T[k]&&t.val.textContent==="—"&&t.children[1]===t.val})&&T.max==="সর্বোচ্চ গতি"&&T.dist==="দূরত্ব"&&T.time==="সময়"&&T.avg==="গড় গতি"}));
-chk('page: compass and signal share one row, in order; modes, ctl, note follow the stats',withPage(()=>{const P=run('spPage()');const hero=P.gauge.parentNode;const meta=P.compass.parentNode;const kids=P.root.children;return meta===P.signal.parentNode&&hero.children[1]===meta&&meta.children[0]===P.compass&&meta.children[1]===P.signal&&kids[0]===P.problem&&kids[1]===hero&&kids[3]===P.modes&&kids[4]===P.ctl&&kids[5]===P.note&&kids.length===6}));
+chk('page: compass and signal share one row, in order; modes, ctl, note follow the stats',withPage(()=>{const P=run('spPage()');const hero=P.gauge.parentNode;const meta=P.compass.parentNode;const kids=P.root.children;return meta===P.signal.parentNode&&hero.children[1]===meta&&meta.children[0]===P.compass&&meta.children[1]===P.signal&&kids[0]===P.problem&&kids[1]===hero&&kids[3]===P.routeBox&&kids[4]===P.modes&&kids[5]===P.ctl&&kids[6]===P.note&&kids.length===7}));
 chk('page: every call builds a fresh tree',withPage(()=>run('spPage()')!==run('spPage()')));
 chk('page: no tile or container is pre-filled with fake data (modes, ctl, compass, signal, gauge art empty)',withPage(()=>{const P=run('spPage()');return [P.modes,P.ctl,P.compass,P.signal].every(x=>x.children.length===0)&&P.gauge.children.length===1}));
 chk('page: spOpen mounts the page into #spRoot and returns the page object',withPage(d=>{const P=run('spOpen()');return !!P&&d.host.children.length===1&&d.host.children[0]===P.root&&run('spUi')===P}));
@@ -1219,6 +1219,22 @@ chk('motionRow: spSet repaints without writing or calling onChange; bad value ig
 chk('motionRow: bad opts do not throw',withRow(()=>{cfgClr();return [undefined,null,5,"x",[]].every(o=>{const r=run('spMotionRow(__v)',o);return r.spGet()===false})}));
 chk('motionRow: seven non-empty text entries',(()=>{const T=run('SP_MO_TXT');return Object.keys(T).length===7&&Object.values(T).every(x=>typeof x==="string"&&x.length>0)})());
 chk('motion: spPaintPage applies the setting on every page paint (wiring)',/function spPaintPage\(P\)\{\nspMotionApply\(P&&P\.root\?P\.root:null\);/.test(fs.readFileSync('speedo.js','utf8')));
+})();
+
+/* ধাপ ৭.১০.১: পাতায় পথের রেখা (spRoutePaint) */
+(()=>{
+const pdoc=()=>{const d=rowDoc();const orig=d.createElement;d.createElement=t=>{const e=orig(t);Object.defineProperty(e,'textContent',{get(){return this._tc===undefined?'':this._tc},set(v){this._tc=v;this.children.length=0},configurable:true});const ac=e.appendChild;e.appendChild=function(c){c.parentNode=this;return ac.call(this,c)};return e};const host=d.createElement("div");d.host=host;d.getElementById=id=>id==="spRoot"?host:null;return d};
+const withPage=(fn,{sec=true,gps=true}={})=>{ctx.document=pdoc();ctx.isSecureContext=sec;ctx.navigator=gps?{geolocation:{watchPosition(){},clearWatch(){},getCurrentPosition(){}}}:{};try{return fn(ctx.document)}finally{delete ctx.document;delete ctx.isSecureContext;delete ctx.navigator}};
+const mkP=()=>{const calls=[];const P={routeBox:{hidden:true},route:{draw:(p,g)=>{calls.push(['draw',p.length,JSON.stringify(g)]);return p.length},clear:()=>{calls.push(['clear']);return true}}};return {P,calls}};
+const setTrip=(on,buf,gaps)=>{run('spTripRow='+(on?'{id:"tp_r1",s:1760000000000,st:"run"}':'null'));run('spRec.buf=__v',buf||[]);run('spRec.gaps=__v',gaps||[])};
+const pts=[[23.81,90.41,0],[23.811,90.412,2],[23.812,90.414,4]];
+chk('routePaint: running trip -> draws the in-memory points with the gaps, card shown (>=2 points)',(()=>{setTrip(true,pts,[[10,20]]);const {P,calls}=mkP();const n=run('spRoutePaint(__v)',P);const r=n===3&&P.routeBox.hidden===false&&JSON.stringify(calls)===JSON.stringify([['draw',3,'[[10,20]]']]);setTrip(false);return r})());
+chk('routePaint: fewer than 2 drawn points -> card hidden',(()=>{setTrip(true,[pts[0]],[]);const {P}=mkP();P.routeBox.hidden=false;const n=run('spRoutePaint(__v)',P);const r=n===1&&P.routeBox.hidden===true;setTrip(false);return r})());
+chk('routePaint: no trip -> canvas cleared, nothing drawn, card hidden, buffer ignored',(()=>{setTrip(false,pts,[]);const {P,calls}=mkP();P.routeBox.hidden=false;const n=run('spRoutePaint(__v)',P);return n===0&&P.routeBox.hidden===true&&JSON.stringify(calls)===JSON.stringify([['clear']])})());
+chk('routePaint: bad / missing parts -> 0, no throw (no art file, no P)',[undefined,null,{},{routeBox:{}},{route:{}}].every(P=>run('spRoutePaint(__v)',P)===0));
+chk('routePaint: a throwing draw is logged, 0',(()=>{setTrip(true,pts,[]);const n0=errs.length;const P={routeBox:{hidden:true},route:{draw(){throw new Error('d')},clear(){}}};const r=run('spRoutePaint(__v)',P);setTrip(false);return r===0&&errs.length===n0+1})());
+chk('routePaint: spPaintPage paints the route on every open (wiring)',/spStatsPaint\(P,spTripCur\(\),un\);\nspRoutePaint\(P\)\}/.test(fs.readFileSync('speedo.js','utf8')));
+chk('routePaint: spPage creates the hidden route card holding the sgRouteMake canvas',withPage(()=>{const P=run('spPage()');return P.routeBox.hidden===true&&P.routeBox.className==="card sp-route-card"&&!!P.route&&P.routeBox.children.length===1&&P.routeBox.children[0]===P.route.el&&P.route.el.className==="sp-route"}));
 })();
 
 console.log(ok?'ALL OK':'SOME FAILED');

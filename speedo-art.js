@@ -420,3 +420,100 @@ if(!rgb){el.style.removeProperty("--sp-c");el.style.removeProperty("--sp-rgb");e
 el.style.setProperty("--sp-c",color);el.style.setProperty("--sp-rgb",rgb);el.setAttribute("data-skin","1");
 return true}
 catch(e){sgErr("গতিমিটারের রং",e);return false}}
+
+/* ───── ধাপ ৭.১০.১: পথের বিন্দু থেকে ক্যানভাসে রেখা আঁকা (ম্যাপ ছাড়া) ─────
+   ইন্টারনেট বা ম্যাপের ছবি লাগে না: শুধু বিন্দুর অক্ষাংশ-দ্রাঘিমাংশ থেকে নিজেরাই রেখা আঁকা হয়। রাস্তার নাম নেই, শুধু আকার (উত্তর ওপরে)।
+   sgRouteMake(opts) → {el, draw(pts,gaps), redraw(), clear(), count()}
+     opts.w, opts.h  ক্যানভাসের নিজস্ব মাপ (px), শুরুর মান ৩০০×২২০; CSS-এ চওড়ায় পুরো ফ্রেম, উচ্চতা অনুপাত মেনে
+     opts.dpr        পিক্সেল ঘনত্ব (১..৩), না দিলে ডিভাইসের (সর্বোচ্চ ৩); ঘন পর্দায় রেখা ধারালো থাকে
+     opts.color      #rrggbb; না দিলে ক্যানভাসের CSS চলক --sp-c (মোডের রং), না পেলে --accent, না পেলে #6b4fd8। প্রতিবার আঁকার সময় পড়া হয়, তাই থিম বা মোড বদলালে redraw() ডাকলেই মেলে
+     el              <canvas class="sp-route" role="img" aria-label="পথের রেখা">
+   draw(pts,gaps) → যতগুলো বিন্দু আঁকা হলো (সংখ্যা)। pts = [[lat,lng,t,(v)], ...] (৭.১.২-এর গঠন, t = ট্রিপের শুরু থেকে সেকেন্ড), gaps = [[শুরু,শেষ], ...] (৭.৬.৮, সেকেন্ড; না দিলে নেই)।
+     পুরোনো ছবি মুছে নতুন করে আঁকে। অবৈধ বিন্দু (সংখ্যা না, সীমার বাইরে, ০,০, আগের t-র সমান বা কম) বাদ। যে দুই বিন্দুর মাঝের সময়ে ফাঁক পড়েছে সেখানে রেখা কাটা: ফাঁকে সোজা টান পড়ে না (৭.৬.৮-এর উদ্দেশ্য), দুই অংশ আলাদা আঁকা হয়।
+     এক বিন্দুর অংশ (বা পুরো পথে একটি জায়গা, থেমে থাকা) ছোট গোল ফোঁটা। কিছু আঁকার নেই বা ক্যানভাস পাওয়া না গেলে ০, ত্রুটি ছোড়ে না (লগে যায়)।
+   মাপে বসানো এই ধাপে সরল: সব বিন্দুর সীমানার বাক্স ফ্রেমে (চারপাশে ১৪px ফাঁক) একই অনুপাতে ঠিক মাঝখানে, দ্রাঘিমাংশ cos(অক্ষাংশ) দিয়ে ছোট করা (নইলে পথ চওড়া দেখায়)। এর সূক্ষ্ম রূপ (খুব ছোট পথ, ফ্রেম স্থির রাখা) ৭.১০.২-এর কাজ। রেখার রং গতি অনুযায়ী (৭.১০.৩), শুরু-এখনের চিহ্ন (৭.১০.৪), অ্যানিমেশন (৭.১০.৫) পরের ধাপে; এখানে একরঙা মোটা গোল-মাথার রেখা।
+   sgRtSegs(pts,gaps) → [[ [lat,lng], ... ], ...] (কাটা অংশ), sgRtFit(segs,w,h,pad) → {segs:[[ [x,y],... ]], scale, n} বা null (কিছু নেই) হলো ভেতরের হিসাব, পরীক্ষার জন্য আলাদা। */
+var SG_RT_W=300,SG_RT_H=220,SG_RT_PAD=14,SG_RT_LW=4;
+
+function sgRtOk(v,max){return typeof v==="number"&&isFinite(v)&&v>=-max&&v<=max}
+function sgRtPt(p){return Array.isArray(p)&&p.length>=3&&sgRtOk(p[0],90)&&sgRtOk(p[1],180)&&typeof p[2]==="number"&&isFinite(p[2])&&!(p[0]===0&&p[1]===0)}
+function sgRtGap(g){return Array.isArray(g)&&g.length>=2&&typeof g[0]==="number"&&typeof g[1]==="number"&&isFinite(g[0])&&isFinite(g[1])&&g[1]>g[0]}
+function sgRtCut(gp,t0,t1){for(var i=0;i<gp.length;i++)if(gp[i][0]<t1&&gp[i][1]>t0)return true;return false}
+
+function sgRtSegs(pts,gaps){
+var segs=[],cur=[],prev=null;
+if(!Array.isArray(pts))return segs;
+var gp=Array.isArray(gaps)?gaps.filter(sgRtGap):[];
+for(var i=0;i<pts.length;i++){
+var p=pts[i];
+if(!sgRtPt(p))continue;
+if(prev&&p[2]<=prev[2])continue;
+if(prev&&gp.length&&sgRtCut(gp,prev[2],p[2])){if(cur.length)segs.push(cur);cur=[]}
+cur.push([p[0],p[1]]);prev=p}
+if(cur.length)segs.push(cur);
+return segs}
+
+function sgRtFit(segs,w,h,pad){
+var n=0,la0=90,la1=-90,lo0=180,lo1=-180,i,j;
+for(i=0;i<segs.length;i++)for(j=0;j<segs[i].length;j++){
+var p=segs[i][j];n++;
+if(p[0]<la0)la0=p[0];if(p[0]>la1)la1=p[0];
+if(p[1]<lo0)lo0=p[1];if(p[1]>lo1)lo1=p[1]}
+if(!n)return null;
+var k=Math.cos((la0+la1)/2*Math.PI/180);if(k<0.01)k=0.01;
+var dx=(lo1-lo0)*k,dy=la1-la0;
+var aw=Math.max(1,w-2*pad),ah=Math.max(1,h-2*pad);
+var s=(dx<=0&&dy<=0)?0:Math.min(dx>0?aw/dx:Infinity,dy>0?ah/dy:Infinity);
+var ox=(w-dx*s)/2,oy=(h-dy*s)/2,out=[];
+for(i=0;i<segs.length;i++){
+var q=[];
+for(j=0;j<segs[i].length;j++){var c=segs[i][j];q.push([sgR2(ox+(c[1]-lo0)*k*s),sgR2(oy+(la1-c[0])*s)])}
+out.push(q)}
+return {segs:out,scale:s,n:n}}
+
+function sgRtColor(el,c){
+if(typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c))return c;
+try{
+if(el&&typeof getComputedStyle==="function"){
+var cs=getComputedStyle(el),v=String(cs.getPropertyValue("--sp-c")||cs.getPropertyValue("--accent")||"").trim();
+if(v)return v}}
+catch(e){}
+return "#6b4fd8"}
+
+function sgRouteMake(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var w=sgPos(o.w,SG_RT_W),h=sgPos(o.h,SG_RT_H);
+var dpr=typeof o.dpr==="number"&&isFinite(o.dpr)&&o.dpr>=1?Math.min(o.dpr,3):(typeof devicePixelRatio==="number"&&isFinite(devicePixelRatio)&&devicePixelRatio>=1?Math.min(devicePixelRatio,3):1);
+var el=document.createElement("canvas");
+el.className="sp-route";
+el.setAttribute("role","img");el.setAttribute("aria-label","পথের রেখা");
+el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
+var last=null,shown=0;
+function ctx2(){try{return el.getContext("2d")||null}catch(e){return null}}
+function clear(){
+var c=ctx2();shown=0;
+if(!c)return false;
+try{c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return true}
+catch(e){sgErr("পথের ক্যানভাস মোছা",e);return false}}
+function draw(pts,gaps){
+last=[pts,gaps];
+try{
+if(!clear())return 0;
+var f=sgRtFit(sgRtSegs(pts,gaps),w,h,SG_RT_PAD);
+if(!f)return 0;
+var c=ctx2(),col=sgRtColor(el,o.color);
+c.strokeStyle=col;c.fillStyle=col;c.lineWidth=SG_RT_LW;c.lineCap="round";c.lineJoin="round";
+for(var i=0;i<f.segs.length;i++){
+var s=f.segs[i];
+c.beginPath();
+if(s.length===1){c.arc(s[0][0],s[0][1],SG_RT_LW,0,Math.PI*2);c.fill();continue}
+c.moveTo(s[0][0],s[0][1]);
+for(var j=1;j<s.length;j++)c.lineTo(s[j][0],s[j][1]);
+c.stroke()}
+shown=f.n;return f.n}
+catch(e){sgErr("পথের রেখা আঁকা",e);shown=0;return 0}}
+return {el:el,draw:draw,
+redraw:function(){return last?draw(last[0],last[1]):0},
+clear:function(){last=null;return clear()},
+count:function(){return shown}}}
+
