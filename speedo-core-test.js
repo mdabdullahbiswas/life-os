@@ -29,4 +29,22 @@ chk('distPt: extra keys ignored (spFix-like)',near(PD({lat:0,lng:0,t:1,acc:5,v:n
 chk('distPt: bad objects -> null',[[null,{lat:1,lng:1}],[{lat:1,lng:1},undefined],["x",{lat:1,lng:1}],[{lat:1},{lat:1,lng:1}],[{lat:"1",lng:1},{lat:1,lng:1}],[5,5]].every(x=>PD(x[0],x[1])===null));
 chk('distPt: input not mutated',(()=>{const a={lat:1,lng:2},b={lat:3,lng:4};PD(a,b);return JSON.stringify(a)==='{"lat":1,"lng":2}'&&JSON.stringify(b)==='{"lat":3,"lng":4}'})());
 chk('no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!['console','Math','Date','JSON','__v','__a','__b'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
+/* ধাপ ৭.৪.২: দিক */
+const B=(a,b,c,d)=>run('scBearing('+[a,b,c,d].join(',')+')');
+chk('bearing: north 0, east 90, south 180, west 270',B(0,0,1,0)===0&&near(B(0,0,0,1),90,1e-9)&&near(B(0,0,-1,0),180,1e-9)&&near(B(0,0,0,-1),270,1e-9));
+chk('bearing: Dhaka->Chittagong ~138.7846 (SE), back ~319.3221 (NW)',near(B(23.8103,90.4125,22.3569,91.7832),138.784613,1e-4)&&near(B(22.3569,91.7832,23.8103,90.4125),319.322094,1e-4));
+chk('bearing: same latitude 60N east is 85.667, west is 274.333 (great-circle curves poleward)',near(B(60,0,60,10),85.667126,1e-4)&&near(B(60,10,60,0),274.332874,1e-4));
+chk('bearing: crosses date line eastward = 90',near(B(0,179.9,0,-179.9),90,1e-9));
+chk('bearing: tiny hop NE ~42.455',near(B(23.81,90.41,23.81001,90.41001),42.455055,1e-3));
+chk('bearing: always in [0,360) over a grid',(()=>{for(let a=-90;a<=90;a+=15)for(let b=-180;b<=180;b+=30)for(let c=-90;c<=90;c+=45)for(let d=-180;d<=180;d+=60){const r=B(a,b,c,d);if(r===null)continue;if(!(r>=0&&r<360))return false}return true})());
+chk('bearing: never exactly 360 (tiny west-of-north offset)',(()=>{const r=B(10,10,20,9.999999999);return r!==null&&r>=0&&r<360})());
+chk('bearing: identical points -> null (not 0)',B(23.81,90.41,23.81,90.41)===null&&B(0,0,0,0)===null);
+chk('bearing: out of range -> null',B(91,0,0,0)===null&&B(0,0,-91,0)===null&&B(0,181,0,0)===null&&B(0,0,0,-181)===null);
+chk('bearing: not numbers -> null',[null,undefined,NaN,Infinity,"23.8",{}].every(x=>run('scBearing(__v,90,23,91)',x)===null&&run('scBearing(23,__v,23,91)',x)===null&&run('scBearing(23,90,__v,91)',x)===null&&run('scBearing(23,90,23,__v)',x)===null));
+chk('bearing: missing args -> null',run('scBearing()')===null&&run('scBearing(1,2)')===null);
+chk('bearing: reverse differs by ~180 for short hops',(()=>{const f=B(23.81,90.41,23.8105,90.4107),r=B(23.8105,90.4107,23.81,90.41);let d=Math.abs(f-r);return near(d,180,0.01)})());
+const BP=(a,b)=>{ctx.__a=a;ctx.__b=b;return run('scBearingPt(__a,__b)')};
+chk('bearingPt: objects, extra keys ignored',near(BP({lat:0,lng:0,t:1},{lat:0,lng:1,v:2}),90,1e-9));
+chk('bearingPt: bad objects -> null',[[null,{lat:1,lng:1}],[{lat:1,lng:1},undefined],["x",{lat:1,lng:1}],[{lat:1},{lat:1,lng:1}],[{lat:"1",lng:1},{lat:1,lng:1}],[5,5]].every(x=>BP(x[0],x[1])===null));
+chk('bearingPt: same point -> null',BP({lat:3,lng:4},{lat:3,lng:4})===null);
 console.log(ok?'ALL OK':'SOME FAILED');
