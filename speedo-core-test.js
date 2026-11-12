@@ -296,4 +296,25 @@ chk('smooth: bad n -> 4',[0,-1,11,2.5,NaN,"4",null,undefined,Infinity].every(n=>
 chk('smooth: smoothers independent',(()=>{const a=SM(),b=SM();a.push(9);return b.size()===0&&a.size()===1})());
 chk('smooth: works with scSpeed output and the spike guard side by side',(()=>{const m=SM(),g=SG();let shown=null,mx=0;const pts=[1.4,1.4,35,1.4,1.4,1.4];for(const v of pts){shown=m.push(v);mx=MXS(mx,g.push(v))}return mx===1.4&&shown!==null&&shown<=35&&shown>=1.4})());
 chk('smooth: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
+/* ধাপ ৭.৮.১: গতির ব্যান্ডে মোডের প্রথম আন্দাজ */
+const BD=v=>{const r=run('scBand(__v)',v);return r===null?null:JSON.parse(JSON.stringify(r))};
+const KB=k=>BD(k/3.6);
+chk('band: 0 and below 0.5 m/s = still, no modes',J2(BD(0))===J2({band:'still',modes:[]})&&BD(0.49).band==='still'&&BD(0.49).modes.length===0);
+chk('band: exactly 0.5 m/s is walk (same edge as scIsStopped)',BD(0.5).band==='walk'&&run('scIsStopped(0.5)')===false);
+chk('band: 0.5 m/s .. <7 km/h = walk only',[0.5,1,1.4,1.9].every(v=>BD(v).band==='walk'&&J2(BD(v).modes)===J2(['walk']))&&[1.8,5,6.99].every(k=>KB(k).band==='walk'&&J2(KB(k).modes)===J2(['walk'])));
+chk('band: 7 km/h exactly = runcycle (lower edge inclusive)',KB(7).band==='runcycle'&&BD(7/3.6).band==='runcycle');
+chk('band: just under 7 km/h = walk',KB(6.999).band==='walk');
+chk('band: 7..<15 km/h = run or cycle',[7,9,12,14.999].every(k=>KB(k).band==='runcycle'&&J2(KB(k).modes)===J2(['run','cycle'])));
+chk('band: 15 km/h exactly = vehicle (lower edge inclusive)',KB(15).band==='vehicle'&&BD(15/3.6).band==='vehicle');
+chk('band: 15+ km/h = the five motor modes in slow-to-fast order',[15,40,100,300,432].every(k=>KB(k).band==='vehicle'&&J2(KB(k).modes)===J2(['moto','bus','car','train','boat'])));
+chk('band: SC_VMAX (120 m/s) accepted, above it null',BD(120).band==='vehicle'&&BD(120.0001)===null&&BD(1e9)===null);
+chk('band: invalid speeds -> null (not a guess)',[null,undefined,NaN,Infinity,-Infinity,-1,-0.001,'5',{},[]].every(x=>BD(x)===null));
+chk('band: no argument -> null',run('scBand()')===null);
+chk('band: monotonic over 0..120 m/s (still<walk<runcycle<vehicle, never goes back)',(()=>{const o={still:0,walk:1,runcycle:2,vehicle:3};let last=0;for(let v=0;v<=120;v+=0.01){const r=BD(v);if(r===null||o[r.band]<last)return false;last=o[r.band]}return true})());
+chk('band: every mode id is in the 8-mode list and none repeated across bands',(()=>{const all=['walk','run','cycle','moto','bus','car','train','boat'],seen=[];for(const k of [3,10,50])seen.push(...KB(k).modes);return seen.length===8&&all.every(m=>seen.includes(m))&&J2(seen)===J2(all)})());
+chk('band: returned modes are a fresh copy (editing it does not change the next call)',(()=>{const a=run('scBand(__v)',10/3.6);a.modes.push('x');a.modes.length=0;return J2(KB(10).modes)===J2(['run','cycle'])&&J2(run('SC_BAND_MODES.runcycle'))===J2(['run','cycle'])})());
+chk('band: still modes is a fresh array too',(()=>{const a=run('scBand(__v)',0),b=run('scBand(__v)',0);a.modes.push('x');return b.modes.length===0})());
+chk('band: works on smoother output (walk pace stays walk, bus pace is vehicle)',(()=>{const m=run('scSmoother()');ctx.__m=m;const f=v=>run('__m.push(__v)',v);let w=null;for(const v of [1.3,1.5,1.4,1.4])w=f(v);const a=BD(w);m.reset();let b=null;for(const v of [8,9,8.5,9])b=f(v);return a.band==='walk'&&BD(b).band==='vehicle'})());
+chk('band: constants are 7/3.6 and 15/3.6 m/s',run('SC_BAND_RUN_V')===7/3.6&&run('SC_BAND_VEH_V')===15/3.6);
+chk('band: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
 console.log(ok?'ALL OK':'SOME FAILED');
