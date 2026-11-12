@@ -698,3 +698,75 @@ reset:function(st){init(st)},
 mode:function(){return cur},
 ask:function(){return pend===null?null:{mode:pend.mode,from:pend.from,conf:pend.conf,t:pend.t}},
 last:function(){return last}}}
+
+/* ───── ধাপ ৭.১০.৮: "কোন দিকে গিয়েছি" ─────
+   scRouteDirs(pts, gaps) → {ok, dist, net, loop, deg, name, legs}। pts = [[lat,lng,t,(v)], ...] (৭.১.২-এর গঠন, t সেকেন্ড, speedo.js-এর spRec.buf-এর মতো), gaps = [[শুরু,শেষ], ...] (৭.৬.৮, সেকেন্ড; না দিলে নেই)। কিছু লেখে না, ইনপুট বদলায় না, ত্রুটি ছোড়ে না।
+   অবৈধ বিন্দু (সংখ্যা না, সীমার বাইরে, ০,০, আগের t-র সমান বা কম) বাদ। ফাঁকে (স্ক্রিন বন্ধ ছিল) কাটা অংশগুলো আলাদা: ফাঁকের সোজা টান পথের দিক বা দূরত্বে ধরা হয় না (৭.৬.৮)।
+   ok     false হলে বাকি কিছু ধরার নয়। শর্ত: বৈধ বিন্দু ≥ ২, পথের দৈর্ঘ্য ≥ ৩০ মিটার (SC_RD_MIN_PATH) আর শুরু থেকে কোনো বিন্দু অন্তত ২৫ মিটার দূরে গেছে (SC_RD_MIN_FAR), নইলে দিক বলার মতো কিছু নেই: দাঁড়িয়ে থাকলে জিপিএসের কাঁপুনিও কয়েক দশ মিটার "পথ" জমায়, তাকে "শুরুর কাছেই ফিরেছেন" বললে ভুল হবে।
+   dist   পথের মোট দৈর্ঘ্য (মিটার, ফাঁক বাদে) · net শুরু থেকে শেষ বিন্দুর সোজা দূরত্ব (মিটার)।
+   deg, name   সামগ্রিক দিক: শুরু থেকে শেষের দিকে (ডিগ্রি ও বাংলা নাম, ৮ দিক)। দিকটা ধরা হয় প্রতি ধাপের সমতল সরণ (পূর্ব-পশ্চিম × cos অক্ষাংশ, উত্তর-দক্ষিণ) যোগ করে, তাই লম্বা দূরত্বেও scBearing-এর "শুরুর দিক"-এর ফাঁদে (৭.৪.২-এর টীকা) পড়ে না; ফাঁকের সরণও এখানে ধরা হয় (শুরু থেকে শেষ কোথায় গেছেন সেটাই প্রশ্ন)। loop হলে deg ও name null।
+   loop   শুরুর কাছেই ফিরে এলে true: net < max(৫০ মিটার, পথের ১০%) (SC_RD_LOOP_M, SC_RD_LOOP_F)। তখন সামগ্রিক দিক বলা অর্থহীন ("ঘুরে এসেছি" বলাই ঠিক), তবে legs থাকে।
+   legs   পথের পর্ব, ভ্রমণের ক্রমে: [{idx, name, dist}], idx ০..৭ (scDirIdx-এর মতো), dist মিটার (পর্বের জ্যা-র যোগফল)। সর্বোচ্চ ৫টি (SC_RD_LEG_MAX)।
+     বানানো হয় এভাবে: প্রতি অংশে শুরুর "নোঙর" থেকে সরল দূরত্ব L মিটার হলে একটি জ্যা কাটা হয় (L = max(২০ মিটার, পথের ÷ ৪০)), তাই জিপিএসের কাঁপুনির দিক কাটা পড়ে; জ্যা-র দিক ৮ দিকের একটিতে। দিক বদলায় কেবল তখনই যখন নতুন জ্যা চলতি দিকের কেন্দ্র থেকে ৩২.৫° ছাড়ায় (সীমার ২২.৫° + ১০° ঝুঁকি), যাতে ৪৫° সীমার ওপর দিয়ে তির্যক পথে দুই দিকের মধ্যে ঝিলমিল না হয়। পরপর একই দিকের জ্যা জোড়া লাগে; মোট জ্যা-র ১০%-এর কম পর্ব (SC_RD_LEG_MIN) বাদ ও আবার জোড়া; সবই বাদ পড়লে সবচেয়ে বড়টি থাকে; ৫টির বেশি হলে সবচেয়ে ছোটটি বাদ, ক্রম ঠিক রেখে। */
+var SC_RD_MIN_PATH=30,SC_RD_MIN_FAR=25,SC_RD_MIN_CH=20,SC_RD_DIV=40,SC_RD_LOOP_M=50,SC_RD_LOOP_F=0.1,SC_RD_LEG_MIN=0.1,SC_RD_LEG_MAX=5,SC_RD_HYST=32.5;
+
+function scRdPt(p){return Array.isArray(p)&&p.length>=3&&scNum(p[0],90)&&scNum(p[1],180)&&typeof p[2]==="number"&&isFinite(p[2])&&!(p[0]===0&&p[1]===0)}
+function scRdGap(g){return Array.isArray(g)&&g.length>=2&&typeof g[0]==="number"&&typeof g[1]==="number"&&isFinite(g[0])&&isFinite(g[1])&&g[1]>g[0]}
+function scRdCut(gp,a,b){for(var i=0;i<gp.length;i++)if(gp[i][0]<b&&gp[i][1]>a)return true;return false}
+function scRdAng(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d}
+
+function scRouteDirs(pts,gaps){
+var none={ok:false,dist:0,net:0,loop:false,deg:null,name:null,legs:[]};
+try{
+if(!Array.isArray(pts))return none;
+var gp=Array.isArray(gaps)?gaps.filter(scRdGap):[];
+var parts=[],cur=[],prev=null,east=0,north=0,i,j,p;
+for(i=0;i<pts.length;i++){
+p=pts[i];
+if(!scRdPt(p))continue;
+if(prev&&p[2]<=prev[2])continue;
+if(prev){
+var k=Math.cos((p[0]+prev[0])/2*Math.PI/180);
+east+=scRad(p[1]-prev[1])*k;north+=scRad(p[0]-prev[0]);
+if(gp.length&&scRdCut(gp,prev[2],p[2])){if(cur.length)parts.push(cur);cur=[]}}
+cur.push(p);prev=p}
+if(cur.length)parts.push(cur);
+var first=null,last=null,n=0;
+for(i=0;i<parts.length;i++){n+=parts[i].length;if(!first)first=parts[i][0];last=parts[i][parts[i].length-1]}
+if(n<2)return none;
+var dist=0;
+for(i=0;i<parts.length;i++)for(j=1;j<parts[i].length;j++)dist+=scDist(parts[i][j-1][0],parts[i][j-1][1],parts[i][j][0],parts[i][j][1]);
+if(!(dist>=SC_RD_MIN_PATH))return none;
+var far=0;
+for(i=0;i<parts.length;i++)for(j=0;j<parts[i].length;j++){var fd=scDist(first[0],first[1],parts[i][j][0],parts[i][j][1]);if(fd>far)far=fd}
+if(!(far>=SC_RD_MIN_FAR))return none;
+var net=scDist(first[0],first[1],last[0],last[1]);
+var loop=net<Math.max(SC_RD_LOOP_M,SC_RD_LOOP_F*dist);
+var deg=null,name=null;
+if(!loop&&(east!==0||north!==0)){
+deg=Math.atan2(east,north)*180/Math.PI;if(deg<0)deg+=360;if(deg>=360)deg=0;name=scDirBn(deg)}
+/* জ্যা */
+var L=Math.max(SC_RD_MIN_CH,dist/SC_RD_DIV),ch=[],sec=null;
+for(i=0;i<parts.length;i++){
+var a=parts[i][0];
+for(j=1;j<parts[i].length;j++){
+p=parts[i][j];
+var d=scDist(a[0],a[1],p[0],p[1]);
+if(d>=L){
+var b=scBearing(a[0],a[1],p[0],p[1]);
+if(b!==null){
+if(sec===null||scRdAng(b,sec*45)>SC_RD_HYST)sec=scDirIdx(b);
+ch.push([sec,d])}
+a=p}}}
+if(!ch.length)return {ok:true,dist:dist,net:net,loop:loop,deg:deg,name:name,legs:[]};
+function runs(list){var o=[];for(var q=0;q<list.length;q++){if(o.length&&o[o.length-1][0]===list[q][0])o[o.length-1][1]+=list[q][1];else o.push([list[q][0],list[q][1]])}return o}
+var rs=runs(ch),tot=0;
+for(i=0;i<rs.length;i++)tot+=rs[i][1];
+var big=rs.filter(function(r){return r[1]>=SC_RD_LEG_MIN*tot});
+if(!big.length){var m=rs[0];for(i=1;i<rs.length;i++)if(rs[i][1]>m[1])m=rs[i];big=[m]}
+big=runs(big);
+while(big.length>SC_RD_LEG_MAX){var mi=0;for(i=1;i<big.length;i++)if(big[i][1]<big[mi][1])mi=i;big.splice(mi,1);big=runs(big)}
+var legs=[];
+for(i=0;i<big.length;i++)legs.push({idx:big[i][0],name:SC_DIR_BN[big[i][0]],dist:Math.round(big[i][1])});
+return {ok:true,dist:dist,net:net,loop:loop,deg:deg,name:name,legs:legs}}
+catch(e){if(typeof logErr==="function")logErr("পথের দিক হিসাব",e);return none}}

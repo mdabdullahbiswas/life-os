@@ -1687,6 +1687,7 @@ root.appendChild(grid);
 P.routeBox=spEl("div","card sp-route-card");P.routeBox.hidden=true;
 P.route=typeof sgRouteMake==="function"?sgRouteMake({marks:true}):null;
 if(P.route)P.routeBox.appendChild(P.route.el);
+P.routeDir=spEl("div","sp-route-dir");P.routeDir.hidden=true;P.routeBox.appendChild(P.routeDir);
 root.appendChild(P.routeBox);
 P.modes=spEl("div","sp-modes-box");root.appendChild(P.modes);
 P.ctl=spEl("div","sp-ctl");root.appendChild(P.ctl);
@@ -1764,7 +1765,21 @@ var L=spSegList(c),r=[];
 for(var i=1;i<L.length;i++)r.push({t:Math.max(0,(L[i][0]-c.s)/1000),c:spModeColor(L[i][1])||null});
 return r}
 
-/* ধাপ ৭.১০.১: চলতি ট্রিপের পথের রেখা পাতায়। ধাপ ৭.১০.৬: আঁকার আগে মোড বদলের জায়গাও (spRouteSwitches) রেখাকে দেওয়া হয়, তাই হেঁটে বাসে উঠলে সেখানে বাসের রঙের ছোট আংটি পড়ে। ধাপ ৭.১০.৫: কার্ড লুকানো থাকা অবস্থা থেকে প্রথমবার দেখা দিলে (ট্রিপ চলাকালীন পাতা খুললে) চতুর্থ আর্গুমেন্ট true, মানে রেখা ধীরে আঁকা হয়ে ওঠে; কার্ড আগে থেকে দেখা গেলে স্থির আঁকা, যাতে প্রতিটি নতুন বিন্দুতে অ্যানিমেশন না চলে। ধাপ ৭.১০.৪: spPage রেখা বানানোর সময় marks:true দেয়, তাই শুরুর সবুজ ও এখনকার জ্বলজ্বলে চিহ্ন থাকে। ধাপ ৭.১০.৩: আঁকার আগে মোডের গতিমাপ (sgMax) আর একক রেখাকে দেওয়া হয়, তাই রেখার রং গতিমিটারের মতোই গতি অনুযায়ী। ধাপ ৭.১০.২: তৃতীয় আর্গুমেন্ট true, মানে চলতি ট্রিপে ফ্রেম স্থির থাকে (নতুন বিন্দুতে ছবি লাফায় না, ফ্রেম ছাড়ালে তবেই বাড়ে); বিন্দু spRec.buf (মেমোরির বিন্দু, ৭.৬.৫), ফাঁক spTripGaps() (৭.৬.৮); ট্রিপ না থাকলে খালি। ২টির কম বিন্দু আঁকা গেলে কার্ড লুকানো (একটি ফোঁটা দেখানোর মানে নেই)। ফেরত: আঁকা বিন্দুর সংখ্যা। speedo-art.js না থাকলে ০। জিপিএসের নতুন বিন্দুতে ডাকার সংযোগ পরের ধাপে (৭.৯.৭-এর spStatsPaint-এর মতো)। ত্রুটি ছোড়ে না। */
+/* ধাপ ৭.১০.৮: "কোন দিকে গিয়েছি" লেখা। r = speedo-core.js-এর scRouteDirs-এর ফল। ফেরত: লেখা (এক বা দুই লাইন, \n দিয়ে), অথবা "" (দেখানোর মতো কিছু নেই: r অবৈধ, ok না, বা দিক-পর্ব কিছুই নেই)।
+   প্রথম লাইন: "শুরু থেকে শেষ: উত্তর-পূর্ব দিকে", আর শুরুর কাছেই ফিরলে (loop) "শুরুর কাছেই ফিরে এসেছেন"।
+   দ্বিতীয় লাইন, শুধু দুই বা বেশি পর্ব থাকলে (এক পর্ব হলে প্রথম লাইনেরই পুনরাবৃত্তি হতো): "পথে: উত্তর → পূর্ব → উত্তর"। এক পর্ব ও loop (বিরল) হলে শুধু প্রথম লাইন। সামগ্রিক দিক নেই (name null) ও loop নয়, এমন হলে প্রথম লাইন বাদ, দ্বিতীয়টিই (থাকলে) দেখায়। কিছু লেখে না, ত্রুটি ছোড়ে না। */
+function spRouteDirText(r){
+try{
+if(!r||typeof r!=="object"||r.ok!==true)return "";
+var legs=Array.isArray(r.legs)?r.legs.filter(function(l){return l&&typeof l.name==="string"&&l.name}):[];
+var out=[];
+if(r.loop===true)out.push("শুরুর কাছেই ফিরে এসেছেন");
+else if(typeof r.name==="string"&&r.name)out.push("শুরু থেকে শেষ: "+r.name+" দিকে");
+if(legs.length>=2)out.push("পথে: "+legs.map(function(l){return l.name}).join(" → "));
+return out.join("\n")}
+catch(e){spErr("পথের দিকের লেখা",e);return ""}}
+
+/* ধাপ ৭.১০.১: চলতি ট্রিপের পথের রেখা পাতায়। ধাপ ৭.১০.৬: আঁকার আগে মোড বদলের জায়গাও (spRouteSwitches) রেখাকে দেওয়া হয়, তাই হেঁটে বাসে উঠলে সেখানে বাসের রঙের ছোট আংটি পড়ে। ধাপ ৭.১০.৫: কার্ড লুকানো থাকা অবস্থা থেকে প্রথমবার দেখা দিলে (ট্রিপ চলাকালীন পাতা খুললে) চতুর্থ আর্গুমেন্ট true, মানে রেখা ধীরে আঁকা হয়ে ওঠে; কার্ড আগে থেকে দেখা গেলে স্থির আঁকা, যাতে প্রতিটি নতুন বিন্দুতে অ্যানিমেশন না চলে। ধাপ ৭.১০.৪: spPage রেখা বানানোর সময় marks:true দেয়, তাই শুরুর সবুজ ও এখনকার জ্বলজ্বলে চিহ্ন থাকে। ধাপ ৭.১০.৩: আঁকার আগে মোডের গতিমাপ (sgMax) আর একক রেখাকে দেওয়া হয়, তাই রেখার রং গতিমিটারের মতোই গতি অনুযায়ী। ধাপ ৭.১০.২: তৃতীয় আর্গুমেন্ট true, মানে চলতি ট্রিপে ফ্রেম স্থির থাকে (নতুন বিন্দুতে ছবি লাফায় না, ফ্রেম ছাড়ালে তবেই বাড়ে); বিন্দু spRec.buf (মেমোরির বিন্দু, ৭.৬.৫), ফাঁক spTripGaps() (৭.৬.৮); ট্রিপ না থাকলে খালি। ২টির কম বিন্দু আঁকা গেলে কার্ড লুকানো (একটি ফোঁটা দেখানোর মানে নেই)। ধাপ ৭.১০.৮: রেখার নিচে P.routeDir-এ দিকের লেখা (spRouteDirText(scRouteDirs(বিন্দু, ফাঁক))), প্রতিবার আঁকার সময় নতুন; কার্ড লুকানো (২টির কম বিন্দু), speedo-core.js না থাকলে বা হিসাবে ত্রুটি হলে খালি ও লুকানো (ত্রুটি আলাদা ধরা, তাই রেখা আঁকা ও ফেরত সংখ্যা ভাঙে না); P.routeDir না থাকলে এই অংশ বাদ। ফেরত: আঁকা বিন্দুর সংখ্যা। speedo-art.js না থাকলে ০। জিপিএসের নতুন বিন্দুতে ডাকার সংযোগ পরের ধাপে (৭.৯.৭-এর spStatsPaint-এর মতো)। ত্রুটি ছোড়ে না। */
 function spRoutePaint(P){
 try{
 if(!P||!P.route||!P.routeBox)return 0;
@@ -1773,6 +1788,11 @@ if(spTripCur()&&typeof P.route.setSwitches==="function")P.route.setSwitches(spRo
 var first=P.routeBox.hidden===true;
 var n=spTripCur()?P.route.draw(spRec.buf,spTripGaps(),true,first):P.route.clear()&&0;
 P.routeBox.hidden=!(n>=2);
+if(P.routeDir){
+var dt="";
+try{if(n>=2&&typeof scRouteDirs==="function")dt=spRouteDirText(scRouteDirs(spRec.buf,spTripGaps()))}
+catch(x){spErr("পথের দিক পাতায়",x);dt=""}
+P.routeDir.textContent=dt;P.routeDir.hidden=dt===""}
 return n}
 catch(e){spErr("পথের রেখা পাতায় আঁকা",e);return 0}}
 

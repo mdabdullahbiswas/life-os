@@ -546,5 +546,37 @@ chk('setOn: non-boolean ignored',[1,0,'false',null,undefined,{}].every(v=>{const
 chk('setOn: calling with same value is harmless',(()=>{const a=MA({start:'walk'});const r=SETON(a,true);return r.lock===null&&r.mode==='walk'&&r.changed===false})());
 chk('setOn: manual() still works with switch off, and records no miss for a start mode',(()=>{const a=MA({start:'walk'});SETON(a,false);const r=MM(a,'bus');return r.mode==='bus'&&r.changed&&r.lock==='cfg'&&run('__a.miss()')===null})());
 chk('setOn: answer() after switching off changes nothing',(()=>{const a=MA({start:'walk'});feedA(a,'bus',0.3,0,20000);SETON(a,false);const r=a.ans(true);return r.mode==='walk'&&a.ask()===null})());
+/* ধাপ ৭.১০.৮: scRouteDirs — কোন দিকে গিয়েছি */
+(()=>{
+const RD=(p,g)=>{ctx.__rp=p;ctx.__rg=g;return JSON.parse(JSON.stringify(run('scRouteDirs(__rp,__rg)')))};
+const M=111195;
+const walk=(segs,la=23.8,lo=90.4,step=2,t0=0)=>{const o=[];let t=t0,y=la,x=lo;o.push([y,x,t]);for(const [deg,len] of segs){const n=Math.round(len/step);for(let i=0;i<n;i++){const r=deg*Math.PI/180;y+=Math.cos(r)*step/M;x+=Math.sin(r)*step/M/Math.cos(y*Math.PI/180);t+=1;o.push([y,x,t])}}return o};
+const names=r=>r.legs.map(l=>l.name).join('>');
+chk('routeDirs: straight north -> overall উত্তর, one leg উত্তর, no loop, distance ~1000 m',(()=>{const r=RD(walk([[0,1000]]));return r.ok&&!r.loop&&r.name==='উত্তর'&&names(r)==='উত্তর'&&near(r.dist,1000,5)&&near(r.net,1000,5)&&(r.deg<1||r.deg>359)})());
+chk('routeDirs: each of the 8 compass directions comes out with its own name (overall and single leg)',(()=>{const want=['উত্তর','উত্তর-পূর্ব','পূর্ব','দক্ষিণ-পূর্ব','দক্ষিণ','দক্ষিণ-পশ্চিম','পশ্চিম','উত্তর-পশ্চিম'];return want.every((n,i)=>{const r=RD(walk([[i*45,800]]));return r.ok&&r.name===n&&names(r)===n})})());
+chk('routeDirs: north then east -> overall উত্তর-পূর্ব, legs উত্তর>পূর্ব',(()=>{const r=RD(walk([[0,600],[90,600]]));return r.name==='উত্তর-পূর্ব'&&names(r)==='উত্তর>পূর্ব'&&!r.loop})());
+chk('routeDirs: north, east, north -> legs keep travel order উত্তর>পূর্ব>উত্তর (same direction not merged across a different one)',names(RD(walk([[0,500],[90,500],[0,500]])))==='উত্তর>পূর্ব>উত্তর');
+chk('routeDirs: legs distances add up to about the path length and are rounded metres',(()=>{const r=RD(walk([[0,600],[90,600]]));const s=r.legs.reduce((a,l)=>a+l.dist,0);return r.legs.every(l=>Number.isInteger(l.dist)&&l.dist>0)&&near(s,r.dist,r.dist*0.05)})());
+chk('routeDirs: legs carry idx 0..7 matching scDirIdx',(()=>{const r=RD(walk([[0,600],[90,600]]));return r.legs[0].idx===0&&r.legs[1].idx===2})());
+chk('routeDirs: a square loop back to the start -> loop true, no overall direction, but legs listed',(()=>{const r=RD(walk([[0,300],[90,300],[180,300],[270,300]]));return r.ok&&r.loop&&r.deg===null&&r.name===null&&names(r)==='উত্তর>পূর্ব>দক্ষিণ>পশ্চিম'})());
+chk('routeDirs: out and back (ends 20 m from start after 1 km) -> loop',(()=>{const r=RD(walk([[0,500],[180,480]]));return r.ok&&r.loop&&r.name===null&&names(r)==='উত্তর>দক্ষিণ'})());
+chk('routeDirs: loop threshold = max(50 m, 10% of the path): 8% off the start is still a loop, 15% is not',(()=>{const a=RD(walk([[0,500],[180,500-80]]));const b=RD(walk([[0,500],[180,500-150]]));return a.loop===true&&b.loop===false&&b.name==='উত্তর'})());
+chk('routeDirs: diagonal path near a 22.5 degree edge does not flicker between two directions (hysteresis)',[22.6,22.4,24,21,67.4,67.6,112.4,157.6].every(d=>RD(walk([[d,1500]])).legs.length===1));
+chk('routeDirs: noisy diagonal (random +-12 degree wobble every step) still gives one leg',(()=>{let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const segs=[];for(let i=0;i<700;i++)segs.push([45+(rnd()-0.5)*24,2]);return RD(walk(segs)).legs.length===1})());
+chk('routeDirs: leg under 10% of the trip is dropped (a short sidestep does not make a leg)',names(RD(walk([[0,500],[90,40],[0,500]])))==='উত্তর');
+chk('routeDirs: at most 5 legs, travel order kept',(()=>{const segs=[];[0,90,180,270,0,90,180,270].forEach(d=>segs.push([d,300]));const r=RD(walk(segs));return r.legs.length<=5&&r.legs.length>=2})());
+chk('routeDirs: long trip across a gap, the jump counts for overall direction but not for distance or legs',(()=>{const a=walk([[0,400]]);const b=walk([[90,400]],23.85,90.4,2,1000);const r=RD(a.concat(b),[[500,900]]);return r.ok&&r.name==='উত্তর'&&near(r.dist,800,10)&&names(r)==='উত্তর>পূর্ব'&&r.net>5000})());
+chk('routeDirs: without the gap the same two parts are joined (a long straight line through the jump is one NE-ish leg run)',(()=>{const a=walk([[0,400]]);const b=walk([[90,400]],23.85,90.4,2,1000);const r=RD(a.concat(b));return r.ok&&r.dist>5000})());
+chk('routeDirs: very long trip (Dhaka -> Chittagong, 2 points) -> overall দক্ষিণ-পূর্ব from planar displacement, leg listed',(()=>{const r=RD([[23.8103,90.4125,0],[22.3569,91.7832,10000]]);return r.ok&&!r.loop&&r.name==='দক্ষিণ-পূর্ব'&&near(r.net,213952,100)})());
+chk('routeDirs: standing still with GPS jitter is not a trip (ok false), however many fixes',(()=>{const p=Array.from({length:500},(_,i)=>[23.8+(i%2)*1e-5,90.4+((i>>1)%2)*1e-5,i]);return RD(p).ok===false})());
+chk('routeDirs: under 30 m of path or never 25 m from the start -> ok false',RD(walk([[0,20]])).ok===false&&RD(walk([[0,16],[180,16]])).ok===false&&RD(walk([[0,40]])).ok===true);
+chk('routeDirs: bad input -> ok false, no throw',[null,undefined,5,'x',{},[],[[1,1,1]],[[NaN,1,1],[2,2,2]],[[91,1,1],[1,1,2]],[[0,0,1],[0,0,2]]].every(v=>{const r=RD(v);return r.ok===false&&r.legs.length===0&&r.name===null&&r.dist===0}));
+chk('routeDirs: invalid points inside a good trip are skipped; non-increasing t skipped; extra fields ignored',(()=>{const g=walk([[0,600]]);const bad=g.slice();bad.splice(10,0,[NaN,1,5],[0,0,6],null,'x',[91,0,7]);bad.splice(20,0,[23.8,90.4,0]);const a=RD(g),b=RD(bad);return b.ok&&b.name===a.name&&near(b.dist,a.dist,0.01)&&RD(g.map(p=>p.concat([5,'x']))).name==='উত্তর'})());
+chk('routeDirs: bad gaps ignored (not arrays, reversed, NaN)',(()=>{const g=walk([[0,600]]);return [[null,[1],[5,2],[NaN,3],'x',[0,0]],'x',5,{}].every(gp=>RD(g,gp).dist>550)})());
+chk('routeDirs: input not mutated',(()=>{const g=walk([[0,500],[90,500]]);const gap=[[100,200]];const c=JSON.stringify([g,gap]);RD(g,gap);return JSON.stringify([g,gap])===c})());
+chk('routeDirs: result shape is stable (keys ok,dist,net,loop,deg,name,legs)',(()=>{const k=r=>Object.keys(r).join(',');return k(RD(walk([[0,500]])))==='ok,dist,net,loop,deg,name,legs'&&k(RD(null))==='ok,dist,net,loop,deg,name,legs'})());
+chk('routeDirs: 20000 noisy points are fast',(()=>{const segs=[];for(let i=0;i<20000;i++)segs.push([(i/20000)*720+((i*7)%11-5),1]);const p=walk(segs,23.8,90.4,1);const t0=Date.now();const r=RD(p);return r.ok&&Date.now()-t0<2000})());
+chk('routeDirs: southern/western hemisphere (south-west at -33,-70; east near the equator at 0.0001,-0.0004 crossing the prime meridian)',(()=>{const a=RD(walk([[225,800]],-33,-70));const b=RD(walk([[90,800]],0.0001,-0.002));return a.ok&&a.name==='দক্ষিণ-পশ্চিম'&&names(a)==='দক্ষিণ-পশ্চিম'&&b.ok&&b.name==='পূর্ব'})());
+})();
 chk('guess: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
 console.log(ok?'ALL OK':'SOME FAILED');

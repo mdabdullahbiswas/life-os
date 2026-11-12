@@ -1240,7 +1240,34 @@ chk('routePaint 7.10.6: running trip -> setSwitches(spRouteSwitches) before draw
 chk('routePaint: bad / missing parts -> 0, no throw (no art file, no P)',[undefined,null,{},{routeBox:{}},{route:{}}].every(P=>run('spRoutePaint(__v)',P)===0));
 chk('routePaint: a throwing draw is logged, 0',(()=>{setTrip(true,pts,[]);const n0=errs.length;const P={routeBox:{hidden:true},route:{draw(){throw new Error('d')},clear(){}}};const r=run('spRoutePaint(__v)',P);setTrip(false);return r===0&&errs.length===n0+1})());
 chk('routePaint: spPaintPage paints the route on every open (wiring)',/spStatsPaint\(P,spTripCur\(\),un\);\nspRoutePaint\(P\)\}/.test(fs.readFileSync('speedo.js','utf8')));
-chk('routePaint: spPage creates the hidden route card holding the sgRouteMake canvas',withPage(()=>{const P=run('spPage()');return P.routeBox.hidden===true&&P.routeBox.className==="card sp-route-card"&&!!P.route&&P.routeBox.children.length===1&&P.routeBox.children[0]===P.route.el&&P.route.el.className==="sp-route"}));
+chk('routePaint: spPage creates the hidden route card holding the sgRouteMake canvas and (7.10.8) the hidden direction line below it',withPage(()=>{const P=run('spPage()');return P.routeBox.hidden===true&&P.routeBox.className==="card sp-route-card"&&!!P.route&&P.routeBox.children.length===2&&P.routeBox.children[0]===P.route.el&&P.route.el.className==="sp-route"&&P.routeBox.children[1]===P.routeDir&&P.routeDir.className==="sp-route-dir"&&P.routeDir.hidden===true}));
+})();
+
+/* ধাপ ৭.১০.৮: দিকের লেখা (spRouteDirText) ও কার্ডে বসানো */
+(()=>{
+const real=ctx.scRouteDirs;
+const T=r=>run('spRouteDirText(__v)',r);
+const L=(...n)=>n.map(x=>({idx:0,name:x,dist:100}));
+chk('dirText: overall + several legs -> two lines',T({ok:true,loop:false,name:'উত্তর-পূর্ব',legs:L('উত্তর','পূর্ব')})==='শুরু থেকে শেষ: উত্তর-পূর্ব দিকে\nপথে: উত্তর → পূর্ব');
+chk('dirText: one leg -> only the overall line (no repeat)',T({ok:true,loop:false,name:'উত্তর',legs:L('উত্তর')})==='শুরু থেকে শেষ: উত্তর দিকে');
+chk('dirText: three legs keep their order',T({ok:true,loop:false,name:'উত্তর-পূর্ব',legs:L('উত্তর','পূর্ব','উত্তর')}).split('\n')[1]==='পথে: উত্তর → পূর্ব → উত্তর');
+chk('dirText: loop -> "back near the start" line, then the legs',T({ok:true,loop:true,name:null,legs:L('উত্তর','পূর্ব','দক্ষিণ','পশ্চিম')})==='শুরুর কাছেই ফিরে এসেছেন\nপথে: উত্তর → পূর্ব → দক্ষিণ → পশ্চিম');
+chk('dirText: loop with one leg -> only the loop line',T({ok:true,loop:true,name:null,legs:L('উত্তর')})==='শুরুর কাছেই ফিরে এসেছেন');
+chk('dirText: no overall name and not a loop -> only the legs line (if any)',T({ok:true,loop:false,name:null,legs:L('উত্তর','পূর্ব')})==='পথে: উত্তর → পূর্ব'&&T({ok:true,loop:false,name:null,legs:[]})==='');
+chk('dirText: overall with no legs (rare) -> overall line only',T({ok:true,loop:false,name:'পূর্ব',legs:[]})==='শুরু থেকে শেষ: পূর্ব দিকে');
+chk('dirText: not ok / bad input -> empty string, no throw',[null,undefined,5,'x',[],{},{ok:false,name:'উত্তর',legs:L('উত্তর','পূর্ব')},{ok:1,name:'উত্তর'}].every(r=>T(r)===''));
+chk('dirText: bad legs entries skipped; legs not an array tolerated',T({ok:true,name:'পূর্ব',legs:[null,{name:5},{name:''},{name:'উত্তর'},{name:'পূর্ব'}]})==='শুরু থেকে শেষ: পূর্ব দিকে\nপথে: উত্তর → পূর্ব'&&T({ok:true,name:'পূর্ব',legs:'x'})==='শুরু থেকে শেষ: পূর্ব দিকে');
+chk('dirText: input not mutated',(()=>{const r={ok:true,loop:false,name:'উত্তর',legs:L('উত্তর','পূর্ব')};const c=JSON.stringify(r);T(r);return JSON.stringify(r)===c})());
+
+const pts=[[23.81,90.41,0],[23.811,90.412,2],[23.812,90.414,4]];
+const setTrip=(on,buf,gaps)=>{run('spTripRow='+(on?'{id:"tp_r1",s:1760000000000,st:"run"}':'null'));run('spRec.buf=__v',buf||[]);run('spRec.gaps=__v',gaps||[])};
+const mkD=(n)=>{const P={routeBox:{hidden:true},routeDir:{hidden:true,textContent:'x'},route:{draw:(p)=>p.length,clear:()=>true}};return P};
+chk('routePaint 7.10.8: running trip -> direction line set from scRouteDirs(buffer, gaps) and shown; core missing -> empty and hidden',(()=>{setTrip(true,pts,[[10,20]]);const seen=[];ctx.scRouteDirs=(p,g)=>{seen.push([p.length,JSON.stringify(g)]);return {ok:true,loop:false,name:'উত্তর',legs:[{name:'উত্তর'},{name:'পূর্ব'}]}};const P=mkD();run('spRoutePaint(__v)',P);const a=P.routeDir.textContent==='শুরু থেকে শেষ: উত্তর দিকে\nপথে: উত্তর → পূর্ব'&&P.routeDir.hidden===false&&JSON.stringify(seen)==='[[3,"[[10,20]]"]]';ctx.scRouteDirs=undefined;const Q=mkD();run('spRoutePaint(__v)',Q);const b=Q.routeDir.textContent===''&&Q.routeDir.hidden===true;ctx.scRouteDirs=real;setTrip(false);return a&&b})());
+chk('routePaint 7.10.8: fewer than 2 drawn points or no trip -> direction line cleared and hidden, scRouteDirs not called',(()=>{let calls=0;ctx.scRouteDirs=()=>{calls++;return {ok:true,name:'উত্তর',legs:[]}};setTrip(true,[pts[0]],[]);const P=mkD();run('spRoutePaint(__v)',P);const a=P.routeDir.textContent===''&&P.routeDir.hidden===true;setTrip(false,pts,[]);const Q=mkD();run('spRoutePaint(__v)',Q);const b=Q.routeDir.textContent===''&&Q.routeDir.hidden===true;ctx.scRouteDirs=real;return a&&b&&calls===0})());
+chk('routePaint 7.10.8: scRouteDirs that returns "not ok" hides the line; a throwing scRouteDirs does not break drawing',(()=>{setTrip(true,pts,[]);ctx.scRouteDirs=()=>({ok:false,legs:[]});const P=mkD();const n1=run('spRoutePaint(__v)',P);const a=n1===3&&P.routeDir.hidden===true;ctx.scRouteDirs=()=>{throw new Error('boom')};const Q=mkD();const n2=run('spRoutePaint(__v)',Q);ctx.scRouteDirs=real;setTrip(false);return a&&n2===3})());
+chk('routePaint 7.10.8: card without a routeDir element still works (older shape)',(()=>{setTrip(true,pts,[]);ctx.scRouteDirs=()=>({ok:true,name:'উত্তর',legs:[]});const P={routeBox:{hidden:true},route:{draw:(p)=>p.length,clear:()=>true}};const n=run('spRoutePaint(__v)',P);ctx.scRouteDirs=real;setTrip(false);return n===3&&P.routeBox.hidden===false})());
+chk('dirText + real core together (fresh context): north then east gives the two lines',(()=>{const c2={dsKeyOk:()=>true,dsLs:()=>({}),localStorage:{},logErr(){},console,Date,Math,JSON};vm.createContext(c2);vm.runInContext(fs.readFileSync('speedo-core.js','utf8'),c2);vm.runInContext(fs.readFileSync('speedo.js','utf8'),c2);const M=111195,o=[];let y=23.8,x=90.4,t=0;o.push([y,x,t]);for(const [d,len] of [[0,600],[90,600]]){for(let i=0;i<len/2;i++){const r=d*Math.PI/180;y+=Math.cos(r)*2/M;x+=Math.sin(r)*2/M/Math.cos(y*Math.PI/180);t++;o.push([y,x,t])}}c2.__p=o;return vm.runInContext('spRouteDirText(scRouteDirs(__p,[]))',c2)==='শুরু থেকে শেষ: উত্তর-পূর্ব দিকে\nপথে: উত্তর → পূর্ব'})());
+chk('routeDir css: hidden state, wraps long text, keeps line breaks, uses theme variables only',(()=>{const css=fs.readFileSync('styles.css','utf8');const m=/\.sp-route-dir\{([^}]*)\}/.exec(css);return !!m&&/white-space:pre-line/.test(m[1])&&/overflow-wrap:anywhere/.test(m[1])&&/var\(--muted/.test(m[1])&&!/#[0-9a-f]{3,6}/i.test(m[1])&&/\.sp-route-dir\[hidden\]\{display:none\}/.test(css)})());
 })();
 
 console.log(ok?'ALL OK':'SOME FAILED');

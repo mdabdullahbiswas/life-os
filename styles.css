@@ -434,6 +434,8 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-route-card{padding:10px}
 .sp-route-card[hidden]{display:none}
 .sp-route{display:block;width:100%;height:auto;border-radius:12px}
+.sp-route-dir{margin-top:8px;font-size:13px;line-height:1.5;text-align:center;color:var(--muted,var(--text));white-space:pre-line;overflow-wrap:anywhere}
+.sp-route-dir[hidden]{display:none}
 /* ৭.৯.১৪: ছোট ও বড় ফোনে মাপ। গতিমিটারের চওড়া পর্দার চওড়ার সঙ্গে ও উচ্চতার সঙ্গে ছোট হয় (ছোট বা আড়াআড়ি পর্দায় শুরু বাটন যেন ঠেলে নিচে না যায়); বড় সংখ্যা গতিমিটারের মাপ অনুযায়ী (cqw, না পেলে ৫৬px); সারি ও ঘর ভাঙে না, ছোঁয়ার জায়গা ≥৪৪px। বড় পর্দায় (.app সর্বোচ্চ ৫৬০px) গতিমিটার ৩৪০px-এই থামে। */
 .sp-gauge{width:min(100%,340px,56vh);width:min(100%,340px,56svh);margin-inline:auto;container-type:inline-size}
 @supports (font-size:1cqw){.sp-num{font-size:clamp(34px,17cqw,64px)}}

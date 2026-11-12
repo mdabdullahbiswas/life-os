@@ -438,8 +438,14 @@ catch(e){sgErr("গতিমিটারের রং",e);return false}}
    ধাপ ৭.১০.৪: শুরু ও এখনকার চিহ্ন। opts.marks=true (বা setMarks(true)) হলে রেখার ওপরে দুটি চিহ্ন: শুরুর বিন্দুতে সবুজ গোল (সাদা কিনারা), আর এখনকার (শেষ) বিন্দুতে জ্বলজ্বলে গোল: দুই স্তরের ঝাপসা আভা, ভেতরে সাদা কিনারার ফোঁটা। আভার ও ফোঁটার রং রেখার শেষ টুকরোর রং (setScale থাকলে গতির রং, নইলে রেখার রং)। শুরু ও এখন প্রায় একই জায়গায় (৮px-এর কম) হলে শুধু এখনকার চিহ্ন। ফাঁক থাকলে শুরু প্রথম অংশের প্রথম বিন্দু, এখন শেষ অংশের শেষ বিন্দু। চিহ্ন ফ্রেমের ১৪px ফাঁকের ভেতরে পড়ে। ডিফল্ট বন্ধ (৭.১০.১-এর মতো শুধু রেখা)। আভার ধুকধুকানি অ্যানিমেশন পরের ধাপে (৭.১০.৫), এখানে স্থির। sgRtMarks(c,segs,endColor) ভেতরের আঁকার ফাংশন, পরীক্ষার জন্য আলাদা।
    ধাপ ৭.১০.৬: মোড বদলের চিহ্ন। setSwitches([{t,c}, ...]) দিলে (t = ট্রিপের শুরু থেকে কত সেকেন্ডে মোড বদলেছে, বিন্দুর t-র মতোই; c = নতুন মোডের রং #rrggbb, ঐচ্ছিক, না থাকলে রেখার রং) রেখার সেই জায়গায় ছোট চিহ্ন: সাদা ভরাট গোল, নতুন মোডের রঙের কিনারা (হেঁটে বাসে উঠলে সেখানে বাসের রঙের আংটি)। জায়গা = বিন্দুগুলোর t-র মাঝে ঠিক সেই সময় (দুই বিন্দুর মাঝে হলে রৈখিক হিসাবে)। t ফাঁকে পড়লে ফাঁকের পরের অংশের শুরুতে, প্রথম বিন্দুর আগে হলে শুরুতে, শেষ বিন্দুর পরে হলে শেষ বিন্দুতে। অবৈধ (t সংখ্যা না, ঋণাত্মক) বাদ, সর্বোচ্চ ৫০টি। ফেরত বৈধ চিহ্নের সংখ্যা। চিহ্ন শুরুর ও এখনকার চিহ্নের (৭.১০.৪) নিচে, রেখার ওপরে আঁকা হয়; অ্যানিমেশনে (৭.১০.৫) আঁকার মাথা সেখানে পৌঁছালে তবেই দেখা দেয়। setSwitches শুধু রাখে, নিজে আঁকে না (বদলের পর redraw()/draw() ডাকতে হয়); redraw() রাখা চিহ্ন মানে, clear() ভোলায় (ট্রিপ শেষ)। sgRtSwPts(segs,times,sw) → [{x,y,d,c}] (px জায়গা ও রেখার শুরু থেকে দূরত্ব) ভেতরের হিসাব, পরীক্ষার জন্য আলাদা।
    ধাপ ৭.১০.৫: রেখা আঁকার অ্যানিমেশন। draw(pts,gaps,keepFrame,true) (চতুর্থ আর্গুমেন্ট true) হলে রেখা শুরু থেকে এখনের দিকে ধীরে আঁকা হয়ে ওঠে (প্রায় ০.৯ সেকেন্ড, শুরুতে দ্রুত শেষে ধীর), আর এখনকার জ্বলজ্বলে চিহ্ন (৭.১০.৪) আঁকার মাথার সঙ্গে চলে; রং ও ফাঁক আগের মতোই। শেষ ছবি স্থির আঁকার হুবহু সমান। draw সঙ্গে সঙ্গে আঁকা বিন্দুর সংখ্যা ফেরত দেয়, অ্যানিমেশনের শেষের অপেক্ষা করে না। শুধু মনে-রাখার জন্য নয় এমন সব জায়গায় সঙ্গে সঙ্গে স্থির আঁকা হয়: নড়াচড়া কমানো চালু (sgMotionOff, ৭.৯.১২), requestAnimationFrame নেই, ২টির কম বিন্দু, বা চতুর্থ আর্গুমেন্ট true নয়। redraw() সবসময় স্থির (থিম বদলে রং মেলানোর জন্য), চলমান অ্যানিমেশন থামিয়ে পূর্ণ ছবি আঁকে। নতুন draw, clear() বা redraw() চলমান অ্যানিমেশন বাতিল করে। animating() চলছে কি না বলে, finish() অ্যানিমেশন থামিয়ে সঙ্গে সঙ্গে পূর্ণ ছবি আঁকে (অ্যানিমেশন না চললে কিছু করে না, আঁকা বিন্দুর সংখ্যা ফেরত দেয়)। opts.raf / opts.caf পরীক্ষার জন্য (গতিমিটারের মতো)। ত্রুটি ছোড়ে না (লগে যায়, পূর্ণ ছবি আঁকা হয়)। sgRtLen(segs) → মোট দৈর্ঘ্য px, sgRtTrim(segs,len) → শুরু থেকে len px পর্যন্ত কাটা অংশ (শেষ টুকরো আংশিক) ভেতরের হিসাব, পরীক্ষার জন্য আলাদা।
+    ধাপ ৭.১০.৭: সরলীকরণ (Douglas-Peucker)। লম্বা ট্রিপে (জিপিএস প্রতি সেকেন্ডে বিন্দু দেয়, এক ঘণ্টায় ৩৬০০) সব বিন্দুতে রেখা টানলে ছবি আঁকা ধীর হয়, আর অ্যানিমেশনের প্রতি ফ্রেমে পুরো পথ আবার কাটা-আঁকা হয়। তাই মাপে বসানোর পর (px-এ) মোট বিন্দু ৩০০-র বেশি হলে (SG_RT_SIMP_N) যে বিন্দু শুরু-শেষ সোজা রেখা থেকে ০.৬px-এর (SG_RT_SIMP_TOL) বেশি সরে নেই, তা আঁকার সময় বাদ। ০.৬px চোখে ধরা পড়ে না, তাই ছবি একই দেখায়; কেবল সোজা বা প্রায়-সোজা পথে অনেক বিন্দু ঝরে যায়। ৩০০ বা কম বিন্দুর পথে কিছুই বদলায় না।
+      কী কী ঠিক থাকে: প্রতিটি অংশের প্রথম ও শেষ বিন্দু (শুরু ও এখনকার চিহ্ন); ফাঁকে কাটা অংশ আলাদা (অংশ কখনো জোড়া লাগে না); বাঁক ও কোণ (সহনসীমার বেশি সরা বিন্দু রাখা হয়); গোল চক্করের পথ (শুরু-শেষ একই জায়গা হলেও)।
+      রং ও মোড-বদলের চিহ্ন: বাদ-পড়া টুকরোগুলোর গতি জুড়ে একটি টুকরোর গতি হয়, সময়ের ওজনে গড় (sgRtSimp)। মোড-বদলের চিহ্ন (৭.১০.৬) ছাঁটা অংশের t থেকে বসে, তাই ঠিক জায়গার কাছেই পড়ে।
+      draw-এর ফেরত সংখ্যা ও count() এখনও আসল বৈধ বিন্দুর সংখ্যা (সরলীকরণে বদলায় না); আসলে কয়টি বিন্দুতে আঁকা হলো তা vertices()।
+      opts.simp = false দিলে সরলীকরণ বন্ধ; opts.simpN (ধনাত্মক, শুরুর মান ৩০০) কত বিন্দুর ওপর থেকে চালু; opts.simpTol (px, ধনাত্মক, শুরুর মান ০.৬)।
+      sgRtDp(s, tol) → রাখা বিন্দুর সূচক (প্রথম-শেষ সবসময়; tol অবৈধ বা ≤ ০ হলে সব)। sgRtSimp(segs, parts, edges, tol) → {segs, parts, edges, n}। দুটিই কিছু লেখে না, ত্রুটি ছোড়ে না।
    sgRtSegs(pts,gaps) → [[ [lat,lng], ... ], ...] (কাটা অংশ), sgRtParts(pts,gaps) → {segs, v, t} (একই অংশ, সঙ্গে প্রতি বিন্দুর গতি বা null ও সময়), sgRtEdges(parts) → প্রতি অংশের প্রতি টুকরোর গতি (মি/সে), sgRtMs(ms,unit) → এককে গতি, sgRtBox(segs) → {la0,la1,lo0,lo1,n} বা null, sgRtMin(box,মিটার) → ন্যূনতম মাপ করা বাক্স, sgRtView(box,আগের) → বাড়তে-থাকা স্থির ফ্রেম, sgRtFit(segs,w,h,pad,opt) → {segs:[[ [x,y],... ]], scale, n} বা null (কিছু নেই) হলো ভেতরের হিসাব, পরীক্ষার জন্য আলাদা। opt = {view:বাক্স, minSpan:মিটার}, দুটোই ঐচ্ছিক; না দিলে ৭.১০.১-এর মতো ঠিক বাক্সে বসে। */
-var SG_RT_W=300,SG_RT_H=220,SG_RT_PAD=14,SG_RT_LW=4,SG_RT_MIN_M=60,SG_RT_HEAD=0.2,SG_RT_RESET=0.3,SG_RT_M=111320,SG_RT_DOT=5.5,SG_RT_NEAR=8,SG_RT_ANIM=900,SG_RT_SW_MAX=50,SG_RT_SW_R=4.5;
+var SG_RT_W=300,SG_RT_H=220,SG_RT_PAD=14,SG_RT_LW=4,SG_RT_MIN_M=60,SG_RT_HEAD=0.2,SG_RT_RESET=0.3,SG_RT_M=111320,SG_RT_DOT=5.5,SG_RT_NEAR=8,SG_RT_ANIM=900,SG_RT_SW_MAX=50,SG_RT_SW_R=4.5,SG_RT_SIMP_N=300,SG_RT_SIMP_TOL=0.6;
 
 function sgRtOk(v,max){return typeof v==="number"&&isFinite(v)&&v>=-max&&v<=max}
 function sgRtPt(p){return Array.isArray(p)&&p.length>=3&&sgRtOk(p[0],90)&&sgRtOk(p[1],180)&&typeof p[2]==="number"&&isFinite(p[2])&&!(p[0]===0&&p[1]===0)}
@@ -482,6 +488,49 @@ x=dt>0?Math.sqrt(dx*dx+dy*dy)/dt:0}
 e.push(x)}
 out.push(e)}
 return out}
+
+/* ধাপ ৭.১০.৭: বিন্দু (p) থেকে a-b রেখাখণ্ডের কাছের দূরত্ব (px)। a=b হলে সেই বিন্দু থেকে দূরত্ব (শুরু-শেষ এক হলে, যেমন গোল চক্করের পথে) */
+function sgRtSegDist(p,a,b){
+var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=0;
+if(l>0){u=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l;u=u<0?0:u>1?1:u}
+var x=a[0]+dx*u-p[0],y=a[1]+dy*u-p[1];
+return Math.sqrt(x*x+y*y)}
+
+/* ধাপ ৭.১০.৭: Douglas-Peucker। s = একটি অংশের মাপে বসানো বিন্দু [[x,y],...], tol = সহনসীমা (px)। ফেরত: রাখা বিন্দুর সূচক, ছোট থেকে বড় ক্রমে। প্রথম ও শেষ বিন্দু সবসময় থাকে। যে বিন্দু শুরু-শেষ সোজা রেখা থেকে tol-এর বেশি দূরে নয় তা বাদ।
+   স্ট্যাক দিয়ে (recursion নয়), তাই হাজার হাজার বিন্দুতেও ডাকের স্তূপ ফোলে না। tol অবৈধ বা ≤ ০ হলে সব বিন্দু থাকে। */
+function sgRtDp(s,tol){
+var n=Array.isArray(s)?s.length:0,i,out=[];
+if(n===0)return out;
+if(n<3||typeof tol!=="number"||!isFinite(tol)||!(tol>0)){for(i=0;i<n;i++)out.push(i);return out}
+var keep=[];
+for(i=0;i<n;i++)keep.push(false);
+keep[0]=true;keep[n-1]=true;
+var st=[[0,n-1]];
+while(st.length){
+var r=st.pop(),a=r[0],b=r[1];
+if(b-a<2)continue;
+var mx=-1,mi=-1;
+for(i=a+1;i<b;i++){var d=sgRtSegDist(s[i],s[a],s[b]);if(d>mx){mx=d;mi=i}}
+if(mx>tol){keep[mi]=true;st.push([a,mi]);st.push([mi,b])}}
+for(i=0;i<n;i++)if(keep[i])out.push(i);
+return out}
+
+/* ধাপ ৭.১০.৭: সব অংশ সরল করা। segs = মাপে বসানো অংশ, parts = sgRtParts-এর ফল (v, t একই আকারের), edges = sgRtEdges-এর ফল বা null (গতির রং না থাকলে)।
+   ফেরত {segs, parts:{segs,v,t}, edges, n}; n = রাখা বিন্দুর মোট সংখ্যা। v ও t বিন্দুর সঙ্গে একই সূচকে ছাঁটা, তাই মোড বদলের চিহ্ন (৭.১০.৬) আর রং (৭.১০.৩) মেলে।
+   রং না ভাঙতে: বাদ-পড়া ছোট টুকরোগুলোর গতি জুড়ে একটি টুকরো হয়, গড়টা সময়ের ওজনে (যে টুকরোয় বেশি সময় গেছে তার প্রভাব বেশি); সময় সব শূন্য হলে সাধারণ গড়। */
+function sgRtSimp(segs,parts,edges,tol){
+var os=[],ov=[],ot=[],oe=[],n=0,i,k,m;
+for(i=0;i<segs.length;i++){
+var s=segs[i],v=parts.v[i],t=parts.t[i],idx=sgRtDp(s,tol),q=[],qv=[],qt=[],qe=[];
+for(k=0;k<idx.length;k++){
+var j=idx[k];
+q.push(s[j]);qv.push(v[j]);qt.push(t[j]);
+if(k>0&&edges){
+var a=idx[k-1],sum=0,w=0,pl=0;
+for(m=a;m<j;m++){var e=edges[i][m],dt=t[m+1]-t[m];sum+=e*dt;w+=dt;pl+=e}
+qe.push(w>0?sum/w:pl/(j-a))}}
+os.push(q);ov.push(qv);ot.push(qt);if(edges)oe.push(qe);n+=q.length}
+return {segs:os,parts:{segs:os,v:ov,t:ot},edges:edges?oe:null,n:n}}
 
 function sgRtBox(segs){
 var n=0,la0=90,la1=-90,lo0=180,lo1=-180,i,j;
@@ -630,6 +679,8 @@ el.className="sp-route";
 el.setAttribute("role","img");el.setAttribute("aria-label","পথের রেখা");
 el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
 var last=null,shown=0,view=null,scale=null,marks=o.marks===true,id=null,t0=null,fr=null,sw=[];
+var vtx=0;
+var simp=o.simp!==false,simN=sgPos(o.simpN,SG_RT_SIMP_N),simTol=sgPos(o.simpTol,SG_RT_SIMP_TOL);
 function ctx2(){try{return el.getContext("2d")||null}catch(e){return null}}
 function wipe(){
 var c=ctx2();shown=0;
@@ -637,7 +688,7 @@ if(!c)return false;
 try{c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return true}
 catch(e){sgErr("পথের ক্যানভাস মোছা",e);return false}}
 function halt(){if(id!==null){try{if(caf)caf(id)}catch(e){}id=null}t0=null;fr=null}
-function clear(){halt();view=null;sw=[];return wipe()}
+function clear(){halt();view=null;sw=[];vtx=0;return wipe()}
 /* একটি ছবি: segs (মাপে বসানো, পুরো বা কাটা) আঁকে, শেষে চিহ্ন */
 function paint(c,segs,k,lim){
 var col=k.col,endCol=col;
@@ -683,14 +734,18 @@ catch(x){sgErr("পথের রেখা আঁকার অ্যানিম�
 function draw(pts,gaps,keep,anim){
 last=[pts,gaps,keep];
 try{
-halt();
+halt();vtx=0;
 if(keep!==true)view=null;
 var parts=sgRtParts(pts,gaps),segs=parts.segs,box=sgRtBox(segs);
 if(keep===true&&box)view=sgRtView(sgRtMin(box,SG_RT_MIN_M),view);
 var f=sgRtFit(segs,w,h,SG_RT_PAD,{view:keep===true?view:null,minSpan:SG_RT_MIN_M});
 if(!f){wipe();return 0}
 var col=sgRtColor(el,o.color);
-fr={f:f,parts:parts,edges:scale?sgRtEdges(parts):null,col:col,len:sgRtLen(f.segs),sw:sw.length?sgRtSwPts(f.segs,parts.t,sw):[]};
+var fs=f.segs,par=parts,edg=scale?sgRtEdges(parts):null,vx=0,q;
+for(q=0;q<fs.length;q++)vx+=fs[q].length;
+if(simp&&f.n>simN){var sm=sgRtSimp(fs,parts,edg,simTol);fs=sm.segs;par=sm.parts;edg=sm.edges;vx=sm.n}
+f={segs:fs,scale:f.scale,n:f.n};
+fr={f:f,parts:par,edges:edg,col:col,len:sgRtLen(fs),sw:sw.length?sgRtSwPts(fs,par.t,sw):[]};vtx=vx;
 if(anim===true&&raf&&!sgMotionOff()&&f.n>=2&&fr.len>0){
 if(!wipe()){halt();return 0}
 shown=f.n;
@@ -698,7 +753,7 @@ paint(ctx2(),sgRtTrim(f.segs,0),fr,0);
 try{id=raf(tick)}catch(x){sgErr("পথের রেখা আঁকার অ্যানিমেশন শুরু",x);id=null;return full()}
 return f.n}
 return full()}
-catch(e){sgErr("পথের রেখা আঁকা",e);halt();shown=0;return 0}}
+catch(e){sgErr("পথের রেখা আঁকা",e);halt();shown=0;vtx=0;return 0}}
 return {el:el,draw:draw,
 redraw:function(){return last?draw(last[0],last[1],last[2]):0},
 reframe:function(){view=null},
@@ -711,6 +766,7 @@ var x=list[i];
 if(!x||typeof x!=="object"||typeof x.t!=="number"||!isFinite(x.t)||x.t<0)continue;
 r.push({t:x.t,c:typeof x.c==="string"&&/^#[0-9a-fA-F]{6}$/.test(x.c)?x.c:null})}
 sw=r;return r.length},
+vertices:function(){return vtx},
 animating:function(){return id!==null},
 finish:function(){try{return fr?full():shown}catch(e){sgErr("পথের রেখা শেষ ছবি",e);halt();return 0}},
 clear:function(){last=null;return clear()},
