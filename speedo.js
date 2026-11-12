@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -352,3 +352,50 @@ catch(e){return false}}
 
 function spWakeProblem(){
 return spHasWakeLock()?null:{code:"nowake",msg:SP_MSG_NOWAKE}}
+
+/* ───── ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া ─────
+   অবস্থা চারটির একটি (কোড):
+     "ok"      দেওয়া আছে (granted)
+     "ask"     এখনো চাওয়া হয়নি (prompt): প্রথম ট্রিপে ব্রাউজার জিজ্ঞেস করবে, তার আগে ৭.২.৫-এর ব্যাখ্যার কার্ড দেখানো হবে
+     "off"     বন্ধ করা আছে (denied): ব্রাউজার আর জিজ্ঞেস করবে না, ফোনের সেটিংয়ে চালু করতে হবে (৭.২.৬)
+     "unknown" জানা যাচ্ছে না: ব্রাউজারে Permissions API নেই (কিছু পুরোনো iOS Safari) বা ত্রুটি/সময় শেষ। তখন "ask"-এর মতোই এগোনো, আসল ফল ট্রিপ শুরুর সময় জিপিএস ইঞ্জিন জানাবে (৭.৩.৩)।
+   spPermState(cb)  অবস্থা ব্রাউজারের কাছে অ্যাসিঙ্ক জিজ্ঞেস করা হয়, তাই কলব্যাক: cb(কোড) ঠিক একবার ডাকা হয়, সবসময় (ত্রুটি বা ঝুলে গেলেও SP_PERM_WAIT ms পরে "unknown")। কখনো ত্রুটি ছোড়ে না, cb-তে ত্রুটি হলে logErr।
+   spPermWatch(cb)  অনুমতি অ্যাপ খোলা থাকতেই বদলালে (ব্যবহারকারী সেটিংয়ে গিয়ে চালু করলেন) cb(নতুন কোড) ডাকে। ফেরত: থামানোর ফাংশন। Permissions API না থাকলে কিছু করে না।
+   এই ধাপে অনুমতি চাওয়া হয় না, শুধু অবস্থা পড়া হয়। চাওয়া হবে ৭.৩.১-এ ট্রিপ শুরুর সময়। */
+var SP_PERM_WAIT=3000;
+var SP_PERM_BN={ok:"দেওয়া আছে",ask:"এখনো চাওয়া হয়নি",off:"বন্ধ করা আছে",unknown:"জানা যাচ্ছে না"};
+
+function spPermMap(s){return s==="granted"?"ok":s==="prompt"?"ask":s==="denied"?"off":"unknown"}
+/* Permissions API-তে geolocation জিজ্ঞেস করা: ফেরত thenable বা null (সমর্থন নেই/ত্রুটি) */
+function spPermQuery(){
+try{
+var p=typeof navigator!=="undefined"&&navigator?navigator.permissions:null;
+if(!p||typeof p.query!=="function")return null;
+var q=p.query({name:"geolocation"});
+return q&&typeof q.then==="function"?q:null}
+catch(e){return null}}
+
+function spPermState(cb){
+var done=false,tm=null;
+function fin(v){
+if(done)return;done=true;
+if(tm!==null&&typeof clearTimeout==="function")clearTimeout(tm);
+try{cb(v)}catch(e){spErr("অনুমতির অবস্থা",e)}}
+var q=spPermQuery();
+if(!q){fin("unknown");return}
+if(typeof setTimeout==="function")tm=setTimeout(function(){tm=null;fin("unknown")},SP_PERM_WAIT);
+try{q.then(function(r){fin(spPermMap(r&&r.state))},function(){fin("unknown")})}
+catch(e){fin("unknown")}}
+
+function spPermWatch(cb){
+var stopped=false,st=null,h=null,q=spPermQuery();
+if(!q)return function(){};
+try{
+q.then(function(r){
+if(stopped||!r)return;
+st=r;h=function(){if(!stopped)try{cb(spPermMap(r.state))}catch(e){spErr("অনুমতির পরিবর্তন",e)}};
+if(typeof r.addEventListener==="function")r.addEventListener("change",h);else r.onchange=h},function(){})}
+catch(e){}
+return function(){
+stopped=true;
+try{if(st&&h){if(typeof st.removeEventListener==="function")st.removeEventListener("change",h);else st.onchange=null}}catch(e){}}}
