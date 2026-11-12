@@ -448,4 +448,34 @@ watchThrows=false;
 nextId=0;chk('gps: id 0 is valid',run('spGpsStart(__p,__e)')===true&&run('spGpsStop()')===true&&cleared2[cleared2.length-1]===0);
 geo.watchPosition=(a_,b_,c_)=>{W={ok:a_,er:b_,opt:c_};return undefined};cleared2.length=0;
 chk('gps: undefined id still counts as running, stop skips clearWatch',run('spGpsStart(__p,__e)')===true&&run('spGpsOn()')===true&&run('spGpsStop()')===true&&cleared2.length===0);
+/* ধাপ ৭.৩.২: কাঁচা অবস্থান -> পরিষ্কার বস্তু */
+const RAW=(c,ts)=>({coords:c,timestamp:ts});
+let fx=run('spFix(__v)',RAW({latitude:23.8103314159,longitude:90.4125214159,accuracy:6.5,speed:5.44,heading:271.3,altitude:12.5,altitudeAccuracy:3},S+500));
+chk('fix: full object, raw precision kept',J(fx)===J({lat:23.8103314159,lng:90.4125214159,t:S+500,acc:6.5,v:5.44,hd:271.3,alt:12.5}));
+chk('fix: exactly these 7 keys',Object.keys(fx).join()==="lat,lng,t,acc,v,hd,alt");
+chk('fix: null speed/heading/altitude -> null',J(run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,accuracy:10,speed:null,heading:null,altitude:null},S)))===J({lat:23.8,lng:90.4,t:S,acc:10,v:null,hd:null,alt:null}));
+chk('fix: stopped phone (speed 0, heading NaN) -> v 0, hd null',(f=>f.v===0&&f.hd===null)(run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,accuracy:5,speed:0,heading:NaN},S))));
+chk('fix: iOS speed -1 / NaN / too fast -> null',run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,speed:-1},S)).v===null&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,speed:NaN},S)).v===null&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,speed:500},S)).v===null);
+chk('fix: speed exactly SP_VMAX kept',run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,speed:120},S)).v===120);
+chk('fix: heading 360 -> 0, 359.9 kept, 361/-1 -> null',run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,heading:360},S)).hd===0&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,heading:359.9},S)).hd===359.9&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,heading:361},S)).hd===null&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,heading:-1},S)).hd===null);
+chk('fix: accuracy 0/negative/NaN/Infinity/missing -> null',[0,-5,NaN,Infinity,undefined,"7"].every(a=>run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,accuracy:a},S)).acc===null));
+chk('fix: altitude out of range -> null, edges kept',run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,altitude:20000},S)).alt===null&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,altitude:-600},S)).alt===null&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,altitude:9000},S)).alt===9000&&run('spFix(__v)',RAW({latitude:23.8,longitude:90.4,altitude:-500},S)).alt===-500);
+chk('fix: bad lat/lng -> null',[[91,90],[-91,90],[23,181],[23,-181],["23.8",90],[null,90],[23,undefined],[NaN,90],[23,Infinity],[0,0]].every(x=>run('spFix(__v)',RAW({latitude:x[0],longitude:x[1]},S))===null));
+chk('fix: edge lat/lng and lat 0 alone ok',run('spFix(__v)',RAW({latitude:90,longitude:180},S))!==null&&run('spFix(__v)',RAW({latitude:-90,longitude:-180},S))!==null&&run('spFix(__v)',RAW({latitude:0,longitude:90},S))!==null);
+chk('fix: no position/coords/non-object -> null',[null,undefined,{},{coords:null},{coords:5},"x",5].every(x=>run('spFix(__v)',x)===null));
+const tb=Date.now();
+chk('fix: bad/missing timestamp -> now',[undefined,null,"x",NaN,5,-1,Infinity].every(ts=>{const f=run('spFix(__v)',RAW({latitude:23.8,longitude:90.4},ts));return f.t>=tb&&f.t<=Date.now()+5}));
+chk('fix: timestamp floored to whole ms',run('spFix(__v)',RAW({latitude:23.8,longitude:90.4},S+12.9)).t===S+12);
+const pinp=RAW({latitude:23.5,longitude:90.5,speed:3},S);run('spFix(__v)',pinp);
+chk('fix: input not mutated',J(pinp)===J(RAW({latitude:23.5,longitude:90.5,speed:3},S)));
+chk('fix: new object each call',run('spFix(__v)',pinp)!==run('spFix(__v)',pinp));
+/* ব্রাউজারের আসল GeolocationPosition-এর মতো: মান প্রোটোটাইপের getter-এ, নিজের ঘরে নয় */
+class FakeCoords{get latitude(){return 23.81}get longitude(){return 90.41}get accuracy(){return 8}get speed(){return 4.2}get heading(){return 90}get altitude(){return null}get altitudeAccuracy(){return null}}
+class FakePos{get coords(){return new FakeCoords()}get timestamp(){return S+9}}
+chk('fix: reads real-browser getter objects',J(run('spFix(__v)',new FakePos()))===J({lat:23.81,lng:90.41,t:S+9,acc:8,v:4.2,hd:90,alt:null}));
+class ThrowPos{get coords(){throw new Error('boom')}}
+errs.length=0;
+chk('fix: throwing getter -> null, no throw, not logged',run('spFix(__v)',new ThrowPos())===null&&errs.length===0);
+/* ৭.৩.১-এর সঙ্গে জোড়া: onPos-এ আসা কাঁচা মান থেকে সরাসরি, আর ৭.১.২-এর spPt-এ খাপ খায় */
+chk('fix: feeds spPt (7.1.2) directly',J(run('(function(f){return spPt(f.lat,f.lng,f.t,f.v,__s)})(spFix(__v))',RAW({latitude:23.8103314,longitude:90.4125214,speed:5.44},S+3600400)))===J([23.810331,90.412521,3600,5.4]));
 console.log(ok?'ALL OK':'SOME FAILED');
