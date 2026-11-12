@@ -47,4 +47,17 @@ const BP=(a,b)=>{ctx.__a=a;ctx.__b=b;return run('scBearingPt(__a,__b)')};
 chk('bearingPt: objects, extra keys ignored',near(BP({lat:0,lng:0,t:1},{lat:0,lng:1,v:2}),90,1e-9));
 chk('bearingPt: bad objects -> null',[[null,{lat:1,lng:1}],[{lat:1,lng:1},undefined],["x",{lat:1,lng:1}],[{lat:1},{lat:1,lng:1}],[{lat:"1",lng:1},{lat:1,lng:1}],[5,5]].every(x=>BP(x[0],x[1])===null));
 chk('bearingPt: same point -> null',BP({lat:3,lng:4},{lat:3,lng:4})===null);
+/* ধাপ ৭.৪.৩: ডিগ্রি -> বাংলা দিক */
+const DI=d=>{ctx.__d=d;return run('scDirIdx(__d)')},DN=d=>{ctx.__d=d;return run('scDirBn(__d)')};
+chk('dir: 8 names in order, Bengali',run('SC_DIR_BN').join()==="উত্তর,উত্তর-পূর্ব,পূর্ব,দক্ষিণ-পূর্ব,দক্ষিণ,দক্ষিণ-পশ্চিম,পশ্চিম,উত্তর-পশ্চিম");
+chk('dir: cardinal and diagonal centers',[0,45,90,135,180,225,270,315].every((d,i)=>DI(d)===i));
+chk('dir: names at centers',DN(0)==="উত্তর"&&DN(90)==="পূর্ব"&&DN(180)==="দক্ষিণ"&&DN(270)==="পশ্চিম"&&DN(135)==="দক্ষিণ-পূর্ব"&&DN(315)==="উত্তর-পশ্চিম");
+chk('dir: boundaries — lower edge inclusive (22.5 -> NE, 22.49 -> N)',DI(22.5)===1&&DI(22.4999)===0&&DI(67.5)===2&&DI(67.4999)===1&&DI(337.5)===0&&DI(337.4999)===7&&DI(292.5)===7&&DI(292.4999)===6);
+chk('dir: each slice is exactly 45 degrees wide',(()=>{const w=Array(8).fill(0);for(let d=0;d<360;d+=0.5)w[DI(d)]+=0.5;return w.every(x=>x===45)})());
+chk('dir: 359.9999999 -> north, 360 -> north',DI(359.9999999)===0&&DI(360)===0);
+chk('dir: wraps beyond 360 and negatives',DI(450)===2&&DI(720)===0&&DI(-90)===6&&DI(-45)===7&&DI(-360)===0&&DI(-1e-20)===0&&DI(-0)===0);
+chk('dir: huge values still valid',DI(1e12)>=0&&DI(1e12)<=7&&DI(-1e12)>=0&&DI(-1e12)<=7);
+chk('dir: not numbers -> null',[null,undefined,NaN,Infinity,-Infinity,"90",{},[]].every(x=>DI(x)===null&&DN(x)===null));
+chk('dir: takes scBearing output directly (incl. null)',DN(B(0,0,0,1))==="পূর্ব"&&DN(B(23.8103,90.4125,22.3569,91.7832))==="দক্ষিণ-পূর্ব"&&DN(B(1,1,1,1))===null);
+chk('dir: Dhaka->Chittagong SE, back NW',DN(B(23.8103,90.4125,22.3569,91.7832))==="দক্ষিণ-পূর্ব"&&DN(B(22.3569,91.7832,23.8103,90.4125))==="উত্তর-পশ্চিম");
 console.log(ok?'ALL OK':'SOME FAILED');
