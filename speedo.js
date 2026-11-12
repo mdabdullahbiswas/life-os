@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)। ধাপ ৭.১১.৭: মোট পরিসংখ্যান (spStats, সপ্তাহ/মাস/বছরে কত কিমি, কোন বাহনে কত)। ধাপ ৭.১১.৮: ব্যক্তিগত রেকর্ড (spRecords, সর্বকালের সর্বোচ্চ গতি ও সবচেয়ে লম্বা ট্রিপ)। ধাপ ৭.১১.৯: পুরোনো ট্রিপের পথ সংকুচিত করা (spZipOld)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)। ধাপ ৭.১১.৭: মোট পরিসংখ্যান (spStats, সপ্তাহ/মাস/বছরে কত কিমি, কোন বাহনে কত)। ধাপ ৭.১১.৮: ব্যক্তিগত রেকর্ড (spRecords, সর্বকালের সর্বোচ্চ গতি ও সবচেয়ে লম্বা ট্রিপ)। ধাপ ৭.১১.৯: পুরোনো ট্রিপের পথ সংকুচিত করা (spZipOld)। ধাপ ৭.১১.১০: সিঙ্কের সিদ্ধান্ত, শুধু সারসংক্ষেপ (spSyncRow, spSyncRows, spSyncMerge, spSyncApply)। ধাপ ৭.১২.১: গতিসীমা সতর্কতা (spLimWatch, spLimitFeed, spLimRow)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -282,7 +282,7 @@ return gone}
      au   মোড স্বয়ংক্রিয়ভাবে চেনা (৭.৮)। শুরুর মান true। true/false ছাড়া কিছু হলে true
      rm   স্পিডোমিটারে নড়াচড়া সবসময় কম রাখা (৭.৯.১২)। শুরুর মান false = ডিভাইস ও অ্যাপের অ্যানিমেশন সেটিং যেমন আছে তেমন মানা। true হলে সেগুলো যা-ই হোক কাঁটা লাফিয়ে বসে, স্পন্দন-ঝলক-ঘোরা-কম্পন বন্ধ। true/false ছাড়া কিছু হলে false
      ex   অনুমতির আগের ব্যাখ্যার কার্ড (৭.২.৫) একবার দেখে "বুঝেছি" চাপা হয়েছে কি না। শুরুর মান false। true হলে অনুমতির অবস্থা "জানা যাচ্ছে না" থাকলেও কার্ড আর দেখানো হয় না
-     u    শেষ বদলানোর সময় (ms)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্ক হলে (৭.১১.১০ ঠিক করবে) কোন ডিভাইসের সেটিং নতুন তা বোঝার জন্য
+     u    শেষ বদলানোর সময় (ms)। না থাকলে ১ (মানে "পুরোনো")। সেটিং সিঙ্ক হয় না (৭.১১.১০ ঠিক করেছে, প্রতিটি ফোনের নিজস্ব); ঘরটি পরে সিদ্ধান্ত বদলালে কোন ডিভাইসের সেটিং নতুন তা বোঝার জন্য
    ঘরে সবসময় সব চাবি থাকে (শুরুর মান সহ), অচেনা চাবি বাদ। এতে পরে নতুন সেটিং যোগ করলেও পুরোনো ডেটা ঠিকঠাক পড়া যায়। */
 var SP_CFG_LS="amarKajSpeedo",SP_UNITS=["kmh","mph"],SP_UNIT_BN={kmh:"কিমি/ঘণ্টা",mph:"মাইল/ঘণ্টা"},SP_LIM_MIN=5,SP_LIM_MAX=300;
 
@@ -533,7 +533,7 @@ try{if(st&&h){if(typeof st.removeEventListener==="function")st.removeEventListen
         "বুঝেছি, চালিয়ে যান" → সেটিংয়ে ex=true রেখে onGo() ডাকে (আসল অনুমতি চাওয়া ও ট্রিপ শুরু ডাকনেওয়ালার দায়, ৭.৩.১/৭.৬.২)
         "এখন নয়" → onNo() ডাকে, কিছু রাখে না (পরের বার আবার দেখাবে)
       যেকোনো একটি একবারই কাজ করে (দুবার চাপলেও), এরপর দুটি বাটনই বন্ধ।
-   লেখার সত্যতা: "অবস্থান কোথাও পাঠানো হয় না" তখনই সত্য যতক্ষণ পথের বিন্দু ফোনেই থাকে (৭.১১.১০-এর প্রস্তাব)। সিঙ্কে বিন্দু যোগ করলে বা ৭.১২.৪ (জায়গার নাম) চালু করলে এই লেখা বদলাতে হবে। */
+   লেখার সত্যতা: "অবস্থান কোথাও পাঠানো হয় না" তখনই সত্য যতক্ষণ পথের বিন্দু ফোনেই থাকে (৭.১১.১০-এ ঠিক হয়েছে: শুধু সারসংক্ষেপ সিঙ্ক হয়, SP_SYNC_KEYS-এ কোনো স্থানাঙ্ক নেই, তাই লেখাটি সত্যই থাকে)। সিঙ্কে বিন্দু যোগ করলে বা ৭.১২.৪ (জায়গার নাম) চালু করলে এই লেখা বদলাতে হবে। */
 var SP_PERM_TXT={
 title:"জিপিএসের অনুমতি কেন লাগবে?",
 why:"গতি, দূরত্ব আর পথ মাপতে ফোনের জিপিএস লাগে। এটা শুধু ট্রিপ চালু থাকার সময় ব্যবহার হয়।",
@@ -1675,6 +1675,7 @@ P.signal=spEl("div","sp-signal");P.signal.setAttribute("aria-label",T.signal);
 P.sig=typeof sgSignalMake==="function"?sgSignalMake():null;
 if(P.sig)P.signal.appendChild(P.sig.el);
 meta.appendChild(P.compass);meta.appendChild(P.signal);hero.appendChild(meta);
+P.lim=spLimWatch();P.over=spEl("div","sp-over");P.over.hidden=true;P.over.setAttribute("role","status");hero.appendChild(P.over);
 root.appendChild(hero);
 P.stats={};
 var grid=spEl("div","sp-stats");
@@ -1740,6 +1741,132 @@ if(typeof sgBuzz==="function")sgBuzz();
 return true}
 catch(e){spErr("নতুন সর্বোচ্চ গতি",e);return false}}
 
+/* ───── ধাপ ৭.১২.১: গতিসীমা সতর্কতা ─────
+   সেটিংয়ে ঠিক করা গতিসীমা (lim, কিমি/ঘণ্টায় রাখা, ৭.১.৫) ছাড়ালে গতিমিটার ও সংখ্যা লাল হয়, পাশে "গতিসীমা ছাড়িয়েছে" লেখা আসে, ফোন কাঁপে (কম্পন থাকলে)। lim ০ = বন্ধ, কিছুই হয় না।
+   spLimWatch() → {feed(v, lim, now), over(), lim(), reset()}। বিশুদ্ধ অবস্থা-যন্ত্র, কিছু লেখে না, ত্রুটি ছোড়ে না। v = মি/সে, lim = কিমি/ঘণ্টা, now = ms (না দিলে Date.now())।
+     feed ফেরত {over, event, buzz}: event "enter" (এইমাত্র ছাড়াল) বা "leave" (এইমাত্র নেমে এল) বা null; buzz = এই বিন্দুতে কাঁপাতে হবে কি না।
+     ১ ছাড়ানো মানে গতি lim-এর চেয়ে বেশি (সমান হলে নয়)। টানা SP_LIM_N (২) বিন্দুতে বেশি হলে তবেই "enter": জিপিএসের একটি ভুল স্পাইকে সতর্কতা বাজে না।
+     ২ নামা মানে গতি lim - SP_LIM_BACK (২ কিমি/ঘণ্টা) বা কম। সীমার ঠিক ওপর-নিচে দুলতে থাকলে লাল-সাদা ঝিলমিল করে না।
+     ৩ কাঁপুনি: "enter"-এ একবার। এরপর গতি সীমার ওপরে থাকলে প্রতি SP_LIM_REPEAT (২০ সেকেন্ড) পরপর আবার, নামলে আর না।
+     ৪ অবৈধ v (সংখ্যা নয়, ঋণাত্মক) কিছু বদলায় না। lim ০ বা অবৈধ হলে (সেটিং বন্ধ করা হলো) চলতি সতর্কতা "leave" হয়ে মুছে যায়।
+   spLimitFeed(P, v, now, lim) → এখন সীমার ওপরে কি না (true/false)। জিপিএসের প্রতিটি নতুন গতিতে ডাকা হবে (spRecordFeed-এর মতো, সংযোগ ৭.১৩-এ)। lim না দিলে সেটিং থেকে পড়ে। বদল হলে P.root-এ data-over="1"/"0" ও P.over-এর লেখা, কাঁপুনি লাগলে sgBuzz(SP_LIM_BUZZ) (নড়াচড়া কমানো চালু থাকলে কাঁপে না, রং ও লেখা তবুও থাকে)। P বা P.lim না থাকলে false।
+   spLimitPaint(P) → data-over ও লেখা এখনকার অবস্থা থেকে বসায় (পাতা খোলা ও একক বদলের সময়)। spLimitReset(P) → অবস্থা শূন্য, লাল ও লেখা মোছা (ট্রিপ শুরু, বিরতি, শেষ)।
+   spLimRow(opts) → div.sp-lim, সেটিংয়ে বসানোর সারি (spAutoRow-এর ধাঁচে)। chips: "বন্ধ" ও এখনকার এককের কয়েকটি বাঁধা মান (কিমি/ঘণ্টা: ৩০ ৪০ ৬০ ৮০ ১০০ ১২০; মাইল/ঘণ্টা: ২০ ২৫ ৪০ ৫০ ৬০ ৭০), নিচে এক লাইনের ব্যাখ্যা। opts.value (কিমি/ঘণ্টায়, না দিলে সেটিং), opts.unit (না দিলে সেটিং), opts.onChange(নতুন lim কিমি/ঘণ্টায়)।
+     বাটন চাপলে এখনকার সমান হলে কিছু না। নইলে spCfgSet({lim}) লিখে ফোন থেকে পড়ে মেলায়; মিললে বদলায় ও onChange ডাকে, না মিললে আগের অবস্থা ও ব্যাখ্যায় সতর্কতা। মাইলের মান কিমি/ঘণ্টায় গোল করে রাখা হয় (২৫ মাইল = ৪০)।
+     সেটিংয়ে বাঁধা মানের বাইরের সংখ্যা থাকলে কোনো বাটন বাছা দেখায় না, ব্যাখ্যায় সংখ্যাটি লেখা থাকে। ফেরত উপাদানে spGet() (lim, কিমি/ঘণ্টা) · spSet(lim) (পর্দা মেলানো, কিছু লেখে না) · spUnit(একক) (একক বদলালে বাটনের সংখ্যা নতুন করে)।
+   গতিমিটারের লাল রং ও লেখার চেহারা styles.css-এ (.sp-page[data-over="1"], .sp-over)। */
+var SP_LIM_N=2,SP_LIM_BACK=2,SP_LIM_REPEAT=20000,SP_LIM_BUZZ=[200,100,200];
+var SP_LIM_PRESETS={kmh:[30,40,60,80,100,120],mph:[20,25,40,50,60,70]};
+var SP_LIM_TXT={
+label:"গতিসীমার সতর্কতা",
+group:"গতিসীমা বাছুন",
+off:"বন্ধ",
+over:"গতিসীমা ছাড়িয়েছে",
+hintOff:"গতিসীমা ঠিক করা নেই, কোনো সতর্কতা আসবে না।",
+fail:"সেটিং ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে), তাই আগের অবস্থাই থাকছে।"};
+var SP_MPH_KMH=1.609344;
+
+/* সেটিংয়ের কিমি/ঘণ্টা থেকে দেখানোর এককে (পূর্ণসংখ্যা) */
+function spLimShow(lim,un){
+var n=spLimOk(lim);
+if(!n)return 0;
+return un==="mph"?Math.round(n/SP_MPH_KMH):n}
+/* দেখানো এককের সংখ্যা থেকে সেটিংয়ের কিমি/ঘণ্টা (বৈধ না হলে ০) */
+function spLimStore(n,un){
+if(typeof n!=="number"||!isFinite(n))return 0;
+return spLimOk(un==="mph"?Math.round(n*SP_MPH_KMH):n)}
+
+function spLimWatch(){
+var over=false,n=0,last=null,cur=0;
+return {
+over:function(){return over},
+lim:function(){return cur},
+reset:function(){over=false;n=0;last=null;cur=0},
+feed:function(v,lim,now){
+var r={over:over,event:null,buzz:false};
+try{
+var L=spLimOk(lim),t=typeof now==="number"&&isFinite(now)?now:Date.now();
+if(!L){
+if(over){over=false;r.event="leave"}
+n=0;last=null;cur=0;r.over=over;return r}
+if(!spSpeedOk(v))return r;
+var k=Math.round(v*36)/10;
+if(!over){
+if(k>L){n++;if(n>=SP_LIM_N){over=true;n=0;last=t;cur=L;r.event="enter";r.buzz=true}}
+else n=0}
+else if(k<=L-SP_LIM_BACK){over=false;n=0;last=null;cur=0;r.event="leave"}
+else if(k>L&&t-last>=SP_LIM_REPEAT){last=t;r.buzz=true}
+r.over=over}
+catch(e){spErr("গতিসীমা পাহারা",e)}
+return r}}}
+
+function spLimitPaint(P){
+try{
+if(!P||!P.root||typeof P.root.setAttribute!=="function")return false;
+var on=!!(P.lim&&P.lim.over());
+P.root.setAttribute("data-over",on?"1":"0");
+if(P.over){
+P.over.hidden=!on;
+if(on){
+var c=spCfgLoad(),u=c.un==="mph"?"mph":"kmh";
+P.over.textContent=SP_LIM_TXT.over+" · "+spBn(spLimShow(P.lim.lim()||c.lim,u))+" "+SP_UNIT_BN[u]}
+else P.over.textContent=""}
+return on}
+catch(e){spErr("গতিসীমার রং বসানো",e);return false}}
+
+function spLimitReset(P){
+try{if(P&&P.lim)P.lim.reset();spLimitPaint(P)}
+catch(e){spErr("গতিসীমা শূন্য করা",e)}}
+
+function spLimitFeed(P,v,now,lim){
+try{
+if(!P||!P.lim)return false;
+var L=lim===undefined?spCfgLoad().lim:lim;
+var r=P.lim.feed(v,L,now);
+if(r.event)spLimitPaint(P);
+if(r.buzz&&typeof sgBuzz==="function")sgBuzz(SP_LIM_BUZZ);
+return r.over}
+catch(e){spErr("গতিসীমা সতর্কতা",e);return false}}
+
+function spLimRow(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var T=SP_LIM_TXT,cfg=spCfgLoad();
+var cur=spLimOk(o.value!==undefined?o.value:cfg.lim),un=o.unit==="mph"||o.unit==="kmh"?o.unit:cfg.un;
+var row=spEl("div","sp-lim");
+row.appendChild(spEl("span","sp-lim-l",T.label));
+var grp=spEl("div","chips sp-lim-c");
+grp.setAttribute("role","group");grp.setAttribute("aria-label",T.group);
+var hint=spEl("p","sp-lim-h");
+function say(msg){
+hint.textContent=msg||(cur?"গতি "+spBn(spLimShow(cur,un))+" "+SP_UNIT_BN[un]+" ছাড়ালে গতিমিটার লাল হবে, ফোন কাঁপবে (কাঁপার সুবিধা থাকলে)।":T.hintOff)}
+var btns=[],vals=[];
+function mark(){
+btns.forEach(function(b,i){b.setAttribute("aria-pressed",vals[i]===cur?"true":"false")})}
+function pick(v){
+if(v===cur)return;
+var saved=false;
+try{spCfgSet({lim:v});saved=spCfgLoad().lim===v}catch(e){spErr("গতিসীমা সুইচ",e)}
+if(!saved){say(T.fail);return}
+cur=v;mark();say();
+try{if(typeof o.onChange==="function")o.onChange(cur)}
+catch(e){spErr("গতিসীমা সুইচের কলব্যাক",e)}}
+function label(){
+var ns=SP_LIM_PRESETS[un];
+btns.forEach(function(b,i){
+if(i===0){vals[0]=0;b.textContent=T.off}
+else{vals[i]=spLimStore(ns[i-1],un);b.textContent=spBn(ns[i-1])}
+b.setAttribute("data-lim",String(vals[i]))});
+mark();say()}
+for(var bi=0;bi<=SP_LIM_PRESETS.kmh.length;bi++)(function(i){
+var b=spEl("button","sp-lim-b","");b.type="button";
+b.addEventListener("click",function(){pick(vals[i])});
+btns.push(b);vals.push(0);grp.appendChild(b)})(bi);
+row.appendChild(grp);row.appendChild(hint);
+row.spGet=function(){return cur};
+row.spSet=function(v){cur=spLimOk(v);mark();say()};
+row.spUnit=function(u){if(u==="mph"||u==="kmh"){un=u;label()}};
+label();return row}
+
 function spPaintPage(P){
 spMotionApply(P&&P.root?P.root:null);
 var pr=spGpsProblem();
@@ -1755,6 +1882,7 @@ var md=spTripCurMode();
 if(P.g)P.g.setScale(sgMax(md,un));
 if(typeof sgSkin==="function")sgSkin(P.root,spModeColor(md));
 spStatsPaint(P,spTripCur(),un);
+spLimitPaint(P);
 spRoutePaint(P)}
 
 /* ধাপ ৭.১০.৬: ট্রিপের মোড বদলের জায়গার তালিকা পথের রেখার জন্য: [{t, c}, ...], t = ট্রিপের শুরু থেকে সেকেন্ড (পথের বিন্দুর t-র মতো), c = নতুন মোডের রং। প্রথম অংশ শুরুর মোড, বদল নয়, তাই বাদ; মোড একটাই (বা ট্রিপ অবৈধ) হলে খালি। */
@@ -2780,6 +2908,76 @@ done++;out.zipped.push(c.id);out.before+=pts.length;out.after+=z.length}
 catch(e){spErr("পুরোনো পথ সংকুচিত করা",e);out.failed.push(c.id)}}}
 catch(e){spErr("পুরোনো পথ সংকুচিত করা",e)}
 return out}
+
+/* ───── ধাপ ৭.১১.১০: সিঙ্কের সিদ্ধান্ত (শুধু সারসংক্ষেপ সিঙ্ক, পথের বিন্দু ফোনেই) ─────
+   সিদ্ধান্ত: লগইন থাকলে শুধু শেষ-হওয়া ট্রিপের সারসংক্ষেপ-রো সব ফোনে মেলে। অবস্থানের তথ্য সংবেদনশীল, তাই পথের বিন্দু (কোনো স্থানাঙ্কই) ফোন ছেড়ে যায় না।
+   যায় (SP_SYNC_KEYS, একটি ট্রিপ = একটি রো, ~১৫০ বাইট): id, s, st (সবসময় "done"), e, m, g, d, mv, pz, x, n, c, u।
+   কখনো যায় না:
+     ক পথের বিন্দু (চাবি amarKajTp_<id>) ও যেকোনো স্থানাঙ্ক। তালিকা তৈরির সময় সাদা-তালিকা (শুধু উপরের ঘর) ব্যবহার হয়, তাই ভবিষ্যতে ট্রিপে নতুন ঘর যোগ হলেও সেটি নিজে থেকে সিঙ্কে ঢোকে না।
+     খ পথের ফাঁক (gp): সেটি পথের বিন্দুর সময়ের হিসাব, বিন্দু ছাড়া অর্থহীন। অন্য ফোনে মেলানোর সময় ওই ফোনের নিজের gp থাকে।
+     গ চলমান (run) ও বিরতির (pause) ট্রিপ: অসমাপ্ত ট্রিপ ফেরানো (৭.৬.৬) ফোনের নিজের পথ দিয়ে হয়, তাই সেটা ওই ফোনেরই।
+     ঘ সেটিং (amarKajSpeedo): একক, গতিসীমা, স্ক্রিন জাগানো, অনুমতির কার্ড দেখা হয়েছে কি না, সবই প্রতিটি ফোনের নিজস্ব। সেটিংয়ের u ঘর পরে সিদ্ধান্ত বদলালে কাজে লাগবে।
+   ফলে অন্য ফোনে পৌঁছানো ট্রিপে দূরত্ব, সময়, গতি, বাহন, নাম ও নোট থাকে, পথের ছবি থাকে না (ছবির জায়গা ফাঁকা, ইতিহাস ও পরিসংখ্যান আগের মতোই চলে, বাহনভেদে ভাগ আনুমানিক)।
+   spSyncRow(ট্রিপ) → সিঙ্কের রো বা null (শেষ-হওয়া নয় বা অবৈধ হলে null)। ইনপুট বদলায় না।   spSyncRows(তালিকা) → রোয়ের অ্যারে।
+   spSyncMerge(স্থানীয়, দূরের) → {list, added:[id], updated:[id], kept, skipped}। বিশুদ্ধ হিসাব, কিছু লেখে না, ইনপুট বদলায় না।
+   spSyncApply(দূরের) → {ok, added, updated, kept, skipped}। ফোন থেকে পড়ে মিলিয়ে বদল থাকলে spSave-এ লেখে (সীমা spSave-ই মানে)। লেখা ব্যর্থ হলে ok false, কিছু বদলায় না।
+   মেলানোর নিয়ম:
+     ১ দূরের রো spSyncRow দিয়ে আবার ছেঁকে নেওয়া হয়; অবৈধ বা শেষ-হওয়া নয় এমন রো skipped।
+     ২ স্থানীয়ভাবে নেই এমন ট্রিপ যোগ হয় (পথ ছাড়া)।
+     ৩ দুই জায়গাতেই থাকলে u বড়টি জেতে (নাম বা নোট বদলালে u বাড়ে, ৭.১১.৪); সমান হলে স্থানীয়টি থাকে। দূরেরটি জিতলে স্থানীয় gp থেকে যায়।
+     ৪ স্থানীয়ভাবে চলমান বা বিরতির ট্রিপে, বা একই id-তে ভিন্ন শুরুর সময় থাকলে, স্থানীয়টিই থাকে (kept)।
+   যা এই ধাপ করে না: সার্ভারে পাঠানো ও নামানো (৭.১৩-এ daysync-এর পথে জোড়া হবে), ট্রিপ মোছার খবর (মোছা ট্রিপ অন্য ফোন থেকে ফিরে না আসতে মোছার চিহ্ন লাগবে, সিঙ্ক জোড়ার সময়ই ঠিক হবে), পর্দায় সিঙ্ক কার্ড। ত্রুটি ছোড়ে না (লগে যায়)। */
+var SP_SYNC_KEYS=["id","s","st","e","m","g","d","mv","pz","x","n","c","u"];
+var SP_SYNC_TXT={note:"লগইন থাকলে ট্রিপের সারসংক্ষেপ (দূরত্ব, সময়, গতি) সব ফোনে মেলে। পথ ও অবস্থান শুধু এই ফোনে থাকে, কোথাও যায় না।"};
+
+function spSyncRow(trip){
+if(!trip||typeof trip!=="object"||Array.isArray(trip))return null;
+var c=spCleanTrip(trip);
+if(!c||c.st!=="done")return null;
+var r={};
+SP_SYNC_KEYS.forEach(function(k){if(c[k]!==undefined)r[k]=c[k]});
+return r}
+
+function spSyncRows(list){
+var out=[];
+if(!Array.isArray(list))return out;
+var c=spCleanList(list);
+for(var i=0;i<c.length;i++){var r=spSyncRow(c[i]);if(r)out.push(r)}
+return out}
+
+function spSyncMerge(local,remote){
+var out={list:[],added:[],updated:[],kept:0,skipped:0};
+try{
+var L=spCleanList(local),ix={},i;
+for(i=0;i<L.length;i++)ix[L[i].id]=i;
+var R=Array.isArray(remote)?remote:[];
+for(i=0;i<R.length;i++){
+var r=spSyncRow(R[i]);
+if(!r){out.skipped++;continue}
+var j=ix[r.id];
+if(j===undefined){L.push(r);ix[r.id]=L.length-1;out.added.push(r.id);continue}
+var cur=L[j];
+if(cur.st!=="done"||cur.s!==r.s||!(r.u>cur.u)){out.kept++;continue}
+var n=Object.assign({},r);
+if(cur.gp)n.gp=cur.gp;
+L[j]=n;
+if(out.added.indexOf(r.id)<0&&out.updated.indexOf(r.id)<0)out.updated.push(r.id)}
+if(out.added.length){
+var pos={};L.forEach(function(t,k){pos[t.id]=k});
+L.sort(function(a,b){return a.s-b.s||pos[a.id]-pos[b.id]})}
+out.list=L}
+catch(e){spErr("ট্রিপের সারসংক্ষেপ মেলানো",e);out={list:spCleanList(local),added:[],updated:[],kept:0,skipped:0}}
+return out}
+
+function spSyncApply(remote){
+var res={ok:true,added:[],updated:[],kept:0,skipped:0};
+try{
+var m=spSyncMerge(spLoad(),remote);
+res.added=m.added;res.updated=m.updated;res.kept=m.kept;res.skipped=m.skipped;
+if(m.added.length||m.updated.length){
+if(!spSave(m.list)){res.ok=false;res.added=[];res.updated=[]}}}
+catch(e){spErr("ট্রিপের সারসংক্ষেপ বসানো",e);res.ok=false;res.added=[];res.updated=[]}
+return res}
 
 function spOpen(){
 try{

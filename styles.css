@@ -422,6 +422,17 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-page[data-calm] .sp-c-rot,.sp-page[data-calm] .sp-sg-b,.sp-page[data-calm] .sp-go{transition:none}
 .sp-page[data-calm] .sp-go::before{animation:none!important}
 .sp-page[data-calm] .sp-tile[data-flash],.sp-page[data-calm] .sp-gauge[data-flash]::before{animation:none!important}
+/* ৭.১২.১: গতিসীমা সতর্কতা — .sp-page-এ data-over="1" (spLimitPaint) হলে গতিমিটার ও সংখ্যা লাল; লেখাটি .sp-over */
+.sp-page[data-over="1"] .sp-g-hand{fill:#ef4444}
+.sp-page[data-over="1"] .sp-g-hub,.sp-page[data-over="1"] .sp-g-val{stroke:#ef4444}
+.sp-page[data-over="1"] .sp-num{color:#ef4444}
+.sp-page[data-over="1"] .sp-gauge::before{box-shadow:0 0 0 2px rgba(239,68,68,.55),0 0 26px rgba(239,68,68,.3)}
+.sp-over{margin:8px auto 0;padding:6px 14px;border-radius:999px;background:rgba(239,68,68,.14);color:#dc2626;font-weight:600;font-size:14px;text-align:center;width:fit-content;max-width:100%}
+.sp-over[hidden]{display:none}
+:root[data-theme="dark"] .sp-over{color:#fca5a5}
+.sp-lim{display:flex;flex-direction:column;gap:6px}
+.sp-lim-l{font-weight:600}
+.sp-lim-h{margin:0;font-size:13px;color:var(--muted)}
 /* ৭.৯.১৩: আলো ও অন্ধকার থিম। রঙ সব থিমের ভ্যারিয়েবল (--surface, --text, --line, --muted, --shadow) থেকে, তাই :root-এর থিম বদলালে (স্বয়ংক্রিয়, হালকা, গাঢ়) পাতা নিজেই মেলে; আলাদা রঙ শুধু .sp-hero-র --sp-def ও ঝলকের উজ্জ্বলতায় (উপরে)।
    বড় সংখ্যা: গতির রং ৭২% + থিমের লেখার রং ২৮% (হালকায় গাঢ়, অন্ধকারে হালকা), সব মোডে ও গতির রঙে দুই থিমেই ৩.৮:১-এর ওপরে (বড় লেখার সীমা ৩:১)। শুরু বাটনের পটভূমি মোডের রং ৮০% + কালো ২০%, যাতে সাদা লেখা ৩.৮:১-এর ওপরে থাকে। কাঁটা, চাপ ও স্পন্দন আসল রঙেই থাকে। */
 .sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}

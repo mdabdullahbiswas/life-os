@@ -71,7 +71,7 @@
        feed true ফেরে (রেকর্ড-ঘটনা) যখন সবগুলো মেলে: v বৈধ (সংখ্যা, ≥০, সসীম) · v > এখনকার সর্বোচ্চ (best) · আগের সর্বোচ্চ ≥ minV (শুরুতে ০ থেকে ওঠার সময় প্রতিটি বাড়তি গতিই "রেকর্ড", তাই ঝলক নয়; শুরুর মান ১ মি/সে ≈ ৩.৬ কিমি/ঘণ্টা) · শেষ ঘটনার পর অন্তত gapMs (শুরুর মান ৮ সেকেন্ড, নইলে টানা গতি বাড়ার সময় প্রতি সেকেন্ডে ঝলকাত)। best সবসময় বাড়ে (ঘটনা না হলেও), তাই ঝলক চাপা পড়লেও রেকর্ড হারায় না। অবৈধ v-তে কিছু বদলায় না, false।
        best() = এখনকার সর্বোচ্চ (মি/সে, শুরুতে opts.best বা ০) · reset(best) = নতুন ট্রিপে শূন্য থেকে (বা চলতি ট্রিপ ফেরানোর সময় ট্রিপের সর্বোচ্চ t.x থেকে), শেষ ঘটনার সময়ও মোছে। opts: minV, gapMs (ধনাত্মক সংখ্যা, অবৈধ হলে শুরুর মান), best। ত্রুটি ছোড়ে না।
      sgFlash(উপাদান) → true/false। একবারের ঝলক (CSS animation): data-flash "a" ও "b"-তে পালা করে বদলায় (দুটি আলাদা keyframes, তাই সঙ্গে সঙ্গে দুবার ডাকলেও অ্যানিমেশন নতুন করে শুরু হয়, জোর করে reflow লাগে না)। উপাদান ভুল হলে false। নড়াচড়া কমানো চালু থাকলে CSS ঝলক দেখায় না (বদল তবুও বসে)।
-     sgBuzz() → true/false: navigator.vibrate([৩০, ৪০, ৩০]) (ছোট দুই কম্পন)। vibrate না থাকলে, নড়াচড়া কমানো চালু থাকলে (sgMotionOff), বা ত্রুটি হলে false (কিছু ছোড়ে না)। iPhone-এ কম্পন নেই, ঝলক একাই।
+     sgBuzz(pat) → true/false: navigator.vibrate(pat) (pat = ০..১০০০ মিলিসেকেন্ডের ১-৭টি সংখ্যার অ্যারে; না দিলে বা অবৈধ হলে [৩০, ৪০, ৩০], ছোট দুই কম্পন; ৭.১২.১-এর গতিসীমা সতর্কতা লম্বা কম্পন দেয়)। vibrate না থাকলে, নড়াচড়া কমানো চালু থাকলে (sgMotionOff), বা ত্রুটি হলে false (কিছু ছোড়ে না)। iPhone-এ কম্পন নেই, ঝলক একাই।
      speedo.js-এর spRecordFeed(P, v, now): জিপিএসের প্রতিটি নতুন গতিতে ডাকা হবে; ঘটনা হলে সর্বোচ্চ-গতির ঘর (P.stats.max) ও গতিমিটারে (P.gauge) ঝলক ও কম্পন।
    রং ও চেহারা styles.css-এ (.sp-g-*, .sp-cmp, .sp-c-*, .sp-sig, .sp-sg-*, .sp-ctl-row, .sp-go, .sp-end, [data-flash])। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
@@ -400,11 +400,12 @@ e.setAttribute("data-flash",c==="a"?"b":"a");
 return true}
 catch(x){sgErr("ঝলক",x);return false}}
 
-function sgBuzz(){
+function sgBuzz(pat){
 try{
 if(sgMotionOff())return false;
 if(typeof navigator==="undefined"||!navigator||typeof navigator.vibrate!=="function")return false;
-return navigator.vibrate([30,40,30])!==false}
+var p=Array.isArray(pat)&&pat.length>0&&pat.length<=7&&pat.every(function(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n<=1000})?pat:[30,40,30];
+return navigator.vibrate(p)!==false}
 catch(e){return false}}
 
 /* ───── ধাপ ৭.৯.৩: পটভূমির রং ───── */

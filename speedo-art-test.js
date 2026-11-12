@@ -478,4 +478,7 @@ chk('simp draw: very long trip (20000 points, noisy) draws fast and with a small
 chk('simp: the art file still has no recursion in sgRtDp (explicit stack) and no network/storage words',(()=>{const src=fs.readFileSync('speedo-art.js','utf8');const m=/function sgRtDp\(s,tol\)\{([\s\S]*?)\n\n/.exec(src);return !!m&&!/sgRtDp\(/.test(m[1])&&!/fetch\(|XMLHttpRequest|localStorage/.test(m[0])})());
 })();
 
+chk('buzz: a custom pattern (1-7 numbers, 0..1000 ms) is passed through; the 7.12.1 limit pattern works',(()=>{const g=[];ctx.navigator={vibrate:p=>{g.push(JSON.stringify(p));return true}};const a=run('sgBuzz([200,100,200])'),b=run('sgBuzz([500])'),c=run('sgBuzz([1,2,3,4,5,6,7])');delete ctx.navigator;return a&&b&&c&&g[0]==='[200,100,200]'&&g[1]==='[500]'&&g[2]==='[1,2,3,4,5,6,7]'})());
+chk('buzz: a bad pattern (empty, 8 items, too long a pulse, negative, text, NaN, not an array) falls back to the default two short pulses',(()=>{const g=[];ctx.navigator={vibrate:p=>{g.push(JSON.stringify(p));return true}};[[],[1,2,3,4,5,6,7,8],[5000],[-1],['x'],[NaN],'abc',5,{}].forEach(p=>{ctx.__p=p;run('sgBuzz(__p)')});delete ctx.navigator;return g.length===9&&g.every(x=>x==='[30,40,30]')})());
+chk('buzz: a custom pattern is also silent in calm mode and without a vibrate API',(()=>{let n=0;ctx.navigator={vibrate:()=>{n++;return true}};run('sgCalmSet(true)');const a=run('sgBuzz([200,100,200])');run('sgCalmSet(false)');delete ctx.navigator;const b=run('sgBuzz([200,100,200])');return a===false&&b===false&&n===0})());
 console.log(ok?'ALL OK':'SOME FAILED');
