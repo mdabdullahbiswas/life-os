@@ -404,4 +404,48 @@ ob("primary").ls.click();ob("primary").ls.click();
 chk('off card: button disabled while checking, double tap ignored',ob("primary").disabled===true);
 hang({state:"granted"});
 chk('off card: after answer fires once',J(okS)===J(["ok"])&&ob("primary").disabled===false);
+
+/* ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ */
+let W=null,nextId=7,cleared2=[],watchThrows=false;
+const geo={watchPosition:(ok_,er_,opt)=>{if(watchThrows)throw new Error('denied by policy');W={ok:ok_,er:er_,opt:opt};return nextId++},clearWatch:id=>cleared2.push(id),getCurrentPosition:fn};
+const setGeo=()=>{ctx.isSecureContext=true;ctx.navigator={geolocation:geo}};
+setGeo();errs.length=0;
+let P=[],E=[];ctx.__p=p=>P.push(p);ctx.__e=e=>E.push(e);
+chk('gps: not running at first',run('spGpsOn()')===false&&run('spGpsStop()')===false);
+chk('gps: start ok',run('spGpsStart(__p,__e)')===true&&run('spGpsOn()')===true);
+chk('gps: options high accuracy, no cache, timeout',W.opt.enableHighAccuracy===true&&W.opt.maximumAge===0&&W.opt.timeout===20000);
+W.ok({coords:{latitude:23.8}});W.er({code:3});
+chk('gps: raw position/error forwarded',P.length===1&&P[0].coords.latitude===23.8&&E.length===1&&E[0].code===3);
+chk('gps: second start refused while running',run('spGpsStart(__p,__e)')===false);
+const oldW=W;
+chk('gps: stop returns true, clears right id, not running',run('spGpsStop()')===true&&J(cleared2)===J([7])&&run('spGpsOn()')===false);
+oldW.ok({coords:{}});oldW.er({code:1});
+chk('gps: late callbacks after stop ignored',P.length===1&&E.length===1);
+chk('gps: stop twice -> false, no 2nd clear',run('spGpsStop()')===false&&cleared2.length===1);
+chk('gps: restart works with fresh watch',run('spGpsStart(__p,__e)')===true&&W!==oldW);
+oldW.ok({coords:{}});
+chk('gps: old watch callbacks stay dead after restart',P.length===1);
+W.ok({coords:{latitude:1}});
+chk('gps: new watch delivers',P.length===2);
+run('spGpsStop()');
+/* কলব্যাকে ত্রুটি */
+errs.length=0;
+ctx.__bad=()=>{throw new Error('handler bug')};run('spGpsStart(__bad,__bad)');
+
+let thrown=false;try{W.ok({});W.er({code:2})}catch(e){thrown=true}
+chk('gps: throwing handlers logged, watch survives',!thrown&&errs.length===2&&run('spGpsOn()')===true);
+run('spGpsStop()');
+chk('gps: no callbacks -> no throw',(()=>{run('spGpsStart()');try{W.ok({});W.er({})}catch(e){return false}run('spGpsStop()');return true})());
+/* বাধা */
+ctx.isSecureContext=false;const w0=W;W=null;
+chk('gps: insecure -> false, watch not called',run('spGpsStart(__p,__e)')===false&&W===null&&run('spGpsOn()')===false);
+ctx.isSecureContext=true;ctx.navigator={};
+chk('gps: no geolocation -> false',run('spGpsStart(__p,__e)')===false);
+setGeo();watchThrows=true;errs.length=0;
+chk('gps: watchPosition throws -> false, logged, not running',run('spGpsStart(__p,__e)')===false&&errs.length===1&&run('spGpsOn()')===false);
+watchThrows=false;
+/* id ০ বা অনুপস্থিত */
+nextId=0;chk('gps: id 0 is valid',run('spGpsStart(__p,__e)')===true&&run('spGpsStop()')===true&&cleared2[cleared2.length-1]===0);
+geo.watchPosition=(a_,b_,c_)=>{W={ok:a_,er:b_,opt:c_};return undefined};cleared2.length=0;
+chk('gps: undefined id still counts as running, stop skips clearWatch',run('spGpsStart(__p,__e)')===true&&run('spGpsOn()')===true&&run('spGpsStop()')===true&&cleared2.length===0);
 console.log(ok?'ALL OK':'SOME FAILED');

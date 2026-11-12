@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -503,3 +503,37 @@ if(s==="off"){st.textContent=T.still;return}
 if(typeof onOk==="function")onOk(s)})});
 later.addEventListener("click",function(){if(typeof onClose==="function")onClose()});
 return c}
+
+/* ───── ধাপ ৭.৩.১: watchPosition শুরু ও বন্ধ ─────
+   জিপিএস ইঞ্জিনের প্রথম ধাপ: ব্রাউজারের কাছে "অবস্থান বদলালেই জানাও" বলা (watchPosition) আর থামানো (clearWatch)। একসঙ্গে একটিই জিপিএস নজর চলে।
+   spGpsStart(onPos, onErr)  নজর শুরু। সফল হলে true। এগোয় না (false, কিছু ডাকে না) যদি: আগে থেকেই চলছে, বা spGpsProblem()-এ বাধা আছে (https নয়/জিপিএস নেই, ৭.২.২)। watchPosition ত্রুটি ছুঁড়লে logErr আর false।
+        onPos(position)  প্রতিটি নতুন অবস্থানে, ব্রাউজারের কাঁচা GeolocationPosition দিয়ে। কাঁচা মান বস্তুতে রূপান্তর ৭.৩.২-এ।
+        onErr(error)     ব্রাউজারের কাঁচা GeolocationPositionError দিয়ে (code ১ = অনুমতি নেই, ২ = সিগন্যাল নেই, ৩ = সময় শেষ)। ধরন আলাদা করা ৭.৩.৩-এ। ত্রুটির পরও নজর চলতে থাকে (সময় শেষ হলে পরেরটা আবার চেষ্টা হয়), থামাতে হলে spGpsStop।
+        দুটি কলব্যাকের যেকোনোটিতে ত্রুটি হলে logErr, নজর ভাঙে না।
+   spGpsStop()  নজর বন্ধ। চলছিল হলে true, নইলে false। বন্ধের পর আসা দেরির কলব্যাক উপেক্ষা করা হয়।
+   spGpsOn()    নজর চলছে কি না।
+   অনুমতি "ask" থাকলে ব্রাউজার spGpsStart-এর প্রথম watchPosition-এই প্রশ্ন করে (৭.২.৫-এর কার্ডের পর)। উত্তর "না" হলে onErr-এ code ১ আসে।
+   সেটিংস: enableHighAccuracy: true (জিপিএস চিপ, বেশি ব্যাটারি কিন্তু গতির জন্য জরুরি), maximumAge: 0 (পুরোনো জমানো অবস্থান নয়), timeout: SP_GPS_TIMEOUT ms (দুর্বল সিগন্যালে অপেক্ষা)। */
+var SP_GPS_TIMEOUT=20000;
+var spGpsId=null,spGpsGen=0;
+
+function spGpsOn(){return spGpsId!==null}
+
+function spGpsStart(onPos,onErr){
+if(spGpsId!==null||spGpsProblem())return false;
+var gen=++spGpsGen;
+function live(){return spGpsId!==null&&gen===spGpsGen}
+try{
+var id=navigator.geolocation.watchPosition(
+function(p){if(!live())return;try{if(typeof onPos==="function")onPos(p)}catch(e){spErr("জিপিএসের অবস্থান",e)}},
+function(er){if(!live())return;try{if(typeof onErr==="function")onErr(er)}catch(e){spErr("জিপিএসের ত্রুটি",e)}},
+{enableHighAccuracy:true,maximumAge:0,timeout:SP_GPS_TIMEOUT});
+spGpsId=(id===undefined||id===null)?-1:id;
+return true}
+catch(e){spErr("জিপিএস শুরু",e);return false}}
+
+function spGpsStop(){
+if(spGpsId===null)return false;
+var id=spGpsId;spGpsId=null;spGpsGen++;
+try{if(id!==-1)navigator.geolocation.clearWatch(id)}catch(e){spErr("জিপিএস বন্ধ",e)}
+return true}
