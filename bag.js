@@ -1,6 +1,6 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু। ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা, টিক ও গণনা। ধাপ ৫.৭: সফরের আগের দিনের রিমাইন্ডার। ধাপ ৫.৮: সফর শেষে নতুন জিনিস ছাঁচে ফেরানোর প্রস্তাব।
-   নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। ৫.৭-এর রিমাইন্ডার app.js-এর showNt, ntState, askNt ডাকে (আছে কি না দেখে, না থাকলে চুপ)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু। ধাপ ৫.৬: সফরের ব্যাগ প্যাক করা, টিক ও গণনা। ধাপ ৫.৭: সফরের আগের দিনের রিমাইন্ডার। ধাপ ৫.৮: সফর শেষে নতুন জিনিস ছাঁচে ফেরানোর প্রস্তাব। ধাপ ৫.৯: অ্যাপে জোড়া (আরও পাতা, হোম কার্ড, ব্যাকআপ, sw.js)।
+   নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। ৫.৭-এর রিমাইন্ডার app.js-এর showNt, ntState, askNt ডাকে (আছে কি না দেখে, না থাকলে চুপ)। index.html-এ এই ফাইল daysync.js-এর পরে বসে (৫.৯-এ জোড়া হয়েছে), শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
    ফোনের localStorage-এর চাবি amarKajBag: {"t":[ছাঁচ, ছাঁচ, ...]}
@@ -165,7 +165,7 @@ for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];
 return null}
 
 /* ───── ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনা ─────
-   #bgRoot-এ (পাতার ঘর index.html-এ বসবে ৫.৯-এ; তাই ফাইলটি এখনো কোথাও জোড়া হয়নি)।
+   #bgRoot-এ (পাতার ঘর index.html-এর #bag section)।
    দুটি দৃশ্য: (১) সব ছাঁচের তালিকা + "নতুন ছাঁচ" ফর্ম (শুধু নাম আবশ্যক)। (২) একটি ছাঁচ খুললে: বিভাগ অনুযায়ী জিনিস, প্রতি বিভাগের নিচে জিনিস যোগের ঘর (Enter চাপলেই যোগ, ঘর খালি হয়ে আবার ওখানেই ফোকাস, তাই পরপর অনেক জিনিস লেখা যায়), প্রতিটি জিনিসের পাশে ✕, নিচে নতুন বিভাগ যোগ। ছাঁচ বা বিভাগ মোছায় দুবার চাপতে হয় (ভুলে মোছা ঠেকাতে), জিনিস মোছা সরাসরি।
    ডেটা বদলানোর সব ফাংশন (bgAddTpl, bgDelTpl, bgAddCat, bgDelCat, bgAddItem, bgDelItem) UI ছাড়াই চলে: সফল হলে {t: ছাঁচ}, ব্যর্থ হলে {err: বার্তা}। প্রতিবার ছাঁচের "u" বদলায়। সফরের তালিকা ("v") এতে কখনো বদলায় না, তাই ছাঁচ মুছলেও চলমান সফর থাকে।
    একই বিভাগে একই নামের জিনিস আর একই ছাঁচে একই নামের বিভাগ দুবার নেওয়া হয় না (ছোট হাতের ও ফাঁকা বাদ দিয়ে মেলানো)। ছাঁচের নাম দুবার হতে পারে না (ভুল করে দুবার চাপলেও না)। */
@@ -263,7 +263,8 @@ if(bgCurTrip){bgLoadTrips().forEach(function(v){if(v.id===bgCurTrip)trip=v});if(
 R.textContent="";
 if(trip)bgPaintTripView(R,trip);else if(cur)bgPaintTpl(R,cur);else bgPaintList(R,list);
 if(trip&&y)window.scrollTo(0,y); /* টিক দিলে পাতা আবার আঁকা হয়, তাই জায়গা ধরে রাখা */
-if(bgFocus){var f=document.getElementById(bgFocus);bgFocus="";if(f)f.focus()}}
+if(bgFocus){var f=document.getElementById(bgFocus);bgFocus="";if(f)f.focus()}
+try{bgHomeUpd()}catch(e){if(typeof logErr==="function")logErr("সফরের হোম কার্ড",e)}}
 
 function bgPaintList(R,list){
 var f=bgEl("div","card bg-form");
@@ -707,3 +708,97 @@ var r=bgResolveNew(t.id,ids);if(r.err){toast(r.err);return}
 toast(bgBn(r.added)+"টি জিনিস ছাঁচে যোগ হয়েছে"+(r.skipped?" ("+bgBn(r.skipped)+"টি বাদ, সীমা বা একই নাম)":""));bgBuild()};
 acts.appendChild(no);acts.appendChild(yes);card.appendChild(acts);
 R.appendChild(card)}
+
+/* ───── ধাপ ৫.৯.২: হোমের কার্ড ─────
+   bgHomeCard() হোমের ছোট কার্ড (home.js ডাকে, "হোম সাজান"-এর "সফরের ব্যাগ" দিয়ে চালু/বন্ধ); চাপলে #bag পাতা খোলে। চলমান (শেষ না হওয়া) সফর না থাকলে null, তখন হোমে কিছুই আসে না (সফর সবসময় থাকে না, তাই ফাঁকা কার্ড দেখানো হয় না)।
+   কোন সফর: তারিখ আজ বা পরে এমন সফরের মধ্যে সবচেয়ে কাছেরটি; না থাকলে (সব তারিখ পেরিয়ে গেছে বা তারিখহীন) সবচেয়ে নতুন শুরু করাটি। কার্ডে: ডানে "কাল"/"৩ দিন পরে"/"আজ"/"তারিখ পেরিয়েছে", মাঝে সফরের নাম, প্যাকের বার, নিচে "ব্যাগ ১৮/২৪ প্যাক" (সব হলে "ব্যাগ প্রস্তুত ✓") ও আরও সফর থাকলে তার সংখ্যা।
+   bgHomeInfo(সফরের তালিকা, আজ): বিশুদ্ধ হিসাব, ফেরত {k, n, s, pr (০-১০০)} বা null।
+   bgHomeUpd(): কার্ড হোমে থাকলে বদলে নেয়, কার্ড আর না থাকার কথা হলে (শেষ হয়ে গেছে) সরিয়ে দেয় (bgBuild-এর শেষে ডাকা হয়, তাই টিক দিলে বা সফর শেষ করলে হোম হালনাগাদ থাকে)। */
+function bgDaysTo(d,today){
+var a=d.split("-"),b=today.split("-");
+return Math.round((new Date(+a[0],+a[1]-1,+a[2])-new Date(+b[0],+b[1]-1,+b[2]))/86400000)}
+function bgHomeInfo(trips,today){
+var act=trips.filter(function(t){return!t.z});
+if(!act.length)return null;
+var up=act.filter(function(t){return t.d&&t.d>=today}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:b.c-a.c});
+var t=up.length?up[0]:act.slice().sort(function(a,b){return b.c-a.c})[0];
+var c=bgTripCount(t),r={k:"",n:t.n,s:"",pr:c.total?Math.round(Math.min(c.done,c.total)*100/c.total):0};
+if(t.d){var n=bgDaysTo(t.d,today);r.k=n<0?"তারিখ পেরিয়েছে":n===0?"আজ":n===1?"কাল":bgBn(n)+" দিন পরে"}
+var s=[];
+s.push(!c.total?"ব্যাগে জিনিস নেই":bgTripAll(t)?"ব্যাগ প্রস্তুত ✓":"ব্যাগ "+bgBn(c.done)+"/"+bgBn(c.total)+" প্যাক");
+if(act.length>1)s.push("আরও "+bgBn(act.length-1)+"টি সফর");
+r.s=s.join(" · ");return r}
+function bgHomeCard(){
+var i=bgHomeInfo(bgLoadTrips(),bgToday());if(!i)return null;
+var a=bgEl("a","card hm hm-bg"),t=bgEl("div","hm-top"),k=bgEl("small",null,i.k);
+a.href="#bag";a.id="hmBg";
+t.appendChild(bgEl("b",null,"সফরের ব্যাগ"));k.id="hmBgK";t.appendChild(k);a.appendChild(t);
+var n=bgEl("div","hm-bg-n",i.n);n.id="hmBgN";a.appendChild(n);
+var bar=bgEl("div","bar"),f=bgEl("i");f.style.width=i.pr+"%";bar.appendChild(f);a.appendChild(bar);
+var s=bgEl("small","hm-bg-s",i.s);s.id="hmBgS";a.appendChild(s);
+return a}
+function bgHomeUpd(){
+var old=document.getElementById("hmBg");if(!old||!old.parentNode)return;
+var n=bgHomeCard();
+if(n)old.parentNode.replaceChild(n,old);else old.parentNode.removeChild(old)}
+
+/* ───── ধাপ ৫.৯.৩: ব্যাকআপ (account.js ডাকে, বইয়ের kbBackup-এর মতো) ─────
+   ব্যাকআপ ফাইলের "bag" অংশ: {t: ছাঁচ, v: সফর, r: রিমাইন্ডারের সেটিং}।
+     t শুধু তখনই যায় যখন ছাঁচগুলো আসল ডিফল্ট থেকে আলাদা (বদলানো, মোছা বা নতুন); অপরিবর্তিত ডিফল্টে ফাইল ভারী করার দরকার নেই। t:[] মানে "সব ছাঁচ মোছা", সেটিও যায়। ফোনে চাবিটি এখনো তৈরি না হয়ে থাকলে (সফরের ব্যাগ কখনো খোলেনি) কিছুই যায় না।
+     v সফর (টিকসহ), থাকলে। r শুধু ডিফল্ট (চালু, রাত ৮:০০) না হলে। "পাঠানো হয়েছে" চিহ্ন (amarKajBagRmFired) যায় না।
+   bgBackup(): ফাইলে যাওয়ার তথ্য (ফোনের তথ্য ছোঁয় না)। bgBackupClean(n): ফাইল থেকে আসা তথ্য ছেঁকে নেওয়া (ছাঁচ ও সফর আগের মতোই যাচাই হয়); কিছু না থাকলে null।
+   bgSnap()/bgUnsnap(s): ফেরানোর আগের অবস্থা হুবহু রাখা ও "ফিরিয়ে নিন"-এ ফেরানো (ছাঁচ-সফরের চাবি ও রিমাইন্ডারের চাবি)।
+   bgRestore(n, mode): ফল = কয়টি জিনিস বদলাল (০ হলে কিছু লেখা হয় না)।
+     "merge": ছাঁচ ও সফর দুটিতেই এখন নেই এমন id যোগ হয়; দুই জায়গাতেই থাকলে যেটি নতুন (u বড়) সেটি থাকে, সমান হলে এখনকারটি। ডিফল্ট ছাঁচের id নির্দিষ্ট (৫.৪), তাই নতুন ফোনে আগে থেকে বসে থাকা ডিফল্ট আর ফাইলের একই ডিফল্ট দুবার হয় না। রিমাইন্ডারের সেটিং বদলায় না।
+     "replace": ফাইলে ছাঁচ (t) থাকলে এখনকার সব ছাঁচ সরে ফাইলেরগুলো বসে; সফর (v) থাকলে সব সফরও। রিমাইন্ডারের সেটিং ফাইলে থাকলে সেটিও (রোজার মতোই)। ফাইলে যে অংশ নেই সেটি যেমন আছে তেমনই থাকে। */
+function bgBackup(){
+var o={};
+try{if(localStorage.getItem(BG_LS)===null)return o}catch(e){return o}
+var t=bgLoad(),v=bgLoadTrips(),r=bgRmLoad();
+if(JSON.stringify(t)!==JSON.stringify(bgDefaults()))o.t=t;
+if(v.length)o.v=v;
+if(!r.on||r.t!==BG_RM_DEF)o.r=r;
+return o}
+function bgBackupClean(n){
+if(!n||typeof n!=="object"||Array.isArray(n))return null;
+var o={},v=bgCleanTrips(n.v);
+if(Array.isArray(n.t))o.t=bgCleanList(n.t);
+if(v.length)o.v=v;
+if(n.r&&typeof n.r==="object"&&!Array.isArray(n.r)){
+var r={on:n.r.on===0?0:1,t:bgTimeOk(n.r.t)?n.r.t:BG_RM_DEF};
+if(!r.on||r.t!==BG_RM_DEF)o.r=r}
+return Object.keys(o).length?o:null}
+function bgSnap(){
+var s={};
+[BG_LS,BG_RM_LS].forEach(function(k){try{s[k]=localStorage.getItem(k)}catch(e){s[k]=null}});
+return s}
+function bgUnsnap(s){
+try{Object.keys(s).forEach(function(k){if(s[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,s[k])})}catch(e){if(typeof logErr==="function")logErr("সফরের ব্যাগ ফেরানো",e)}
+bgSyncUI()}
+function bgSyncUI(){
+try{bgBuild()}catch(e){if(typeof logErr==="function")logErr("সফরের ব্যাগের পাতা আঁকা",e)}
+try{if(typeof homeDraw==="function")homeDraw()}catch(e){}}
+/* id ধরে মেলানো: এখনকার তালিকা cur, ফাইলের তালিকা inc; ফল = {list, ch (কয়টি যোগ বা বদল)} */
+function bgMergeById(cur,inc){
+var ix={},ch=0,out=cur.slice();
+out.forEach(function(x,i){ix[x.id]=i});
+inc.forEach(function(x){
+if(ix[x.id]===undefined){out.push(x);ix[x.id]=out.length-1;ch++}
+else if((x.u||0)>(out[ix[x.id]].u||0)){out[ix[x.id]]=x;ch++}});
+return{list:out,ch:ch}}
+function bgRestore(n,mode){
+if(!n)return 0;var ch=0;
+try{
+if(n.t){
+var tl,tc;
+if(mode==="replace"){tl=n.t;tc=Math.max(1,n.t.length)}
+else{var m=bgMergeById(bgLoad(),n.t);tl=m.list;tc=m.ch}
+if(tc){if(bgSave(tl))ch+=tc}}
+if(n.v){
+var vl,vc;
+if(mode==="replace"){vl=n.v;vc=n.v.length}
+else{var mv=bgMergeById(bgLoadTrips(),n.v);vl=mv.list;vc=mv.ch}
+if(vc){if(bgSaveTrips(vl))ch+=vc}}
+if(n.r&&mode==="replace"&&bgRmSave(n.r))ch++
+}catch(e){if(typeof logErr==="function")logErr("সফরের ব্যাগ ফেরানো",e);ch=0}
+bgSyncUI();return ch}

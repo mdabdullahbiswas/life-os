@@ -26,6 +26,7 @@ if(PXH.jm){any=1;root.appendChild(PXH.jm)}
 if(homeOn("zikr")&&typeof zkHomeCard==="function"){any=1;root.appendChild(zkHomeCard())}
 if(homeOn("roza")&&typeof rzHomeCard==="function"){var rzc=rzHomeCard();if(rzc){any=1;root.appendChild(rzc)}}
 if(homeOn("books")&&typeof kbHomeCard==="function"){any=1;root.appendChild(kbHomeCard())}
+if(homeOn("bag")&&typeof bgHomeCard==="function"){var bgc=bgHomeCard();if(bgc){any=1;root.appendChild(bgc)}}
 if(homeOn("work")){any=1;
 var a=el("a","card hm hm-work");a.href="#today";
 var top=el("div","hm-top");
@@ -64,7 +65,7 @@ c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামে
 root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
 /* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
-var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"],["ramadan","রমজান সেহরি-ইফতার"],["jumah","জুমার কার্ড"],["dua","আজকের দোয়া/আয়াত"],["zikr","আজকের জিকির"],["roza","আজকের নফল রোজা"],["books","বই পড়া"]];
+var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["money","এখন টাকা আছে"],["recent","সাম্প্রতিক এন্ট্রি"],["ramadan","রমজান সেহরি-ইফতার"],["jumah","জুমার কার্ড"],["dua","আজকের দোয়া/আয়াত"],["zikr","আজকের জিকির"],["roza","আজকের নফল রোজা"],["books","বই পড়া"],["bag","সফরের ব্যাগ"]];
 var homeMW=0,homeRW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
 try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
 function homeOn(id){return HM.off.indexOf(id)<0}
