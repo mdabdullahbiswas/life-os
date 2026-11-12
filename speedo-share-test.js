@@ -1,5 +1,6 @@
 const fs=require('fs'),vm=require('vm');
 const errs=[];
+const FAKEURL={made:[],revoked:[],createObjectURL(b){const u='blob:test/'+(this.made.length+1);this.made.push(b);return u},revokeObjectURL(u){this.revoked.push(u)}};
 /* নকল ২ডি ক্যানভাস: সব ডাক লিখে রাখে, measureText = অক্ষর × মাপ × 0.55 */
 function mkCtx(){const log=[];const c={log,font:'',fillStyle:'',strokeStyle:'',lineWidth:0,textAlign:'',textBaseline:'',lineCap:'',saved:0,restored:0};
 ['beginPath','moveTo','lineTo','arcTo','arc','closePath','fill','stroke','fillRect','rect','clip'].forEach(n=>c[n]=(...a)=>{log.push([n,...a])});
@@ -10,7 +11,7 @@ c.createLinearGradient=()=>({addColorStop(){}});c.createRadialGradient=()=>({add
 function mkCanvas(){const c=mkCtx();return {width:0,height:0,getContext:()=>c,ctx:c}}
 const store={};const ls={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]},key:i=>Object.keys(store)[i]||null,get length(){return Object.keys(store).length}};
 const ctx={dsKeyOk:k=>typeof k==="string"&&/^[A-Za-z0-9_]{1,24}$/.test(k),dsLs:()=>({}),localStorage:ls,logErr:(w)=>errs.push(w),console,Date,Math,JSON,
-document:{createElement:t=>t==='canvas'?mkCanvas():{}}};
+Blob,atob,Uint8Array,Promise,File,URL:FAKEURL,document:{createElement:t=>t==='canvas'?mkCanvas():{}}};
 vm.createContext(ctx);
 ['speedo.js','speedo-art.js','speedo-share.js'].forEach(f=>vm.runInContext(fs.readFileSync(f,'utf8'),ctx));
 const run=(c,v)=>{ctx.__v=v;return vm.runInContext(c,ctx)};
@@ -114,7 +115,84 @@ chk('markers: first/last VALID point used (bad ends skipped); objects work',(()=
 chk('markers: no valid point / bad c or fit / non-array -> null, no throw',(()=>{const d=mark(RP,{});ctx.__z=[d.c,d.f];const a=vm.runInContext('shRouteMarkers(__z[0],__z[1],[[0,0,1],[300,1,2]])',ctx);const b=vm.runInContext('shRouteMarkers(null,__z[1],[[23.8,90.3,1]])',ctx);const c2=vm.runInContext('shRouteMarkers(__z[0],null,[[23.8,90.3,1]])',ctx);const e=vm.runInContext('shRouteMarkers(__z[0],__z[1],null)',ctx);return a===null&&b===null&&c2===null&&e===null})());
 chk('hook: markers sit on the route ends inside the panel (arcs at project(first), project(last))',(()=>{const base=run('shCardMake(__v[0],__v[1])',[trip,{canvas:mkCanvas()}]);const r=run('shCardMake(__v[0],__v[1])',[trip,{canvas:mkCanvas(),route:mkHook(RP)}]);const n=a=>a.canvas.ctx.log.filter(l=>l[0]==='arc').length;const b=r.route;const f=run('shRouteFit(shBounds(__v[0]),__v[1])',[RP,b]);const p0=f.project(23.80,90.30),p3=f.project(23.83,90.45);const arcs=r.canvas.ctx.log.filter(l=>l[0]==='arc');const a0=arcs.find(l=>Math.abs(l[1]-p0.x)<1e-6&&Math.abs(l[2]-p0.y)<1e-6),a3=arcs.find(l=>Math.abs(l[1]-p3.x)<1e-6&&Math.abs(l[2]-p3.y)<1e-6);return n(r)-n(base)===2&&a0&&a3&&r.canvas.ctx.saved===r.canvas.ctx.restored})());
 
+/* ৩.১: ডেটা ইউআরএল */
+const png='data:image/png;base64,iVBORw0KGgo=';
+const urlCv=(over)=>Object.assign({width:1080,height:1920,calls:[],toDataURL(t,q){this.calls.push([t,q]);return png}},over||{});
+chk('url: card result -> PNG data URL, default type image/png, no quality arg',(()=>{const cv=urlCv();const u=run('shCardURL(__v)',{canvas:cv});return u===png&&cv.calls.length===1&&cv.calls[0][0]==='image/png'&&cv.calls[0][1]===undefined})());
+chk('url: a bare canvas works too',run('shCardURL(__v)',urlCv())===png);
+chk('url: real card from shCardMake (fake canvas) -> string',(()=>{const r=run('shCardMake(__v)',trip);r.canvas.toDataURL=()=>png;return run('shCardURL(__v)',r)===png})());
+chk('url: jpeg/webp pass type and clamped quality (default 0.92)',(()=>{const a=urlCv(),b=urlCv(),c=urlCv();run('shCardURL(__v[0],__v[1])',[a,{type:'image/jpeg'}]);run('shCardURL(__v[0],__v[1])',[b,{type:'image/webp',quality:5}]);run('shCardURL(__v[0],__v[1])',[c,{type:'image/jpeg',quality:-1}]);return a.calls[0][1]===0.92&&b.calls[0][0]==='image/webp'&&b.calls[0][1]===1&&c.calls[0][1]===0})());
+chk('url: unknown type -> png',(()=>{const cv=urlCv();run('shCardURL(__v[0],__v[1])',[cv,{type:'image/gif'}]);return cv.calls[0][0]==='image/png'})());
+chk('url: bad src, zero size -> null',run('shCardURL(__v)',null)===null&&run('shCardURL(__v)',{})===null&&run('shCardURL(__v)',urlCv({width:0}))===null&&run('shCardURL(__v)',urlCv({height:0}))===null);
+chk('url: empty canvas result "data:," / non-string / non-image -> null',run('shCardURL(__v)',urlCv({toDataURL:()=>'data:,'}))===null&&run('shCardURL(__v)',urlCv({toDataURL:()=>null}))===null&&run('shCardURL(__v)',urlCv({toDataURL:()=>'data:text/plain;base64,QQ=='}))===null);
+chk('url: tainted canvas (toDataURL throws) -> null, logged, no throw',(()=>{const n=errs.length;const u=run('shCardURL(__v)',urlCv({toDataURL(){throw new Error('SecurityError')}}));return u===null&&errs.length===n+1})());
+chk('url: shUrlMime reads the mime',run('shUrlMime(__v)',png)==='image/png'&&run('shUrlMime(__v)','data:image/jpeg;base64,xx')==='image/jpeg'&&run('shUrlMime(__v)','nope')===null&&run('shUrlMime(__v)',5)===null);
+
 /* রং */
 chk('colour: mix, rgba, bad input safe',run('shMix("#000000","#ffffff",0.5)')==='#808080'&&run('shRgba("#ff0000",2)')==='rgba(255,0,0,1)'&&run('shRgba("zzz",0.5)')==='rgba(107,79,216,0.5)'&&run('shMix("#000000","#ffffff",NaN)')==='#000000');
 
-console.log(ok?'ALL PASS':'SOME FAILED');process.exit(ok?0:1);
+/* ৩.২: ব্লব */
+const blobCv=(over)=>Object.assign({width:1080,height:1920,calls:[],toBlob(cb,t,q){this.calls.push([t,q]);cb(new Blob(['abc'],{type:t}))}},over||{});
+const pBlob=(v)=>{ctx.__v=v;return vm.runInContext('shCardBlob(__v[0],__v[1])',ctx)};
+const pBlob2=(v)=>{ctx.__v=v;return vm.runInContext('shCardObjectURL(__v[0],__v[1])',ctx)};
+(async()=>{
+const R=[];const t=(n,c)=>R.push([n,c]);
+{const cv=blobCv();const b=await pBlob([{canvas:cv}]);t('blob: card result -> Blob (png default, no quality)',b instanceof Blob&&b.size===3&&cv.calls[0][0]==='image/png'&&cv.calls[0][1]===undefined)}
+t('blob: bare canvas works',(await pBlob([blobCv()])) instanceof Blob);
+{const a=blobCv(),b=blobCv();await pBlob([a,{type:'image/jpeg'}]);await pBlob([b,{type:'image/webp',quality:9}]);t('blob: jpeg default 0.92, webp quality clamped to 1',a.calls[0][1]===0.92&&b.calls[0][0]==='image/webp'&&b.calls[0][1]===1)}
+{const cv=blobCv();await pBlob([cv,{type:'image/gif'}]);t('blob: unknown type -> png',cv.calls[0][0]==='image/png')}
+t('blob: bad src / zero size -> null',(await pBlob([null]))===null&&(await pBlob([{}]))===null&&(await pBlob([blobCv({width:0})]))===null);
+t('blob: null / empty blob from toBlob -> null',(await pBlob([blobCv({toBlob(cb){cb(null)}})]))===null&&(await pBlob([blobCv({toBlob(cb){cb(new Blob([]))}})]))===null);
+{const n=errs.length;const b=await pBlob([blobCv({toBlob(){throw new Error('SecurityError')}})]);t('blob: toBlob throws (tainted) -> null, logged, resolves',b===null&&errs.length===n+1)}
+t('blob: callback called twice -> first wins',(await pBlob([blobCv({toBlob(cb,ty){cb(new Blob(['a'],{type:ty}));cb(null)}})])) instanceof Blob);
+{const cv={width:10,height:10,toDataURL:()=>'data:image/png;base64,QUJD'};const b=await pBlob([cv]);t('blob: no toBlob -> fallback via data URL, bytes ABC, type png',b instanceof Blob&&b.size===3&&b.type==='image/png'&&(await b.text())==='ABC')}
+t('blob: no toBlob and no toDataURL result -> null',(await pBlob([{width:5,height:5,toDataURL:()=>'data:,'}]))===null);
+t('blob: shDataToBlob rejects non-base64 / non-image / junk',run('shDataToBlob(__v)','data:image/png,abc')===null&&run('shDataToBlob(__v)','data:text/plain;base64,QQ==')===null&&run('shDataToBlob(__v)',7)===null&&run('shDataToBlob(__v)','data:image/png;base64,')===null);
+
+/* ৩.৩: মেমোরি ইউআরএল */
+{const b=new Blob(['abc'],{type:'image/png'});
+const u=run('shBlobURL(__v)',b);
+t('url3: Blob -> blob: string, createObjectURL got that blob',u==='blob:test/1'&&FAKEURL.made[0]===b);
+t('url3: bad / empty blob -> null, nothing created',run('shBlobURL(__v)',null)===null&&run('shBlobURL(__v)',{})===null&&run('shBlobURL(__v)',new Blob([]))===null&&run('shBlobURL(__v)','blob:x')===null&&FAKEURL.made.length===1);
+t('url3: createObjectURL throws / returns junk -> null',(()=>{const f=FAKEURL.createObjectURL;const n=errs.length;FAKEURL.createObjectURL=()=>{throw new Error('x')};const a=run('shBlobURL(__v)',b);FAKEURL.createObjectURL=()=>'http://x';const c=run('shBlobURL(__v)',b);FAKEURL.createObjectURL=f;return a===null&&c===null&&errs.length===n+1})());
+t('url3: revoke only blob: strings',run('shBlobRevoke(__v)',u)===true&&FAKEURL.revoked[0]===u&&run('shBlobRevoke(__v)','http://a')===false&&run('shBlobRevoke(__v)',null)===false&&FAKEURL.revoked.length===1);
+const o=await pBlob2([blobCv()]);
+t('url3: shCardObjectURL -> {url, blob, mime}',o&&o.url.indexOf('blob:')===0&&o.blob instanceof Blob&&o.mime==='image/png');
+t('url3: shCardObjectURL bad src -> null; blob null -> null',(await pBlob2([null]))===null&&(await pBlob2([blobCv({toBlob(cb){cb(null)}})]))===null);
+t('url3: shCardObjectURL mime follows opts.type',(await pBlob2([blobCv(),{type:'image/jpeg'}])).mime==='image/jpeg')}
+
+/* ৪.১: শেয়ার সমর্থন */
+{const sup=(nav,o,secure)=>{ctx.navigator=nav;if(secure===undefined)delete ctx.isSecureContext;else ctx.isSecureContext=secure;const r=run('shShareSupport(__v)',o);delete ctx.navigator;delete ctx.isSecureContext;return r};
+const full=()=>({share(){},canShare(d){return !!(d&&d.files&&d.files.length&&d.files[0] instanceof File)}});
+let r=sup(full());
+t('sup: share + canShare(files) true -> ok',r.ok&&r.reason==='ok'&&r.share&&r.canShare&&r.files===true&&r.secure&&r.msg.length>0);
+t('sup: probe file sent to canShare is a tiny PNG File',(()=>{let got=null;sup({share(){},canShare(d){got=d.files[0];return true}});return got instanceof File&&got.type==='image/png'&&got.size>0})());
+t('sup: opts.file is the one tested',(()=>{let got=null;const mine=new File(['x'],'a.png',{type:'image/png'});sup({share(){},canShare(d){got=d.files[0];return true}},{file:mine});return got===mine})());
+t('sup: no navigator at all -> nonav',(()=>{const r=sup(undefined);return !r.ok&&r.reason==='nonav'&&!r.share&&r.msg.length>0})());
+t('sup: navigator without share -> noshare',(()=>{const r=sup({});return !r.ok&&r.reason==='noshare'&&!r.share})());
+t('sup: share but no canShare (old browser) -> nofiles, files=false',(()=>{const r=sup({share(){}});return !r.ok&&r.reason==='nofiles'&&r.share&&!r.canShare&&r.files===false})());
+t('sup: canShare says false -> nofiles',(()=>{const r=sup({share(){},canShare:()=>false});return !r.ok&&r.reason==='nofiles'&&r.files===false})());
+t('sup: canShare throws -> treated as false, no throw',(()=>{const r=sup({share(){},canShare(){throw new TypeError('x')}});return !r.ok&&r.reason==='nofiles'&&r.files===false})());
+t('sup: canShare returning truthy non-true (e.g. 1) -> not ok',!sup({share(){},canShare:()=>1}).ok);
+t('sup: insecure context -> insecure (even if API present)',(()=>{const r=sup(full(),undefined,false);return !r.ok&&r.reason==='insecure'&&!r.secure})());
+t('sup: isSecureContext true / unknown -> secure',sup(full(),undefined,true).secure===true&&sup(full()).secure===true);
+t('sup: no File constructor -> nofile (files null)',(()=>{const F=ctx.File;delete ctx.File;ctx.navigator=full();const r=run('shShareSupport()');delete ctx.navigator;ctx.File=F;return !r.ok&&r.reason==='nofile'&&r.files===null})());
+t('sup: bad opts ignored; never throws',(()=>{const a=sup(full(),null),b=sup(full(),[1]),c=sup(full(),5);return a.ok&&b.ok&&c.ok})())}
+
+/* ৪.২: শেয়ার পেলোড */
+{const bl=new Blob(['abc'],{type:'image/png'});
+const pl=run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{}]);
+t('pay: files=[File], title = trip name, mime png',pl&&pl.files.length===1&&pl.files[0] instanceof File&&pl.title==='অফিস যাত্রা'&&pl.mime==='image/png'&&pl.files[0].type==='image/png'&&pl.files[0].size===3);
+t('pay: file name ASCII amar-kaj-trip-YYYYMMDD.png',/^amar-kaj-trip-\d{8}\.png$/.test(pl.name)&&pl.files[0].name===pl.name);
+const lines=pl.text.split('\n');
+t('pay: caption lines: title · mode / date / distance · time / max · avg / app',lines.length===5&&lines[0]==='অফিস যাত্রা · বাস'&&/^[০-৯]+ \S+ ২০২৫$/.test(lines[1])&&lines[2]==='মোট দূরত্ব: ১২.৩ কিমি · সময়: ১:০২:০৫'&&lines[3]==='সর্বোচ্চ গতি: ৮০.৯ কিমি/ঘণ্টা · গড় গতি: ১৪.৮ কিমি/ঘণ্টা'&&lines[4]==='আমার কাজ · স্পিডোমিটার');
+t('pay: missing data omitted, nothing invented, no dashes',(()=>{const q=run('shSharePayload(__v[0],__v[1],__v[2])',[{id:'tp_s2',s:S},bl,{}]);return q&&q.text.indexOf('—')<0&&q.text.indexOf('মোট দূরত্ব')<0&&q.text.indexOf('সময়')<0&&q.text.split('\n').length===3&&q.text.split('\n')[0]==='আমার ট্রিপ'})());
+t('pay: mph unit flows into caption',run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{unit:'mph'}]).text.indexOf('মাইল/ঘণ্টা')>0);
+t('pay: jpeg / webp blob -> extension and File type follow blob',(()=>{const j=run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob(['a'],{type:'image/jpeg'}),{}]),w=run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob(['a'],{type:'image/webp'}),{}]);return /\.jpg$/.test(j.name)&&j.files[0].type==='image/jpeg'&&/\.webp$/.test(w.name)})());
+t('pay: blob without type -> opts.type, else png',run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob(['a']),{type:'image/webp'}]).mime==='image/webp'&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob(['a']),{}]).mime==='image/png');
+t('pay: shFileName without a trip has no date part',(()=>{const q=run('shSharePayload(__v[0],__v[1],__v[2])',[{id:'tp_s9',s:S},bl,{}]);return /^amar-kaj-trip-\d{8}\.png$/.test(q.name)&&run('shFileName(__v[0],__v[1])',[null,'image/png'])==='amar-kaj-trip.png'})());
+t('pay: bad trip / bad or empty blob / no File -> null, no throw',run('shSharePayload(__v[0],__v[1],__v[2])',[null,bl,{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,null,{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob([]),{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,{},{}])===null&&(()=>{const F=ctx.File;delete ctx.File;const r=run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{}]);ctx.File=F;return r===null})());
+t('pay: input trip not mutated; caption of bad D empty',trip.d===12345&&trip.n==='অফিস যাত্রা'&&run('shCaption(__v)',null)==='')}
+R.forEach(([n,c])=>{console.log(c?'PASS':'FAIL',n);if(!c)ok=false});
+console.log(ok?'ALL PASS':'SOME FAILED');process.exit(ok?0:1)})();
+

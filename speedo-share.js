@@ -1,6 +1,6 @@
 /* আমার কাজ · speedo-share.js — ট্রিপের ছবি শেয়ার (ধাপ ৭.১২.২)
    ভাগ ১: ক্যানভাসে আলাদা শেয়ার কার্ড রেন্ডার (shCardMake)। অ্যাপের নাম ও লোগো, ট্রিপের নাম ও তারিখ, মোড, মোট দূরত্ব, সময়, সর্বোচ্চ গতি ও গড় গতি।
-   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩ (PNG ব্লব), ভাগ ৪ (শেয়ার/ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
+   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩.১ (shCardURL, canvas.toDataURL) তৈরি; ৩.২ (shCardBlob, canvas.toBlob) তৈরি; ৩.৩ (shBlobURL, URL.createObjectURL) তৈরি, ভাগ ৩ সম্পূর্ণ; ৪.১ (shShareSupport, শেয়ার সমর্থন যাচাই) তৈরি; ৪.২ (shSharePayload, ফাইল ও ক্যাপশন) তৈরি; ভাগ ৪-এর বাকি (শেয়ার/ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spCleanTrip, spSumMain, spModeBn, spModeColor, spCfgLoad, spBn; speedo-art.js-এর sgFmtDist, sgFmtSpeed, sgFmtTime।
    লোড হবে speedo.js ও speedo-art.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -419,3 +419,185 @@ shDrawStats(c,L,D);
 shDrawFoot(c,L,D);
 return {canvas:cv,w:L.w,h:L.h,size:L.size,route:box,data:D}}
 catch(e){shErr("শেয়ার কার্ড আঁকা",e);return null}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৩.১: ক্যানভাস ডেটা ইউআরএল (canvas.toDataURL) ─────
+   shCardURL(src, opts) → "data:image/png;base64,..." স্ট্রিং অথবা null। ত্রুটি ছোড়ে না, ইনপুট বদলায় না।
+     src   shCardMake-এর ফল ({canvas,...}) অথবা সরাসরি একটি ক্যানভাস (toDataURL আছে এমন কিছু)।
+     opts.type     ছবির ফরম্যাট, শুরুর মান "image/png" (লসলেস, লেখা ও রেখা ধারালো থাকে)। "image/jpeg" ও "image/webp"-ও চলে; অন্য কিছু দিলে png।
+     opts.quality  শুধু jpeg/webp-এর জন্য, ০..১ (শুরুর মান ০.৯২)। png-তে প্রযোজ্য নয়।
+   null ফেরে যখন: src ভুল, ক্যানভাসের মাপ শূন্য, toDataURL ছুড়ল (যেমন বাইরের ছবি মিশে ক্যানভাস "tainted"), বা ফল বৈধ ছবির স্ট্রিং নয়
+   (খালি ক্যানভাসে ব্রাউজার "data:," দেয়, সেটাও null)।
+   ফরম্যাট ব্রাউজার না জানলে সে নিজেই png দেয়; স্ট্রিংয়ের শুরু দেখে সেটাই ফেরত। ফরম্যাট বদলালে ভাগ ৩.২-এর ব্লব ও ভাগ ৪-এর ফাইলের নামের এক্সটেনশনও মেলাতে হবে (shUrlMime দিয়ে স্ট্রিং থেকে mime পড়া যায়)। */
+var SH_TYPES={"image/png":1,"image/jpeg":1,"image/webp":1};
+function shUrlMime(u){
+var m=typeof u==="string"?/^data:(image\/[a-z0-9.+-]+)[;,]/i.exec(u):null;
+return m?m[1].toLowerCase():null}
+
+function shCardURL(src,opts){
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var cv=src&&typeof src.toDataURL==="function"?src:(src&&src.canvas&&typeof src.canvas.toDataURL==="function"?src.canvas:null);
+if(!cv)return null;
+if(!(cv.width>0&&cv.height>0))return null;
+var type=SH_TYPES[o.type]?o.type:"image/png";
+var u;
+if(type==="image/png")u=cv.toDataURL(type);
+else{
+var q=typeof o.quality==="number"&&isFinite(o.quality)?Math.max(0,Math.min(1,o.quality)):0.92;
+u=cv.toDataURL(type,q)}
+if(typeof u!=="string"||!shUrlMime(u)||u.indexOf(",")<0||u.length-u.indexOf(",")<=1)return null;
+return u}
+catch(e){shErr("শেয়ার কার্ডের ছবি (ডেটা ইউআরএল)",e);return null}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৩.২: ব্লব অবজেক্টে রূপান্তর (canvas.toBlob) ─────
+   shCardBlob(src, opts) → Promise, যা Blob অথবা null দিয়ে পূর্ণ হয়। কখনো reject হয় না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না।
+     src, opts  shCardURL-এর মতোই (src = shCardMake-এর ফল বা সরাসরি ক্যানভাস; opts.type, opts.quality — শুরুর মান image/png, jpeg/webp-এ মান ০.৯২)।
+   toBlob অ্যাসিঙ্ক, তাই Promise। ফল Blob থাকলে ও size > ০ হলে তবেই; খালি ব্লব বা null কলব্যাক = null।
+   পুরোনো ব্রাউজারে canvas.toBlob না থাকলে নিজে বিকল্প: shCardURL → shDataToBlob (base64 ডিকোড করে Blob)। মাপ শূন্য ক্যানভাস, tainted ক্যানভাস (toBlob ছুড়লে) → null।
+   shDataToBlob(dataUrl) → Blob অথবা null (শুধু ;base64 ডেটা ইউআরএল, বৈধ ছবির mime)। */
+function shImgArgs(o){
+var type=SH_TYPES[o.type]?o.type:"image/png";
+var q=type==="image/png"?undefined:(typeof o.quality==="number"&&isFinite(o.quality)?Math.max(0,Math.min(1,o.quality)):0.92);
+return {type:type,q:q}}
+
+function shDataToBlob(u){
+try{
+var mime=shUrlMime(u);
+if(!mime||typeof Blob!=="function"||typeof atob!=="function")return null;
+var i=u.indexOf(",");
+if(i<0||!/;base64$/i.test(u.slice(0,i)))return null;
+var bin=atob(u.slice(i+1)),n=bin.length,arr=new Uint8Array(n),k;
+if(!n)return null;
+for(k=0;k<n;k++)arr[k]=bin.charCodeAt(k);
+return new Blob([arr],{type:mime})}
+catch(e){shErr("ছবির ব্লব (ডেটা ইউআরএল থেকে)",e);return null}}
+
+function shCardBlob(src,opts){
+return new Promise(function(resolve){
+var done=false;
+function fin(v){if(done)return;done=true;resolve(v)}
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var cv=src&&typeof src.toBlob==="function"||src&&typeof src.toDataURL==="function"?src:(src&&src.canvas&&typeof src.canvas==="object"?src.canvas:null);
+if(!cv||!(cv.width>0&&cv.height>0))return fin(null);
+if(typeof cv.toBlob!=="function")return fin(shDataToBlob(shCardURL(cv,o)));
+var a=shImgArgs(o);
+cv.toBlob(function(b){
+try{fin(b&&typeof b==="object"&&b.size>0?b:null)}
+catch(e){shErr("শেয়ার কার্ডের ছবি (ব্লব)",e);fin(null)}},a.type,a.q)}
+catch(e){shErr("শেয়ার কার্ডের ছবি (ব্লব)",e);fin(null)}})}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৩.৩: মেমোরি ইউআরএল (URL.createObjectURL) ─────
+   shBlobURL(blob) → "blob:..." স্ট্রিং অথবা null (blob ভুল/খালি, URL.createObjectURL নেই, বা ছুড়ল)। ত্রুটি ছোড়ে না।
+   shBlobRevoke(url) → true/false। "blob:" দিয়ে শুরু না হলে কিছু করে না (false)। মেমোরি ছাড়তে হয়: ব্যবহারের পর (ডাউনলোড ট্রিগারের পর, বা ছবি দেখানো শেষে) অবশ্যই ডাকতে হবে, নইলে ব্লব পাতা বন্ধ হওয়া পর্যন্ত মেমোরিতে থাকে। ডাউনলোডে ক্লিকের ঠিক পরেই revoke করলে কিছু ব্রাউজারে ফাইল পৌঁছায় না, তাই ৪.৪-এ সামান্য দেরি (setTimeout) দিয়ে ডাকা হবে।
+   shCardObjectURL(src, opts) → Promise, {url, blob, mime} অথবা null। shCardBlob (৩.২) + shBlobURL একসঙ্গে। url পেলে ডাকনেওয়ালাই shBlobRevoke দিয়ে ছাড়বে। কখনো reject হয় না।
+   শেয়ারের (ভাগ ৪.২) জন্য ইউআরএল লাগে না, সরাসরি ব্লব দিয়ে File বানানো হবে; এই ইউআরএল প্রিভিউ ও ফলব্যাক ডাউনলোডের জন্য। */
+function shBlobURL(b){
+try{
+if(!b||typeof b!=="object"||!(b.size>0))return null;
+if(typeof URL==="undefined"||!URL||typeof URL.createObjectURL!=="function")return null;
+var u=URL.createObjectURL(b);
+return typeof u==="string"&&u.indexOf("blob:")===0?u:null}
+catch(e){shErr("ছবির মেমোরি ইউআরএল",e);return null}}
+
+function shBlobRevoke(u){
+try{
+if(typeof u!=="string"||u.indexOf("blob:")!==0)return false;
+if(typeof URL==="undefined"||!URL||typeof URL.revokeObjectURL!=="function")return false;
+URL.revokeObjectURL(u);return true}
+catch(e){shErr("ছবির মেমোরি ইউআরএল ছাড়া",e);return false}}
+
+function shCardObjectURL(src,opts){
+return shCardBlob(src,opts).then(function(b){
+if(!b)return null;
+var u=shBlobURL(b);
+return u?{url:u,blob:b,mime:b.type||shImgArgs(opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{}).type}:null
+}).then(null,function(e){shErr("শেয়ার কার্ডের মেমোরি ইউআরএল",e);return null})}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৪.১: শেয়ার এপিআই সমর্থন যাচাই (navigator.share / canShare) ─────
+   shShareSupport(opts) → {ok, share, canShare, files, secure, reason, msg}। কিছু শেয়ার করে না, ত্রুটি ছোড়ে না।
+     opts.file  আসল File (ঐচ্ছিক): দিলে canShare ঠিক সেটি দিয়েই পরীক্ষা হয় (ফাইলের ধরন/মাপ ধরে ব্রাউজার না বললেও পারে)। না দিলে ১ বাইটের একটি নমুনা PNG File (shProbeFile) দিয়ে পরীক্ষা।
+     share     navigator.share ফাংশন আছে কি না। canShare  navigator.canShare ফাংশন আছে কি না।
+     files     ছবির ফাইল সমেত শেয়ার চলবে কি না: canShare({files:[ফাইল]}) true হলে true। canShare না থাকলে false (পুরোনো ব্রাউজারে share থাকলেও ফাইল চলে না, শুধু লিংক/লেখা), ফাইল তৈরি না গেলে null (জানা গেল না)।
+     secure    https/localhost কি না (window.isSecureContext false হলে false; না জানলে true ধরা)। শেয়ার এপিআই শুধু নিরাপদ পাতায় চলে।
+     ok        ভাগ ৪.২-৪.৩ ফাইল-সহ শেয়ারে যাবে কি না: share && files === true && secure। false হলে ভাগ ৪.৪-এর ডাউনলোডে নামা।
+     reason    ok না হলে কারণের কোড: "nonav" | "insecure" | "noshare" | "nofiles" | "nofile"(ফাইল বানানো গেল না); ok হলে "ok"। msg = তার বাংলা বার্তা (ঐচ্ছিকভাবে ব্যবহারকারীকে দেখানো যায়)।
+   canShare নিজে ছুড়তে পারে (কিছু ব্রাউজারে ভুল ফাইল দিলে); সেটি false ধরা হয়। এই যাচাই পাতা খোলার সময় একবার বা শেয়ার বাটন দেখানোর আগে ডাকলেই চলে, সস্তা। */
+var SH_SUP_BN={ok:"এই ফোন থেকে সরাসরি শেয়ার করা যাবে।",nonav:"এই ব্রাউজারে শেয়ারের সুবিধা নেই, ছবি ফোনে নামানো হবে।",insecure:"নিরাপদ (https) পাতা ছাড়া শেয়ার চলে না, ছবি ফোনে নামানো হবে।",noshare:"এই ব্রাউজারে সরাসরি শেয়ার নেই, ছবি ফোনে নামানো হবে।",nofiles:"এই ব্রাউজার ছবি সমেত শেয়ার করতে পারে না, ছবি ফোনে নামানো হবে।",nofile:"শেয়ারের জন্য ছবির ফাইল বানানো যায়নি, ছবি ফোনে নামানো হবে।"};
+
+function shProbeFile(){
+try{
+if(typeof File!=="function")return null;
+return new File([new Uint8Array([137])],"speedo-probe.png",{type:"image/png"})}
+catch(e){return null}}
+
+function shShareSupport(opts){
+var r={ok:false,share:false,canShare:false,files:null,secure:true,reason:"nonav",msg:""};
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+function done(reason){r.reason=reason;r.ok=reason==="ok";r.msg=SH_SUP_BN[reason]||"";return r}
+var nv=typeof navigator!=="undefined"?navigator:null;
+if(!nv||typeof nv!=="object")return done("nonav");
+if(typeof isSecureContext!=="undefined"&&isSecureContext===false)r.secure=false;
+r.share=typeof nv.share==="function";
+r.canShare=typeof nv.canShare==="function";
+if(!r.secure)return done("insecure");
+if(!r.share)return done("noshare");
+if(!r.canShare){r.files=false;return done("nofiles")}
+var f=o.file&&typeof o.file==="object"&&typeof o.file.size==="number"?o.file:shProbeFile();
+if(!f)return done("nofile");
+try{r.files=nv.canShare({files:[f]})===true}catch(e){r.files=false}
+return done(r.files?"ok":"nofiles")}
+catch(e){shErr("শেয়ার সমর্থন যাচাই",e);r.ok=false;r.reason="nonav";r.msg=SH_SUP_BN.nonav;return r}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৪.২: ফাইল সহ শেয়ার অবজেক্ট (File Share Payload) ─────
+   shSharePayload(trip, blob, opts) → {files:[File], title, text, name, mime} অথবা null। কিছু শেয়ার করে না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না। navigator.share(payload)-এ ফেরত অবজেক্ট সরাসরি দেওয়া যায় (বাড়তি name, mime ফিল্ড ব্রাউজার উপেক্ষা করে; তবু ৪.৩ শুধু files, title, text পাঠাবে)।
+     trip  ট্রিপের রো (shCardData-র মতোই পরিষ্কার হয়)। ভুল হলে null।
+     blob  ৩.২-এর shCardBlob-এর ফল (Blob, size > ০)। ভুল/খালি হলে null।
+     opts  opts.unit, opts.type (blob.type না থাকলে mime-র বিকল্প) shCardData-র মতো।
+   ফাইলের নাম ASCII, যাতে সব অ্যাপে ঠিক থাকে: amar-kaj-trip-YYYYMMDD.png (তারিখ ট্রিপ শুরুর, ফোনের সময়ে; তারিখ না থাকলে amar-kaj-trip.png)। এক্সটেনশন mime থেকে: png / jpg / webp।
+   shCaption(D) → ক্যাপশনের লেখা (D = shCardData-র ফল)। কয়েক লাইন: "ট্রিপের নাম · মোড", তারিখ, "দূরত্ব ... · সময় ... ", "সর্বোচ্চ গতি ... · গড় গতি ...", শেষে অ্যাপের নাম। যে তথ্য নেই ("—") তা বাদ যায়, বানানো হয় না। কোনো অ্যাপ (যেমন কিছু অ্যান্ড্রয়েড অ্যাপ) ছবির সঙ্গে লেখা বাদ দিলেও ছবিটি ঠিকই যায়।
+   shFileName(c, mime) → ফাইলের নাম। */
+var SH_EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"};
+function shFileName(c,mime){
+var ext=SH_EXT[mime]||"png",ds="";
+if(c&&typeof c.s==="number"&&isFinite(c.s)){
+var d=new Date(c.s);
+if(!isNaN(d.getTime())){
+var m=d.getMonth()+1,dd=d.getDate();
+ds="-"+d.getFullYear()+(m<10?"0":"")+m+(dd<10?"0":"")+dd}}
+return "amar-kaj-trip"+ds+"."+ext}
+
+function shCaption(D){
+if(!D||typeof D!=="object")return "";
+function has(v){return v&&v.n&&v.n!==SH_DASH}
+function join(v){return v.n+(v.u?" "+v.u:"")}
+var L=[],a=[],b=[],c=[],i;
+L.push(D.title+(D.modeKey&&D.mode?" · "+D.mode:""));
+if(D.date)L.push(D.date);
+if(has(D.dist))a.push(SH_TXT.dist+": "+join(D.dist));
+var st=D.stats||[];
+for(i=0;i<st.length;i++){
+var v=st[i];
+if(!has(v))continue;
+if(v.lb===SH_TXT.time)a.push(v.lb+": "+join(v));
+else if(v.lb===SH_TXT.max)b.push(v.lb+": "+join(v));
+else if(v.lb===SH_TXT.avg)b.push(v.lb+": "+join(v))}
+if(a.length)L.push(a.join(" · "));
+if(b.length)L.push(b.join(" · "));
+L.push(SH_TXT.app+" · "+SH_TXT.sub);
+return L.join("\n")}
+
+function shSharePayload(trip,blob,opts){
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+if(!blob||typeof blob!=="object"||!(blob.size>0))return null;
+if(typeof File!=="function")return null;
+var D=shCardData(trip,o);
+if(!D)return null;
+var c=typeof spCleanTrip==="function"?spCleanTrip(trip):null;
+var mime=SH_TYPES[blob.type]?blob.type:(SH_TYPES[o.type]?o.type:"image/png");
+var name=shFileName(c,mime);
+var f=new File([blob],name,{type:mime});
+return {files:[f],title:D.title,text:shCaption(D),name:name,mime:mime}}
+catch(e){shErr("শেয়ারের ফাইল ও ক্যাপশন",e);return null}}
