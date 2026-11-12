@@ -1,5 +1,5 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ।
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ। ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু।
    নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
@@ -272,7 +272,7 @@ if(r.err){toast(r.err);return}
 toast("\""+r.t.n+"\" তৈরি হয়েছে");bgCur=r.t.id;bgFocus="bgNewCat";bgBuild()},"bgNewTpl"));
 f.appendChild(bgEl("small",null,"ছাঁচ একবার বানালে প্রতি সফরে কপি করে নেওয়া যায়।"));
 R.appendChild(f);
-if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);bgPaintRestore(R);return}
+if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);bgPaintTrips(R);bgPaintRestore(R);return}
 var box=bgEl("div","card bg-list");
 list.forEach(function(t){
 var c=bgCount(t),row=bgEl("div","hrow tap bg-row"),L=bgEl("span",null,""),m=bgEl("small",null,bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস");
@@ -282,7 +282,7 @@ row.setAttribute("role","button");row.tabIndex=0;
 row.onclick=function(){bgCur=t.id;bgBuild()};
 row.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();row.onclick()}};
 box.appendChild(row)});
-R.appendChild(box);bgPaintRestore(R)}
+R.appendChild(box);bgPaintTrips(R);bgPaintRestore(R)}
 /* "ডিফল্ট ছাঁচ ফিরিয়ে আনুন": শুধু যেগুলো এখন নেই সেগুলো যোগ হয়। সব ডিফল্ট থাকলে বোতামই দেখানো হয় না */
 function bgPaintRestore(R){
 var have={};bgLoad().forEach(function(t){have[t.id]=1});
@@ -297,6 +297,7 @@ back.onclick=function(){bgCur="";bgBuild()};top.appendChild(back);R.appendChild(
 var c=bgCount(t);
 R.appendChild(bgEl("h2",null,t.n));
 R.appendChild(bgEl("div","hs-rsum",bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস"));
+R.appendChild(bgStartCard(t));
 if(!t.g.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো বিভাগ নেই"));e.appendChild(document.createTextNode("নিচে একটি বিভাগ যোগ করুন (যেমন: কাগজপত্র, কাপড়, ওষুধ)"));R.appendChild(e)}
 t.g.forEach(function(cat){
 var card=bgEl("div","card bg-cat"),h=bgEl("div","row");
@@ -374,3 +375,83 @@ if(all.length>=BG_MAX_T)return{err:"ছাঁচের সীমা ("+bgBn(BG_M
 all.push(d[i]);n++}
 if(!n)return{n:0};
 return bgSave(all)?{n:n}:{err:"সংরক্ষণ করা যায়নি"}}
+
+/* ───── ধাপ ৫.৫: ছাঁচ থেকে নতুন সফর শুরু ─────
+   ছাঁচ খুললে (৫.৩-এর দৃশ্য) উপরে "নতুন সফর শুরু" কার্ড: সফরের তারিখ (ঐচ্ছিক, শুরুতে ফাঁকা), সফরের নাম (ঐচ্ছিক, ফাঁকা থাকলে ছাঁচের নামই)। "সফর শুরু করুন" চাপলে bgStartTrip ছাঁচের বর্তমান বিভাগ-জিনিস হুবহু কপি করে ৫.২-এর গঠনে নতুন সফর বানায় (কোনো টিক ছাড়া, জিনিসের id একই)। এরপর ছাঁচের তালিকায় ফিরে "চলমান সফর" অংশে সফরটি দেখা যায়।
+   তারিখের নিয়ম: আজ বা পরে হতে হবে, আজ থেকে বড়জোর BG_DATE_AHEAD দিন দূরে। ভুল হলে সফর বানানো হয় না, বার্তা আসে। না দিলে সফর তারিখ ছাড়াই বানানো হয় (তখন ৫.৭-এর আগের দিনের রিমাইন্ডার আসবে না)।
+   কপি স্বাধীন: পরে ছাঁচ বদলালে সফর বদলায় না। জিনিসহীন ছাঁচ থেকে সফর হয় না। সফর BG_MAX_V টির বেশি হয় না; ভরে গেলে "চলমান সফর"-এর সারির "মুছুন" (দুবার চেপে) দিয়ে জায়গা করা যায়।
+   সফর খোলা, টিক ও গণনা ৫.৬-এর কাজ; সারি চাপলে bgTripClick(id) ডাকা হয় (৫.৬ এটি বসাবে, এখন কিছু করে না)। */
+var BG_DATE_AHEAD=366;
+function bgToday(){return ymd(new Date())}
+function bgAddDays(d,n){var p=d.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]+n))}
+function bgAscii(v){return String(v==null?"":v).replace(/[০-৯]/g,function(c){return c.charCodeAt(0)-0x09E6}).trim()}
+/* সফরে মোট জিনিস আর টিক পড়া জিনিস: {done, total} (k থেকে হিসাব, সংরক্ষিত নয়) */
+function bgTripCount(t){var r=bgCount(t);return{done:t&&Array.isArray(t.k)?t.k.length:0,total:r.items}}
+
+/* f = {d: তারিখ (ফাঁকা চলে), n: নাম (ফাঁকা চলে)}। সফল হলে {v: সফর}, নইলে {err} */
+function bgStartTrip(tid,f){
+f=f||{};
+var tpl=bgGet(tid);
+if(!tpl)return{err:"ছাঁচটি পাওয়া যায়নি"};
+if(!bgCount(tpl).items)return{err:"এই ছাঁচে কোনো জিনিস নেই, আগে জিনিস যোগ করুন"};
+var name=tpl.n,raw=f.n==null?"":String(f.n);
+if(bgStr(raw,1000000)){var r=bgName(raw,BG_TPL,"সফরের নাম");if(r.err)return r;name=r.n}
+var d=bgAscii(f.d);
+if(d){
+if(!bgReal(d))return{err:"তারিখ ঠিক নয়"};
+if(d<bgToday())return{err:"সফরের তারিখ আজ বা তার পরে হতে হবে"};
+if(d>bgAddDays(bgToday(),BG_DATE_AHEAD))return{err:"সফরের তারিখ এক বছরের বেশি দূরে হতে পারে না"}}
+var all=bgLoadTrips();
+if(all.length>=BG_MAX_V)return{err:"সর্বোচ্চ "+bgBn(BG_MAX_V)+"টি সফর রাখা যায়, আগে পুরোনো সফর মুছুন"};
+var now=Date.now();
+/* গভীর কপি: বিভাগ ও জিনিসের নতুন বস্তু (id একই), টিক খালি */
+var v=bgCleanTrip({id:bgNewTripId(),n:name,f:tpl.id,d:d||undefined,g:tpl.g,k:[],u:now,c:now});
+if(!v)return{err:"সফর বানানো যায়নি"};
+all.push(v);
+return bgSaveTrips(all)?{v:v}:{err:"সংরক্ষণ করা যায়নি"}}
+
+function bgDelTrip(id){
+var all=bgLoadTrips(),k=all.map(function(t){return t.id}).indexOf(id);
+if(k<0)return{err:"সফরটি পাওয়া যায়নি"};
+var v=all.splice(k,1)[0];
+return bgSaveTrips(all)?{v:v}:{err:"সংরক্ষণ করা যায়নি"}}
+
+var bgTripClick=function(id){};
+function bgStartCard(t){
+var card=bgEl("div","card bg-start");
+card.appendChild(bgEl("h2",null,"নতুন সফর শুরু"));
+var di=document.createElement("input");di.type="date";di.id="bgSD";di.min=bgToday();di.max=bgAddDays(bgToday(),BG_DATE_AHEAD);
+var dl=bgEl("label",null,"সফরের তারিখ (ঐচ্ছিক)");dl.setAttribute("for","bgSD");
+var ni=document.createElement("input");ni.type="text";ni.id="bgSN";ni.maxLength=BG_TPL+20;ni.autocomplete="off";ni.placeholder=t.n;
+var nl=bgEl("label",null,"সফরের নাম (ঐচ্ছিক)");nl.setAttribute("for","bgSN");
+var f1=bgEl("div","zk-f"),f2=bgEl("div","zk-f");
+f1.appendChild(dl);f1.appendChild(di);f2.appendChild(nl);f2.appendChild(ni);
+card.appendChild(f1);card.appendChild(f2);
+var acts=bgEl("div","acts"),go=bgEl("button","primary","সফর শুরু করুন");go.type="button";
+go.onclick=function(){
+var r=bgStartTrip(t.id,{d:di.value,n:ni.value});
+if(r.err){toast(r.err);return}
+toast("\""+r.v.n+"\" সফর শুরু হয়েছে");bgCur="";bgBuild()};
+acts.appendChild(go);card.appendChild(acts);
+card.appendChild(bgEl("small",null,"এই ছাঁচের একটি কপি তৈরি হবে। পরে ছাঁচ বদলালেও চলমান সফর বদলাবে না।"));
+return card}
+
+/* ছাঁচের তালিকার নিচে "চলমান সফর" (সফর না থাকলে কিছুই আঁকে না) */
+function bgPaintTrips(R){
+var list=bgLoadTrips().sort(function(a,b){return b.c-a.c});
+if(!list.length)return;
+R.appendChild(bgEl("h2",null,"চলমান সফর"));
+var box=bgEl("div","card bg-trips");
+list.forEach(function(t){
+var c=bgTripCount(t),row=bgEl("div","hrow bg-trow"),L=bgEl("span",null,"");
+L.appendChild(bgEl("b",null,t.n));
+L.appendChild(bgEl("small",null,(t.d?"সফর "+bgBn(t.d)+" · ":"")+bgBn(c.done)+"/"+bgBn(c.total)+" প্যাক"));
+L.setAttribute("role","button");L.tabIndex=0;
+L.onclick=function(){bgTripClick(t.id)};
+L.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();L.onclick()}};
+row.appendChild(L);
+row.appendChild(bgSure("মুছুন","নিশ্চিত?","rs",function(){
+var r=bgDelTrip(t.id);if(r.err){toast(r.err);return}
+toast("\""+t.n+"\" সফর মোছা হয়েছে");bgBuild()}));
+box.appendChild(row)});
+R.appendChild(box)}
