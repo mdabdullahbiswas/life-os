@@ -1,6 +1,6 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২ থেকে ৬.১০ এখনো আসেনি।
-   নির্ভর করে: কোনো ফাইলের ওপর নয়। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩ থেকে ৬.১০ এখনো আসেনি।
+   নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
    নিয়ম ১: পিন (যেমন 1234) কোথাও লেখা হবে না: না localStorage-এ, না IndexedDB-তে, না কোনো ভেরিয়েবলে যা পরে সংরক্ষিত হয়, না লগে (errlog.js-এ), না টোস্টে।
@@ -79,3 +79,48 @@ try{return !!(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==="funct
 function lkSelfTest(){
 if(!lkCryptoOk())return Promise.resolve(false);
 return crypto.subtle.digest("SHA-256",new TextEncoder().encode("abc")).then(function(b){return lkHex(b)==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}).catch(function(){return false})}
+
+/* ───── ধাপ ৬.২.২: সেটআপ ইন্টারফেস (প্রথমবার পিন তৈরি ও কনফার্ম) ─────
+   lkSetupForm(onDone): একটি কার্ড (DOM) ফেরায়, যেখানে ইচ্ছা বসানো যায় (৬.৯-এ "আরও" পাতায় বসবে)। দুটি ঘর: নতুন পিন, আবার লিখুন। পিন বদলের ফর্মও (৬.৯) এটাই ব্যবহার করবে।
+   নিয়ম: ৪ থেকে ৮টি অঙ্ক (বাংলা অঙ্ক লিখলেও চলে), সব অঙ্ক একই (1111) হলে বাতিল, দুই ঘর না মিললে দ্বিতীয় ঘর খালি হয়ে যায়। ঘর দুটি পাসওয়ার্ড-ধরনের (অঙ্ক ঢাকা থাকে)।
+   সফল হলে ঘর দুটি খালি করে lkSetPin দিয়ে হ্যাশ সেভ হয় (৬.১.২), তারপর onDone() ডাকা হয়। পিন কোথাও জমা থাকে না (৬.১.১): শুধু ঘরের মান, সেটাও চাপার সাথে সাথে মুছে যায়।
+   ক্রিপ্টো না চললে (lkCryptoOk বা lkSelfTest ব্যর্থ) ফর্ম কাজ করে না, কারণ জানিয়ে দেয়। */
+function lkEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function lkAscii(s){return String(s).replace(/[\u09E6-\u09EF]/g,function(c){return c.charCodeAt(0)-0x09E6}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x0660})}
+function lkPinInput(id,ph){var i=document.createElement("input");i.type="password";i.id=id;i.inputMode="numeric";i.maxLength=8;i.autocomplete="off";i.placeholder=ph;return i}
+function lkField(lab,inp){var w=lkEl("div","zk-f"),l=lkEl("label",null,lab);l.setAttribute("for",inp.id);w.appendChild(l);w.appendChild(inp);return w}
+
+/* ঘরের লেখা যাচাই: ঠিক থাকলে ""; না হলে বাংলায় কারণ। (পিন ফেরায় না, শুধু কারণ) */
+function lkPinProblem(a,b){
+if(!/^\d{4,8}$/.test(a))return"পিন ৪ থেকে ৮টি অঙ্কের হতে হবে";
+if(/^(\d)\1+$/.test(a))return"সব অঙ্ক একই হলে চলবে না, অন্য পিন দিন";
+if(a!==b)return"দুই ঘরের পিন মেলেনি, আবার লিখুন";
+return""}
+
+function lkSetupForm(onDone){
+var card=lkEl("div","card lk-form");
+card.appendChild(lkEl("h2",null,"অ্যাপ লকের পিন"));
+var p1=lkPinInput("lkP1","৪ থেকে ৮ অঙ্ক"),p2=lkPinInput("lkP2","আবার লিখুন");
+card.appendChild(lkField("নতুন পিন",p1));card.appendChild(lkField("পিন নিশ্চিত করুন",p2));
+var nt=lkEl("small","lk-note","পিন ভুলে গেলে ফেরানোর উপায় নেই, শুধু সব তথ্য মুছে নতুন করে শুরু করা যায়। লক চালুর আগে ব্যাকআপ নিয়ে রাখুন।");card.appendChild(nt);
+var er=lkEl("small","lk-err","");er.setAttribute("role","alert");card.appendChild(er);
+var acts=lkEl("div","acts"),go=lkEl("button","primary","পিন সেট করুন");go.type="button";acts.appendChild(go);card.appendChild(acts);
+var busy=false;
+function clear(){p1.value="";p2.value=""}
+function submit(){
+if(busy)return;
+var a=lkAscii(p1.value),b=lkAscii(p2.value),why=lkPinProblem(a,b);
+if(why){er.textContent=why;p2.value="";if(!/^\d{4,8}$/.test(a)||/^(\d)\1+$/.test(a)){p1.value="";p1.focus()}else p2.focus();a=b=null;return}
+busy=true;er.textContent="";clear();
+lkSelfTest().then(function(ok){
+if(!ok){a=b=null;busy=false;er.textContent="এই ব্রাউজারে পিন নিরাপদে রাখা যাচ্ছে না (https লাগে)। লক চালু করা গেল না";return null}
+return lkSetPin(a).then(function(saved){a=b=null;busy=false;
+if(!saved){er.textContent="পিন সেভ করা যায়নি, আবার চেষ্টা করুন";return}
+if(typeof toast==="function")toast("অ্যাপ লকের পিন সেট হয়েছে");
+if(typeof onDone==="function")onDone()})
+}).catch(function(){a=b=null;busy=false;er.textContent="পিন সেভ করা যায়নি, আবার চেষ্টা করুন"})}
+go.onclick=submit;
+p1.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();p2.focus()}};
+p2.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
+p1.oninput=p2.oninput=function(){er.textContent=""};
+return card}
