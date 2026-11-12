@@ -261,4 +261,25 @@ ctx.isSecureContext=false;
 chk('problem: insecure beats no-gps',run('spGpsProblem()').code==="insecure");
 ctx.isSecureContext=true;ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn,getCurrentPosition:fn}};
 chk('problem: all fine -> null',run('spGpsProblem()')===null);
+
+/* ধাপ ৭.২.৩: Wake Lock */
+ctx.navigator=null;
+chk('wake: no navigator -> false',run('spHasWakeLock()')===false);
+ctx.navigator={};
+chk('wake: no wakeLock -> false',run('spHasWakeLock()')===false);
+ctx.navigator={wakeLock:{}};
+chk('wake: no request fn -> false',run('spHasWakeLock()')===false);
+ctx.navigator={wakeLock:{request:"x"}};
+chk('wake: request not a function -> false',run('spHasWakeLock()')===false);
+ctx.navigator={wakeLock:{request:fn}};
+chk('wake: present -> true',run('spHasWakeLock()')===true);
+ctx.navigator={get wakeLock(){throw new Error('blocked')}};
+errs.length=0;
+chk('wake: getter throws -> false, not logged',run('spHasWakeLock()')===false&&errs.length===0);
+pr=run('spWakeProblem()');
+chk('wake problem: Bangla fallback message',pr&&pr.code==="nowake"&&/[\u0980-\u09FF]/.test(pr.msg)&&pr.msg===run('SP_MSG_NOWAKE'));
+ctx.navigator={wakeLock:{request:fn}};
+chk('wake problem: supported -> null',run('spWakeProblem()')===null);
+ctx.navigator={geolocation:{watchPosition:fn,clearWatch:fn,getCurrentPosition:fn}};
+chk('wake does not affect gps check',run('spGpsProblem()')===null&&run('spWakeProblem()')!==null);
 console.log(ok?'ALL OK':'SOME FAILED');
