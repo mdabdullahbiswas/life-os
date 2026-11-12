@@ -1,7 +1,7 @@
 /* আমার কাজ · speedo-core.js — জিপিএস স্পিডোমিটারের হিসাবের ইঞ্জিন (শুধু হিসাব, কোনো পর্দা বা সংরক্ষণ নেই)
    ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে। ধাপ ৭.৪.৪: গতি বের করা। ধাপ ৭.৪.৫: গতির একক বদল। ধাপ ৭.৪.৬: মোট দূরত্ব যোগ। ধাপ ৭.৪.৭: সর্বোচ্চ গতি রাখা। ধাপ ৭.৪.৮: গড় গতি। ধাপ ৭.৪.৯: চলার ও থামার সময় আলাদা গোনা।
    ধাপ ৭.৫.১: খুব খারাপ সঠিকতার বিন্দু বাদ। ধাপ ৭.৫.২: অসম্ভব লাফ বাদ। ধাপ ৭.৫.৩: থেমে থাকলে কাঁপুনির দূরত্ব না যোগ। ধাপ ৭.৫.৪: সর্বোচ্চ গতিতে ভুল স্পাইক আটকানো। ধাপ ৭.৫.৫: দেখানোর গতি মসৃণ করা।
-   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার। ধাপ ৭.৮.৫: প্রতিটি আন্দাজে আস্থা নম্বর। ধাপ ৭.৮.৬: মোড হুট করে না বদলানো (একই আন্দাজ কিছুক্ষণ টানা এলে তবেই)। ধাপ ৭.৮.৭: আস্থা কম হলে চুপচাপ না বদলে প্রস্তাব ("বাস মনে হচ্ছে, ঠিক?")। ধাপ ৭.৮.৮: ব্যবহারকারী হাতে বদলালে অটো সেই ট্রিপে বন্ধ, আর ভুলটা মনে রাখা।
+   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার। ধাপ ৭.৮.৫: প্রতিটি আন্দাজে আস্থা নম্বর। ধাপ ৭.৮.৬: মোড হুট করে না বদলানো (একই আন্দাজ কিছুক্ষণ টানা এলে তবেই)। ধাপ ৭.৮.৭: আস্থা কম হলে চুপচাপ না বদলে প্রস্তাব ("বাস মনে হচ্ছে, ঠিক?")। ধাপ ৭.৮.৮: ব্যবহারকারী হাতে বদলালে অটো সেই ট্রিপে বন্ধ, আর ভুলটা মনে রাখা। ধাপ ৭.৮.৯: সেটিংয়ে অটো চালু/বন্ধ সুইচ (এই ফাইলে ইঞ্জিনের দিক: setOn)।
    নির্ভরতা নেই: speedo.js বা অন্য কোনো ফাইল ছাড়াই চলে, তাই কম্পিউটারে নকল বিন্দু দিয়ে সরাসরি পরীক্ষা করা যায় (৭.১৪.১)। সব নাম sc দিয়ে শুরু (speedo.js-এর sp-র সঙ্গে না মেশার জন্য)।
    index.html-এ এই ফাইল speedo.js-এর আগে বা পরে, যেকোনো ক্রমে বসতে পারে (৭.১৩-এ ঠিক হবে)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
@@ -628,7 +628,8 @@ last:function(){return last}}}
      a.reset(start), a.mode(), a.last(), a.ask() (এখনকার প্রস্তাব বা null)।
      ধাপ ৭.৮.৮ (হাতে বদল):
      a.manual(mode) → একই আকারের ফল। ব্যবহারকারী হাতে মোড বাছলে ডাকবে (৭.৭.৩-এর সারি)। মোড চেনা আইডি না হলে কিছু বদলায় না। এখনকার মোডের সমান হলে এটাও কিছু বদলায় না (ভুলে চাপ বা নিশ্চিত করা, অটো বন্ধ করে না)। নইলে: মোড সঙ্গে সঙ্গে বদলায় (changed সত্য), বাকি প্রস্তাব মোছে, ৭.৮.৬-এর ধারক নতুন মোডে ফেরে, আর অটো এই ট্রিপের বাকি সময় বন্ধ: push আর কিছুই বদলায় না, শুধু সর্বশেষ ফল ফেরে। আবার চালু হয় কেবল reset() (নতুন ট্রিপ) দিলে। হাতে বদলের পর আবার হাতে বদলানো চলে।
-     a.enabled() → অটো এখন চালু কি না। ফলের বস্তুতে auto (true/false)-ও আছে, যাতে পর্দা \"অটো বন্ধ\" চিহ্ন দেখাতে পারে।
+     ধাপ ৭.৮.৯ (সেটিংয়ের সুইচ): opts.on (ঐচ্ছিক, false হলে অটো শুরু থেকেই বন্ধ; অন্য সবকিছুতে চালু, কারণ speedo.js-এর au-র শুরুর মান true)। a.setOn(true/false) → একই আকারের ফল; সেটিংয়ের সুইচ বদলালে ডাকবে, ট্রিপের মাঝেও চলে। বন্ধ করলে বাকি প্রস্তাব মোছে, ৭.৮.৬-এর ধারক ও গোনা, \"না\"-র মনে রাখা সব নতুন করে শুরু, এখনকার মোড অক্ষত। চালু করলে আন্দাজ শূন্য থেকে জমে (বন্ধ থাকার সময়ের আন্দাজ জমা থাকে না), আর এখনকার মোড থেকে পাকা বদল ২০ সেকেন্ড ধরে তবেই। বুলিয়ান না হলে কিছু বদলায় না। এটা হাতে বদলের (৭.৮.৮) বন্ধ থেকে আলাদা: সুইচ চালু করলেও হাতে বদলে বন্ধ হওয়া অটো ওই ট্রিপে চালু হয় না, শুধু reset() (নতুন ট্রিপ) চালু করে। সুইচ বন্ধ থাকলে reset()-ও চালু করে না। ফলের lock: null (চালু), \"cfg\" (সেটিংয়ে বন্ধ), \"manual\" (এই ট্রিপে হাতে বদলের জন্য বন্ধ); দুটোই হলে \"cfg\", কারণ পর্দা তখন সেটিং বন্ধ করার পথ দেখাবে। a.manual() সুইচ বন্ধ থাকলেও কাজ করে।
+     a.enabled() → অটো এখন চালু কি না (সুইচ চালু ও হাতে বন্ধ নয়)। ফলের বস্তুতে auto (true/false)-ও আছে, যাতে পর্দা \"অটো বন্ধ\" চিহ্ন দেখাতে পারে।
      a.miss() → null অথবা এই ট্রিপের ভুল {guess, chosen, conf, t} (নতুন কপি): অটো যে মোড বসিয়েছিল, ব্যবহারকারী যেটা বাছল, বসানোর সময় আন্দাজের আস্থা, বদলের সময় (ms, push-এর ঘড়িতে, কোনো push না হলে ০)। ভুল গোনা হয় শুধু যখন এখনকার মোড অটো নিজে বসিয়েছিল (চুপচাপ, ৭.৮.৭-এর আস্থায়)। শুরুর মোড (start), আগে হাতে বাছা মোড, বা প্রস্তাবে "হ্যাঁ" বলা মোড বদলালে ভুল গোনা হয় না, কারণ অটো সেগুলো বসায়নি। হাতে বদলে অটো বন্ধ হয়, তাই এক ট্রিপে ভুল সর্বোচ্চ একটিই, তাই তালিকা নয়, একটি বস্তু। ট্রিপ ছাড়িয়ে মনে রাখা (সংরক্ষণ) speedo.js-এর কাজ, এই ফাইলে সংরক্ষণ নেই; সে ট্রিপ শেষে miss() নিয়ে জমাবে। পরে ৭.১৪.৩-এ জমা ভুল দেখে আন্দাজের সংখ্যা (SC_GUESS_W) মেলানো যাবে, এখনকার আন্দাজ নিজে থেকে বদলায় না। reset() ভুল মোছে।
    নিয়ম:
      ১) আস্থা = প্রার্থী-মোডের টানা আন্দাজগুলোর conf-এর গড় (একটি স্পাইক নয়)। প্রার্থী বদলালে, এখনকার মোড ফিরলে বা SC_HOLD_GAP-এর বেশি ফাঁকে গড় নতুন করে শুরু, ঠিক ৭.৮.৬-এর টানা-র মতো। conf সংখ্যা না হলে ০ ধরা (প্রস্তাবের দিকে, চুপচাপ বদলের দিকে নয়)।
@@ -644,15 +645,15 @@ var o=opts&&typeof opts==="object"?opts:{};
 var cf=typeof o.conf==="number"&&isFinite(o.conf)&&o.conf>=0&&o.conf<=1?o.conf:SC_ASK_CONF;
 var ttl=typeof o.ttl==="number"&&isFinite(o.ttl)&&o.ttl>=5000&&o.ttl<=600000?o.ttl:SC_ASK_TTL;
 var cool=typeof o.cool==="number"&&isFinite(o.cool)&&o.cool>=0&&o.cool<=3600000?o.cool:SC_ASK_COOL;
-var h,cur=null,pend=null,dec={},lt=null,cm=null,cs=0,cn=0,last=null,off=false,by=null,bc=0,miss=null;
+var h,cur=null,pend=null,dec={},lt=null,cm=null,cs=0,cn=0,last=null,off=false,cfgOff=o.on===false,by=null,bc=0,miss=null;
 function known(m){return typeof m==="string"&&Object.prototype.hasOwnProperty.call(SC_GUESS_RANGE,m)}
-function mk(ch,fr,cand){return {mode:cur,changed:ch,from:fr,auto:!off,ask:pend===null?null:{mode:pend.mode,from:pend.from,conf:pend.conf,t:pend.t},cand:cand===undefined?null:cand}}
+function mk(ch,fr,cand){return {mode:cur,changed:ch,from:fr,auto:!off&&!cfgOff,lock:cfgOff?"cfg":off?"manual":null,ask:pend===null?null:{mode:pend.mode,from:pend.from,conf:pend.conf,t:pend.t},cand:cand===undefined?null:cand}}
 function init(st){h=scModeHold({start:st,ms:o.ms,n:o.n});cur=h.mode();pend=null;dec={};lt=null;cm=null;cs=0;cn=0;off=false;by=cur===null?null:"start";bc=0;miss=null;last=mk(false,null,null)}
 init(o.start);
 function apply(m,b,c){var fr=cur;cur=m;by=b;bc=c;h.reset(m);pend=null;return fr}
 return {
 push:function(g,t){
-if(off)return last;
+if(off||cfgOff)return last;
 if(typeof t!=="number"||!isFinite(t)||(lt!==null&&t<=lt))return last;
 if(lt!==null&&t-lt>SC_HOLD_GAP){cm=null;cs=0;cn=0}
 lt=t;
@@ -686,7 +687,12 @@ var fr=cur;
 if(cur!==null&&by==="auto")miss={guess:cur,chosen:m,conf:bc,t:lt===null?0:lt}
 cur=m;by="user";bc=0;h.reset(m);pend=null;cm=null;cs=0;cn=0;off=true;
 last=mk(true,fr,null);return last},
-enabled:function(){return !off},
+setOn:function(on){
+if(typeof on!=="boolean")return last;
+cfgOff=!on;
+h.reset(cur);pend=null;dec={};lt=null;cm=null;cs=0;cn=0;
+last=mk(false,null,null);return last},
+enabled:function(){return !off&&!cfgOff},
 miss:function(){return miss===null?null:{guess:miss.guess,chosen:miss.chosen,conf:miss.conf,t:miss.t}},
 reset:function(st){init(st)},
 mode:function(){return cur},

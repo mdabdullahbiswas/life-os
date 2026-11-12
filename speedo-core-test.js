@@ -530,5 +530,21 @@ chk('miss: second manual change after the first does not overwrite the recorded 
 chk('manual: reset() re-enables auto and clears the miss',(()=>{const a=MA();feedA(a,'walk',0.9,0,20000);MM(a,'cycle');a.reset('walk');return run('__a.enabled()')===true&&a.last().auto===true&&run('__a.miss()')===null&&a.mode()==='walk'})());
 chk('manual: after reset auto works again',(()=>{const a=MA({start:'walk'});MM(a,'bus');a.reset('walk');const r=feedA(a,'train',0.9,0,20000);return r.mode==='train'&&r.changed})());
 chk('manual: answer() after manual changes nothing',(()=>{const a=MA({start:'walk'});feedA(a,'bus',0.3,0,20000);MM(a,'car');const r=a.ans(true);return r.mode==='car'&&r.changed===true&&a.mode()==='car'})());
+/* ধাপ ৭.৮.৯: সেটিংয়ের সুইচ (setOn) */
+const SETON=(a,v)=>{ctx.__sv=v;return run('__a.setOn(__sv)')};
+chk('setOn: fresh result has lock null',MA({start:'walk'}).last().lock===null);
+chk('setOn: opts.on=false starts disabled with lock cfg, push changes nothing',(()=>{const a=MA({start:'walk',on:false});const l=a.last();if(l.auto!==false||l.lock!=='cfg'||run('__a.enabled()')!==false)return false;const r=feedA(a,'train',1,0,120000);return r.mode==='walk'&&r.ask===null&&r.changed===false})());
+chk('setOn: opts.on other than false means on',[true,undefined,null,0,'x'].every(v=>MA({start:'walk',on:v}).last().lock===null));
+chk('setOn: off mid-run clears ask and keeps mode',(()=>{const a=MA({start:'walk'});feedA(a,'bus',0.3,0,20000);if(!a.ask())return false;const r=SETON(a,false);return r.ask===null&&r.mode==='walk'&&r.lock==='cfg'&&r.auto===false&&a.ask()===null})());
+chk('setOn: off stops further switching and asking',(()=>{const a=MA({start:'walk'});SETON(a,false);const r=feedA(a,'car',0.9,0,200000);return r.mode==='walk'&&r.ask===null})());
+chk('setOn: on again resumes, evidence starts from zero (needs a fresh 20 s)',(()=>{const a=MA({start:'walk'});for(let t=0;t<15000;t+=1000)a.push('train',0.9,t);SETON(a,false);SETON(a,true);let r=feedA(a,'train',0.9,20000,39000);if(r.mode!=='walk')return false;r=a.push('train',0.9,40000);return r.mode==='train'&&r.changed})());
+chk('setOn: on again forgets earlier "no" answers',(()=>{const a=MA({start:'walk'});feedA(a,'bus',0.3,0,20000);a.ans(false);SETON(a,false);SETON(a,true);const r=feedA(a,'bus',0.3,30000,60000);return r.ask&&r.ask.mode==='bus'})());
+chk('setOn: switch on does not undo manual lock (this trip stays manual)',(()=>{const a=MA({start:'walk'});MM(a,'bus');SETON(a,false);const r=SETON(a,true);return r.lock==='manual'&&r.auto===false&&feedA(a,'train',1,0,120000).mode==='bus'})());
+chk('setOn: both off -> lock is cfg',(()=>{const a=MA({start:'walk'});MM(a,'bus');return SETON(a,false).lock==='cfg'})());
+chk('setOn: reset() (new trip) re-enables only when switch is on',(()=>{const a=MA({start:'walk'});MM(a,'bus');a.reset('walk');if(a.last().lock!==null)return false;SETON(a,false);a.reset('walk');return a.last().lock==='cfg'&&run('__a.enabled()')===false})());
+chk('setOn: non-boolean ignored',[1,0,'false',null,undefined,{}].every(v=>{const a=MA({start:'walk'});const b=JSON.stringify(a.last());return JSON.stringify(SETON(a,v))===b&&a.last().lock===null}));
+chk('setOn: calling with same value is harmless',(()=>{const a=MA({start:'walk'});const r=SETON(a,true);return r.lock===null&&r.mode==='walk'&&r.changed===false})());
+chk('setOn: manual() still works with switch off, and records no miss for a start mode',(()=>{const a=MA({start:'walk'});SETON(a,false);const r=MM(a,'bus');return r.mode==='bus'&&r.changed&&r.lock==='cfg'&&run('__a.miss()')===null})());
+chk('setOn: answer() after switching off changes nothing',(()=>{const a=MA({start:'walk'});feedA(a,'bus',0.3,0,20000);SETON(a,false);const r=a.ans(true);return r.mode==='walk'&&a.ask()===null})());
 chk('guess: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
 console.log(ok?'ALL OK':'SOME FAILED');

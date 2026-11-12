@@ -322,6 +322,54 @@ c=spCfgClean(c);c.u=Date.now();
 spCfgSave(c);
 return c}
 
+/* ───── ধাপ ৭.৮.৯: সেটিংয়ে অটো মোড চালু/বন্ধ সুইচ ─────
+   সেটিংয়ের au (৭.১.৫) এখন পর্দায় বদলানো যাবে। হিসাবের দিক speedo-core.js-এর scModeAuto: তার opts.on-এ spAutoOn() দেবে, আর সুইচ বদলালে a.setOn(নতুন মান) ডাকবে (ট্রিপের মাঝেও চলে)।
+   spAutoOn() → au এখন true কি না (সেটিং পড়ে, শুরুর মান true)। কিছু লেখে না, ত্রুটি ছোড়ে না।
+   spAutoRow(opts) → div.sp-auto (পাতায় বসানোর কাজ ডাকনেওয়ালার)। ভেতরে একটি লেখা (শিরোনাম), \"চালু / বন্ধ\" নামের দুটি বাটনের chips সারি (বিদ্যমান ধাঁচ: বাছাটির aria-pressed=\"true\", আলাদা CSS লাগে না, spModeRow-এর মতো), আর নিচে এখনকার অবস্থার এক লাইনের ব্যাখ্যা।
+     opts.value   শুরুর অবস্থা (true/false), না দিলে spAutoOn()।
+     opts.onChange onChange(নতুন মান), শুধু সেটিং ফোনে সত্যিই লেখা হওয়ার পর। ত্রুটি ছুড়লে ধরা হয় ও লগে যায়, বাছাই থাকে।
+   বাটন চাপলে: এখনকার অবস্থার সমান হলে কিছু না। নইলে spCfgSet({au}) দিয়ে লেখে, তারপর ফোন থেকে পড়ে মিলিয়ে দেখে। মিললে সুইচ বদলায় ও onChange ডাকে। না মিললে (জায়গা ভরা) সুইচ আগের অবস্থায় থাকে, ব্যাখ্যার লাইনে সতর্কতা দেখায়, onChange ডাকে না। ঠিক spTripSetMode-এর saved:false-এর মতো, তবে এখানে সেটিং না লেখা গেলে বদল না-করাই নিরাপদ: নইলে পর্দা বলত চালু, অথচ অ্যাপ খুললে আবার বন্ধ।
+   ফেরত উপাদানে: spGet() এখনকার অবস্থা · spSet(true/false) পর্দার সুইচ বদলায়, কিছু লেখে না, onChange ডাকে না (অন্য জায়গা থেকে সেটিং বদলালে পর্দা মেলাতে)। বুলিয়ান না হলে spSet কিছু বদলায় না।
+   ট্রিপের মাঝে সুইচ বন্ধ করলে চলতি ট্রিপের মোড যেমন আছে তেমনই থাকে (পিছনের অংশ বদলায় না), শুধু আর নতুন আন্দাজ বা প্রস্তাব আসে না। হাতে মোড বাছা সুইচ বন্ধ থাকলেও চলে (৭.৭.৩)। ত্রুটি ছোড়ে না। */
+var SP_AUTO_TXT={
+label:"বাহন নিজে চেনা",
+group:"বাহন নিজে চেনা চালু না বন্ধ",
+on:"চালু",off:"বন্ধ",
+hintOn:"গতি, থামা ও মোড় দেখে বাহন আন্দাজ করা হবে। নিশ্চিত না হলে আপনাকে জিজ্ঞেস করবে। আপনি হাতে বাহন বদলালে সেই ট্রিপে এটি বন্ধ থাকবে।",
+hintOff:"বাহন শুধু আপনিই বাছবেন, নিজে থেকে কিছু বদলাবে না।",
+fail:"সেটিং ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে), তাই আগের অবস্থাই থাকছে।"};
+
+function spAutoOn(){return spCfgLoad().au!==false}
+
+function spAutoRow(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var T=SP_AUTO_TXT,cur=typeof o.value==="boolean"?o.value:spAutoOn();
+var row=spEl("div","sp-auto");
+row.appendChild(spEl("span","sp-auto-l",T.label));
+var grp=spEl("div","chips sp-auto-c");
+grp.setAttribute("role","group");grp.setAttribute("aria-label",T.group);
+var hint=spEl("p","sp-auto-h"),btns={};
+function paint(msg){
+btns["1"].setAttribute("aria-pressed",cur?"true":"false");
+btns["0"].setAttribute("aria-pressed",cur?"false":"true");
+hint.textContent=msg||(cur?T.hintOn:T.hintOff)}
+[[true,T.on],[false,T.off]].forEach(function(x){
+var b=spEl("button","sp-auto-b",x[1]);b.type="button";
+b.setAttribute("data-auto",x[0]?"1":"0");
+b.addEventListener("click",function(){
+if(x[0]===cur)return;
+var saved=false;
+try{spCfgSet({au:x[0]});saved=spCfgLoad().au===x[0]}catch(e){spErr("অটো মোড সুইচ",e)}
+if(!saved){paint(T.fail);return}
+cur=x[0];paint();
+try{if(typeof o.onChange==="function")o.onChange(cur)}
+catch(e){spErr("অটো মোড সুইচের কলব্যাক",e)}});
+btns[x[0]?"1":"0"]=b;grp.appendChild(b)});
+row.appendChild(grp);row.appendChild(hint);
+row.spGet=function(){return cur};
+row.spSet=function(v){if(typeof v==="boolean"){cur=v;paint()}};
+paint();return row}
+
 /* ───── ধাপ ৭.২.১: জিপিএস আছে কি না ─────
    ব্রাউজারে navigator.geolocation আছে কি না দেখা। ট্রিপের জন্য তিনটি ফাংশন দরকার: watchPosition (চলার সময় বিন্দু পাওয়া, ৭.৩.১), clearWatch (থামানো), getCurrentPosition (শুরুর আগে অবস্থা যাচাই)।
    একটিও না থাকলে false: তখন স্পিডোমিটার চলবে না, পর্দায় বাংলায় কারণ দেখানো হবে (৭.২.২-এর বার্তার সঙ্গে)।
