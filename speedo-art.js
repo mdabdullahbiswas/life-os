@@ -41,6 +41,9 @@
      sgSpeedColor(v, max) → "#rrggbb"। v অবৈধ বা ≤ ০ হলে নীল, v ≥ max হলে লাল; max অবৈধ হলে নীল। কিছু লেখে না, ত্রুটি ছোড়ে না।
      sgMake-এর হাতিয়ারে color() = দেখানো গতির (shown) রং। প্রতিটি আঁকার সময় (set, glide-এর প্রতি ফ্রেম, stop, setScale) রং ও "গতির চাপ" (.sp-g-val, শূন্য থেকে কাঁটার কোণ পর্যন্ত ট্র্যাকের ওপর রঙিন রেখা) নতুন হয়: CSS ভ্যারিয়েবল --sp-s বসে SVG-তে ও তার মূল উপাদানে (.sp-gauge, যাতে বড় সংখ্যাও একই রঙে হয়)। কাঁটা, হাব, চাপ ও বড় সংখ্যা var(--sp-s)-এ, না থাকলে আগের মতো মোডের রং (--sp-c) বা থিমের (--accent)। পটভূমি (৭.৯.৩) মোডের রঙেই থাকে, গতির রঙ শুধু কাঁটা ও সংখ্যায়।
      চাপ SVG-র শেষ সন্তান (কাঁটার ওপরে নয়, কারণ ব্যাসার্ধ ৯৪, কাঁটা ও সংখ্যার বলয়ের অনেক বাইরে), যাতে আগের সন্তানের ক্রম বদলায় না। কাঁটা শূন্যে থাকলে চাপ লুকানো (data-on="0")।
+   ধাপ ৭.৯.৬: মাঝে বড় ডিজিটাল গতির সংখ্যা (বাংলা অঙ্কে, বদলের অ্যানিমেশনসহ)।
+     sgShow(v) → দেখানোর পূর্ণসংখ্যা (কাছের পূর্ণসংখ্যায় গোল; অবৈধ, NaN বা ≤ ০ হলে ০, "-০" কখনো নয়)। sgNumText(v) = sgBn(sgShow(v)), যেমন ৪৬.৭ → "৪৭"।
+     sgMake-এর opts.num (একটি উপাদান, speedo.js-এ P.num) থাকলে প্রতিবার আঁকার সময় তার লেখা বসে দেখানো (shown) গতির সংখ্যা। কাঁটা মসৃণ ছুটলে (৭.৯.৪) সংখ্যাও একই ছন্দে গুনে গুনে বদলায় (অ্যানিমেশন আলাদা নেই, তাই কাঁটা ও সংখ্যা কখনো আলাদা হয় না)। লেখা না বদলালে আবার লেখা হয় না। নড়াচড়া কমানো চালু থাকলে সঙ্গে সঙ্গে লক্ষ্যে বসে। রং ৭.৯.৫-এর --sp-s। ত্রুটি ছোড়ে না।
    রং ও চেহারা styles.css-এ (.sp-g-*)। কাঁটার রং var(--sp-c), না থাকলে var(--accent): মোডের রঙে বদলানো (৭.৯.৩) ও গতির রঙে (৭.৯.৫) পরে এই এক ভ্যারিয়েবল বদলালেই হবে। */
 var SG_A0=-135,SG_SPAN=270,SG_C=100;
 var SG_MAX={
@@ -125,6 +128,9 @@ catch(e){return false}}
 /* গতির রং উপাদানে বসানো (--sp-s); style না থাকলে (নকল/অদ্ভুত উপাদান) চুপচাপ বাদ */
 function sgTint(el,c){try{if(el&&el.style&&typeof el.style.setProperty==="function")el.style.setProperty("--sp-s",c)}catch(e){}}
 
+function sgShow(v){var n=typeof v==="number"&&isFinite(v)&&v>0?Math.round(v):0;return n>0?n:0}
+function sgNumText(v){return sgBn(sgShow(v))}
+
 function sgClear(g){while(g.firstChild)g.removeChild(g.firstChild)}
 
 /* দাগ ও সংখ্যা আঁকা (g খালি করে নতুন করে) */
@@ -151,6 +157,7 @@ needle.appendChild(sgNode("polygon",{points:(SG_C-3.2)+","+SG_C+" "+SG_C+","+(SG
 svg.appendChild(needle);
 svg.appendChild(sgNode("circle",{cx:SG_C,cy:SG_C,r:7},"sp-g-hub"));
 var vArc=sgNode("path",{d:"","data-on":"0"},"sp-g-val");svg.appendChild(vArc);
+var numEl=o.num&&typeof o.num==="object"?o.num:null;
 var cur={max:max,v:val,d:val,a:SG_A0,c:sgSpeedColor(val,max)},id=null,last=null;
 var raf=typeof o.raf==="function"?o.raf:(typeof requestAnimationFrame==="function"?requestAnimationFrame:null);
 var caf=typeof o.caf==="function"?o.caf:(typeof cancelAnimationFrame==="function"?cancelAnimationFrame:null);
@@ -168,7 +175,8 @@ cur.a=sgAngle(cur.d,cur.max);
 needle.setAttribute("transform","rotate("+sgR2(cur.a)+" "+SG_C+" "+SG_C+")");
 cur.c=sgSpeedColor(cur.d,cur.max);
 if(cur.a>SG_A0){vArc.setAttribute("d",sgArc(SG_R.track,SG_A0,cur.a));vArc.setAttribute("data-on","1")}else vArc.setAttribute("data-on","0");
-sgTint(svg,cur.c);if(svg.parentNode)sgTint(svg.parentNode,cur.c)}
+sgTint(svg,cur.c);if(svg.parentNode)sgTint(svg.parentNode,cur.c);
+if(numEl){var tx=sgNumText(cur.d);if(numEl.textContent!==tx)numEl.textContent=tx}}
 sgDrawScale(scale,max);paint();
 return {
 el:svg,

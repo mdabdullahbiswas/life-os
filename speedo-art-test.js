@@ -167,4 +167,13 @@ chk('value arc is the last child, hidden at 0, shown with a path otherwise',(()=
 chk('--sp-s is set on the svg and its parent when they have a style',(()=>{const h=run('sgMake(__v)',{max:120});const m={};const st={setProperty:(k,v)=>{m[k]=v}};h.el.style=st;const pm={};h.el.parentNode={style:{setProperty:(k,v)=>{pm[k]=v}}};h.set(120);return m['--sp-s']==='#ef4444'&&pm['--sp-s']==='#ef4444'})());
 chk('a throwing style never breaks painting',(()=>{const h=run('sgMake(__v)',{max:120});h.el.style={setProperty:()=>{throw new Error('s')}};const n=errs.length;h.set(60);return h.shown()===60&&errs.length===n})());
 chk('css: hand, hub, arc and number use --sp-s',(()=>{const css=fs.readFileSync('styles.css','utf8');return /\.sp-g-hand\{fill:var\(--sp-s,/.test(css)&&/\.sp-g-hub\{[^}]*stroke:var\(--sp-s,/.test(css)&&/\.sp-g-val\{[^}]*stroke:var\(--sp-s,/.test(css)&&/\.sp-num\{[^}]*color:var\(--sp-s,/.test(css)})());
+
+/* ধাপ ৭.৯.৬: বড় সংখ্যা */
+chk('sgShow rounds, bad/<=0 -> 0, never -0',run('sgShow(46.7)')===47&&run('sgShow(46.4)')===46&&run('sgShow(-3)')===0&&run('sgShow(NaN)')===0&&run('sgShow("x")')===0&&Object.is(run('sgShow(-0.2)'),0)&&run('sgShow(0.4)')===0);
+chk('sgNumText in Bengali digits',run('sgNumText(46.7)')==='৪৭'&&run('sgNumText(0)')==='০'&&run('sgNumText(120)')==='১২০');
+chk('num element follows set/glide frames (shown value)',(()=>{const num={textContent:'০'};const q=[];const h=run('sgMake(__v)',{max:120,num,raf:f=>{q.push(f);return 1},caf:()=>{q.length=0}});h.set(60);const a=num.textContent;h.glide(100);q.shift()(0);q.shift()(16);const mid=num.textContent;let g=0;while(q.length&&g++<200)q.shift()(g*100);return a==='৬০'&&mid!==a&&mid!=='১০০'&&num.textContent==='১০০'})());
+chk('num starts at the initial value; bad num option ignored',(()=>{const num={textContent:''};run('sgMake(__v)',{max:120,value:30,num});const h=run('sgMake(__v)',{max:120,num:"x"});h.set(5);return num.textContent==='৩০'})());
+chk('num is not rewritten when text is unchanged',(()=>{let w=0,t='০';const num={get textContent(){return t},set textContent(x){w++;t=x}};const h=run('sgMake(__v)',{max:120,num});const n=w;h.set(0);h.set(0);return w===n})());
+chk('num reduced motion: glide lands at once',(()=>{const num={textContent:''};const h=run('sgMake(__v)',{max:120,num,raf:()=>1});ctx.matchMedia=()=>({matches:true});h.glide(80);delete ctx.matchMedia;return num.textContent==='৮০'})());
+chk('wiring: speedo.js passes num:P.num to sgMake',/num:P\.num/.test(spjs));
 console.log(ok?'ALL OK':'SOME FAILED');
