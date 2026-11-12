@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -642,3 +642,70 @@ return {
 ok:function(t){if(!spRateOk(last,t,gap))return false;last=t;return true},
 last:function(){return last},
 reset:function(){last=null}}}
+
+/* ───── ধাপ ৭.৬.১: ট্রিপ চালানোর অবস্থা (থামা → চলছে → বিরতি → শেষ) ─────
+   শুধু অবস্থার নিয়ম, কোনো জিপিএস, পর্দা বা সংরক্ষণ নেই। বাটন (৭.৬.২-৭.৬.৪) ও সংরক্ষণ (৭.৬.৫) এই নিয়ম মেনে চলবে, তাই ভুল ক্রমে চাপলে (দুইবার শুরু, থামা অবস্থায় বিরতি) কিছু ভাঙে না: শুধু false ফেরে।
+   চারটি অবস্থা (SP_FLOW, বাংলা নাম SP_FLOW_BN):
+     idle  থেমে আছে (থামা): চলতি ট্রিপ নেই। অ্যাপ খুললে এখানে। ট্রিপের রো-তে এই অবস্থা রাখা হয় না (রো-ই নেই)।
+     run   চলছে        pause  বিরতি        done  শেষ
+   ট্রিপের রো-র st (৭.১.১, SP_STATES) এর সঙ্গে মিল: run/pause/done একই নাম। শুধু idle-এর রো নেই, তাই f.st() idle-এ null ফেরে।
+   অনুমোদিত পথ (SP_FLOW_NEXT), বাকি সব false:
+     start   idle → run          pause   run → pause       resume  pause → run
+     finish  run বা pause → done          reset   done → idle (সারসংক্ষেপ দেখার পর, নতুন ট্রিপের জন্য)
+   শেষ হওয়া ট্রিপ আর চলে না: done থেকে সরাসরি start নেই, আগে reset। এতে শেষের পর হঠাৎ চাপে ট্রিপ আবার না চলে।
+   spFlow() → অবস্থা বস্তু (একটি অ্যাপে একটি, ডাকনেওয়ালা রাখবে):
+     f.start(now) f.pause(now) f.resume(now) f.finish(now)  → true (বদল হলো) বা false (এই অবস্থায় অনুমোদিত নয়, বা সময় অবৈধ)। now মিলিসেকেন্ড, না দিলে Date.now()।
+        now অবৈধ (সংখ্যা না, ২০০০ সালের আগে, ইত্যাদি, spTime-এর নিয়ম) হলে false: ভুল সময় ট্রিপে ঢোকার চেয়ে বদল না হওয়া ভালো। শুরুর পরের বদলে now শুরুর সময়ের আগে হলে, বা আগের বিরতির সময়ের আগে হলে (resume/finish) false: ঘড়ি পিছিয়ে গেলেও সময় উল্টো যাবে না।
+     f.reset() → done হলে idle (সব সময় ভুলে), true; নইলে false।
+     f.restore(st, s) → অসমাপ্ত ট্রিপ ফেরানোর জন্য (৭.৬.৬): শুধু idle থেকে, st "run" বা "pause" (done ফেরানো যায় না) আর বৈধ শুরু s হলে সেই অবস্থায় যায়, true; নইলে false। run হলেও ফেরানো ট্রিপ নতুনভাবে শুরু হয় না, s আগেরই থাকে।
+     f.state() → "idle"|"run"|"pause"|"done"    f.bn() → বাংলা নাম    f.st() → রো-র st বা null (idle)
+     f.can(action) → এখন এই কাজটি অনুমোদিত কি না (বাটন চালু/বন্ধ দেখানোর জন্য): "start","pause","resume","finish","reset"। অচেনা কাজে false।
+     f.info() → {state, s, e, p} নতুন বস্তু: s শুরুর সময়, e শেষের সময় (শুধু done), p শেষ বিরতির সময় (শুধু pause, restore-এ জানা না থাকলে null)। না থাকলে null।
+     f.on(fn) → শুনুন: প্রতিটি সফল বদলের পর fn({from, to, act, t}) ডাকা হয় (act: start/pause/resume/finish/reset/restore, t: সময় বা restore-এ s)। ফেরত দেয় বন্ধ করার ফাংশন। শ্রোতার ত্রুটি অন্য শ্রোতা বা অবস্থা ভাঙে না (logErr-এ যায়); ডাকার সময় শ্রোতা যোগ-বাদ দিলে সেই ডাকে প্রভাব নেই।
+   অবস্থা এই ধাপে ফোনে লেখা হয় না: ট্রিপের রো সংরক্ষণ ৭.৬.২ (শুরু) ও ৭.৬.৫ (চলার সময়) করবে, আর অ্যাপ বন্ধ হলে মেমোরির অবস্থা হারায়, ট্রিপের রো থেকে restore-এ ফেরে। ত্রুটি ছোড়ে না। */
+var SP_FLOW=["idle","run","pause","done"];
+var SP_FLOW_BN={idle:"থেমে আছে",run:"চলছে",pause:"বিরতি",done:"শেষ"};
+var SP_FLOW_NEXT={start:{idle:"run"},pause:{run:"pause"},resume:{pause:"run"},finish:{run:"done",pause:"done"},reset:{done:"idle"}};
+
+function spFlow(){
+var st="idle",s=null,e=null,p=null,ls=[];
+function tm(now){return spTime(now===undefined?Date.now():now)}
+function go(act,to,t){
+var from=st;st=to;
+var a=ls.slice();
+for(var i=0;i<a.length;i++){try{a[i]({from:from,to:to,act:act,t:t})}catch(x){spErr("spFlow.on",x)}}
+return true}
+function act(name,now){
+var to=SP_FLOW_NEXT[name]&&SP_FLOW_NEXT[name][st];
+if(!to)return false;
+var t=tm(now);
+if(!t)return false;
+if(name!=="start"){
+if(s!==null&&t<s)return false;
+if(p!==null&&t<p)return false}
+if(name==="start"){s=t;e=null;p=null}
+else if(name==="pause")p=t;
+else if(name==="resume")p=null;
+else if(name==="finish"){e=t;p=null}
+return go(name,to,t)}
+return {
+start:function(now){return act("start",now)},
+pause:function(now){return act("pause",now)},
+resume:function(now){return act("resume",now)},
+finish:function(now){return act("finish",now)},
+reset:function(){
+if(!(SP_FLOW_NEXT.reset[st]))return false;
+s=e=p=null;return go("reset","idle",null)},
+restore:function(rs,rt){
+if(st!=="idle"||(rs!=="run"&&rs!=="pause"))return false;
+var t=spTime(rt);if(!t)return false;
+s=t;e=null;p=null;return go("restore",rs,t)},
+state:function(){return st},
+bn:function(){return SP_FLOW_BN[st]},
+st:function(){return st==="idle"?null:st},
+can:function(name){return typeof name==="string"&&Object.prototype.hasOwnProperty.call(SP_FLOW_NEXT,name)&&!!SP_FLOW_NEXT[name][st]},
+info:function(){return {state:st,s:s,e:e,p:p}},
+on:function(fn){
+if(typeof fn!=="function")return function(){};
+ls.push(fn);
+return function(){var i=ls.indexOf(fn);if(i>=0)ls.splice(i,1)}}}}
