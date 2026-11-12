@@ -1,6 +1,6 @@
 /* আমার কাজ · speedo-share.js — ট্রিপের ছবি শেয়ার (ধাপ ৭.১২.২)
    ভাগ ১: ক্যানভাসে আলাদা শেয়ার কার্ড রেন্ডার (shCardMake)। অ্যাপের নাম ও লোগো, ট্রিপের নাম ও তারিখ, মোড, মোট দূরত্ব, সময়, সর্বোচ্চ গতি ও গড় গতি।
-   ভাগ ২ (পথের রেখা আঁকা), ভাগ ৩ (PNG ব্লব), ভাগ ৪ (শেয়ার/ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
+   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩ (PNG ব্লব), ভাগ ৪ (শেয়ার/ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spCleanTrip, spSumMain, spModeBn, spModeColor, spCfgLoad, spBn; speedo-art.js-এর sgFmtDist, sgFmtSpeed, sgFmtTime।
    লোড হবে speedo.js ও speedo-art.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -230,6 +230,166 @@ var b=L.foot;
 c.fillStyle=shRgba(D.color,0.9);
 shRRect(c,b.x,b.y+b.h/2-3,72,6,3);c.fill();
 shText(c,SH_TXT.app+" · "+SH_TXT.sub,b.x+b.w,b.y+b.h/2+L.f.sub*0.35,L.f.sub,"400",SH_SANS,SH_MUTE,"right",b.w-110)}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ২.১: স্থানাঙ্ক বাউন্ডারি (Bounding Box) ─────
+   shBounds(pts) → {minLat,maxLat,minLng,maxLng,n,dLat,dLng,cLat,cLng,wM,hM} অথবা null (একটিও বৈধ বিন্দু নেই)। কিছু আঁকে না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না।
+     pts   বিন্দুর তালিকা। দুই রকম বিন্দুই চলে: ফোনে রাখা [অক্ষাংশ, দ্রাঘিমাংশ, সময়, গতি] (spPtsLoad) ও spPtOut-এর {lat,lng}। দুই রকম মেশানোও যায়।
+     বাদ পড়ে: সংখ্যা নয়, সীমার (-৯০..৯০, -১৮০..১৮০) বাইরে, বা ঠিক ০,০ (ফোনের ভুল মান, spCleanPt-এর মতোই)। n = কতটি বৈধ বিন্দু গোনা হলো।
+     dLat, dLng  বিস্তার (ডিগ্রিতে, max - min)। cLat, cLng  বাউন্ডারির মাঝের বিন্দু।
+     wM, hM  এলাকার চওড়া (পূর্ব-পশ্চিম) ও উঁচু (উত্তর-দক্ষিণ) মিটারে, মাঝের অক্ষাংশে cos ধরে: দ্রাঘিমাংশের ১ ডিগ্রি মেরুর দিকে ছোট হয়, তাই ২.২-এর স্কেলে ডিগ্রি নয়, এই মিটার ব্যবহার হবে। একটি বিন্দু বা সব বিন্দু এক জায়গায় হলে wM = hM = 0 (ডাকনেওয়ালা ভাগ ২.২-এ শূন্য মাপ সামলাবে)।
+     সীমা: আন্তর্জাতিক তারিখরেখা (±১৮০°) পেরোনো পথ আলাদা করে ধরা হয় না (বাংলাদেশের ট্রিপে অপ্রযোজ্য)। */
+var SH_M_DEG=111320;
+function shPtLL(p){
+var la,lo;
+if(Array.isArray(p)){la=p[0];lo=p[1]}
+else if(p&&typeof p==="object"){la=p.lat;lo=p.lng}
+else return null;
+if(typeof la!=="number"||typeof lo!=="number"||!isFinite(la)||!isFinite(lo))return null;
+if(la<-90||la>90||lo<-180||lo>180||(la===0&&lo===0))return null;
+return [la,lo]}
+
+function shBounds(pts){
+try{
+if(!Array.isArray(pts))return null;
+var a=Infinity,b=-Infinity,c=Infinity,d=-Infinity,n=0;
+for(var i=0;i<pts.length;i++){
+var q=shPtLL(pts[i]);
+if(!q)continue;
+n++;
+if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];
+if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
+if(!n)return null;
+var cl=(a+b)/2,cg=(c+d)/2,dl=b-a,dg=d-c;
+return {minLat:a,maxLat:b,minLng:c,maxLng:d,n:n,dLat:dl,dLng:dg,cLat:cl,cLng:cg,
+wM:dg*SH_M_DEG*Math.cos(cl*Math.PI/180),hM:dl*SH_M_DEG}}
+catch(e){shErr("পথের বাউন্ডারি",e);return null}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ২.২: স্কেল ও মাঝে বসানো (Scaling & Centering) ─────
+   shRouteFit(bounds, box, opts) → {scale, cx, cy, cLat, cLng, kx, w, h, project} অথবা null (বাউন্ডারি বা box ভুল)। কিছু আঁকে না, ত্রুটি ছোড়ে না।
+     bounds  shBounds-এর ফল (২.১)।
+     box     {x,y,w,h} পিক্সেলে, শেয়ার কার্ডের প্যানেলের ভেতরের জায়গা (shCardMake-এর route hook-এর box)।
+     opts.pad    box-এর কিনারা থেকে ভেতরে ফাঁক, পিক্সেলে। শুরুর মান box-এর ছোট দিকের ৮%, যাতে মোটা রেখা ও মার্কার কাটা না পড়ে। এত বড় দিলে যে জায়গা থাকে না, তখন সীমায় আনা হয়।
+     opts.minM   পথের মাপের নিচের সীমা, মিটারে (শুরুর মান ৩০)। একটি বিন্দু বা খুব ছোট ঘোরাঘুরির পথ এর চেয়ে ছোট ধরলে অসীম বড় করে দেখানো হতো; এখন সর্বোচ্চ এই মাপের এলাকা পুরো জায়গা ভরে দেখায়।
+   স্কেল (scale, পিক্সেল প্রতি মিটার) একটাই, দুই দিকেই সমান, তাই পথের আকার বেঁকে না: min(ভেতরের চওড়া ÷ পথের চওড়া মিটার, ভেতরের উচ্চতা ÷ পথের উচ্চতা মিটার)। পথ বাউন্ডারির মাঝের বিন্দু (cLat, cLng) ধরে box-এর ঠিক মাঝে (cx, cy) বসে, দুই দিকেই সমান ফাঁক রেখে।
+   project(lat, lng) → {x, y} ক্যানভাসের পিক্সেলে। উত্তর ওপরে (y উল্টো), পূর্ব ডানে। দ্রাঘিমাংশের পার্থক্য kx (= cos মাঝের অক্ষাংশ) দিয়ে মিটারে আনা হয়, ২.১-এর wM-এর মতো। অবৈধ বিন্দুতে null।
+   w, h = স্কেলের পর পথের আঁকা মাপ (পিক্সেলে, ফাঁক বাদে), ২.৩ ও ২.৪ চাইলে ব্যবহার করতে পারে। */
+function shRouteFit(bd,box,opts){
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+function num(v){return typeof v==="number"&&isFinite(v)}
+if(!bd||typeof bd!=="object"||!num(bd.cLat)||!num(bd.cLng)||!num(bd.wM)||!num(bd.hM)||bd.wM<0||bd.hM<0)return null;
+if(!box||typeof box!=="object"||!num(box.x)||!num(box.y)||!(box.w>0)||!(box.h>0))return null;
+var pad=num(o.pad)&&o.pad>=0?o.pad:Math.round(Math.min(box.w,box.h)*0.08);
+pad=Math.min(pad,Math.min(box.w,box.h)*0.45);
+var minM=num(o.minM)&&o.minM>0?o.minM:30;
+var iw=box.w-2*pad,ih=box.h-2*pad;
+var ww=Math.max(bd.wM,minM),hh=Math.max(bd.hM,minM);
+var sc=Math.min(iw/ww,ih/hh);
+var cx=box.x+box.w/2,cy=box.y+box.h/2,kx=Math.cos(bd.cLat*Math.PI/180);
+function project(lat,lng){
+if(!num(lat)||!num(lng))return null;
+return {x:cx+(lng-bd.cLng)*SH_M_DEG*kx*sc,y:cy-(lat-bd.cLat)*SH_M_DEG*sc}}
+return {scale:sc,cx:cx,cy:cy,cLat:bd.cLat,cLng:bd.cLng,kx:kx,w:bd.wM*sc,h:bd.hM*sc,project:project}}
+catch(e){shErr("পথের স্কেল",e);return null}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ২.৩: ক্যানভাসে পাথ বা লাইন ড্র (Path Rendering) ─────
+   shRouteSegs(pts, gaps) → [[[lat,lng],...], ...] পথের টুকরোর তালিকা। অবৈধ বিন্দু বাদ। gaps (spCleanGaps-এর মতো [[শুরু,শেষ],...] সেকেন্ডে, ট্রিপের শুরু থেকে) দিলে ও spSplitPts থাকলে ফাঁকের জায়গায় পথ ভাঙে, যাতে ফিরে আসার পর আগের বিন্দুর সঙ্গে ভুল সোজা রেখা না টানে (৭.৬.৮)। ফাঁক শুধু [lat,lng,সময়] বিন্দুতে কাজ করে ({lat,lng} বিন্দুতে সময় নেই, ভাঙা হয় না)। ত্রুটি ছোড়ে না, ইনপুট বদলায় না।
+   shRouteDraw(c, fit, pts, opts) → {segs, lines, pts} অথবা null (c বা fit ভুল)। c = 2D context, fit = shRouteFit-এর ফল (২.২)। কার্ডের বাকি আঁকা বিগড়ায় না: শুরুতে save, শেষে restore।
+     প্রতিটি টুকরো fit.project দিয়ে পিক্সেলে এনে moveTo + lineTo দিয়ে একটি রেখা। দুই স্তর: নিচে চওড়া হালকা আভা (glow), ওপরে আসল রেখা। কোণ ও মাথা গোল (lineJoin/lineCap round)।
+     opts.color  রেখার রং #rrggbb (শুরুর মান শেয়ার কার্ডের অ্যাকসেন্ট), opts.width রেখার পুরুত্ব পিক্সেলে (শুরুর মান ৮), opts.gaps ফাঁকের তালিকা।
+     একটির বেশি বিন্দু নেই এমন টুকরো আলাদা রেখা পায় না। পুরো পথে একটিও রেখা না হলে (একটি বিন্দু বা সব এক জায়গায়) মাঝে একটি ছোট বৃত্ত আঁকা হয়, যাতে কার্ড খালি না দেখায়।
+     ফেরত: segs = টুকরোর সংখ্যা, lines = সত্যিই আঁকা রেখা, pts = ব্যবহৃত বিন্দু।
+   shRouteHook(pts, gaps) → ফাংশন (c, box, D), shCardMake-এর opts.route-তে সরাসরি বসানো যায়: shBounds → shRouteFit → shRouteDraw, রং D.color। বৈধ বিন্দু না থাকলে কিছু আঁকে না। শেষে shRouteMarkers (২.৪) দিয়ে শুরু-শেষের মার্কার বসায়। */
+function shRouteSegs(pts,gaps){
+try{
+if(!Array.isArray(pts))return [];
+var good=[],i;
+for(i=0;i<pts.length;i++){
+var q=shPtLL(pts[i]);
+if(!q)continue;
+good.push(Array.isArray(pts[i])?pts[i]:q)}
+if(!good.length)return [];
+var hasT=good.every(function(p){return Array.isArray(p)&&typeof p[2]==="number"});
+var parts=hasT&&gaps&&typeof spSplitPts==="function"?spSplitPts(good,gaps):[good];
+if(!Array.isArray(parts)||!parts.length)parts=[good];
+return parts.map(function(a){return a.map(function(p){var q=shPtLL(p);return [q[0],q[1]]})})}
+catch(e){shErr("পথের টুকরো",e);return []}}
+
+function shRouteDraw(c,fit,pts,opts){
+try{
+if(!c||typeof c.beginPath!=="function"||!fit||typeof fit.project!=="function")return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var col=shHexOk(o.color)?o.color:SH_ACCENT;
+var w=typeof o.width==="number"&&isFinite(o.width)&&o.width>0?o.width:8;
+var segs=shRouteSegs(pts,o.gaps),lines=0,n=0,i,k,paths=[];
+for(i=0;i<segs.length;i++){
+var path=[];
+for(k=0;k<segs[i].length;k++){var p=fit.project(segs[i][k][0],segs[i][k][1]);if(p&&isFinite(p.x)&&isFinite(p.y))path.push(p)}
+n+=path.length;
+if(path.length>=2)paths.push(path)}
+c.save();
+try{
+c.lineCap="round";c.lineJoin="round";
+function stroke(ps,color,lw){
+c.strokeStyle=color;c.lineWidth=lw;
+for(var a=0;a<ps.length;a++){
+c.beginPath();c.moveTo(ps[a][0].x,ps[a][0].y);
+for(var b=1;b<ps[a].length;b++)c.lineTo(ps[a][b].x,ps[a][b].y);
+c.stroke()}}
+if(paths.length){
+stroke(paths.map(function(x){return x}),shRgba(col,0.28),w*2.6);
+stroke(paths,col,w);
+lines=paths.length}
+else if(n>=1){
+var d=null;for(i=0;i<segs.length&&!d;i++)if(segs[i].length)d=fit.project(segs[i][0][0],segs[i][0][1]);
+if(d){c.beginPath();c.arc(d.x,d.y,w*1.2,0,Math.PI*2);c.fillStyle=col;c.fill()}}}
+finally{c.restore()}
+return {segs:segs.length,lines:lines,pts:n}}
+catch(e){shErr("পথ আঁকা",e);return null}}
+
+function shRouteHook(pts,gaps){
+return function(c,box,D){
+var bd=shBounds(pts);
+if(!bd)return;
+var f=shRouteFit(bd,box,{});
+if(!f)return;
+var w=Math.max(5,Math.round(Math.min(box.w,box.h)*0.014));
+shRouteDraw(c,f,pts,{color:D&&D.color,gaps:gaps,width:w});
+shRouteMarkers(c,f,pts,{r:Math.max(9,Math.round(w*1.6))})}}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ২.৪: শুরু ও শেষের মার্কার (Start & End Markers) ─────
+   shRouteMarkers(c, fit, pts, opts) → {start:{x,y}, end:{x,y}, same} অথবা null (c, fit ভুল বা একটিও বৈধ বিন্দু নেই)। কিছু ছোড়ে না, ইনপুট বদলায় না।
+     শুরু = তালিকার প্রথম বৈধ বিন্দু (সবুজ বৃত্ত), শেষ = শেষ বৈধ বিন্দু (লাল বৃত্ত)। দুটোরই চারপাশে সাদা কিনারা, যাতে রেখা ও গাঢ় পটভূমিতে স্পষ্ট দেখায়। বিন্দু ট্রিপের সময়ের ক্রমে থাকা ধরা হয় (spPtsLoad তাই দেয়)।
+     opts.r  বৃত্তের ব্যাসার্ধ পিক্সেলে (শুরুর মান ১১)।
+     শুরু ও শেষ প্রায় এক জায়গায় হলে (ঘুরে এসে একই জায়গায় থামা, বা একটি বিন্দু; দূরত্ব < ২ × ব্যাসার্ধ) same: true। তখন শুরুর সবুজ বৃত্ত একটু বড় আঁকা হয় ও শেষের লাল তার ওপরে বসে, ফলে সবুজ বলয় দেখা যায় এবং দুটোই বোঝা যায়।
+     আঁকা শুরু ও শেষ রেখার ওপরে হতে হয়, তাই shRouteDraw-এর পরে ডাকতে হবে (shRouteHook তাই করে)। save/restore মেলানো। */
+var SH_START="#22c55e",SH_END="#ef4444";
+function shRouteMarkers(c,fit,pts,opts){
+try{
+if(!c||typeof c.beginPath!=="function"||!fit||typeof fit.project!=="function"||!Array.isArray(pts))return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var r=typeof o.r==="number"&&isFinite(o.r)&&o.r>0?o.r:11;
+var a=null,b=null,i,q,p;
+for(i=0;i<pts.length;i++){
+q=shPtLL(pts[i]);
+if(!q)continue;
+p=fit.project(q[0],q[1]);
+if(!p||!isFinite(p.x)||!isFinite(p.y))continue;
+if(!a)a=p;
+b=p}
+if(!a)return null;
+var dx=b.x-a.x,dy=b.y-a.y,same=Math.sqrt(dx*dx+dy*dy)<2*r;
+function dot(pt,rad,col){
+c.beginPath();c.arc(pt.x,pt.y,rad,0,Math.PI*2);
+c.fillStyle=col;c.fill();
+c.lineWidth=Math.max(2,rad*0.3);c.strokeStyle="#ffffff";c.stroke()}
+c.save();
+try{
+dot(a,same?r*1.45:r,SH_START);
+dot(b,r,SH_END)}
+finally{c.restore()}
+return {start:{x:a.x,y:a.y},end:{x:b.x,y:b.y},same:same}}
+catch(e){shErr("শুরু-শেষের মার্কার",e);return null}}
 
 /* ───── মূল ফাংশন ───── */
 function shCardMake(trip,opts){
