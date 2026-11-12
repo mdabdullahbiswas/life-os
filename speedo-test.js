@@ -183,7 +183,7 @@ chk('prune: empty/bad list never deletes paths as orphans',run('spPrune()').leng
 
 /* ধাপ ৭.১.৫: সেটিং */
 clr();
-const DEF=J({un:"kmh",lim:0,wl:true,au:true,ex:false,u:1});
+const DEF=J({un:"kmh",lim:0,wl:true,au:true,rm:false,ex:false,u:1});
 chk('cfg load empty -> defaults',J(run('spCfgLoad()'))===DEF);
 before=sets;run('spCfgLoad()');
 chk('cfg load writes nothing',sets===before);
@@ -191,13 +191,13 @@ store.amarKajSpeedo="{bad";
 chk('cfg corrupt -> defaults',J(run('spCfgLoad()'))===DEF);
 chk('cfg non-object -> defaults',J(run('spCfgClean(__v)',null))===DEF&&J(run('spCfgClean(__v)',[1]))===DEF&&J(run('spCfgClean(__v)',"x"))===DEF);
 let cc=run('spCfgClean(__v)',{un:"mph",lim:80.9,wl:false,au:false,u:123.7,zz:5});
-chk('cfg good values kept, unknown key dropped',J(cc)===J({un:"mph",lim:80,wl:false,au:false,ex:false,u:123}));
+chk('cfg good values kept, unknown key dropped',J(cc)===J({un:"mph",lim:80,wl:false,au:false,rm:false,ex:false,u:123}));
 cc=run('spCfgClean(__v)',{un:"knots",lim:"80",wl:"no",au:0,u:"x"});
 chk('cfg bad values -> defaults',J(cc)===DEF);
 chk('lim range',run('spLimOk(4)')===0&&run('spLimOk(5)')===5&&run('spLimOk(300)')===300&&run('spLimOk(301)')===0&&run('spLimOk(-1)')===0&&run('spLimOk(NaN)')===0&&run('spLimOk(null)')===0);
 const cin={un:"mph",lim:50};run('spCfgClean(__v)',cin);
 chk('cfg input not mutated',J(cin)===J({un:"mph",lim:50}));
-chk('cfg save/load roundtrip, u kept',run('spCfgSave(__v)',{un:"mph",lim:60,wl:false,au:true,u:777})===true&&J(run('spCfgLoad()'))===J({un:"mph",lim:60,wl:false,au:true,ex:false,u:777}));
+chk('cfg save/load roundtrip, u kept',run('spCfgSave(__v)',{un:"mph",lim:60,wl:false,au:true,u:777})===true&&J(run('spCfgLoad()'))===J({un:"mph",lim:60,wl:false,au:true,rm:false,ex:false,u:777}));
 chk('cfg save cleans',(run('spCfgSave(__v)',{un:"x",lim:2}),J(run('spCfgLoad()'))===DEF));
 clr();
 let t0=Date.now();cc=run('spCfgSet(__v)',{lim:70,wl:false});
@@ -1193,5 +1193,32 @@ chk('recordFeed: new max flashes max tile + gauge and buzzes; no event -> nothin
 chk('recordFeed: bad P / no P.rec -> false; throwing flash is logged',withPage(()=>{const P=run('spPage()');ctx.__P=P;const n=errs.length;P.rec.reset(5);ctx.sgFlash=()=>{throw new Error('f')};const r=run('spRecordFeed(__P,9,0)');delete ctx.sgFlash;return run('spRecordFeed(null,5,0)')===false&&run('spRecordFeed({},5,0)')===false&&r===false&&errs.length===n+1}));
 })();
 resetAll();
+
+/* ধাপ ৭.৯.১২: নড়াচড়া কমানো (সেটিংয়ের rm, spMotionApply, spMotionRow) */
+(()=>{
+const cfgClr=()=>{delete store.amarKajSpeedo};
+const g=r=>r.children[1],mb=(r,v)=>g(r).children.find(b=>b.attrs["data-less"]===v),mp=r=>g(r).children.filter(b=>b.attrs["aria-pressed"]==="true").map(b=>b.attrs["data-less"]),mh=r=>r.children[2].textContent;
+const el=()=>{const a={};return {attrs:a,setAttribute(k,v){a[k]=String(v)},removeAttribute(k){delete a[k]}}};
+chk('motion cfg: rm defaults to false; only true is kept; everything else -> false',(()=>{cfgClr();return run('spCfgLoad()').rm===false&&run('spCfgClean(__v)',{rm:true}).rm===true&&[false,1,"true","yes",null,undefined,0].every(x=>run('spCfgClean(__v)',{rm:x}).rm===false)})());
+chk('motion cfg: spCfgSet({rm}) merges, keeps other settings, ignores unknown keys',(()=>{cfgClr();run('spCfgSet({un:"mph",lim:80,wl:false})');const c=run('spCfgSet({rm:true,bogus:1})');const k=run('spCfgLoad()');cfgClr();return c.rm===true&&k.rm===true&&k.un==="mph"&&k.lim===80&&k.wl===false&&k.au===true&&!('bogus' in k)})());
+chk('motion cfg: old stored settings without rm still load (rm false)',(()=>{store.amarKajSpeedo=JSON.stringify({un:"mph",lim:50,wl:true,au:false,ex:true,u:9});const k=run('spCfgLoad()');cfgClr();return k.rm===false&&k.un==="mph"&&k.au===false&&k.ex===true&&k.u===9})());
+chk('spMotionLess: false by default, true once rm saved, reads only',(()=>{cfgClr();const a=run('spMotionLess()');const before=sets;run('spMotionLess()');const noWrite=sets===before;run('spCfgSet({rm:true})');const b=run('spMotionLess()');cfgClr();return a===false&&b===true&&noWrite})());
+chk('spMotionApply: rm on -> data-calm on root and sgCalmSet(true); off -> removed and sgCalmSet(false)',(()=>{cfgClr();const calls=[];ctx.sgCalmSet=v=>calls.push(v);const r=el();run('spCfgSet({rm:true})');const a=run('spMotionApply(__v)',r);const on=("data-calm" in r.attrs);run('spCfgSet({rm:false})');const b=run('spMotionApply(__v)',r);const off=!("data-calm" in r.attrs);delete ctx.sgCalmSet;cfgClr();return a===true&&on&&b===false&&off&&JSON.stringify(calls)==="[true,false]"})());
+chk('spMotionApply: no root / bad root / no sgCalmSet -> no throw, still returns rm',(()=>{cfgClr();run('spCfgSet({rm:true})');const calls=[];ctx.sgCalmSet=v=>calls.push(v);const r=[undefined,null,5,"x",{}].every(x=>run('spMotionApply(__v)',x)===true);delete ctx.sgCalmSet;const r2=run('spMotionApply(null)')===true;cfgClr();return r&&r2&&calls.length===5})());
+chk('spMotionApply: a throwing sgCalmSet is logged, returns rm, no throw',(()=>{cfgClr();const n=errs.length;ctx.sgCalmSet=()=>{throw new Error('c')};const r=run('spMotionApply(null)');delete ctx.sgCalmSet;cfgClr();return r===false&&errs.length===n+1})());
+chk('motionRow: structure (label, group of two chips, hint), roles and text; default = device (pressed "0")',withRow(()=>{cfgClr();const r=run('spMotionRow()');const T=run('SP_MO_TXT');const okk=r.className==="sp-mo"&&r.children.length===3&&r.children[0].className==="sp-mo-l"&&r.children[0].textContent===T.label&&g(r).className==="chips sp-mo-c"&&g(r).attrs.role==="group"&&g(r).attrs["aria-label"]===T.group&&g(r).children.length===2&&g(r).children.every(b=>b.type==="button"&&b.className==="sp-mo-b")&&mb(r,"0").textContent===T.auto&&mb(r,"1").textContent===T.less&&JSON.stringify(mp(r))==='["0"]'&&r.spGet()===false&&mh(r)===T.hintAuto;return okk}));
+chk('motionRow: starts from saved rm; opts.value overrides; non-boolean value ignored',withRow(()=>{cfgClr();run('spCfgSet({rm:true})');const a=run('spMotionRow()');const b=run('spMotionRow({value:false})');const c=run('spMotionRow({value:"x"})');cfgClr();return a.spGet()===true&&JSON.stringify(mp(a))==='["1"]'&&b.spGet()===false&&c.spGet()===true}));
+chk('motionRow: tapping "always less" saves rm:true, flips switch + hint, applies data-calm to the open page, calls onChange(true) once',withRow(()=>{cfgClr();const calls=[],cs=[];ctx.__cb=v=>calls.push(v);ctx.sgCalmSet=v=>cs.push(v);const page=el();run('spUi={root:__v}',page);const r=run('spMotionRow({onChange:__cb})');mb(r,"1").ls.click();const T=run('SP_MO_TXT');const okk=JSON.parse(store.amarKajSpeedo).rm===true&&r.spGet()===true&&JSON.stringify(mp(r))==='["1"]'&&mh(r)===T.hintLess&&("data-calm" in page.attrs)&&JSON.stringify(cs)==="[true]"&&JSON.stringify(calls)==="[true]"&&run('spMotionLess()')===true;run('spUi=null');delete ctx.sgCalmSet;cfgClr();return okk}));
+chk('motionRow: tapping "device" again saves rm:false, removes data-calm, calls onChange(false)',withRow(()=>{cfgClr();run('spCfgSet({rm:true})');const calls=[];ctx.__cb=v=>calls.push(v);const page=el();page.setAttribute("data-calm","");run('spUi={root:__v}',page);const r=run('spMotionRow({onChange:__cb})');mb(r,"0").ls.click();const okk=JSON.parse(store.amarKajSpeedo).rm===false&&r.spGet()===false&&!("data-calm" in page.attrs)&&JSON.stringify(calls)==="[false]";run('spUi=null');cfgClr();return okk}));
+chk('motionRow: tapping the current state does nothing (no write, no callback)',withRow(()=>{cfgClr();const calls=[];ctx.__cb=v=>calls.push(v);const r=run('spMotionRow({onChange:__cb})');const before=sets;mb(r,"0").ls.click();const okk=sets===before&&calls.length===0&&!('amarKajSpeedo' in store);cfgClr();return okk}));
+chk('motionRow: write fails (storage full) -> switch unchanged, warning shown, no callback, no data-calm',withRow(()=>{cfgClr();const calls=[];ctx.__cb=v=>calls.push(v);const page=el();run('spUi={root:__v}',page);const r=run('spMotionRow({onChange:__cb})');const q=ls.quota;ls.quota=0;try{mb(r,"1").ls.click()}finally{ls.quota=q}const T=run('SP_MO_TXT');const okk=r.spGet()===false&&JSON.stringify(mp(r))==='["0"]'&&mh(r)===T.fail&&calls.length===0&&!("data-calm" in page.attrs)&&run('spMotionLess()')===false;run('spUi=null');cfgClr();return okk}));
+chk('motionRow: after a failed write the next tap works and clears the warning',withRow(()=>{cfgClr();const r=run('spMotionRow()');const q=ls.quota;ls.quota=0;try{mb(r,"1").ls.click()}finally{ls.quota=q}mb(r,"1").ls.click();const T=run('SP_MO_TXT');const okk=r.spGet()===true&&mh(r)===T.hintLess&&run('spMotionLess()')===true;cfgClr();return okk}));
+chk('motionRow: throwing onChange is caught and logged, switch stays changed',withRow(()=>{cfgClr();const n=errs.length;ctx.__cb=()=>{throw new Error('x')};const r=run('spMotionRow({onChange:__cb})');mb(r,"1").ls.click();const okk=r.spGet()===true&&errs.length===n+1&&run('spMotionLess()')===true;cfgClr();return okk}));
+chk('motionRow: saving rm keeps the other settings (unit, limit, wake lock, auto) intact',withRow(()=>{cfgClr();run('spCfgSet({un:"mph",lim:80,wl:false,au:false})');const r=run('spMotionRow()');mb(r,"1").ls.click();const k=run('spCfgLoad()');cfgClr();return k.rm===true&&k.un==="mph"&&k.lim===80&&k.wl===false&&k.au===false}));
+chk('motionRow: spSet repaints without writing or calling onChange; bad value ignored',withRow(()=>{cfgClr();const calls=[];ctx.__cb=v=>calls.push(v);const r=run('spMotionRow({onChange:__cb})');const before=sets;r.spSet(true);const a=r.spGet()===true&&JSON.stringify(mp(r))==='["1"]';r.spSet("x");r.spSet(null);const okk=a&&r.spGet()===true&&sets===before&&calls.length===0;cfgClr();return okk}));
+chk('motionRow: bad opts do not throw',withRow(()=>{cfgClr();return [undefined,null,5,"x",[]].every(o=>{const r=run('spMotionRow(__v)',o);return r.spGet()===false})}));
+chk('motionRow: seven non-empty text entries',(()=>{const T=run('SP_MO_TXT');return Object.keys(T).length===7&&Object.values(T).every(x=>typeof x==="string"&&x.length>0)})());
+chk('motion: spPaintPage applies the setting on every page paint (wiring)',/function spPaintPage\(P\)\{\nspMotionApply\(P&&P\.root\?P\.root:null\);/.test(fs.readFileSync('speedo.js','utf8')));
+})();
 
 console.log(ok?'ALL OK':'SOME FAILED');

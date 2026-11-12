@@ -34,7 +34,7 @@
        stop()      নড়াচড়া থামায় (পাতা ছাড়ার সময়), কাঁটা সঙ্গে সঙ্গে লক্ষ্যে বসে, অবস্থা ঠিক থাকে।
        value()     লক্ষ্য গতি · shown() দেখানো গতি (কাঁটা এখন যে গতির দাগে) · angle() দেখানো কোণ · animating() নড়াচড়া চলছে কি না।
      গতির নিয়ম sgEase(দেখানো, লক্ষ্য, dt, max): প্রতি ফ্রেমে ফাঁকের একটি অংশ পেরোয় (e-র ঘাত): অংশ = ১ − e^(−dt/SG_TAU), SG_TAU = ২২০ ms, তাই ফ্রেমের হার যা-ই হোক একই গতি (৬০ বা ৩০ ফ্রেমে একই সময়ে পৌঁছায়), শুরুতে দ্রুত, শেষে ধীর। ফাঁক স্কেলের ০.০৫%-এর কম হলে সরাসরি লক্ষ্যে বসে (অনন্ত কাছাকাছি ঘোরা থামাতে)। dt সর্বোচ্চ SG_DT_MAX (১০০ ms) ধরা হয়, নইলে পাতা লুকিয়ে ফিরলে কাঁটা এক লাফে চলে যেত। স্কেল বদলালে (setScale) দেখানো ও লক্ষ্য গতি একই থাকে, কাঁটা নতুন কোণে বসে, নড়াচড়া চললে চলতে থাকে।
-     নড়াচড়া কমানো: html-এ data-lite থাকলে বা ডিভাইসের prefers-reduced-motion: reduce চালু থাকলে (sgMotionOff, namaz-এর pzMotionOff-এর মতো) glide লাফিয়ে বসে। সেটিংয়ে আলাদা সুইচ ৭.৯.১২-এ।
+     নড়াচড়া কমানো: html-এ data-lite থাকলে বা ডিভাইসের prefers-reduced-motion: reduce চালু থাকলে (sgMotionOff, namaz-এর pzMotionOff-এর মতো) glide লাফিয়ে বসে। সেটিংয়ে আলাদা সুইচ (rm) ৭.৯.১২-এ হয়েছে: speedo.js-এর spMotionApply sgCalmSet(true) ডাকলে এখানেও নড়াচড়া বন্ধ।
      opts.raf / opts.caf (পরীক্ষার জন্য, না দিলে window-এর requestAnimationFrame / cancelAnimationFrame)। ত্রুটি ছোড়ে না (লগে যায়, নড়াচড়া থামে ও কাঁটা লক্ষ্যে বসে)।
    ধাপ ৭.৯.৫: গতি বাড়লে রঙ নীল → সবুজ → কমলা → লাল।
      রং ঠিক হয় স্কেলের কত অংশে কাঁটা আছে তা দিয়ে (গতি ÷ সর্বোচ্চ), তাই হাঁটার স্কেলে ১২ আর ট্রেনের স্কেলে ১৬০ দুটোই লাল, আর দুই এককে একই। চার থামে (০, ⅓, ⅔, ১): নীল #3b82f6, সবুজ #22c55e, কমলা #f97316, লাল #ef4444; মাঝের মান RGB-তে মসৃণ মেশানো (ঝটকা নেই)। আলো ও অন্ধকার দুই থিমেই পড়া যায় এমন মাঝারি রং।
@@ -148,8 +148,13 @@ if(dt>SG_DT_MAX)dt=SG_DT_MAX;
 var n=d+(t-d)*(1-Math.exp(-dt/SG_TAU));
 return Math.abs(t-n)<=max*SG_EPS?t:n}
 
+/* ৭.৯.১২: স্পিডোমিটারের নিজের \"সবসময় কম\" সুইচ (সেটিংয়ের rm)। speedo.js-এর spMotionApply sgCalmSet(true/false) ডেকে মনে রাখায়, যাতে প্রতি ফ্রেমে ফোনের সেটিং পড়তে না হয়। true ছাড়া যেকোনো মান = false */
+var sgCalm=false;
+function sgCalmSet(v){sgCalm=(v===true)}
+
 function sgMotionOff(){
 try{
+if(sgCalm)return true;
 if(typeof document!=="undefined"&&document&&document.documentElement&&typeof document.documentElement.hasAttribute==="function"&&document.documentElement.hasAttribute("data-lite"))return true;
 return !!(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 catch(e){return false}}

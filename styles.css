@@ -418,6 +418,10 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 @keyframes spGlowB{0%{box-shadow:0 0 0 1px rgba(var(--sp-rgb,var(--sp-def,107,79,216)),.22),0 0 0 0 rgba(var(--sp-rgb,var(--sp-def,107,79,216)),.6)}100%{box-shadow:0 0 0 1px rgba(var(--sp-rgb,var(--sp-def,107,79,216)),.22),0 0 0 22px rgba(var(--sp-rgb,var(--sp-def,107,79,216)),0)}}
 @media (prefers-reduced-motion:reduce){.sp-tile[data-flash],.sp-gauge[data-flash]::before{animation:none!important}}
 :root[data-lite] .sp-tile[data-flash],:root[data-lite] .sp-gauge[data-flash]::before{animation:none!important}
+/* ৭.৯.১২: স্পিডোমিটারের নিজের "সবসময় কম" সুইচ (সেটিংয়ের rm): .sp-page-এ data-calm বসে (spMotionApply) */
+.sp-page[data-calm] .sp-c-rot,.sp-page[data-calm] .sp-sg-b,.sp-page[data-calm] .sp-go{transition:none}
+.sp-page[data-calm] .sp-go::before{animation:none!important}
+.sp-page[data-calm] .sp-tile[data-flash],.sp-page[data-calm] .sp-gauge[data-flash]::before{animation:none!important}
 .sp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sp-tile{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
 .sp-tile span{display:block;color:var(--muted);font-size:13px}

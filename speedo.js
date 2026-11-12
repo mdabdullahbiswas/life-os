@@ -275,11 +275,12 @@ return gone}
 
 /* ───── ধাপ ৭.১.৫: সেটিংয়ের গঠন ─────
    ফোনের localStorage-এর চাবি amarKajSpeedo, পুরোটা একটি ঘর (ট্রিপের তালিকার মতো আলাদা চাবি, ইতিহাসের সঙ্গে মেশে না):
-     {"un":"kmh", "lim":0, "wl":true, "au":true, "ex":false, "u":১}
+     {"un":"kmh", "lim":0, "wl":true, "au":true, "rm":false, "ex":false, "u":১}
      un   গতির একক: "kmh" = কিমি/ঘণ্টা, "mph" = মাইল/ঘণ্টা। শুরুর মান "kmh"। ভুল হলে "kmh"
      lim  গতিসীমার সতর্কতা, সবসময় কিমি/ঘণ্টায় রাখা (একক বদলালে সংখ্যা না নড়ে, দেখানোর সময় বদলানো হয়)। ০ = বন্ধ (শুরুর মান)। চালু হলে SP_LIM_MIN..SP_LIM_MAX পূর্ণসংখ্যা, এর বাইরে বা ভুল হলে ০ (বন্ধ)
      wl   ট্রিপ চলার সময় স্ক্রিন জাগিয়ে রাখা (Wake Lock)। শুরুর মান true, কারণ বন্ধ থাকলে ব্রাউজার জিপিএস থামিয়ে দেয়। true/false ছাড়া কিছু হলে true
      au   মোড স্বয়ংক্রিয়ভাবে চেনা (৭.৮)। শুরুর মান true। true/false ছাড়া কিছু হলে true
+     rm   স্পিডোমিটারে নড়াচড়া সবসময় কম রাখা (৭.৯.১২)। শুরুর মান false = ডিভাইস ও অ্যাপের অ্যানিমেশন সেটিং যেমন আছে তেমন মানা। true হলে সেগুলো যা-ই হোক কাঁটা লাফিয়ে বসে, স্পন্দন-ঝলক-ঘোরা-কম্পন বন্ধ। true/false ছাড়া কিছু হলে false
      ex   অনুমতির আগের ব্যাখ্যার কার্ড (৭.২.৫) একবার দেখে "বুঝেছি" চাপা হয়েছে কি না। শুরুর মান false। true হলে অনুমতির অবস্থা "জানা যাচ্ছে না" থাকলেও কার্ড আর দেখানো হয় না
      u    শেষ বদলানোর সময় (ms)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্ক হলে (৭.১১.১০ ঠিক করবে) কোন ডিভাইসের সেটিং নতুন তা বোঝার জন্য
    ঘরে সবসময় সব চাবি থাকে (শুরুর মান সহ), অচেনা চাবি বাদ। এতে পরে নতুন সেটিং যোগ করলেও পুরোনো ডেটা ঠিকঠাক পড়া যায়। */
@@ -293,12 +294,13 @@ n=Math.floor(n);return n>=SP_LIM_MIN&&n<=SP_LIM_MAX?n:0}
 
 /* সেটিং যাচাই: সবসময় পুরো, বৈধ নতুন বস্তু ফেরত দেয় (ইনপুট বদলায় না)। ভুল ঘরে শুরুর মান */
 function spCfgClean(o){
-var r={un:"kmh",lim:0,wl:true,au:true,ex:false,u:1};
+var r={un:"kmh",lim:0,wl:true,au:true,rm:false,ex:false,u:1};
 if(!o||typeof o!=="object"||Array.isArray(o))return r;
 if(spUnitOk(o.un))r.un=o.un;
 r.lim=spLimOk(o.lim);
 if(o.wl===false)r.wl=false;
 if(o.au===false)r.au=false;
+if(o.rm===true)r.rm=true;
 if(o.ex===true)r.ex=true;
 var v=Math.floor(+o.u);if(isFinite(v)&&v>=1)r.u=v;
 return r}
@@ -317,7 +319,7 @@ catch(e){spErr("স্পিডোমিটারের সেটিং সং�
 function spCfgSet(patch){
 var c=spCfgLoad();
 if(patch&&typeof patch==="object"&&!Array.isArray(patch)){
-["un","lim","wl","au","ex"].forEach(function(k){if(k in patch)c[k]=patch[k]})}
+["un","lim","wl","au","rm","ex"].forEach(function(k){if(k in patch)c[k]=patch[k]})}
 c=spCfgClean(c);c.u=Date.now();
 spCfgSave(c);
 return c}
@@ -364,6 +366,63 @@ if(!saved){paint(T.fail);return}
 cur=x[0];paint();
 try{if(typeof o.onChange==="function")o.onChange(cur)}
 catch(e){spErr("অটো মোড সুইচের কলব্যাক",e)}});
+btns[x[0]?"1":"0"]=b;grp.appendChild(b)});
+row.appendChild(grp);row.appendChild(hint);
+row.spGet=function(){return cur};
+row.spSet=function(v){if(typeof v==="boolean"){cur=v;paint()}};
+paint();return row}
+
+/* ───── ধাপ ৭.৯.১২: নড়াচড়া কমানো (prefers-reduced-motion মানা) ─────
+   স্পিডোমিটারের সব নড়াচড়া (কাঁটার মসৃণ ছোটা, সংখ্যা গুনে বদলানো, কম্পাসের ঘোরা, সিগন্যালের দাগের রং বদল, বাটনের স্পন্দন, নতুন সর্বোচ্চের ঝলক ও কম্পন) তিন কারণের যেকোনো একটিতে বন্ধ থাকে:
+     ১ ডিভাইসের \"অ্যানিমেশন কমান\" (prefers-reduced-motion: reduce), ২ অ্যাপের সেটিংয়ে অ্যানিমেশন \"কম\" (html-এ data-lite), ৩ স্পিডোমিটারের নিজের সুইচ rm (৭.১.৫)। প্রথম দুটি CSS ও speedo-art.js-এর sgMotionOff আগেই মানত; এই ধাপে তৃতীয়টি যোগ হলো। ডিভাইসের সেটিং এখান থেকে উল্টানো যায় না, তাই সুইচের দুই অবস্থা: \"ডিভাইস অনুযায়ী\" (rm:false) ও \"সবসময় কম\" (rm:true)।
+   spMotionLess() → rm এখন true কি না (সেটিং পড়ে, শুরুর মান false)। কিছু লেখে না, ত্রুটি ছোড়ে না।
+   spMotionApply(root) → সেটিং পড়ে দুই জায়গায় বসায়: root-এ (পাতার .sp-page) data-calm অ্যাট্রিবিউট (CSS এটা দেখে transition/animation বন্ধ করে), আর speedo-art.js-এর sgCalmSet(rm) (JS-এর কাঁটা, সংখ্যা ও কম্পনের জন্য, প্রতি ফ্রেমে ফোনের সেটিং না পড়ে মনে রাখা মান দেখে)। root না থাকলে শুধু sgCalmSet। ফেরত: rm। spPaintPage প্রতিবার পাতা খোলায় ডাকে, সুইচ বদলালেও ডাকা হয়। ত্রুটি ছোড়ে না।
+   spMotionRow(opts) → div.sp-mo (পাতায় বসানোর কাজ ডাকনেওয়ালার, spAutoRow-এর মতো)। ভেতরে শিরোনাম, দুই বাটনের chips সারি (বাছাটির aria-pressed=\"true\"), নিচে এখনকার অবস্থার এক লাইনের ব্যাখ্যা। opts.value (বুলিয়ান, true = সবসময় কম), opts.onChange(নতুন মান)। বাটন চাপলে spCfgSet({rm}) লিখে ফোন থেকে পড়ে মিলিয়ে দেখে: মিললে সুইচ বদলায়, spMotionApply চলে (পাতা খোলা থাকলে সঙ্গে সঙ্গে প্রভাব), onChange ডাকে। না মিললে (জায়গা ভরা) সুইচ আগের অবস্থায়, ব্যাখ্যায় সতর্কতা, কিছু বদলায় না।
+   ফেরত উপাদানে: spGet() · spSet(true/false) (পর্দা মেলানো, কিছু লেখে না, onChange ডাকে না)। নড়াচড়া বন্ধ থাকলেও তথ্য একই: কাঁটা ও সংখ্যা সঠিক গতিতে লাফিয়ে বসে, শুধু যাওয়ার পথের ছবি থাকে না। ত্রুটি ছোড়ে না। */
+var SP_MO_TXT={
+label:"নড়াচড়া",
+group:"স্পিডোমিটারে নড়াচড়া কমানো",
+auto:"ডিভাইস অনুযায়ী",less:"সবসময় কম",
+hintAuto:"ফোনের \"অ্যানিমেশন কমান\" বা অ্যাপের অ্যানিমেশন \"কম\" চালু থাকলে তা মানা হবে, নইলে কাঁটা মসৃণভাবে চলবে।",
+hintLess:"কাঁটা লাফিয়ে বসবে; স্পন্দন, ঝলক, ঘোরা ও কম্পন বন্ধ। গতি ও সংখ্যা একই সঠিক থাকবে।",
+fail:"সেটিং ফোনে রাখা গেল না (জায়গা ভরা মনে হচ্ছে), তাই আগের অবস্থাই থাকছে।"};
+
+function spMotionLess(){return spCfgLoad().rm===true}
+
+function spMotionApply(root){
+var rm=false;
+try{
+rm=spMotionLess();
+if(typeof sgCalmSet==="function")sgCalmSet(rm);
+if(root&&typeof root.setAttribute==="function"&&typeof root.removeAttribute==="function"){
+if(rm)root.setAttribute("data-calm","");else root.removeAttribute("data-calm")}}
+catch(e){spErr("নড়াচড়া কমানো বসানো",e)}
+return rm}
+
+function spMotionRow(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var T=SP_MO_TXT,cur=typeof o.value==="boolean"?o.value:spMotionLess();
+var row=spEl("div","sp-mo");
+row.appendChild(spEl("span","sp-mo-l",T.label));
+var grp=spEl("div","chips sp-mo-c");
+grp.setAttribute("role","group");grp.setAttribute("aria-label",T.group);
+var hint=spEl("p","sp-mo-h"),btns={};
+function paint(msg){
+btns["0"].setAttribute("aria-pressed",cur?"false":"true");
+btns["1"].setAttribute("aria-pressed",cur?"true":"false");
+hint.textContent=msg||(cur?T.hintLess:T.hintAuto)}
+[[false,T.auto],[true,T.less]].forEach(function(x){
+var b=spEl("button","sp-mo-b",x[1]);b.type="button";
+b.setAttribute("data-less",x[0]?"1":"0");
+b.addEventListener("click",function(){
+if(x[0]===cur)return;
+var saved=false;
+try{spCfgSet({rm:x[0]});saved=spCfgLoad().rm===x[0]}catch(e){spErr("নড়াচড়া সুইচ",e)}
+if(!saved){paint(T.fail);return}
+cur=x[0];paint();
+spMotionApply(spUi&&spUi.root?spUi.root:null);
+try{if(typeof o.onChange==="function")o.onChange(cur)}
+catch(e){spErr("নড়াচড়া সুইচের কলব্যাক",e)}});
 btns[x[0]?"1":"0"]=b;grp.appendChild(b)});
 row.appendChild(grp);row.appendChild(hint);
 row.spGet=function(){return cur};
@@ -1677,6 +1736,7 @@ return true}
 catch(e){spErr("নতুন সর্বোচ্চ গতি",e);return false}}
 
 function spPaintPage(P){
+spMotionApply(P&&P.root?P.root:null);
 var pr=spGpsProblem();
 P.problem.textContent="";
 if(pr){
