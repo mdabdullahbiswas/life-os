@@ -3,7 +3,7 @@
      ভাগ ১: ইন্টারনেট সংযোগ ও অপশন (সুইচ) চেক।
      ভাগ ২: স্পষ্ট সতর্কতা ও সম্মতির কার্ড।
      ভাগ ৩: রিভার্স জিওকোডিং কল (ফাইলের একেবারে শেষে)।
-     ভাগ ৪: ঠিকানা ক্যাশ ও পর্দায় দেখানো। এর ৪.১ (লোকাল ক্যাশ তৈরি) আছে, ফাইলের একেবারে শেষে। ৪.২ (ক্যাশে খোঁজা ও মেয়াদ যাচাই) আছে, ৪.১-এর ঠিক পরে। ৪.৩ (পর্দায় দেখানো) এখনো লেখা হয়নি।
+     ভাগ ৪: ঠিকানা ক্যাশ ও পর্দায় দেখানো। এর ৪.১ (লোকাল ক্যাশ তৈরি) আছে, ফাইলের একেবারে শেষে। ৪.২ (ক্যাশে খোঁজা ও মেয়াদ যাচাই) আছে, ৪.১-এর ঠিক পরে। ৪.৩ (পর্দায় দেখানো) চারটি উপভাগে: ৪.৩.১ (লাইভ পর্দার হেডার এলিমেন্ট, plLiveMake) আছে। ৪.৩.২ (লেখা বসানো, plLiveSet/plLiveClear/plLiveUpdate) আছে, ফাইলের একেবারে শেষে। ৪.৩.৩ সারসংক্ষেপের ঠিকানা কার্ড, ৪.৩.৪ অফলাইন/ফলব্যাক চেহারা এখনো লেখা হয়নি।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spErr। আর কিছুর ওপর নয়, speedo.js বা তার সেটিংয়ের ঘরে হাত দেওয়া হয়নি।
    লোড হবে speedo.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -498,3 +498,87 @@ delete plPending[key];plErr("জায়গার নাম (ক্যাশস
 plPending[key]=p;
 return p}
 catch(e){plErr("জায়গার নাম খোঁজা",e);return Promise.resolve(plFail("net"))}}
+
+/* ───── ভাগ ৪.৩.১: লাইভ পর্দার হেডার এলিমেন্ট ─────
+   ট্রিপ চলার সময় লাইভ পর্দার ওপরে বর্তমান এলাকার নাম দেখানোর ঘর: ছোট পিন-আইকন + লেখার জায়গা। এই উপভাগ শুধু ঘরটি বানায়, কোনো নাম বসায় না (সেটি ৪.৩.২), নেটওয়ার্ক বা ক্যাশ ছোঁয় না।
+   plLiveMake() → {el, pin, txt}, document না থাকলে বা বানাতে না পারলে null (ত্রুটি ছোড়ে না, লগে যায়)।
+     el   div.sp-place, শুরুতে hidden=true ও data-on="0": নাম না থাকলে ফাঁকা ঘর দেখানো হয় না (সুইচ বন্ধ, সম্মতি নেই বা ইন্টারনেট নেই হলে পর্দা আগের মতোই থাকে)। role="group", aria-label "বর্তমান এলাকা"।
+     pin  svg.sp-place-pin, aria-hidden (শুধু সাজ), রং currentColor তাই থিম মেনে চলে।
+     txt  span.sp-place-t, শুরুতে ফাঁকা। CSS-এ এক লাইন, দীর্ঘ নামে "…" (min-width:0 + text-overflow:ellipsis, styles.css), তাই ৪.৩.২-এ শুধু textContent বদলালেই হবে।
+   এখনকার সংযোগ: speedo.js-এর spPage টাইপ-যাচাই করে (typeof plLiveMake) হিরো কার্ডের ওপরে বসায় (P.place)। speedo-place.js লোড না থাকলে (৭.১৩.৪-এর আগে) কিছুই বদলায় না। */
+
+var PL_LIVE_TXT={label:"বর্তমান এলাকা"};
+function plLiveMake(){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function"||typeof document.createElementNS!=="function")return null;
+var el=plEl("div","sp-place");
+el.hidden=true;
+el.setAttribute("data-on","0");
+el.setAttribute("role","group");
+el.setAttribute("aria-label",PL_LIVE_TXT.label);
+var NS="http://www.w3.org/2000/svg";
+var pin=document.createElementNS(NS,"svg");
+pin.setAttribute("class","sp-place-pin");
+pin.setAttribute("viewBox","0 0 24 24");
+pin.setAttribute("aria-hidden","true");
+pin.setAttribute("focusable","false");
+var path=document.createElementNS(NS,"path");
+path.setAttribute("d","M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z");
+path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
+path.setAttribute("stroke-width","2");path.setAttribute("stroke-linejoin","round");
+var dot=document.createElementNS(NS,"circle");
+dot.setAttribute("cx","12");dot.setAttribute("cy","10");dot.setAttribute("r","2.3");
+dot.setAttribute("fill","currentColor");
+pin.appendChild(path);pin.appendChild(dot);
+var txt=plEl("span","sp-place-t");
+el.appendChild(pin);el.appendChild(txt);
+return {el:el,pin:pin,txt:txt}}
+catch(e){plErr("লাইভ হেডার এলিমেন্ট",e);return null}}
+
+/* ───── ভাগ ৪.৩.২: লাইভ হেডারে লেখা বসানো ─────
+   plLiveSet(L, r) → true (নাম বসানো/থাকা) | false। L = plLiveMake()-র ফল, r = plPlace()-এর ফল (বা {ok:true,name} আকারের যেকোনো বস্তু)।
+     r.ok সত্য ও name থাকলে: txt-এ নাম (plStr দিয়ে ছাঁটা, সর্বোচ্চ ১২০ অক্ষর), el দেখানো (hidden=false, data-on="1"), el-এর title-এ পুরো ঠিকানা (r.full, না থাকলে নাম), যাতে "…"-য় কাটা নাম চেপে ধরলে পুরোটা দেখা যায়। লম্বা নামে "…" দেখানো CSS-এর কাজ (.sp-place-t, ৪.৩.১); এখানে শুধু textContent বদলায়। আগের লেখার সমান হলে DOM ছোঁয়া হয় না।
+     r.ok মিথ্যা: why "off" বা "consent" হলে ঘর মুছে লুকানো (ব্যবহারকারী সুইচ বন্ধ বা সম্মতি ফেরালে নাম আর দেখানো চলবে না)। অন্য ব্যর্থতায় (অফলাইন, সময় শেষ, ব্যস্ত, নাম নেই) আগের নাম যেমন আছে তেমন থাকে, ফাঁকা বা ভাঙা কিছু বসে না। কোন চেহারা দেখাতে হবে (স্থানাঙ্ক বা "অফলাইন অবস্থান") সেটি ৪.৩.৪-এর কাজ।
+     L বা L.txt না থাকলে বা r বস্তু না হলে false, ত্রুটি ছোড়ে না।
+   plLiveClear(L) → ঘর ফাঁকা করে লুকায় (ট্রিপ শুরু, বিরতি, শেষ), title সরায়, চলতি plLiveUpdate-এর বাকি উত্তরও বাতিল (আর বসবে না)।
+   plLiveUpdate(L, lat, lng) → Promise<প্লেস-ফল>, কখনো reject করে না। plPlace (ক্যাশ-সহ) ডেকে ফল plLiveSet-এ দেয়। পরপর ডাকলে শুধু সবচেয়ে নতুন ডাকের ফল বসে: পুরোনো ধীর উত্তর পরে এসে নতুন নামকে মুছে দেয় না (গাড়ি এলাকা পেরিয়ে গেলে)। ফেরত ফল সবসময় plPlace-এর নিজের ফল, নতুনের আগে বাতিল হলে ডাকনেওয়ালা তা দেখলেও লেখা বসে না।
+     ঘন ঘন ডাকা নিরাপদ: একই ~১১০ মিটারের ঘরে ক্যাশ থেকে আসে, একই চাবির চলতি কল একটিই (plPlace-এর নিয়ম)। তবু ডাকনেওয়ালা প্রতিটি জিপিএস বিন্দুতে না ডেকে কয়েক সেকেন্ড বা কয়েকশো মিটার পরপর ডাকলে ভালো (সংযোগ ৭.১৩-এ)। */
+
+var PL_LIVE_MAX=120;
+function plLiveHide(L){
+L.txt.textContent="";
+L.el.hidden=true;
+L.el.setAttribute("data-on","0");
+if(typeof L.el.removeAttribute==="function")L.el.removeAttribute("title");else L.el.setAttribute("title","")}
+
+function plLiveSet(L,r){
+try{
+if(!L||!L.el||!L.txt||!r||typeof r!=="object")return false;
+if(r.ok!==true){
+if(r.why==="off"||r.why==="consent")plLiveHide(L);
+return false}
+var n=plStr(r.name,PL_LIVE_MAX);
+if(!n)return false;
+if(L.txt.textContent!==n)L.txt.textContent=n;
+L.el.setAttribute("title",plStr(r.full,400)||n);
+L.el.hidden=false;
+L.el.setAttribute("data-on","1");
+return true}
+catch(e){plErr("লাইভ হেডারে লেখা",e);return false}}
+
+function plLiveClear(L){
+try{
+if(!L||!L.el||!L.txt)return false;
+L.seq=(L.seq||0)+1;
+plLiveHide(L);
+return true}
+catch(e){plErr("লাইভ হেডার মোছা",e);return false}}
+
+function plLiveUpdate(L,lat,lng){
+try{
+if(!L||!L.el||!L.txt)return Promise.resolve(plFail("coord"));
+var my=L.seq=(L.seq||0)+1;
+return plPlace(lat,lng).then(function(r){
+if(L.seq===my)plLiveSet(L,r);
+return r},function(e){plErr("লাইভ হেডার হালনাগাদ",e);return plFail("net")})}
+catch(e){plErr("লাইভ হেডার হালনাগাদ",e);return Promise.resolve(plFail("net"))}}
