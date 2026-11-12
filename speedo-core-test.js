@@ -384,4 +384,37 @@ chk('stops: trackers independent',(()=>{const a=SK(),b=SK();sfeed2(a,rep(8,80));
 chk('stops: all numbers finite on a messy mix',(()=>{const v=[];for(let i=0;i<150;i++)v.push(i%17<4?0:i%5===0?0.3:6+(i%7));const r=sfeed2(SK(),v);return [r.n,r.span,r.stopMs,r.frac,r.longRun,r.perMin].every(Number.isFinite)&&r.frac>=0&&r.frac<=1})());
 chk('stops: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
 
+/* ধাপ ৭.৮.৪: দিক বদলের হার */
+const TN=(n)=>{ctx.__n=n;return run('scTurns(__n)')};
+const LAT0=23.8,MPD=111194.93;
+function path(segs,{dt=1000,pm=10,t0=0,start=[LAT0,90.4]}={}){const pts=[];let lat=start[0],lng=start[1],t=t0;pts.push({lat,lng,t});for(const sg of segs){const n=Math.round(sg.m/pm);for(let i=0;i<n;i++){const h=(typeof sg.h==='function'?sg.h(i):sg.h)*Math.PI/180;lat+=Math.cos(h)*pm/MPD;lng+=Math.sin(h)*pm/(MPD*Math.cos(lat*Math.PI/180));t+=dt;pts.push({lat,lng,t})}}return pts}
+const tfeed=(k,pts)=>{let r=null;ctx.__k=k;for(const p of pts){ctx.__p=p;r=run('__k.push(__p)')}return r};
+const grid=(n,len)=>{const s=[];for(let i=0;i<n;i++)s.push({h:i%2?0:90,m:len});return s};
+chk('turns: null before 500 m of steps',tfeed(TN(),path([{h:45,m:400}]))===null);
+chk('turns: result once 500+ m of steps',(()=>{const r=tfeed(TN(),path([{h:45,m:700}]));return r!==null&&r.distM>=500})());
+chk('turns: straight line 1500 m -> turnDeg ~0, straight',(()=>{const r=tfeed(TN(),path([{h:45,m:1500}]));return r.distM>1400&&r.distM<=1501&&r.turnDeg<1&&r.perKm<1&&r.pat==='straight'})());
+chk('turns: distM is the sum of >=50 m steps (each step 50..60 m with 10 m points)',(()=>{const r=tfeed(TN(),path([{h:80,m:1500}]));const avg=r.distM/r.n;return avg>=50&&avg<=60.01})());
+chk('turns: city grid (90 deg every 300 m, 5 corners) -> ~450 deg, winding',(()=>{const r=tfeed(TN(),path(grid(6,300)));return r.turnDeg>380&&r.turnDeg<=451&&r.perKm>150&&r.pat==='winding'})());
+chk('turns: one 90 deg corner in 1000 m ~ 90 deg/km -> unclear',(()=>{const r=tfeed(TN(),path([{h:90,m:500},{h:0,m:500}]));return r.turnDeg>75&&r.turnDeg<=91&&r.perKm>40&&r.perKm<120&&r.pat==='unclear'})());
+chk('turns: wraparound 350 -> 10 counts 20 deg, not 340',(()=>{const r=tfeed(TN(),path([{h:350,m:400},{h:10,m:400}]));return r.turnDeg>15&&r.turnDeg<=21})());
+chk('turns: gentle curve (2 deg per 50 m) is under the dead band -> 0, straight',(()=>{const r=tfeed(TN(),path([{h:i=>i*0.4,m:1500}]));return r.turnDeg===0&&r.pat==='straight'})());
+chk('turns: zigzag +-30 deg every 100 m -> lots of turning, winding',(()=>{const segs=[];for(let i=0;i<15;i++)segs.push({h:i%2?30:330,m:100});const r=tfeed(TN(),path(segs));return r.turnDeg>200&&r.pat==='winding'})());
+chk('turns: GPS wobble under 5 m while standing adds no steps',(()=>{const k=TN();tfeed(k,path([{h:45,m:1000}]));const a=k.last();const last=path([{h:45,m:1000}]).pop();const w=[];for(let i=1;i<=60;i++)w.push({lat:last.lat+(i%2?4:-4)/MPD,lng:last.lng+(i%3?3:-3)/(MPD*Math.cos(LAT0*Math.PI/180)),t:last.t+i*1000});const r=tfeed(k,w);return r.distM===a.distM&&r.turnDeg===a.turnDeg})());
+chk('turns: old corners leave the window (grid then 3 km straight -> straight)',(()=>{const k=TN();tfeed(k,path(grid(6,300)));const e=path(grid(6,300)).pop();const r=tfeed(k,path([{h:60,m:3000}],{start:[e.lat,e.lng],t0:e.t+1000}));return r.pat==='straight'&&r.turnDeg<1})());
+chk('turns: window 60 s keeps fewer steps than 180 s; bad window = default',(()=>{const pts=path([{h:45,m:3000}]);const a=TN(60000),b=TN(),c=[];tfeed(a,pts);tfeed(b,pts);for(const w of [null,'x',NaN,59999,600001,Infinity]){const k=TN(w);tfeed(k,pts);c.push(k.size())}return a.size()<b.size()&&c.every(x=>x===b.size())})());
+chk('turns: capped at 400 steps',(()=>{const k=TN(600000);tfeed(k,path([{h:45,m:30000}],{dt:100}));return k.size()===400})());
+chk('turns: invalid points ignored (last result unchanged)',(()=>{const k=TN();const a=tfeed(k,path([{h:45,m:800}]));const n=k.size();const bad=[null,undefined,5,'x',{},{lat:1},{lat:91,lng:0,t:1e9},{lat:0,lng:181,t:1e9},{lat:NaN,lng:0,t:1e9},{lat:0,lng:0,t:'9'},{lat:'1',lng:0,t:1e9},{lat:0,lng:0,t:NaN}];const r=bad.map(p=>{ctx.__p=p;ctx.__k=k;return run('__k.push(__p)')});return r.every(x=>J2(x)===J2(a))&&k.size()===n})());
+chk('turns: time not moving forward ignored',(()=>{const k=TN();const pts=path([{h:45,m:800}]);const a=tfeed(k,pts);const l=pts[pts.length-1];const r=[l.t,l.t-5000].map(t=>{ctx.__p={lat:l.lat+0.01,lng:l.lng,t};ctx.__k=k;return run('__k.push(__p)')});return r.every(x=>J2(x)===J2(a))})());
+chk('turns: gap over 60 s clears the window',(()=>{const k=TN();const pts=path([{h:45,m:800}]);tfeed(k,pts);const l=pts[pts.length-1];ctx.__k=k;ctx.__p={lat:l.lat,lng:l.lng,t:l.t+61000};const r=run('__k.push(__p)');return r===null&&k.size()===0})());
+chk('turns: gap of exactly 60 s keeps the window',(()=>{const k=TN();const pts=path([{h:45,m:800}]);tfeed(k,pts);const n=k.size();const l=pts[pts.length-1];ctx.__k=k;ctx.__p={lat:l.lat,lng:l.lng,t:l.t+60000};run('__k.push(__p)');return k.size()>0&&k.size()<=n})());
+chk('turns: a 2 km teleport clears the window (jump guard)',(()=>{const k=TN();const pts=path([{h:45,m:800}]);tfeed(k,pts);const l=pts[pts.length-1];ctx.__k=k;ctx.__p={lat:l.lat+2000/MPD,lng:l.lng,t:l.t+1000};const r=run('__k.push(__p)');return r===null&&k.size()===0})());
+chk('turns: after a jump a new run counts from the new place',(()=>{const k=TN();tfeed(k,path([{h:45,m:800}]));const r=tfeed(k,path([{h:90,m:900}],{start:[10,10],t0:2000000}));return r!==null&&r.pat==='straight'&&r.distM>800})());
+chk('turns: 999 m step is allowed, 1001 m is a jump',(()=>{const a=TN(),b=TN();for(const [k,d] of [[a,999],[b,1001]]){tfeed(k,[{lat:LAT0,lng:90.4,t:0},{lat:LAT0+d/MPD,lng:90.4,t:1000}])}return a.size()===1&&b.size()===0})());
+chk('turns: reset empties and a later point starts fresh (even with older t)',(()=>{const k=TN();tfeed(k,path([{h:45,m:800}]));k.reset();const r=tfeed(k,path([{h:45,m:800}],{t0:0}));return r!==null&&r.pat==='straight'})());
+chk('turns: size() and last() consistent',(()=>{const k=TN();const r=tfeed(k,path([{h:45,m:800}]));return r===k.last()&&k.size()===r.n})());
+chk('turns: input points not mutated',(()=>{const k=TN();const pts=path([{h:45,m:600}]);const before=J2(pts);tfeed(k,pts);return J2(pts)===before})());
+chk('turns: trackers independent',(()=>{const a=TN(),b=TN();tfeed(a,path([{h:45,m:800}]));return b.size()===0&&a.size()>0})());
+chk('turns: extra keys on points (spFix-like) are fine',(()=>{const k=TN();const pts=path([{h:45,m:800}]).map(p=>Object.assign({acc:5,v:9},p));return tfeed(k,pts)!==null})());
+chk('turns: all numbers finite on a noisy winding path',(()=>{let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;const segs=[];for(let i=0;i<40;i++)segs.push({h:rnd()*360,m:100+rnd()*200});const r=tfeed(TN(600000),path(segs));return [r.n,r.span,r.distM,r.turnDeg,r.perKm].every(Number.isFinite)&&r.turnDeg>0})());
+chk('turns: no globals leaked besides sc*',(()=>{const k=Object.keys(ctx).filter(x=>!/^__/.test(x)&&!['console','Math','Date','JSON'].includes(x));return k.every(x=>/^SC_|^sc/.test(x))})());
 console.log(ok?'ALL OK':'SOME FAILED');
