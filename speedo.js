@@ -1685,7 +1685,7 @@ var v=spEl("b","sp-val","—");tile.appendChild(v);
 P.stats[k]=tile;tile.val=v;grid.appendChild(tile)});
 root.appendChild(grid);
 P.routeBox=spEl("div","card sp-route-card");P.routeBox.hidden=true;
-P.route=typeof sgRouteMake==="function"?sgRouteMake():null;
+P.route=typeof sgRouteMake==="function"?sgRouteMake({marks:true}):null;
 if(P.route)P.routeBox.appendChild(P.route.el);
 root.appendChild(P.routeBox);
 P.modes=spEl("div","sp-modes-box");root.appendChild(P.modes);
@@ -1756,11 +1756,22 @@ if(typeof sgSkin==="function")sgSkin(P.root,spModeColor(md));
 spStatsPaint(P,spTripCur(),un);
 spRoutePaint(P)}
 
-/* ধাপ ৭.১০.১: চলতি ট্রিপের পথের রেখা পাতায়। বিন্দু spRec.buf (মেমোরির বিন্দু, ৭.৬.৫), ফাঁক spTripGaps() (৭.৬.৮); ট্রিপ না থাকলে খালি। ২টির কম বিন্দু আঁকা গেলে কার্ড লুকানো (একটি ফোঁটা দেখানোর মানে নেই)। ফেরত: আঁকা বিন্দুর সংখ্যা। speedo-art.js না থাকলে ০। জিপিএসের নতুন বিন্দুতে ডাকার সংযোগ পরের ধাপে (৭.৯.৭-এর spStatsPaint-এর মতো)। ত্রুটি ছোড়ে না। */
+/* ধাপ ৭.১০.৬: ট্রিপের মোড বদলের জায়গার তালিকা পথের রেখার জন্য: [{t, c}, ...], t = ট্রিপের শুরু থেকে সেকেন্ড (পথের বিন্দুর t-র মতো), c = নতুন মোডের রং। প্রথম অংশ শুরুর মোড, বদল নয়, তাই বাদ; মোড একটাই (বা ট্রিপ অবৈধ) হলে খালি। */
+function spRouteSwitches(trip){
+var c=trip&&typeof trip==="object"?spCleanTrip(trip):null;
+if(!c)return [];
+var L=spSegList(c),r=[];
+for(var i=1;i<L.length;i++)r.push({t:Math.max(0,(L[i][0]-c.s)/1000),c:spModeColor(L[i][1])||null});
+return r}
+
+/* ধাপ ৭.১০.১: চলতি ট্রিপের পথের রেখা পাতায়। ধাপ ৭.১০.৬: আঁকার আগে মোড বদলের জায়গাও (spRouteSwitches) রেখাকে দেওয়া হয়, তাই হেঁটে বাসে উঠলে সেখানে বাসের রঙের ছোট আংটি পড়ে। ধাপ ৭.১০.৫: কার্ড লুকানো থাকা অবস্থা থেকে প্রথমবার দেখা দিলে (ট্রিপ চলাকালীন পাতা খুললে) চতুর্থ আর্গুমেন্ট true, মানে রেখা ধীরে আঁকা হয়ে ওঠে; কার্ড আগে থেকে দেখা গেলে স্থির আঁকা, যাতে প্রতিটি নতুন বিন্দুতে অ্যানিমেশন না চলে। ধাপ ৭.১০.৪: spPage রেখা বানানোর সময় marks:true দেয়, তাই শুরুর সবুজ ও এখনকার জ্বলজ্বলে চিহ্ন থাকে। ধাপ ৭.১০.৩: আঁকার আগে মোডের গতিমাপ (sgMax) আর একক রেখাকে দেওয়া হয়, তাই রেখার রং গতিমিটারের মতোই গতি অনুযায়ী। ধাপ ৭.১০.২: তৃতীয় আর্গুমেন্ট true, মানে চলতি ট্রিপে ফ্রেম স্থির থাকে (নতুন বিন্দুতে ছবি লাফায় না, ফ্রেম ছাড়ালে তবেই বাড়ে); বিন্দু spRec.buf (মেমোরির বিন্দু, ৭.৬.৫), ফাঁক spTripGaps() (৭.৬.৮); ট্রিপ না থাকলে খালি। ২টির কম বিন্দু আঁকা গেলে কার্ড লুকানো (একটি ফোঁটা দেখানোর মানে নেই)। ফেরত: আঁকা বিন্দুর সংখ্যা। speedo-art.js না থাকলে ০। জিপিএসের নতুন বিন্দুতে ডাকার সংযোগ পরের ধাপে (৭.৯.৭-এর spStatsPaint-এর মতো)। ত্রুটি ছোড়ে না। */
 function spRoutePaint(P){
 try{
 if(!P||!P.route||!P.routeBox)return 0;
-var n=spTripCur()?P.route.draw(spRec.buf,spTripGaps()):P.route.clear()&&0;
+if(spTripCur()&&typeof P.route.setScale==="function"&&typeof sgMax==="function")P.route.setScale(sgMax(spTripCurMode(),spCfgLoad().un),spCfgLoad().un);
+if(spTripCur()&&typeof P.route.setSwitches==="function")P.route.setSwitches(spRouteSwitches(spTripCur()));
+var first=P.routeBox.hidden===true;
+var n=spTripCur()?P.route.draw(spRec.buf,spTripGaps(),true,first):P.route.clear()&&0;
 P.routeBox.hidden=!(n>=2);
 return n}
 catch(e){spErr("পথের রেখা পাতায় আঁকা",e);return 0}}

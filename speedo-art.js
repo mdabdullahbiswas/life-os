@@ -423,7 +423,7 @@ catch(e){sgErr("গতিমিটারের রং",e);return false}}
 
 /* ───── ধাপ ৭.১০.১: পথের বিন্দু থেকে ক্যানভাসে রেখা আঁকা (ম্যাপ ছাড়া) ─────
    ইন্টারনেট বা ম্যাপের ছবি লাগে না: শুধু বিন্দুর অক্ষাংশ-দ্রাঘিমাংশ থেকে নিজেরাই রেখা আঁকা হয়। রাস্তার নাম নেই, শুধু আকার (উত্তর ওপরে)।
-   sgRouteMake(opts) → {el, draw(pts,gaps), redraw(), clear(), count()}
+   sgRouteMake(opts) → {el, draw(pts,gaps,keepFrame,animate), redraw(), reframe(), setScale(max,unit), setMarks(on), setSwitches(list), animating(), finish(), clear(), count()}
      opts.w, opts.h  ক্যানভাসের নিজস্ব মাপ (px), শুরুর মান ৩০০×২২০; CSS-এ চওড়ায় পুরো ফ্রেম, উচ্চতা অনুপাত মেনে
      opts.dpr        পিক্সেল ঘনত্ব (১..৩), না দিলে ডিভাইসের (সর্বোচ্চ ৩); ঘন পর্দায় রেখা ধারালো থাকে
      opts.color      #rrggbb; না দিলে ক্যানভাসের CSS চলক --sp-c (মোডের রং), না পেলে --accent, না পেলে #6b4fd8। প্রতিবার আঁকার সময় পড়া হয়, তাই থিম বা মোড বদলালে redraw() ডাকলেই মেলে
@@ -431,45 +431,184 @@ catch(e){sgErr("গতিমিটারের রং",e);return false}}
    draw(pts,gaps) → যতগুলো বিন্দু আঁকা হলো (সংখ্যা)। pts = [[lat,lng,t,(v)], ...] (৭.১.২-এর গঠন, t = ট্রিপের শুরু থেকে সেকেন্ড), gaps = [[শুরু,শেষ], ...] (৭.৬.৮, সেকেন্ড; না দিলে নেই)।
      পুরোনো ছবি মুছে নতুন করে আঁকে। অবৈধ বিন্দু (সংখ্যা না, সীমার বাইরে, ০,০, আগের t-র সমান বা কম) বাদ। যে দুই বিন্দুর মাঝের সময়ে ফাঁক পড়েছে সেখানে রেখা কাটা: ফাঁকে সোজা টান পড়ে না (৭.৬.৮-এর উদ্দেশ্য), দুই অংশ আলাদা আঁকা হয়।
      এক বিন্দুর অংশ (বা পুরো পথে একটি জায়গা, থেমে থাকা) ছোট গোল ফোঁটা। কিছু আঁকার নেই বা ক্যানভাস পাওয়া না গেলে ০, ত্রুটি ছোড়ে না (লগে যায়)।
-   মাপে বসানো এই ধাপে সরল: সব বিন্দুর সীমানার বাক্স ফ্রেমে (চারপাশে ১৪px ফাঁক) একই অনুপাতে ঠিক মাঝখানে, দ্রাঘিমাংশ cos(অক্ষাংশ) দিয়ে ছোট করা (নইলে পথ চওড়া দেখায়)। এর সূক্ষ্ম রূপ (খুব ছোট পথ, ফ্রেম স্থির রাখা) ৭.১০.২-এর কাজ। রেখার রং গতি অনুযায়ী (৭.১০.৩), শুরু-এখনের চিহ্ন (৭.১০.৪), অ্যানিমেশন (৭.১০.৫) পরের ধাপে; এখানে একরঙা মোটা গোল-মাথার রেখা।
-   sgRtSegs(pts,gaps) → [[ [lat,lng], ... ], ...] (কাটা অংশ), sgRtFit(segs,w,h,pad) → {segs:[[ [x,y],... ]], scale, n} বা null (কিছু নেই) হলো ভেতরের হিসাব, পরীক্ষার জন্য আলাদা। */
-var SG_RT_W=300,SG_RT_H=220,SG_RT_PAD=14,SG_RT_LW=4;
+   ধাপ ৭.১০.২: মাপে বসানো। সব বিন্দুর সীমানার বাক্স ফ্রেমে (চারপাশে ১৪px ফাঁক) একই অনুপাতে ঠিক মাঝখানে, দ্রাঘিমাংশ cos(অক্ষাংশ) দিয়ে ছোট করা (নইলে পথ চওড়া দেখায়)। এর সঙ্গে দুটি সূক্ষ্ম নিয়ম:
+     ১) খুব ছোট পথ: বাক্সের দুই দিকই কমপক্ষে ৬০ মিটার ধরা হয় (SG_RT_MIN_M)। নইলে জিপিএসের কাঁপুনিতে থেমে থাকা ফোনের ২-৩ মিটারের নড়াচড়া পুরো ফ্রেম জুড়ে বিশাল আঁকাবাঁকা রেখা হয়ে যেত। এখন ছোট পথ ছোটই দেখায়, মাঝখানে।
+     ২) ফ্রেম স্থির রাখা: draw(pts,gaps,true) ডাকলে (চলতি ট্রিপ) আগের ফ্রেম মনে থাকে। নতুন বিন্দু ফ্রেমের ভেতরে থাকলে ছবি একটুও সরে না, জুম বদলায় না; ফ্রেমের বাইরে গেলে তবেই ফ্রেম বাড়ে, আর সঙ্গে ২০% বাড়তি জায়গা (SG_RT_HEAD) নেয় যাতে প্রতি বিন্দুতে বারবার জুম না বদলায়। ফ্রেম শুধু বাড়ে, কমে না; তবে নতুন পথ আগের ফ্রেমের ৩০%-এর কম হলে (অন্য ট্রিপ) নতুন করে শুরু। clear() বা reframe() ফ্রেম ভোলায়। তৃতীয় আর্গুমেন্ট না দিলে (সারসংক্ষেপ, ইতিহাস) প্রতিবার ঠিক মাপে বসে, আগের মতোই।
+     ধাপ ৭.১০.৩: রেখার রং গতি অনুযায়ী। setScale(max,unit) ডাকলে (max = ওই মোডের গতিমিটারের সর্বোচ্চ, sgMax(মোড,একক); unit "kmh"/"mph") রেখার প্রতিটি ছোট টুকরো গতিমিটারের মতোই নীল → সবুজ → কমলা → লাল (sgSpeedColor, ৭.৯.৫): ধীর = নীল, দ্রুত = লাল। টুকরোর গতি = দুই মাথার বিন্দুর v (মি/সে, ৭.১.২) গড়ে; একটির v না থাকলে অন্যটির; দুটোরই না থাকলে (জিপিএস গতি দেয়নি) দূরত্ব ÷ সময়। একই রঙের পরপর টুকরো একটানে আঁকা হয়। থেমে থাকার জায়গা (০) নীল। একটি ফোঁটা তার বিন্দুর গতির রঙে। setScale না ডাকলে বা max অবৈধ হলে (setScale ফেরত false, রং সরে যায়) একরঙা রেখা, ৭.১০.১-এর মতো। setScale শুধু মাপ রাখে, নিজে আঁকে না; বদলের পর redraw() বা draw() ডাকতে হয়। clear() মাপ ভোলায় না।
+   ধাপ ৭.১০.৪: শুরু ও এখনকার চিহ্ন। opts.marks=true (বা setMarks(true)) হলে রেখার ওপরে দুটি চিহ্ন: শুরুর বিন্দুতে সবুজ গোল (সাদা কিনারা), আর এখনকার (শেষ) বিন্দুতে জ্বলজ্বলে গোল: দুই স্তরের ঝাপসা আভা, ভেতরে সাদা কিনারার ফোঁটা। আভার ও ফোঁটার রং রেখার শেষ টুকরোর রং (setScale থাকলে গতির রং, নইলে রেখার রং)। শুরু ও এখন প্রায় একই জায়গায় (৮px-এর কম) হলে শুধু এখনকার চিহ্ন। ফাঁক থাকলে শুরু প্রথম অংশের প্রথম বিন্দু, এখন শেষ অংশের শেষ বিন্দু। চিহ্ন ফ্রেমের ১৪px ফাঁকের ভেতরে পড়ে। ডিফল্ট বন্ধ (৭.১০.১-এর মতো শুধু রেখা)। আভার ধুকধুকানি অ্যানিমেশন পরের ধাপে (৭.১০.৫), এখানে স্থির। sgRtMarks(c,segs,endColor) ভেতরের আঁকার ফাংশন, পরীক্ষার জন্য আলাদা।
+   ধাপ ৭.১০.৬: মোড বদলের চিহ্ন। setSwitches([{t,c}, ...]) দিলে (t = ট্রিপের শুরু থেকে কত সেকেন্ডে মোড বদলেছে, বিন্দুর t-র মতোই; c = নতুন মোডের রং #rrggbb, ঐচ্ছিক, না থাকলে রেখার রং) রেখার সেই জায়গায় ছোট চিহ্ন: সাদা ভরাট গোল, নতুন মোডের রঙের কিনারা (হেঁটে বাসে উঠলে সেখানে বাসের রঙের আংটি)। জায়গা = বিন্দুগুলোর t-র মাঝে ঠিক সেই সময় (দুই বিন্দুর মাঝে হলে রৈখিক হিসাবে)। t ফাঁকে পড়লে ফাঁকের পরের অংশের শুরুতে, প্রথম বিন্দুর আগে হলে শুরুতে, শেষ বিন্দুর পরে হলে শেষ বিন্দুতে। অবৈধ (t সংখ্যা না, ঋণাত্মক) বাদ, সর্বোচ্চ ৫০টি। ফেরত বৈধ চিহ্নের সংখ্যা। চিহ্ন শুরুর ও এখনকার চিহ্নের (৭.১০.৪) নিচে, রেখার ওপরে আঁকা হয়; অ্যানিমেশনে (৭.১০.৫) আঁকার মাথা সেখানে পৌঁছালে তবেই দেখা দেয়। setSwitches শুধু রাখে, নিজে আঁকে না (বদলের পর redraw()/draw() ডাকতে হয়); redraw() রাখা চিহ্ন মানে, clear() ভোলায় (ট্রিপ শেষ)। sgRtSwPts(segs,times,sw) → [{x,y,d,c}] (px জায়গা ও রেখার শুরু থেকে দূরত্ব) ভেতরের হিসাব, পরীক্ষার জন্য আলাদা।
+   ধাপ ৭.১০.৫: রেখা আঁকার অ্যানিমেশন। draw(pts,gaps,keepFrame,true) (চতুর্থ আর্গুমেন্ট true) হলে রেখা শুরু থেকে এখনের দিকে ধীরে আঁকা হয়ে ওঠে (প্রায় ০.৯ সেকেন্ড, শুরুতে দ্রুত শেষে ধীর), আর এখনকার জ্বলজ্বলে চিহ্ন (৭.১০.৪) আঁকার মাথার সঙ্গে চলে; রং ও ফাঁক আগের মতোই। শেষ ছবি স্থির আঁকার হুবহু সমান। draw সঙ্গে সঙ্গে আঁকা বিন্দুর সংখ্যা ফেরত দেয়, অ্যানিমেশনের শেষের অপেক্ষা করে না। শুধু মনে-রাখার জন্য নয় এমন সব জায়গায় সঙ্গে সঙ্গে স্থির আঁকা হয়: নড়াচড়া কমানো চালু (sgMotionOff, ৭.৯.১২), requestAnimationFrame নেই, ২টির কম বিন্দু, বা চতুর্থ আর্গুমেন্ট true নয়। redraw() সবসময় স্থির (থিম বদলে রং মেলানোর জন্য), চলমান অ্যানিমেশন থামিয়ে পূর্ণ ছবি আঁকে। নতুন draw, clear() বা redraw() চলমান অ্যানিমেশন বাতিল করে। animating() চলছে কি না বলে, finish() অ্যানিমেশন থামিয়ে সঙ্গে সঙ্গে পূর্ণ ছবি আঁকে (অ্যানিমেশন না চললে কিছু করে না, আঁকা বিন্দুর সংখ্যা ফেরত দেয়)। opts.raf / opts.caf পরীক্ষার জন্য (গতিমিটারের মতো)। ত্রুটি ছোড়ে না (লগে যায়, পূর্ণ ছবি আঁকা হয়)। sgRtLen(segs) → মোট দৈর্ঘ্য px, sgRtTrim(segs,len) → শুরু থেকে len px পর্যন্ত কাটা অংশ (শেষ টুকরো আংশিক) ভেতরের হিসাব, পরীক্ষার জন্য আলাদা।
+   sgRtSegs(pts,gaps) → [[ [lat,lng], ... ], ...] (কাটা অংশ), sgRtParts(pts,gaps) → {segs, v, t} (একই অংশ, সঙ্গে প্রতি বিন্দুর গতি বা null ও সময়), sgRtEdges(parts) → প্রতি অংশের প্রতি টুকরোর গতি (মি/সে), sgRtMs(ms,unit) → এককে গতি, sgRtBox(segs) → {la0,la1,lo0,lo1,n} বা null, sgRtMin(box,মিটার) → ন্যূনতম মাপ করা বাক্স, sgRtView(box,আগের) → বাড়তে-থাকা স্থির ফ্রেম, sgRtFit(segs,w,h,pad,opt) → {segs:[[ [x,y],... ]], scale, n} বা null (কিছু নেই) হলো ভেতরের হিসাব, পরীক্ষার জন্য আলাদা। opt = {view:বাক্স, minSpan:মিটার}, দুটোই ঐচ্ছিক; না দিলে ৭.১০.১-এর মতো ঠিক বাক্সে বসে। */
+var SG_RT_W=300,SG_RT_H=220,SG_RT_PAD=14,SG_RT_LW=4,SG_RT_MIN_M=60,SG_RT_HEAD=0.2,SG_RT_RESET=0.3,SG_RT_M=111320,SG_RT_DOT=5.5,SG_RT_NEAR=8,SG_RT_ANIM=900,SG_RT_SW_MAX=50,SG_RT_SW_R=4.5;
 
 function sgRtOk(v,max){return typeof v==="number"&&isFinite(v)&&v>=-max&&v<=max}
 function sgRtPt(p){return Array.isArray(p)&&p.length>=3&&sgRtOk(p[0],90)&&sgRtOk(p[1],180)&&typeof p[2]==="number"&&isFinite(p[2])&&!(p[0]===0&&p[1]===0)}
 function sgRtGap(g){return Array.isArray(g)&&g.length>=2&&typeof g[0]==="number"&&typeof g[1]==="number"&&isFinite(g[0])&&isFinite(g[1])&&g[1]>g[0]}
 function sgRtCut(gp,t0,t1){for(var i=0;i<gp.length;i++)if(gp[i][0]<t1&&gp[i][1]>t0)return true;return false}
 
-function sgRtSegs(pts,gaps){
-var segs=[],cur=[],prev=null;
-if(!Array.isArray(pts))return segs;
+function sgRtParts(pts,gaps){
+var segs=[],vs=[],ts=[],cur=[],cv=[],ct=[],prev=null;
+if(!Array.isArray(pts))return {segs:segs,v:vs,t:ts};
 var gp=Array.isArray(gaps)?gaps.filter(sgRtGap):[];
 for(var i=0;i<pts.length;i++){
 var p=pts[i];
 if(!sgRtPt(p))continue;
 if(prev&&p[2]<=prev[2])continue;
-if(prev&&gp.length&&sgRtCut(gp,prev[2],p[2])){if(cur.length)segs.push(cur);cur=[]}
-cur.push([p[0],p[1]]);prev=p}
-if(cur.length)segs.push(cur);
-return segs}
+if(prev&&gp.length&&sgRtCut(gp,prev[2],p[2])){if(cur.length){segs.push(cur);vs.push(cv);ts.push(ct)}cur=[];cv=[];ct=[]}
+cur.push([p[0],p[1]]);cv.push(typeof p[3]==="number"&&isFinite(p[3])&&p[3]>=0?p[3]:null);ct.push(p[2]);prev=p}
+if(cur.length){segs.push(cur);vs.push(cv);ts.push(ct)}
+return {segs:segs,v:vs,t:ts}}
 
-function sgRtFit(segs,w,h,pad){
+function sgRtSegs(pts,gaps){return sgRtParts(pts,gaps).segs}
+
+/* ধাপ ৭.১০.৩: মি/সে → কিমি/ঘণ্টা বা মাইল/ঘণ্টা */
+function sgRtMs(ms,unit){return ms*(unit==="mph"?2.236936:3.6)}
+
+/* ধাপ ৭.১০.৩: প্রতিটি টুকরোর (দুই বিন্দুর মাঝের) গতি, মি/সে। দুই মাথার v-র গড়; একটি থাকলে সেটি; নইলে দূরত্ব ÷ সময় */
+function sgRtEdges(parts){
+var out=[];
+if(!parts||!Array.isArray(parts.segs))return out;
+for(var i=0;i<parts.segs.length;i++){
+var s=parts.segs[i],v=parts.v[i],t=parts.t[i],e=[];
+for(var j=1;j<s.length;j++){
+var a=v[j-1],b=v[j],x;
+if(a!==null&&b!==null)x=(a+b)/2;
+else if(a!==null)x=a;
+else if(b!==null)x=b;
+else{
+var dt=t[j]-t[j-1],k=Math.cos((s[j][0]+s[j-1][0])/2*Math.PI/180);
+var dy=(s[j][0]-s[j-1][0])*SG_RT_M,dx=(s[j][1]-s[j-1][1])*k*SG_RT_M;
+x=dt>0?Math.sqrt(dx*dx+dy*dy)/dt:0}
+e.push(x)}
+out.push(e)}
+return out}
+
+function sgRtBox(segs){
 var n=0,la0=90,la1=-90,lo0=180,lo1=-180,i,j;
+if(!Array.isArray(segs))return null;
 for(i=0;i<segs.length;i++)for(j=0;j<segs[i].length;j++){
 var p=segs[i][j];n++;
 if(p[0]<la0)la0=p[0];if(p[0]>la1)la1=p[0];
 if(p[1]<lo0)lo0=p[1];if(p[1]>lo1)lo1=p[1]}
-if(!n)return null;
-var k=Math.cos((la0+la1)/2*Math.PI/180);if(k<0.01)k=0.01;
-var dx=(lo1-lo0)*k,dy=la1-la0;
+return n?{la0:la0,la1:la1,lo0:lo0,lo1:lo1,n:n}:null}
+
+function sgRtBoxOk(b){
+return !!b&&typeof b==="object"&&sgRtOk(b.la0,90)&&sgRtOk(b.la1,90)&&sgRtOk(b.lo0,180)&&sgRtOk(b.lo1,180)&&b.la1>=b.la0&&b.lo1>=b.lo0}
+
+function sgRtK(b){var k=Math.cos((b.la0+b.la1)/2*Math.PI/180);return k<0.01?0.01:k}
+
+/* বাক্সের বড় দিকের দৈর্ঘ্য (অক্ষাংশের ডিগ্রি এককে, দ্রাঘিমাংশ cos দিয়ে ছোট করে) */
+function sgRtSpan(b){return Math.max(b.la1-b.la0,(b.lo1-b.lo0)*sgRtK(b))}
+
+/* ধাপ ৭.১০.২: ছোট পথ। বাক্সের দুই দিকই কমপক্ষে m মিটার, মাঝখান ঠিক রেখে দুদিকে সমান বাড়ে */
+function sgRtMin(b,m){
+if(!sgRtBoxOk(b))return b;
+if(typeof m!=="number"||!isFinite(m)||m<=0)return b;
+var d=m/SG_RT_M,k=sgRtK(b),la0=b.la0,la1=b.la1,lo0=b.lo0,lo1=b.lo1,c;
+if(la1-la0<d){c=(la0+la1)/2;la0=c-d/2;la1=c+d/2}
+if((lo1-lo0)*k<d){c=(lo0+lo1)/2;lo0=c-d/k/2;lo1=c+d/k/2}
+return {la0:la0,la1:la1,lo0:lo0,lo1:lo1}}
+
+/* ধাপ ৭.১০.২: স্থির ফ্রেম। নতুন বাক্স আগের ফ্রেমের ভেতরে থাকলে আগেরটাই (ছবি সরে না); বাইরে গেলে দুটোর মিলন আর ২০% বাড়তি জায়গা; খুব ছোট হয়ে গেলে (অন্য পথ) নতুন বাক্সই ফ্রেম */
+function sgRtView(box,prev){
+if(!sgRtBoxOk(box))return sgRtBoxOk(prev)?prev:null;
+if(!sgRtBoxOk(prev))return {la0:box.la0,la1:box.la1,lo0:box.lo0,lo1:box.lo1};
+if(sgRtSpan(box)<SG_RT_RESET*sgRtSpan(prev))return {la0:box.la0,la1:box.la1,lo0:box.lo0,lo1:box.lo1};
+if(box.la0>=prev.la0&&box.la1<=prev.la1&&box.lo0>=prev.lo0&&box.lo1<=prev.lo1)return prev;
+var la0=Math.min(box.la0,prev.la0),la1=Math.max(box.la1,prev.la1),lo0=Math.min(box.lo0,prev.lo0),lo1=Math.max(box.lo1,prev.lo1);
+var hy=(la1-la0)*SG_RT_HEAD,hx=(lo1-lo0)*SG_RT_HEAD;
+return {la0:Math.max(-90,la0-hy),la1:Math.min(90,la1+hy),lo0:Math.max(-180,lo0-hx),lo1:Math.min(180,lo1+hx)}}
+
+function sgRtFit(segs,w,h,pad,opt){
+var o=opt&&typeof opt==="object"?opt:{};
+var bb=sgRtBox(segs);
+if(!bb)return null;
+var n=bb.n,b=sgRtBoxOk(o.view)?o.view:bb;
+b=sgRtMin(b,o.minSpan);
+var k=sgRtK(b);
+var dx=(b.lo1-b.lo0)*k,dy=b.la1-b.la0;
 var aw=Math.max(1,w-2*pad),ah=Math.max(1,h-2*pad);
 var s=(dx<=0&&dy<=0)?0:Math.min(dx>0?aw/dx:Infinity,dy>0?ah/dy:Infinity);
-var ox=(w-dx*s)/2,oy=(h-dy*s)/2,out=[];
+var ox=(w-dx*s)/2,oy=(h-dy*s)/2,out=[],i,j;
 for(i=0;i<segs.length;i++){
 var q=[];
-for(j=0;j<segs[i].length;j++){var c=segs[i][j];q.push([sgR2(ox+(c[1]-lo0)*k*s),sgR2(oy+(la1-c[0])*s)])}
+for(j=0;j<segs[i].length;j++){var c=segs[i][j];q.push([sgR2(ox+(c[1]-b.lo0)*k*s),sgR2(oy+(b.la1-c[0])*s)])}
 out.push(q)}
 return {segs:out,scale:s,n:n}}
+
+/* ধাপ ৭.১০.৪: শুরু (সবুজ) ও এখনকার (জ্বলজ্বলে) চিহ্ন, ক্যানভাসের px-এ। segs = মাপে বসানো [[ [x,y],... ],...] */
+function sgRtMarks(c,segs,endColor){
+if(!c||!Array.isArray(segs)||!segs.length)return 0;
+var a=segs[0],z=segs[segs.length-1];
+if(!a.length||!z.length)return 0;
+var st=a[0],en=z[z.length-1],n=0,ga=c.globalAlpha;
+c.lineWidth=2;c.strokeStyle="#ffffff";
+if(Math.hypot(st[0]-en[0],st[1]-en[1])>=SG_RT_NEAR){
+c.fillStyle="#22c55e";c.beginPath();c.arc(st[0],st[1],SG_RT_DOT,0,Math.PI*2);c.fill();c.stroke();n++}
+var col=typeof endColor==="string"&&/^#[0-9a-fA-F]{6}$/.test(endColor)?endColor:"#6b4fd8";
+c.fillStyle=col;
+c.globalAlpha=0.18;c.beginPath();c.arc(en[0],en[1],13,0,Math.PI*2);c.fill();
+c.globalAlpha=0.32;c.beginPath();c.arc(en[0],en[1],9.5,0,Math.PI*2);c.fill();
+c.globalAlpha=1;c.beginPath();c.arc(en[0],en[1],SG_RT_DOT,0,Math.PI*2);c.fill();c.stroke();n++;
+c.globalAlpha=typeof ga==="number"?ga:1;
+return n}
+
+/* ধাপ ৭.১০.৫: মোট দৈর্ঘ্য (px), অংশের মাঝের ফাঁক ধরা হয় না */
+function sgRtLen(segs){
+var t=0,i,j;
+if(!Array.isArray(segs))return 0;
+for(i=0;i<segs.length;i++)for(j=1;j<segs[i].length;j++)t+=Math.hypot(segs[i][j][0]-segs[i][j-1][0],segs[i][j][1]-segs[i][j-1][1]);
+return t}
+
+/* ধাপ ৭.১০.৫: শুরু থেকে len px পর্যন্ত। অংশের ক্রম ও বিন্দুর সূচক একই থাকে (শেষ আংশিক টুকরো আসল টুকরোর জায়গাতেই), তাই রং মেলানো যায়। এক বিন্দুর অংশ (ফোঁটা) পৌঁছালে আসে */
+function sgRtTrim(segs,len){
+var out=[],rem=typeof len==="number"&&isFinite(len)&&len>0?len:0,i,j;
+if(!Array.isArray(segs))return out;
+for(i=0;i<segs.length;i++){
+var s=segs[i],q=[s[0]];
+if(s.length===1){out.push(q);continue}
+var done=true;
+for(j=1;j<s.length;j++){
+var d=Math.hypot(s[j][0]-s[j-1][0],s[j][1]-s[j-1][1]);
+if(d<=rem){q.push(s[j]);rem-=d}
+else{
+var u=d>0?rem/d:0;
+q.push([sgR2(s[j-1][0]+(s[j][0]-s[j-1][0])*u),sgR2(s[j-1][1]+(s[j][1]-s[j-1][1])*u)]);
+rem=0;done=false;break}}
+out.push(q);
+if(!done)break}
+return out}
+
+/* ধাপ ৭.১০.৬: মোড বদলের জায়গা। segs = মাপে বসানো অংশ, times = প্রতি বিন্দুর t (sgRtParts-এর t), sw = [{t,c}]। ফেরত [{x,y,d,c}] */
+function sgRtSwPts(segs,times,sw){
+var out=[];
+if(!Array.isArray(segs)||!Array.isArray(times)||!Array.isArray(sw)||!segs.length)return out;
+for(var q=0;q<sw.length;q++){
+var t=sw[q].t,found=null,cum=0,i,j;
+for(i=0;i<segs.length&&!found;i++){
+var s=segs[i],tt=times[i];
+for(j=0;j<s.length;j++){
+if(t<=tt[j]){
+if(j===0)found={x:s[0][0],y:s[0][1],d:cum};
+else{
+var span=tt[j]-tt[j-1],u=span>0?(t-tt[j-1])/span:0,ex=s[j][0]-s[j-1][0],ey=s[j][1]-s[j-1][1];
+found={x:sgR2(s[j-1][0]+ex*u),y:sgR2(s[j-1][1]+ey*u),d:cum+Math.hypot(ex,ey)*u}}
+break}
+if(j>0)cum+=Math.hypot(s[j][0]-s[j-1][0],s[j][1]-s[j-1][1])}}
+if(!found){var ls=segs[segs.length-1],lp=ls[ls.length-1];found={x:lp[0],y:lp[1],d:cum}}
+found.c=sw[q].c;out.push(found)}
+return out}
+
+/* ধাপ ৭.১০.৬: চিহ্ন আঁকা: সাদা গোল, নতুন মোডের রঙের কিনারা। দূরত্ব lim-এর বেশি হলে (আঁকার মাথা এখনো পৌঁছায়নি) বাদ */
+function sgRtSwDraw(c,pts,lim,base){
+var n=0;
+if(!c||!Array.isArray(pts))return 0;
+for(var i=0;i<pts.length;i++){
+var p=pts[i];
+if(p.d>lim+1e-6)continue;
+c.fillStyle="#ffffff";c.strokeStyle=typeof p.c==="string"&&/^#[0-9a-fA-F]{6}$/.test(p.c)?p.c:base;c.lineWidth=2.5;
+c.beginPath();c.arc(p.x,p.y,SG_RT_SW_R,0,Math.PI*2);c.fill();c.stroke();n++}
+return n}
 
 function sgRtColor(el,c){
 if(typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c))return c;
@@ -484,36 +623,95 @@ function sgRouteMake(opts){
 var o=opts&&typeof opts==="object"?opts:{};
 var w=sgPos(o.w,SG_RT_W),h=sgPos(o.h,SG_RT_H);
 var dpr=typeof o.dpr==="number"&&isFinite(o.dpr)&&o.dpr>=1?Math.min(o.dpr,3):(typeof devicePixelRatio==="number"&&isFinite(devicePixelRatio)&&devicePixelRatio>=1?Math.min(devicePixelRatio,3):1);
+var raf=typeof o.raf==="function"?o.raf:(typeof requestAnimationFrame==="function"?requestAnimationFrame:null);
+var caf=typeof o.caf==="function"?o.caf:(typeof cancelAnimationFrame==="function"?cancelAnimationFrame:null);
 var el=document.createElement("canvas");
 el.className="sp-route";
 el.setAttribute("role","img");el.setAttribute("aria-label","পথের রেখা");
 el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
-var last=null,shown=0;
+var last=null,shown=0,view=null,scale=null,marks=o.marks===true,id=null,t0=null,fr=null,sw=[];
 function ctx2(){try{return el.getContext("2d")||null}catch(e){return null}}
-function clear(){
+function wipe(){
 var c=ctx2();shown=0;
 if(!c)return false;
 try{c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return true}
 catch(e){sgErr("পথের ক্যানভাস মোছা",e);return false}}
-function draw(pts,gaps){
-last=[pts,gaps];
-try{
-if(!clear())return 0;
-var f=sgRtFit(sgRtSegs(pts,gaps),w,h,SG_RT_PAD);
-if(!f)return 0;
-var c=ctx2(),col=sgRtColor(el,o.color);
+function halt(){if(id!==null){try{if(caf)caf(id)}catch(e){}id=null}t0=null;fr=null}
+function clear(){halt();view=null;sw=[];return wipe()}
+/* একটি ছবি: segs (মাপে বসানো, পুরো বা কাটা) আঁকে, শেষে চিহ্ন */
+function paint(c,segs,k,lim){
+var col=k.col,endCol=col;
 c.strokeStyle=col;c.fillStyle=col;c.lineWidth=SG_RT_LW;c.lineCap="round";c.lineJoin="round";
-for(var i=0;i<f.segs.length;i++){
-var s=f.segs[i];
+for(var i=0;i<segs.length;i++){
+var s=segs[i];
+if(s.length===1){
+if(scale){var d0=k.parts.v[i][0];c.fillStyle=endCol=d0===null?col:sgSpeedColor(sgRtMs(d0,scale.unit),scale.max)}else endCol=col;
+c.beginPath();c.arc(s[0][0],s[0][1],SG_RT_LW,0,Math.PI*2);c.fill();continue}
+if(scale){
+var cur=null;
+for(var j=1;j<s.length;j++){
+var cj=sgSpeedColor(sgRtMs(k.edges[i][j-1],scale.unit),scale.max);
+if(cj!==cur){if(cur!==null)c.stroke();c.strokeStyle=cj;c.beginPath();c.moveTo(s[j-1][0],s[j-1][1]);cur=cj}
+c.lineTo(s[j][0],s[j][1])}
+if(cur!==null){c.stroke();endCol=cur}
+continue}
 c.beginPath();
-if(s.length===1){c.arc(s[0][0],s[0][1],SG_RT_LW,0,Math.PI*2);c.fill();continue}
 c.moveTo(s[0][0],s[0][1]);
-for(var j=1;j<s.length;j++)c.lineTo(s[j][0],s[j][1]);
-c.stroke()}
-shown=f.n;return f.n}
-catch(e){sgErr("পথের রেখা আঁকা",e);shown=0;return 0}}
+for(var m=1;m<s.length;m++)c.lineTo(s[m][0],s[m][1]);
+c.stroke();endCol=col}
+if(k.sw.length)sgRtSwDraw(c,k.sw,lim,col);
+if(marks)sgRtMarks(c,segs,endCol)}
+function full(){
+var k=fr;halt();
+if(!k)return 0;
+if(!wipe())return 0;
+paint(ctx2(),k.f.segs,k,Infinity);shown=k.f.n;return k.f.n}
+function tick(ts){
+id=null;
+var k=fr;
+if(!k)return;
+try{
+if(typeof ts!=="number"||!isFinite(ts))ts=t0===null?0:t0+16;
+if(t0===null)t0=ts;
+var p=(ts-t0)/SG_RT_ANIM;
+if(p>=1){full();return}
+var e=1-Math.pow(1-(p<0?0:p),3);
+if(!wipe()){halt();return}
+paint(ctx2(),sgRtTrim(k.f.segs,k.len*e),k,k.len*e);shown=k.f.n;
+id=raf(tick)}
+catch(x){sgErr("পথের রেখা আঁকার অ্যানিমেশন",x);try{full()}catch(y){halt()}}}
+function draw(pts,gaps,keep,anim){
+last=[pts,gaps,keep];
+try{
+halt();
+if(keep!==true)view=null;
+var parts=sgRtParts(pts,gaps),segs=parts.segs,box=sgRtBox(segs);
+if(keep===true&&box)view=sgRtView(sgRtMin(box,SG_RT_MIN_M),view);
+var f=sgRtFit(segs,w,h,SG_RT_PAD,{view:keep===true?view:null,minSpan:SG_RT_MIN_M});
+if(!f){wipe();return 0}
+var col=sgRtColor(el,o.color);
+fr={f:f,parts:parts,edges:scale?sgRtEdges(parts):null,col:col,len:sgRtLen(f.segs),sw:sw.length?sgRtSwPts(f.segs,parts.t,sw):[]};
+if(anim===true&&raf&&!sgMotionOff()&&f.n>=2&&fr.len>0){
+if(!wipe()){halt();return 0}
+shown=f.n;
+paint(ctx2(),sgRtTrim(f.segs,0),fr,0);
+try{id=raf(tick)}catch(x){sgErr("পথের রেখা আঁকার অ্যানিমেশন শুরু",x);id=null;return full()}
+return f.n}
+return full()}
+catch(e){sgErr("পথের রেখা আঁকা",e);halt();shown=0;return 0}}
 return {el:el,draw:draw,
-redraw:function(){return last?draw(last[0],last[1]):0},
+redraw:function(){return last?draw(last[0],last[1],last[2]):0},
+reframe:function(){view=null},
+setMarks:function(on){marks=on===true;return marks},
+setScale:function(max,unit){scale=sgOkMax(max)?{max:max,unit:unit==="mph"?"mph":"kmh"}:null;return scale!==null},
+setSwitches:function(list){
+var r=[];
+if(Array.isArray(list))for(var i=0;i<list.length&&r.length<SG_RT_SW_MAX;i++){
+var x=list[i];
+if(!x||typeof x!=="object"||typeof x.t!=="number"||!isFinite(x.t)||x.t<0)continue;
+r.push({t:x.t,c:typeof x.c==="string"&&/^#[0-9a-fA-F]{6}$/.test(x.c)?x.c:null})}
+sw=r;return r.length},
+animating:function(){return id!==null},
+finish:function(){try{return fr?full():shown}catch(e){sgErr("পথের রেখা শেষ ছবি",e);halt();return 0}},
 clear:function(){last=null;return clear()},
 count:function(){return shown}}}
-
