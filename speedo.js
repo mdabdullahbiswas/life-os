@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -255,3 +255,50 @@ if(!ids[id]){spPtsDel(id);gone.push(id);delete counts[id]}});
 spPtsOverBudget(list,counts).forEach(function(id){spPtsDel(id);gone.push(id)})}
 catch(e){spErr("পথ ছাঁটাই",e)}
 return gone}
+
+/* ───── ধাপ ৭.১.৫: সেটিংয়ের গঠন ─────
+   ফোনের localStorage-এর চাবি amarKajSpeedo, পুরোটা একটি ঘর (ট্রিপের তালিকার মতো আলাদা চাবি, ইতিহাসের সঙ্গে মেশে না):
+     {"un":"kmh", "lim":0, "wl":true, "au":true, "u":১}
+     un   গতির একক: "kmh" = কিমি/ঘণ্টা, "mph" = মাইল/ঘণ্টা। শুরুর মান "kmh"। ভুল হলে "kmh"
+     lim  গতিসীমার সতর্কতা, সবসময় কিমি/ঘণ্টায় রাখা (একক বদলালে সংখ্যা না নড়ে, দেখানোর সময় বদলানো হয়)। ০ = বন্ধ (শুরুর মান)। চালু হলে SP_LIM_MIN..SP_LIM_MAX পূর্ণসংখ্যা, এর বাইরে বা ভুল হলে ০ (বন্ধ)
+     wl   ট্রিপ চলার সময় স্ক্রিন জাগিয়ে রাখা (Wake Lock)। শুরুর মান true, কারণ বন্ধ থাকলে ব্রাউজার জিপিএস থামিয়ে দেয়। true/false ছাড়া কিছু হলে true
+     au   মোড স্বয়ংক্রিয়ভাবে চেনা (৭.৮)। শুরুর মান true। true/false ছাড়া কিছু হলে true
+     u    শেষ বদলানোর সময় (ms)। না থাকলে ১ (মানে "পুরোনো")। সিঙ্ক হলে (৭.১১.১০ ঠিক করবে) কোন ডিভাইসের সেটিং নতুন তা বোঝার জন্য
+   ঘরে সবসময় সব চাবি থাকে (শুরুর মান সহ), অচেনা চাবি বাদ। এতে পরে নতুন সেটিং যোগ করলেও পুরোনো ডেটা ঠিকঠাক পড়া যায়। */
+var SP_CFG_LS="amarKajSpeedo",SP_UNITS=["kmh","mph"],SP_UNIT_BN={kmh:"কিমি/ঘণ্টা",mph:"মাইল/ঘণ্টা"},SP_LIM_MIN=5,SP_LIM_MAX=300;
+
+function spUnitOk(u){return SP_UNITS.indexOf(u)>=0}
+/* গতিসীমা যাচাই: SP_LIM_MIN..SP_LIM_MAX পূর্ণসংখ্যা (কিমি/ঘণ্টা), নইলে ০। দশমিক হলে নিচের পূর্ণসংখ্যা */
+function spLimOk(n){
+if(typeof n!=="number"||!isFinite(n))return 0;
+n=Math.floor(n);return n>=SP_LIM_MIN&&n<=SP_LIM_MAX?n:0}
+
+/* সেটিং যাচাই: সবসময় পুরো, বৈধ নতুন বস্তু ফেরত দেয় (ইনপুট বদলায় না)। ভুল ঘরে শুরুর মান */
+function spCfgClean(o){
+var r={un:"kmh",lim:0,wl:true,au:true,u:1};
+if(!o||typeof o!=="object"||Array.isArray(o))return r;
+if(spUnitOk(o.un))r.un=o.un;
+r.lim=spLimOk(o.lim);
+if(o.wl===false)r.wl=false;
+if(o.au===false)r.au=false;
+var v=Math.floor(+o.u);if(isFinite(v)&&v>=1)r.u=v;
+return r}
+
+/* সেটিং পড়া: যাচাই করা, কখনো ত্রুটি ছোড়ে না, কিছু লেখে না */
+function spCfgLoad(){
+try{return spCfgClean(dsLs(SP_CFG_LS))}
+catch(e){spErr("স্পিডোমিটারের সেটিং পড়া",e);return spCfgClean(null)}}
+
+/* সেটিং লেখা: যাচাই করে যেমন আছে তেমন (u বদলায় না)। সফল হলে true */
+function spCfgSave(c){
+try{localStorage.setItem(SP_CFG_LS,JSON.stringify(spCfgClean(c)));return true}
+catch(e){spErr("স্পিডোমিটারের সেটিং সংরক্ষণ",e);return false}}
+
+/* এক বা কয়েকটি সেটিং বদলানো (পর্দার সুইচ থেকে ডাকার জন্য): বর্তমানের সঙ্গে patch মিলিয়ে, u = এখন করে লেখে। ফেরত: নতুন সেটিং (লেখা ব্যর্থ হলেও), আর ব্যর্থ হলে ফোনে আগেরটাই থাকে */
+function spCfgSet(patch){
+var c=spCfgLoad();
+if(patch&&typeof patch==="object"&&!Array.isArray(patch)){
+["un","lim","wl","au"].forEach(function(k){if(k in patch)c[k]=patch[k]})}
+c=spCfgClean(c);c.u=Date.now();
+spCfgSave(c);
+return c}

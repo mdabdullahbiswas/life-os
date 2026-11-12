@@ -180,4 +180,35 @@ chk('prune over budget: oldest done paths dropped, running kept',gp.length>=1&&g
 store.amarKajTrips="{bad";
 store.amarKajTp_tp_x=J({p:pp(3)});
 chk('prune: empty/bad list never deletes paths as orphans',run('spPrune()').length===0&&("amarKajTp_tp_x" in store));
+
+/* ধাপ ৭.১.৫: সেটিং */
+clr();
+const DEF=J({un:"kmh",lim:0,wl:true,au:true,u:1});
+chk('cfg load empty -> defaults',J(run('spCfgLoad()'))===DEF);
+before=sets;run('spCfgLoad()');
+chk('cfg load writes nothing',sets===before);
+store.amarKajSpeedo="{bad";
+chk('cfg corrupt -> defaults',J(run('spCfgLoad()'))===DEF);
+chk('cfg non-object -> defaults',J(run('spCfgClean(__v)',null))===DEF&&J(run('spCfgClean(__v)',[1]))===DEF&&J(run('spCfgClean(__v)',"x"))===DEF);
+let cc=run('spCfgClean(__v)',{un:"mph",lim:80.9,wl:false,au:false,u:123.7,zz:5});
+chk('cfg good values kept, unknown key dropped',J(cc)===J({un:"mph",lim:80,wl:false,au:false,u:123}));
+cc=run('spCfgClean(__v)',{un:"knots",lim:"80",wl:"no",au:0,u:"x"});
+chk('cfg bad values -> defaults',J(cc)===DEF);
+chk('lim range',run('spLimOk(4)')===0&&run('spLimOk(5)')===5&&run('spLimOk(300)')===300&&run('spLimOk(301)')===0&&run('spLimOk(-1)')===0&&run('spLimOk(NaN)')===0&&run('spLimOk(null)')===0);
+const cin={un:"mph",lim:50};run('spCfgClean(__v)',cin);
+chk('cfg input not mutated',J(cin)===J({un:"mph",lim:50}));
+chk('cfg save/load roundtrip, u kept',run('spCfgSave(__v)',{un:"mph",lim:60,wl:false,au:true,u:777})===true&&J(run('spCfgLoad()'))===J({un:"mph",lim:60,wl:false,au:true,u:777}));
+chk('cfg save cleans',(run('spCfgSave(__v)',{un:"x",lim:2}),J(run('spCfgLoad()'))===DEF));
+clr();
+let t0=Date.now();cc=run('spCfgSet(__v)',{lim:70,wl:false});
+chk('cfgSet merges, sets u, saved',cc.lim===70&&cc.wl===false&&cc.un==="kmh"&&cc.au===true&&cc.u>=t0&&J(run('spCfgLoad()'))===J(cc));
+cc=run('spCfgSet(__v)',{un:"mph",bogus:1});
+chk('cfgSet keeps earlier values',cc.un==="mph"&&cc.lim===70&&cc.wl===false&&!('bogus' in cc));
+cc=run('spCfgSet(__v)',{lim:9999});
+chk('cfgSet bad value -> off',cc.lim===0);
+chk('cfgSet no patch ok',run('spCfgSet(__v)',null).un==="mph");
+clr();ls.quota=5;
+chk('cfg quota -> false, logged',run('spCfgSave(__v)',{un:"mph"})===false&&errs.length===1);
+ls.quota=Infinity;
+chk('cfg key separate from trips key',run('SP_CFG_LS')==="amarKajSpeedo"&&run('SP_LS')==="amarKajTrips");
 console.log(ok?'ALL OK':'SOME FAILED');
