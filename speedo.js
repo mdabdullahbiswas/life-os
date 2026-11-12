@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -1795,6 +1795,287 @@ catch(x){spErr("পথের দিক পাতায়",x);dt=""}
 P.routeDir.textContent=dt;P.routeDir.hidden=dt===""}
 return n}
 catch(e){spErr("পথের রেখা পাতায় আঁকা",e);return 0}}
+
+/* ───── ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা ─────
+   spSummary(trip, pts, opts) → S বা null। ট্রিপের রো (৭.১.১) ও পথের বিন্দু (৭.১.২) থেকে একটি কার্ড বানায়: বাহন (আইকনসহ), চার ঘর (সর্বোচ্চ গতি, দূরত্ব, সময়, গড় গতি), পথের ছবি ও দিকের লেখা। আলাদা কার্ড, চলতি পাতার (spPage) অংশ নয়, তাই শেষের পরে পাতার জায়গায় বা তার ওপরে বসানো যায়। এই ধাপে কোথাও জোড়া হয়নি: শেষ বাটনের সঙ্গে সংযোগ ও ইতিহাস থেকে খোলা পরের ধাপের কাজ (৭.১১.২, ৭.১১.৩, ৭.১৩)।
+     trip   ট্রিপের রো (spCleanTrip দিয়ে যাচাই হয়, ইনপুট বদলায় না)। অবৈধ হলে null। শেষ নয় (st "done" নয়) এমন ট্রিপও দেখায় (শিরোনাম শুধু "ট্রিপ")।
+     pts    পথের বিন্দু [[lat,lng,t,(v)], ...] (spCleanPts দিয়ে যাচাই)। না দিলে (অ্যারে না হলে) ফোন থেকে ট্রিপের id দিয়ে পড়া হয় (spPtsLoad); সেখানেও না থাকলে পথের কার্ড লুকানো।
+     opts.unit    "kmh"/"mph" (না দিলে সেটিংয়ের)।   opts.anim  false দিলে পথের রেখা স্থির আঁকা, নইলে ধীরে আঁকা হয়ে ওঠে (সেটিংয়ে নড়াচড়া কম থাকলে আপনিই স্থির, ৭.৯.১২)।
+     opts.note    একটি ছোট সতর্কতা-লেখা (যেমন spTripFinish-এর msg: সেভ হয়নি), খালি বা না থাকলে লুকানো।
+     opts.onClose  দিলে "ঠিক আছে" বাটন বসে, চাপলে onClose(ট্রিপের রো) ডাকে; না দিলে বাটন নেই। ত্রুটি ছুড়লে লগে যায়।
+   S: root (div.card.sp-sum), title (ট্রিপের নাম, নেই হলে "ট্রিপ শেষ"), mode (বাহনের নাম, ঠিক না থাকলে "ঠিক হয়নি"), parts ("হাঁটা → বাস", শুধু দুই বা বেশি আলাদা বাহন থাকলে, নইলে লুকানো), stats {max, dist, time, avg} (spPage-এর ঘরের একই গঠন, spStatsPaint দিয়ে ভরা, তাই লেখা চলতি পাতার সঙ্গে হুবহু মেলে: সময় = চলার + থামার, গড় = চলার সময় ধরে), routeBox, route (sgRouteMake বা null), routeDir, note, close, id, un, mid (বাহনের id বা null)।
+   বাহন: ট্রিপের m, না থাকলে অংশগুলোর মধ্যে সবচেয়ে বেশি সময়ের (spMainMode), তাও না থাকলে নেই (আইকনে "?")। রং বাহনের রঙে (sgSkin), না থাকলে থিমের রং।
+   পথের ছবি: ট্রিপের ফাঁক (gp, ৭.৬.৮) কেটে, গতির রঙে (বাহনের স্কেল), মোড বদলের চিহ্নসহ, শুরু ও শেষের চিহ্নসহ। ২টির কম বিন্দু আঁকা গেলে কার্ড (ছবি ও দিকের লেখা) লুকানো। speedo-art.js বা speedo-core.js না থাকলে সংশ্লিষ্ট অংশ চুপচাপ বাদ, বাকিটা চলে।
+   এই ধাপ করে না: ট্রিপের নাম বদল ও নোট (৭.১১.৪), মোছা (৭.১১.৫), ইতিহাসের তালিকা (৭.১১.২)। ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। */
+var SP_SUM_TXT={title:"ট্রিপ শেষ",title_open:"ট্রিপ",close:"ঠিক আছে",arrow:" → "};
+
+/* ট্রিপের বাহনের তালিকা, পরপর একই বাহন একটি, অচেনা বাদ: ["walk","bus"] */
+function spSumModes(c){
+var L=spSegList(c),r=[];
+for(var i=0;i<L.length;i++){
+var m=L[i][1];
+if(!spModeOk(m)||r[r.length-1]===m)continue;
+r.push(m)}
+return r}
+
+/* প্রধান বাহন: ট্রিপের m, না থাকলে অংশগুলোর মধ্যে সবচেয়ে বেশি সময়ের, তাও না থাকলে null */
+function spSumMain(c){
+if(spModeOk(c.m))return c.m;
+return spMainMode(spSegParts(c))}
+
+/* পথের কার্ড ভরা (S.route, S.routeBox, S.routeDir লাগে)। ফেরত: আঁকা বিন্দুর সংখ্যা। ত্রুটি ছোড়ে না */
+function spSumRoute(S,c,pts,anim){
+try{
+if(!S||!S.route||!S.routeBox)return 0;
+var r=S.route,gaps=c.gp||[];
+if(typeof r.setScale==="function"&&typeof sgMax==="function")r.setScale(sgMax(S.mid,S.un),S.un);
+if(typeof r.setSwitches==="function")r.setSwitches(spRouteSwitches(c));
+var n=r.draw(pts,gaps,false,anim===true);
+S.routeBox.hidden=!(n>=2);
+if(S.routeDir){
+var dt="";
+try{if(n>=2&&typeof scRouteDirs==="function")dt=spRouteDirText(scRouteDirs(pts,gaps))}
+catch(x){spErr("সারসংক্ষেপের পথের দিক",x);dt=""}
+S.routeDir.textContent=dt;S.routeDir.hidden=dt===""}
+return n}
+catch(e){spErr("সারসংক্ষেপের পথের রেখা",e);return 0}}
+
+function spSummary(trip,pts,opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var c=spCleanTrip(trip);
+if(!c)return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var un=o.unit==="mph"||o.unit==="kmh"?o.unit:spCfgLoad().un;
+var T=SP_SUM_TXT,S={id:c.id,un:un};
+var mid=spSumMain(c);S.mid=mid;
+var root=spEl("div","card sp-sum");S.root=root;
+var head=spEl("div","sp-sum-head");
+S.title=spEl("b","sp-sum-title",c.n||(c.st==="done"?T.title:T.title_open));
+head.appendChild(S.title);
+var mrow=spEl("div","sp-sum-mode");
+var ic=spModeIcon(mid,28);if(ic)mrow.appendChild(ic);
+S.mode=spEl("span","sp-sum-mname",mid?spModeBn(mid):SP_MODE_NONE);
+mrow.appendChild(S.mode);head.appendChild(mrow);
+var ms=spSumModes(c);
+var pt=ms.length>=2?ms.map(spModeBn).join(T.arrow):"";
+S.parts=spEl("div","sp-sum-parts",pt);S.parts.hidden=pt==="";
+head.appendChild(S.parts);root.appendChild(head);
+S.stats={};
+var grid=spEl("div","sp-stats sp-sum-stats");
+SP_STAT_KEYS.forEach(function(k){
+var tile=spEl("div","sp-tile");tile.setAttribute("data-stat",k);
+tile.appendChild(spEl("span",null,SP_PAGE_TXT.stats[k]));
+var v=spEl("b","sp-val","—");tile.appendChild(v);
+S.stats[k]=tile;tile.val=v;grid.appendChild(tile)});
+root.appendChild(grid);
+spStatsPaint(S,c,un);
+S.routeBox=spEl("div","sp-sum-route");S.routeBox.hidden=true;
+S.route=typeof sgRouteMake==="function"?sgRouteMake({marks:true}):null;
+if(S.route)S.routeBox.appendChild(S.route.el);
+S.routeDir=spEl("div","sp-route-dir");S.routeDir.hidden=true;
+S.routeBox.appendChild(S.routeDir);root.appendChild(S.routeBox);
+var note=spStr(o.note,200);
+S.note=spEl("p","sp-sum-note",note);S.note.hidden=note==="";root.appendChild(S.note);
+S.close=null;
+if(typeof o.onClose==="function"){
+var cb=o.onClose;
+S.close=spEl("button","sp-end sp-sum-close",T.close);S.close.type="button";
+S.close.addEventListener("click",function(){spSafeCb(cb,spCleanTrip(c),"সারসংক্ষেপ বন্ধ")});
+root.appendChild(S.close)}
+if(typeof sgSkin==="function")sgSkin(root,spModeColor(mid));
+spMotionApply(root);
+var P0=Array.isArray(pts)?spCleanPts(pts):spPtsLoad(c.id);
+spSumRoute(S,c,P0,o.anim!==false);
+return S}
+catch(e){spErr("ট্রিপের সারসংক্ষেপ",e);return null}}
+
+/* ───── ধাপ ৭.১১.২: ইতিহাসের তালিকা ─────
+   spHistory(opts) → H বা null। শেষ-হওয়া ট্রিপগুলো নতুন থেকে পুরোনো ক্রমে, তারিখ ধরে ভাগ করে ("আজ", "গতকাল", তারপর "১২ নভেম্বর", অন্য বছর হলে সঙ্গে বছর), প্রতিটি সারিতে ছোট পথের ছবি, বাহনের নাম (বা ট্রিপের নাম), সময়, দূরত্ব ও চলার+থামার সময়। এই ধাপে কোথাও জোড়া হয়নি: "আরও" পাতায় বসানো ও সারি চাপলে বিস্তারিত খোলা পরের ধাপের কাজ (৭.১১.৩, ৭.১৩)।
+     opts.list    ট্রিপের তালিকা (spCleanList দিয়ে যাচাই)। না দিলে (অ্যারে না হলে) ফোন থেকে spLoad()। শেষ নয় (st "done" নয়) এমন ট্রিপ বাদ: অসমাপ্ত ট্রিপের জায়গা ফেরানোর প্রস্তাব (৭.৬.৬)।
+     opts.unit    "kmh"/"mph" (না দিলে সেটিংয়ের)।   opts.now  "আজ/গতকাল" ঠিক করার সময় (ms, না দিলে এখন)।
+     opts.page    একবারে কয়টি সারি (১..২০০, শুরুর মান ৩০)। ফোনে ২০০০ ট্রিপ থাকলেও একসঙ্গে সবার পথ পড়া ও আঁকা হয় না: শুধু দেখানো সারির, বাকিটা "আরও দেখান" চাপলে।
+     opts.onOpen  সারি চাপলে onOpen(ট্রিপের রো) (৭.১১.৩ বিস্তারিত খুলবে)। ত্রুটি ছুড়লে লগে যায়।
+     opts.getPts  getPts(id) → পথের বিন্দু। না দিলে spPtsLoad (ফোন থেকে)।
+   H: root (div.sp-hist), list (সারির জায়গা), empty ("এখনো কোনো ট্রিপ নেই", ট্রিপ থাকলে লুকানো), more ("আরও দেখান (বাকি সংখ্যা)" বাটন, সব দেখানো হলে লুকানো), un, page,
+     add(n) → কয়টি সারি যোগ হলো (পরের n টি; শেষ দলের তারিখ একই হলে সেই দলেই বসে, নতুন তারিখ হলে নতুন দল),
+     refresh(list?) → সব মুছে শুরু থেকে (list না দিলে আগের মতো opts.list বা ফোন থেকে আবার পড়া), প্রথম page টি সারি আঁকে,
+     total() মোট শেষ-হওয়া ট্রিপ, shown() এখন দেখানো সারি, groups() এখন দেখানো তারিখ-দল।
+   ছোট ছবি: ৯৬×৭২, বাহনের রঙে, চিহ্ন ও অ্যানিমেশন ছাড়া, ফাঁক কাটা (ট্রিপের gp)। ২টির কম বিন্দু আঁকা গেলে (পথ নেই, বা speedo-art.js নেই) ছবির জায়গায় বাহনের আইকন।
+   তারিখ ও সময় ফোনের নিজের সময়-অঞ্চলে (ট্রিপ যে দিন শুরু হয়েছে সেই দিনে)। সময়ের নাম: ভোর ৪–৬, সকাল ৬–১২, দুপুর ১২–৩, বিকেল ৩–৫, সন্ধ্যা ৫–৭, রাত ৭–৪।
+   সহায়ক (পরীক্ষা সহজ রাখতে আলাদা): spBn(সংখ্যা) বাংলা অঙ্কে · spDayLabel(ms, now) · spClockBn(ms) · spHistSort(list) · spHistGroups(list, now) → [{key,label,trips}]।
+   ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। */
+var SP_MONTH_BN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var SP_DIG_BN="০১২৩৪৫৬৭৮৯";
+var SP_HIST_PAGE=30,SP_HIST_PAGE_MAX=200,SP_HIST_TXT={today:"আজ",yday:"গতকাল",empty:"এখনো কোনো ট্রিপ নেই",more:"আরও দেখান",dot:" · "};
+
+function spBn(v){return String(v).replace(/[0-9]/g,function(d){return SP_DIG_BN.charAt(+d)})}
+function spDayKey(ms){var d=new Date(ms);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function spDayLabel(ms,now){
+var k=spDayKey(ms),n=spTime(now)||Date.now();
+if(k===spDayKey(n))return SP_HIST_TXT.today;
+var y=new Date(n);y.setDate(y.getDate()-1);
+if(k===spDayKey(y.getTime()))return SP_HIST_TXT.yday;
+var d=new Date(ms),s=spBn(d.getDate())+" "+SP_MONTH_BN[d.getMonth()];
+if(d.getFullYear()!==new Date(n).getFullYear())s+=" "+spBn(d.getFullYear());
+return s}
+function spClockBn(ms){
+var d=new Date(ms),h=d.getHours(),m=d.getMinutes();
+var p=h<4?"রাত":h<6?"ভোর":h<12?"সকাল":h<15?"দুপুর":h<17?"বিকেল":h<19?"সন্ধ্যা":"রাত";
+return p+" "+spBn(h%12||12)+":"+spBn(m<10?"0"+m:m)}
+
+/* শেষ-হওয়া ট্রিপ, শুরুর সময়ে নতুন আগে (সমান হলে id দিয়ে, যাতে ক্রম স্থির থাকে)। নতুন তালিকা, ইনপুট বদলায় না */
+function spHistSort(list){
+var a=spCleanList(list).filter(function(t){return t.st==="done"});
+a.sort(function(x,y){return y.s-x.s||(x.id<y.id?-1:x.id>y.id?1:0)});
+return a}
+function spHistGroups(list,now){
+var a=spHistSort(list),r=[],last=null;
+a.forEach(function(t){
+var k=spDayKey(t.s);
+if(!last||last.key!==k){last={key:k,label:spDayLabel(t.s,now),trips:[]};r.push(last)}
+last.trips.push(t)});
+return r}
+
+function spHistRow(c,H){
+var mid=spSumMain(c);
+var row=spEl("button","sp-hist-row");row.type="button";
+var th=spEl("span","sp-hist-th");
+if(typeof sgRouteMake==="function"){
+try{
+var r=sgRouteMake({w:96,h:72,marks:false,color:spModeColor(mid)||undefined});
+var pts=H.getPts(c.id);
+if(r.draw(Array.isArray(pts)?pts:[],c.gp||[],false,false)>=2)th.appendChild(r.el)}
+catch(e){spErr("ইতিহাসের ছোট ছবি",e)}}
+if(!th.children||!th.children.length){var ic=spModeIcon(mid,28);if(ic)th.appendChild(ic)}
+row.appendChild(th);
+var body=spEl("span","sp-hist-info");
+body.appendChild(spEl("b","sp-hist-title",c.n||(mid?spModeBn(mid):SP_MODE_NONE)));
+var sub=[spClockBn(c.s)];
+var dist=c.d&&typeof sgFmtDist==="function"?sgFmtDist(c.d,H.un):null;
+if(dist)sub.push(dist.n+" "+dist.u);
+var tm=typeof sgFmtTime==="function"&&(c.mv||c.pz)?sgFmtTime((c.mv||0)+(c.pz||0)):null;
+if(tm)sub.push(tm);
+body.appendChild(spEl("span","sp-hist-sub",sub.join(SP_HIST_TXT.dot)));
+row.appendChild(body);
+row.addEventListener("click",function(){if(typeof H.onOpen==="function")spSafeCb(H.onOpen,spCleanTrip(c),"ইতিহাসের ট্রিপ খোলা")});
+return row}
+
+function spHistory(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var H={};
+H.un=o.unit==="mph"||o.unit==="kmh"?o.unit:spCfgLoad().un;
+var pg=Math.floor(+o.page);H.page=pg>=1?Math.min(pg,SP_HIST_PAGE_MAX):SP_HIST_PAGE;
+H.now=spTime(o.now)||0;
+H.getPts=typeof o.getPts==="function"?o.getPts:spPtsLoad;
+H.onOpen=typeof o.onOpen==="function"?o.onOpen:null;
+var src=Array.isArray(o.list)?o.list:null,items=[],shown=0,nG=0,last=null;
+H.root=spEl("div","sp-hist");
+H.empty=spEl("p","sp-hist-empty",SP_HIST_TXT.empty);H.empty.hidden=true;
+H.list=spEl("div","sp-hist-list");
+H.more=spEl("button","sp-hist-more",SP_HIST_TXT.more);H.more.type="button";H.more.hidden=true;
+H.root.appendChild(H.empty);H.root.appendChild(H.list);H.root.appendChild(H.more);
+function sync(){
+H.empty.hidden=items.length>0;
+var left=items.length-shown;
+H.more.hidden=left<=0;
+if(left>0)H.more.textContent=SP_HIST_TXT.more+" ("+spBn(left)+")"}
+H.add=function(n){
+n=Math.floor(+n);if(!(n>0))return 0;
+var end=Math.min(items.length,shown+n),added=0,now=H.now||Date.now();
+for(;shown<end;shown++){
+var c=items[shown],k=spDayKey(c.s);
+if(!last||last.key!==k){
+var g=spEl("div","sp-hist-group");
+g.appendChild(spEl("h3","sp-hist-day",spDayLabel(c.s,now)));
+var b=spEl("div","sp-hist-body");g.appendChild(b);H.list.appendChild(g);
+last={key:k,body:b};nG++}
+last.body.appendChild(spHistRow(c,H));added++}
+sync();return added};
+H.refresh=function(list){
+if(Array.isArray(list))src=list;
+items=spHistSort(src||spLoad());shown=0;nG=0;last=null;
+H.list.textContent="";
+H.add(H.page);sync();return shown};
+H.more.addEventListener("click",function(){H.add(H.page)});
+H.total=function(){return items.length};H.shown=function(){return shown};H.groups=function(){return nG};
+H.refresh();
+return H}
+catch(e){spErr("ইতিহাসের তালিকা",e);return null}}
+
+/* ───── ধাপ ৭.১১.৩: এক ট্রিপ খুলে বিস্তারিত দেখা ─────
+   spDetail(trip, opts) → D বা null। ইতিহাসের সারি চাপলে (spHistory-র onOpen) এটি খোলার কথা। ওপরে ৭.১১.১-এর সারসংক্ষেপ কার্ড (বাহন, চার ঘর, পথের ছবি, দিক), নিচে বিস্তারিতের সারি:
+     শুরু · শেষ (একই দিন হলে শুধু সময়) · মোট সময় (শুরু থেকে শেষ) · চলার সময় · থামার সময় · গড় গতি, মোট সময় ধরে (সারসংক্ষেপের ঘরে আছে চলার সময় ধরে) · পথের বিন্দু (সংখ্যা) · রেকর্ড-না-হওয়া ফাঁক (সংখ্যা ও মোট সময়, ৭.৬.৮) · নোট (থাকলে)।
+     যে মান নেই (যেমন থামার সময় ০, ফাঁক নেই, নোট নেই, ট্রিপ চলছে বলে শেষ নেই) সেই সারিই বসে না। দুই বা বেশি বাহনের অংশ থাকলে (৭.৭.৪) "বাহনের অংশ" তালিকা: প্রতিটি অংশের বাহন ও সময়।
+     trip   ট্রিপের রো (spCleanTrip দিয়ে যাচাই, ইনপুট বদলায় না)। অবৈধ হলে null।
+     opts.unit, opts.anim, opts.getPts   spSummary ও spHistory-র মতোই (getPts না দিলে spPtsLoad; একবারই পড়া হয়, সারসংক্ষেপ ও বিন্দুর সংখ্যা একই বিন্দু থেকে)।
+     opts.onBack  দিলে ওপরে "← ইতিহাস" বাটন, চাপলে onBack(ট্রিপের রো) (ত্রুটি ছুড়লে লগে যায়)। না দিলে বাটন নেই।
+   D: root (div.sp-det), back, sum (spSummary-র S, null হলে এই কার্ডও null), list (div.sp-det-list), rows {start,end,total,mov,stop,avg,pts,gaps,note} (যেগুলো বসেছে শুধু সেগুলোর চাবি; প্রতিটি {row, val}), parts (বাহনের অংশের তালিকা বা null), id।
+   সময়ের লেখা speedo-art.js-এর sgFmtTime, গতি sgFmtSpeed (না থাকলে ওই সারি বাদ); তারিখ ফোনের সময়-অঞ্চলে বাংলায় (spDateBn)। ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)।
+   এই ধাপ করে না: নাম বদল ও নোট লেখা (৭.১১.৪), মোছা (৭.১১.৫)। */
+function spDateBn(ms){
+var d=new Date(ms);
+return spBn(d.getDate())+" "+SP_MONTH_BN[d.getMonth()]+" "+spBn(d.getFullYear())+", "+spClockBn(ms)}
+
+var SP_DET_TXT={back:"← ইতিহাস",start:"শুরু",end:"শেষ",total:"মোট সময়",mov:"চলার সময়",stop:"থামার সময়",avg:"গড় গতি (মোট সময় ধরে)",pts:"পথের বিন্দু",gaps:"রেকর্ড-না-হওয়া ফাঁক",note:"নোট",parts:"বাহনের অংশ",dash:" — "};
+
+function spDetRow(D,key,label,val){
+if(val===null||val===undefined||val==="")return;
+var row=spEl("div","sp-det-row");
+row.appendChild(spEl("span",null,label));
+var v=spEl("b","sp-det-val",val);row.appendChild(v);
+D.list.appendChild(row);D.rows[key]={row:row,val:v}}
+
+function spDetail(trip,opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var c=spCleanTrip(trip);
+if(!c)return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var un=o.unit==="mph"||o.unit==="kmh"?o.unit:spCfgLoad().un;
+var getPts=typeof o.getPts==="function"?o.getPts:spPtsLoad,pts=[];
+try{var gp0=getPts(c.id);if(Array.isArray(gp0))pts=spCleanPts(gp0)}catch(x){spErr("বিস্তারিতের পথ পড়া",x)}
+var sum=spSummary(c,pts,{unit:un,anim:o.anim});
+if(!sum)return null;
+var T=SP_DET_TXT,D={id:c.id,sum:sum,rows:{},parts:null};
+var root=spEl("div","sp-det");D.root=root;
+D.back=null;
+if(typeof o.onBack==="function"){
+var cb=o.onBack;
+D.back=spEl("button","sp-end sp-det-back",T.back);D.back.type="button";
+D.back.addEventListener("click",function(){spSafeCb(cb,spCleanTrip(c),"বিস্তারিত থেকে ফেরা")});
+root.appendChild(D.back)}
+root.appendChild(sum.root);
+D.list=spEl("div","card sp-det-list");root.appendChild(D.list);
+var dur=function(s){return typeof sgFmtTime==="function"?sgFmtTime(s):null};
+spDetRow(D,"start",T.start,spDateBn(c.s));
+if(c.e)spDetRow(D,"end",T.end,spDayKey(c.e)===spDayKey(c.s)?spClockBn(c.e):spDateBn(c.e));
+if(c.e)spDetRow(D,"total",T.total,dur((c.e-c.s)/1000));
+spDetRow(D,"mov",T.mov,c.mv?dur(c.mv):null);
+spDetRow(D,"stop",T.stop,c.pz?dur(c.pz):null);
+var at=typeof scAvgTrip==="function"?scAvgTrip(c).tot:null,sp=at===null||at===undefined||typeof sgFmtSpeed!=="function"?null:sgFmtSpeed(at,un);
+spDetRow(D,"avg",T.avg,sp?sp.n+" "+sp.u:null);
+spDetRow(D,"pts",T.pts,pts.length?spBn(pts.length):null);
+if(c.gp&&c.gp.length){
+var gs=0;c.gp.forEach(function(g){gs+=g[1]-g[0]});
+var gt=dur(gs);
+spDetRow(D,"gaps",T.gaps,spBn(c.gp.length)+(gt?" ("+gt+")":""))}
+spDetRow(D,"note",T.note,c.c||null);
+var parts=spSegParts(c).filter(function(p){return spModeOk(p.m)});
+if(spSumModes(c).length>=2&&typeof sgFmtTime==="function"){
+var box=spEl("div","card sp-det-parts");
+box.appendChild(spEl("b","sp-det-ph",T.parts));
+parts.forEach(function(p){
+var r=spEl("div","sp-det-part");
+var ic=spModeIcon(p.m,22);if(ic)r.appendChild(ic);
+r.appendChild(spEl("span",null,spModeBn(p.m)));
+r.appendChild(spEl("b",null,sgFmtTime((p.to-p.from)/1000)));
+box.appendChild(r)});
+D.parts=box;root.appendChild(box)}
+return D}
+catch(e){spErr("ট্রিপের বিস্তারিত",e);return null}}
 
 function spOpen(){
 try{

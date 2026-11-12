@@ -456,3 +456,43 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-gauge{width:min(100%,260px,70vh);width:min(100%,260px,70svh)}
 .sp-hero{padding:10px 16px;gap:8px}
 }
+/* ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ কার্ড। রঙ শুধু থিমের ভ্যারিয়েবল ও মোডের রং (--sp-rgb, sgSkin) থেকে; ঘর ও পথের ছবি চলতি পাতার (.sp-stats, .sp-route) হুবহু একই, তাই ছোট ফোনের নিয়মও আপনি মেলে */
+.sp-sum{--sp-def:107,79,216;display:flex;flex-direction:column;gap:12px;padding:16px;background:linear-gradient(165deg,rgba(var(--sp-rgb,var(--sp-def)),.16),rgba(var(--sp-rgb,var(--sp-def)),.05) 55%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sp-sum{--sp-def:157,134,255}}
+:root[data-theme="dark"] .sp-sum{--sp-def:157,134,255}
+.sp-sum-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sp-sum-title{font-size:18px;overflow-wrap:anywhere}
+.sp-sum-mode{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.sp-sum-parts{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.sp-sum-parts[hidden]{display:none}
+.sp-sum-route{padding:0}
+.sp-sum-route[hidden]{display:none}
+.sp-sum-note{margin:0;text-align:center;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.sp-sum-note[hidden]{display:none}
+.sp-sum-close{align-self:center}
+/* ৭.১১.২: ইতিহাসের তালিকা। রঙ সব থিমের ভ্যারিয়েবল থেকে; ছোট ছবির ক্যানভাস ৯৬×৭২, রেখার রং আঁকার সময় বাহনের রঙে */
+.sp-hist{display:flex;flex-direction:column;gap:8px}
+.sp-hist-empty{margin:12px 0;text-align:center;color:var(--muted);font-size:14px}
+.sp-hist-empty[hidden]{display:none}
+.sp-hist-group{margin-top:6px}
+.sp-hist-day{margin:10px 4px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.sp-hist-body{display:flex;flex-direction:column;gap:8px}
+.sp-hist-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px;border:0;border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);font:inherit;text-align:left;cursor:pointer}
+.sp-hist-th{flex:none;display:flex;align-items:center;justify-content:center;width:96px;height:72px;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.10)}
+.sp-hist-th .sp-route{width:100%;height:100%;border-radius:0}
+.sp-hist-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sp-hist-title{font-size:15px;overflow-wrap:anywhere}
+.sp-hist-sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sp-hist-more{align-self:center;min-height:44px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.sp-hist-more[hidden]{display:none}
+/* ৭.১১.৩: ট্রিপের বিস্তারিত। রঙ শুধু থিমের ভ্যারিয়েবল; সারসংক্ষেপ কার্ড (.sp-sum) হুবহু ৭.১১.১-এর */
+.sp-det{display:flex;flex-direction:column;gap:12px}
+.sp-det-back{align-self:flex-start}
+.sp-det-list,.sp-det-parts{display:flex;flex-direction:column;gap:2px;padding:6px 14px}
+.sp-det-row,.sp-det-part{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sp-det-row:last-child,.sp-det-part:last-child{border-bottom:0}
+.sp-det-row span{color:var(--muted)}
+.sp-det-val{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sp-det-ph{padding:8px 0 4px;font-size:13px;color:var(--muted)}
+.sp-det-part{justify-content:flex-start}
+.sp-det-part b{margin-left:auto;font-variant-numeric:tabular-nums}
