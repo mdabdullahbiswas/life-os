@@ -1,5 +1,5 @@
 /* আমার কাজ · bag.js — সফরের ব্যাগ
-   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম।
+   ধাপ ৫.১: ছাঁচের ডেটার গঠন (নাম → বিভাগ → জিনিস)। ধাপ ৫.২: সফরের ডেটার গঠন (ছাঁচের কপি + টিক + তারিখ)। ধাপ ৫.৩: ছাঁচ তৈরি ও জিনিস পরিচালনার ফর্ম। ধাপ ৫.৪: ডিফল্ট ছাঁচ।
    নির্ভর করে: core.js (ymd, toast), daysync.js (dsDayOk, dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৫.৯-এ)। এই ধাপে ফাইলটি কোথাও জোড়া হয়নি, শুধু গঠন, যাচাই ও পড়া-লেখার ফাংশন আছে (৫.২-এ সফরের জন্যও)। */
 
 /* ───── ধাপ ৫.১: ছাঁচের ডেটার গঠন ─────
@@ -233,7 +233,7 @@ return"জিনিসটি পাওয়া যায়নি"})}
 
 /* ── পাতা আঁকা ── */
 var bgCur="",bgFocus="";
-function bgOpen(){bgCur="";bgBuild()}
+function bgOpen(){bgSeed();bgCur="";bgBuild()}
 /* দুবার চাপার বোতাম: প্রথম চাপে লেখা বদলায়, ৩ সেকেন্ডে না চাপলে ফিরে যায় */
 function bgSure(label,sure,cls,fn){
 var b=bgEl("button",cls,label),tm=null;b.type="button";
@@ -272,7 +272,7 @@ if(r.err){toast(r.err);return}
 toast("\""+r.t.n+"\" তৈরি হয়েছে");bgCur=r.t.id;bgFocus="bgNewCat";bgBuild()},"bgNewTpl"));
 f.appendChild(bgEl("small",null,"ছাঁচ একবার বানালে প্রতি সফরে কপি করে নেওয়া যায়।"));
 R.appendChild(f);
-if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);return}
+if(!list.length){var e=bgEl("div","empty");e.appendChild(bgEl("b",null,"কোনো ছাঁচ নেই"));e.appendChild(document.createTextNode("উপরে একটি নাম লিখে প্রথম ছাঁচ বানান"));R.appendChild(e);bgPaintRestore(R);return}
 var box=bgEl("div","card bg-list");
 list.forEach(function(t){
 var c=bgCount(t),row=bgEl("div","hrow tap bg-row"),L=bgEl("span",null,""),m=bgEl("small",null,bgBn(c.cats)+" বিভাগ · "+bgBn(c.items)+" জিনিস");
@@ -282,7 +282,14 @@ row.setAttribute("role","button");row.tabIndex=0;
 row.onclick=function(){bgCur=t.id;bgBuild()};
 row.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();row.onclick()}};
 box.appendChild(row)});
-R.appendChild(box)}
+R.appendChild(box);bgPaintRestore(R)}
+/* "ডিফল্ট ছাঁচ ফিরিয়ে আনুন": শুধু যেগুলো এখন নেই সেগুলো যোগ হয়। সব ডিফল্ট থাকলে বোতামই দেখানো হয় না */
+function bgPaintRestore(R){
+var have={};bgLoad().forEach(function(t){have[t.id]=1});
+if(!bgDefaults().some(function(t){return!have[t.id]}))return;
+var w=bgEl("div","hs-fine"),b=bgEl("button",null,"ডিফল্ট ছাঁচ ফিরিয়ে আনুন");b.type="button";
+b.onclick=function(){var r=bgRestoreDefaults();if(r.err){toast(r.err);return}toast(bgBn(r.n)+"টি ছাঁচ ফিরে এসেছে");bgBuild()};
+w.appendChild(b);R.appendChild(w)}
 
 function bgPaintTpl(R,t){
 var top=bgEl("div","hs-add"),back=bgEl("button","primary","← সব ছাঁচ");back.type="button";
@@ -316,3 +323,54 @@ dl.appendChild(bgSure("এই ছাঁচ মুছুন","সত্যিই 
 var r=bgDelTpl(t.id);if(r.err){toast(r.err);return}
 toast("\""+t.n+"\" মোছা হয়েছে");bgCur="";bgBuild()}));
 R.appendChild(dl)}
+
+/* ───── ধাপ ৫.৪: ডিফল্ট ছাঁচ ─────
+   প্রথমবার পাতা খুললে (ফোনে amarKajBag চাবিটি এখনো নেই) ৩টি তৈরি ছাঁচ সংরক্ষণ হয়ে যায়, যাতে শুরুতেই ফাঁকা না লাগে। এরপর এগুলো সাধারণ ছাঁচের মতোই: বদলানো ও মোছা যায়।
+   একবারই বসে: চাবিটি একবার তৈরি হলে (সব ছাঁচ মুছে ফেললেও "t":[] হয়ে থাকে) আর বসে না, তাই মোছা ডিফল্ট ফিরে আসে না। ফিরিয়ে আনতে চাইলে ছাঁচের তালিকার নিচের "ডিফল্ট ছাঁচ ফিরিয়ে আনুন" (bgRestoreDefaults), সেটি শুধু অনুপস্থিতগুলো যোগ করে, আছে এমনটি ছোঁয় না।
+   id নির্দিষ্ট (bt_d1, bc_d1_1, bi_d1_1_1 ...), এলোমেলো নয়: দুই ডিভাইসে আলাদা করে বসলেও একই id হয়, তাই পরে সিঙ্কে একই ছাঁচ দুবার হবে না।
+   bgLoad ফাইলে কিছু লেখে না; লেখে শুধু bgSeed, যা bgOpen (পাতা খোলা) থেকে ডাকা হয়। ৫.৫-এর নতুন সফর শুরুর আগেও ডাকা যায়, কেননা বারবার ডাকলে ক্ষতি নেই। */
+var BG_DEF=[
+["সাধারণ ভ্রমণ",[
+["কাগজপত্র",["জাতীয় পরিচয়পত্র / পাসপোর্ট","টিকিট","টাকা ও কার্ড","হোটেল বুকিং / ঠিকানা"]],
+["কাপড়",["জামা","প্যান্ট / পায়জামা","অন্তর্বাস","মোজা","টুপি","জুতা / স্যান্ডেল"]],
+["ওষুধ ও স্বাস্থ্য",["নিয়মিত ওষুধ","প্যারাসিটামল","ব্যান্ডেজ","স্যানিটাইজার","মাস্ক"]],
+["ইলেকট্রনিক্স",["মোবাইল","চার্জার","পাওয়ার ব্যাংক","ইয়ারফোন"]],
+["প্রসাধনী",["ব্রাশ ও পেস্ট","সাবান","তোয়ালে","চিরুনি"]],
+["ইবাদত",["জায়নামাজ","তসবিহ","কুরআন / দোয়ার বই"]]]],
+["অফিস ট্যুর",[
+["কাগজপত্র",["অফিসের আইডি কার্ড","ভ্রমণ অনুমোদনপত্র","টিকিট ও বুকিং","ভিজিটিং কার্ড"]],
+["অফিসের জিনিস",["ল্যাপটপ","ল্যাপটপের চার্জার","নোটবই ও কলম","প্রয়োজনীয় ফাইল","পেনড্রাইভ"]],
+["কাপড়",["ফরমাল শার্ট","ফরমাল প্যান্ট","বেল্ট","ফরমাল জুতা","অন্তর্বাস ও মোজা"]],
+["ইলেকট্রনিক্স",["মোবাইল ও চার্জার","পাওয়ার ব্যাংক","এক্সটেনশন বোর্ড"]],
+["ইবাদত",["জায়নামাজ","তসবিহ"]]]],
+["গ্রামের বাড়ি যাওয়া",[
+["কাগজপত্র",["টিকিট","টাকা","জাতীয় পরিচয়পত্র"]],
+["উপহার",["মিষ্টি / ফল","বড়দের জন্য উপহার","ছোটদের জন্য কিছু"]],
+["কাপড়",["জামা","পায়জামা / লুঙ্গি","অন্তর্বাস","গামছা"]],
+["ওষুধ",["নিয়মিত ওষুধ","প্যারাসিটামল"]],
+["ইলেকট্রনিক্স",["মোবাইল ও চার্জার","পাওয়ার ব্যাংক"]]]]];
+
+/* ডিফল্ট ছাঁচের তালিকা: প্রতিবার নতুন কপি (বদলালে মূল BG_DEF বদলায় না), bgCleanList দিয়ে যাচাই করা */
+function bgDefaults(){
+var a=BG_DEF.map(function(d,ti){
+return{id:"bt_d"+(ti+1),n:d[0],u:1,g:d[1].map(function(c,ci){
+return{id:"bc_d"+(ti+1)+"_"+(ci+1),n:c[0],i:c[1].map(function(it,ii){
+return{id:"bi_d"+(ti+1)+"_"+(ci+1)+"_"+(ii+1),n:it}})}})}});
+return bgCleanList(a)}
+
+/* প্রথমবার হলে ডিফল্ট বসায়। বসালে true, আগে থেকে ছিল বা ব্যর্থ হলে false */
+function bgSeed(){
+try{if(localStorage.getItem(BG_LS)!==null)return false}catch(e){return false}
+return bgSave(bgDefaults())}
+
+/* অনুপস্থিত ডিফল্টগুলো যোগ। {n: কয়টি যোগ হলো} বা {err} */
+function bgRestoreDefaults(){
+var all=bgLoad(),have={},n=0;
+all.forEach(function(t){have[t.id]=1});
+var d=bgDefaults();
+for(var i=0;i<d.length;i++){
+if(have[d[i].id])continue;
+if(all.length>=BG_MAX_T)return{err:"ছাঁচের সীমা ("+bgBn(BG_MAX_T)+"টি) পূর্ণ, আগে কিছু মুছুন"};
+all.push(d[i]);n++}
+if(!n)return{n:0};
+return bgSave(all)?{n:n}:{err:"সংরক্ষণ করা যায়নি"}}
