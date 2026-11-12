@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo-core.js — জিপিএস স্পিডোমিটারের হিসাবের ইঞ্জিন (শুধু হিসাব, কোনো পর্দা বা সংরক্ষণ নেই)
-   ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে।
+   ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে। ধাপ ৭.৪.৪: গতি বের করা।
    নির্ভরতা নেই: speedo.js বা অন্য কোনো ফাইল ছাড়াই চলে, তাই কম্পিউটারে নকল বিন্দু দিয়ে সরাসরি পরীক্ষা করা যায় (৭.১৪.১)। সব নাম sc দিয়ে শুরু (speedo.js-এর sp-র সঙ্গে না মেশার জন্য)।
    index.html-এ এই ফাইল speedo.js-এর আগে বা পরে, যেকোনো ক্রমে বসতে পারে (৭.১৩-এ ঠিক হবে)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
@@ -66,3 +66,29 @@ return Math.floor((d+22.5)/45)%8}
 function scDirBn(deg){
 var i=scDirIdx(deg);
 return i===null?null:SC_DIR_BN[i]}
+
+/* ───── ধাপ ৭.৪.৪: গতি বের করা ─────
+   গতি আসে দুই উপায়ে: জিপিএসের নিজের গতি (coords.speed, ফোনের চিপ ডপলার প্রভাব থেকে মাপে, সাধারণত দূরত্ব ÷ সময়ের চেয়ে মসৃণ ও নির্ভুল), আর না পেলে আগের বিন্দু থেকে এখনকার বিন্দুর দূরত্ব ÷ সময়।
+   scSpeed(prev, cur) → {v, src} অথবা null। সব গতি মি/সে-তে (একক বদল ৭.৪.৫-এ)। prev, cur = {lat, lng, t, v}: t পরম মিলিসেকেন্ড, v জিপিএসের গতি বা null (spFix বা spPtOut-এর ফল সরাসরি চলে)। prev না থাকলে (প্রথম বিন্দু) null দিলেই হয়, জিপিএস গতি থাকলে তবু কাজ করে।
+     src "gps"   cur.v বৈধ (সংখ্যা, ০..SC_VMAX)। prev লাগে না। ০ বৈধ (থেমে আছে), তাই ০ হলে দূরত্বের হিসাবে ফেরা হয় না।
+     src "calc"  cur.v বৈধ না হলে: scDistPt(prev, cur) ÷ (cur.t - prev.t) সেকেন্ডে। prev বৈধ বিন্দু না হলে, বা সময় না বাড়লে (cur.t ≤ prev.t, অবৈধ t) null।
+   null = এই বিন্দু থেকে গতি জানা যাচ্ছে না; ডাকনেওয়ালা আগের গতি ধরে রাখবে বা বাদ দেবে (৭.৫.৫)।
+   SC_VMAX = ১২০ মি/সে (৪৩২ কিমি/ঘণ্টা), speedo.js-এর SP_VMAX-এর সমান: এর বেশি জিপিএস গতি অবৈধ ধরে দূরত্বের হিসাবে ফেরা হয়।
+   দূরত্বের হিসাব উপরে সীমা দিয়ে কাটা হয় না: অসম্ভব লাফ (জিপিএসের ভুল বিন্দু) ধরা ৭.৫.২-এর কাজ, নইলে এখানে কেটে দিলে ভুল বিন্দু "স্বাভাবিক" দেখাত। মাঝে বড় ফাঁক (স্ক্রিন বন্ধ ছিল) হলে সেই ফাঁকে গতি বের না করা ৭.৬.৮-এর কাজ। এখানে দুই বিন্দু ধরে নেওয়া হয় পরপর।
+   scSpeedOf(distM, dtMs) → মি/সে: শুধু দূরত্ব (মিটার, ≥০) ও সময় (ms, >০) থেকে, অবৈধ হলে null; scSpeed এটিই ব্যবহার করে। কিছু লেখে না, ত্রুটি ছোড়ে না। */
+var SC_VMAX=120;
+
+function scSpeedOf(distM,dtMs){
+if(typeof distM!=="number"||!isFinite(distM)||distM<0)return null;
+if(typeof dtMs!=="number"||!isFinite(dtMs)||dtMs<=0)return null;
+return distM/(dtMs/1000)}
+
+function scSpeed(prev,cur){
+if(!cur||typeof cur!=="object")return null;
+var g=cur.v;
+if(typeof g==="number"&&isFinite(g)&&g>=0&&g<=SC_VMAX)return {v:g,src:"gps"};
+if(!prev||typeof prev!=="object")return null;
+var d=scDistPt(prev,cur);
+if(d===null)return null;
+var v=scSpeedOf(d,cur.t-prev.t);
+return v===null?null:{v:v,src:"calc"}}

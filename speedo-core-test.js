@@ -60,4 +60,27 @@ chk('dir: huge values still valid',DI(1e12)>=0&&DI(1e12)<=7&&DI(-1e12)>=0&&DI(-1
 chk('dir: not numbers -> null',[null,undefined,NaN,Infinity,-Infinity,"90",{},[]].every(x=>DI(x)===null&&DN(x)===null));
 chk('dir: takes scBearing output directly (incl. null)',DN(B(0,0,0,1))==="পূর্ব"&&DN(B(23.8103,90.4125,22.3569,91.7832))==="দক্ষিণ-পূর্ব"&&DN(B(1,1,1,1))===null);
 chk('dir: Dhaka->Chittagong SE, back NW',DN(B(23.8103,90.4125,22.3569,91.7832))==="দক্ষিণ-পূর্ব"&&DN(B(22.3569,91.7832,23.8103,90.4125))==="উত্তর-পশ্চিম");
+/* ধাপ ৭.৪.৪: গতি */
+const SS=(p,c)=>{ctx.__p=p;ctx.__c=c;return run('scSpeed(__p,__c)')},SO=(d,t)=>{ctx.__d=d;ctx.__t=t;return run('scSpeedOf(__d,__t)')};
+const T0=1760000000000,KM1=111194.93;
+chk('speedOf: 100 m in 10 s = 10 m/s',SO(100,10000)===10);
+chk('speedOf: 0 m = 0 (stopped)',SO(0,1000)===0);
+chk('speedOf: bad dist/time -> null',SO(-1,1000)===null&&SO(NaN,1000)===null&&SO("5",1000)===null&&SO(5,0)===null&&SO(5,-1000)===null&&SO(5,NaN)===null&&SO(5,Infinity)===null&&SO(Infinity,1000)===null&&SO(null,1000)===null);
+chk('speed: GPS speed preferred even if position moved differently',(r=>r.v===5.4&&r.src==='gps')(SS({lat:0,lng:0,t:T0,v:null},{lat:1,lng:0,t:T0+1000,v:5.4})));
+chk('speed: GPS speed works with no prev (first point)',(r=>r.v===3&&r.src==='gps')(SS(null,{lat:1,lng:1,t:T0,v:3}))&&SS(undefined,{lat:1,lng:1,t:T0,v:3}).src==='gps');
+chk('speed: GPS speed 0 is valid, not replaced by distance',(r=>r.v===0&&r.src==='gps')(SS({lat:0,lng:0,t:T0},{lat:0.001,lng:0,t:T0+1000,v:0})));
+chk('speed: GPS speed at max 120 ok, 120.01 -> falls back to calc',SS(null,{lat:1,lng:1,t:T0,v:120}).src==='gps'&&SS({lat:0,lng:0,t:T0},{lat:0.0001,lng:0,t:T0+1000,v:120.01}).src==='calc');
+chk('speed: no GPS speed -> distance/time (1 degree lat in 1 h ~ 30.9 m/s)',(r=>r.src==='calc'&&near(r.v,KM1/3600,0.01))(SS({lat:0,lng:0,t:T0,v:null},{lat:1,lng:0,t:T0+3600000,v:null})));
+chk('speed: missing v key works like null',SS({lat:0,lng:0,t:T0},{lat:0.0001,lng:0,t:T0+1000}).src==='calc');
+chk('speed: invalid GPS speed (neg/NaN/string/Infinity) -> calc',[-1,NaN,"5",Infinity,{}].every(x=>SS({lat:0,lng:0,t:T0},{lat:0.0001,lng:0,t:T0+1000,v:x}).src==='calc'));
+chk('speed: same place, time passes -> calc 0',(r=>r.src==='calc'&&r.v===0)(SS({lat:5,lng:5,t:T0},{lat:5,lng:5,t:T0+2000})));
+chk('speed: no prev and no GPS speed -> null',SS(null,{lat:1,lng:1,t:T0})===null&&SS(undefined,{lat:1,lng:1,t:T0,v:null})===null);
+chk('speed: time not increasing -> null',SS({lat:0,lng:0,t:T0},{lat:1,lng:0,t:T0})===null&&SS({lat:0,lng:0,t:T0},{lat:1,lng:0,t:T0-1000})===null);
+chk('speed: bad times -> null',[NaN,undefined,"x",Infinity].every(x=>SS({lat:0,lng:0,t:T0},{lat:1,lng:0,t:x})===null&&SS({lat:0,lng:0,t:x},{lat:1,lng:0,t:T0})===null));
+chk('speed: bad coords -> null',SS({lat:91,lng:0,t:T0},{lat:1,lng:0,t:T0+1000})===null&&SS({lat:0,lng:0,t:T0},{lat:"1",lng:0,t:T0+1000})===null&&SS({lat:0,t:T0},{lat:1,lng:0,t:T0+1000})===null);
+chk('speed: bad cur/prev objects -> null',[[null,null],[{lat:0,lng:0,t:T0},null],[{lat:0,lng:0,t:T0},5],[5,{lat:1,lng:0,t:T0+1000}],["x","y"]].every(x=>SS(x[0],x[1])===null));
+chk('speed: impossible jump NOT capped here (left to 7.5.2)',(r=>r.src==='calc'&&r.v>1000)(SS({lat:0,lng:0,t:T0},{lat:1,lng:0,t:T0+1000})));
+chk('speed: constant SC_VMAX = 120',run('SC_VMAX')===120);
+chk('speed: result keys exactly v,src; input not mutated',(()=>{const p={lat:0,lng:0,t:T0},c={lat:0.0001,lng:0,t:T0+1000,v:null};const r=SS(p,c);return Object.keys(r).join()==='v,src'&&JSON.stringify(p)===JSON.stringify({lat:0,lng:0,t:T0})&&c.v===null&&Object.keys(c).join()==='lat,lng,t,v'})());
+chk('speed: works with scDistPt output consistency',(()=>{const p={lat:23.8103,lng:90.4125,t:T0},c={lat:23.8112,lng:90.4125,t:T0+4000};ctx.__p=p;ctx.__c=c;return near(run('scSpeed(__p,__c).v'),run('scDistPt(__p,__c)')/4,1e-9)})());
 console.log(ok?'ALL OK':'SOME FAILED');
