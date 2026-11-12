@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -709,3 +709,104 @@ on:function(fn){
 if(typeof fn!=="function")return function(){};
 ls.push(fn);
 return function(){var i=ls.indexOf(fn);if(i>=0)ls.splice(i,1)}}}}
+
+/* ───── ধাপ ৭.৬.২: শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি) ─────
+   "শুরু" বাটন চাপলে যা ঘটবে তার পুরো যুক্তি এক জায়গায়। বাটনের চেহারা ৭.৯-এ, এখানে শুধু কাজ: spTripStart(opts) ডাকলে একসঙ্গে তিনটি জিনিস চালু হয়, কোনোটি ব্যর্থ হলে আগেরগুলো ফিরিয়ে নেওয়া হয় (অর্ধেক শুরু হওয়া ট্রিপ থাকে না)।
+   spTripStart(opts) → {ok:true, trip, wake, msg} বা {ok:false, why, msg}। opts:
+     flow     spFlow() বস্তু (৭.৬.১), আবশ্যক। এখনকার অবস্থা idle না হলে শুরু হয় না।
+     onPos    প্রতিটি নতুন অবস্থানে ডাকা হয় (কাঁচা GeolocationPosition, spGpsStart-এর মতো)। ফিল্টার ও হিসাবের সারি (৭.৫-এর ক্রম) ডাকনেওয়ালার, ৭.৬.৫-এ জোড়া হবে।
+     onErr    জিপিএসের কাঁচা ত্রুটিতে (spGpsStart-এর মতো, ধরন চেনা spGpsErr, ৭.৩.৩)।
+     onWake   স্ক্রিন জাগানোর অবস্থা বদলালে (নিচে)।
+     mode     ট্রিপের মোড (SP_MODES-এর একটি), ঐচ্ছিক। না দিলে বা ভুল হলে রো-তে m থাকে না (মানে ঠিক হয়নি, অটো মোড ৭.৮ পরে ঠিক করবে)।
+     now      শুরুর সময় (মিলিসেকেন্ড), না দিলে Date.now()।
+   কাজের ক্রম (প্রতিটি ধাপ ব্যর্থ হলে আগের ধাপ ফেরানো):
+     ১ যাচাই: flow বৈধ ও অবস্থা idle (না হলে why "busy"/"noflow"); spGpsProblem() (why "insecure"/"nogps", msg তাদের বার্তা); সময় বৈধ (why "time")।
+     ২ জিপিএস চালু: spGpsStart(onPos, onErr)। না হলে why "gps" (ব্রাউজার ত্রুটি দিলে বা অন্য নজর আগে থেকেই চললে)।
+     ৩ ট্রিপের রো বানিয়ে ফোনে রাখা: {id, s, st "run", u, m} spCleanTrip দিয়ে বৈধ, id তালিকার কোনোটির সঙ্গে না মেলা (মিললে নতুন id, ৫ বার চেষ্টা)। লেখা ব্যর্থ হলে বা সংরক্ষণের পর তালিকায় না পেলে (জায়গা ভরা, পুরোনো ট্রিপের সীমা) জিপিএস বন্ধ, why "save"। শুরুতেই রো সংরক্ষণ হয় বলে অ্যাপ হঠাৎ বন্ধ হলেও ট্রিপ ফেরানো যায় (৭.৬.৬)।
+     ৪ অবস্থা: flow.start(সময়) → run। ব্যর্থ হলে জিপিএস বন্ধ ও রো মোছা, why "flow"।
+     ৫ স্ক্রিন জাগানো (সেটিংয়ের wl, ৭.১.৫; ট্রিপ শুরু আটকায় না, শুধু সতর্কতা)। ফেরা wake:
+        "off"       সেটিংয়ে বন্ধ (ব্যবহারকারী নিজে বেছেছেন)।
+        "nosupport" ব্রাউজারে নেই (msg = SP_MSG_NOWAKE, ৭.২.৩)।
+        "pending"   অনুরোধ গেছে, ফল পরে onWake-এ: "on" পেয়েছে · "denied" পায়নি (ব্যাটারি সেভার, পাতা লুকানো থাকলে এমন হয়; ডাকনেওয়ালা SP_MSG_WAKEDENY দেখাবে) · "lost" মাঝপথে ব্রাউজার কেড়ে নিয়েছে (পাতা লুকালে, ৭.৬.৭-এ আবার চাওয়া)।
+   trip: তৈরি রো-র নতুন কপি (বদলালে ট্রিপে প্রভাব নেই)। ফোনে ও মেমোরিতে (spTripCur()) আসলটা থাকে।
+   ব্যর্থ ফলে msg সবসময় ব্যবহারকারীর জন্য বাংলা বার্তা (SP_START_TXT বা জিপিএসের কারণ)।
+   এই ধাপ করে না: পথের বিন্দু সংরক্ষণ (৭.৬.৫), বিরতি-শুরু (৭.৬.৩), শেষ ও স্ক্রিন ছাড়া (৭.৬.৪), "অসমাপ্ত ট্রিপ আছে" যাচাই (৭.৬.৬): আগের অসমাপ্ত ট্রিপ (st run/pause) থাকলেও নতুন ট্রিপ শুরু হয়, তার ভাগ্য ৭.৬.৬ ঠিক করবে।
+   স্ক্রিন জাগানোর আলাদা ফাংশন (শুরু/ছাড়া/দেখা): spWakeAcquire(cb), spWakeRelease(), spWakeOn()। ছাড়লে "lost" ডাকা হয় না (নিজে ছাড়লে হারানো নয়)। ত্রুটি ছোড়ে না। */
+var SP_START_TXT={
+busy:"একটি ট্রিপ আগে থেকেই চলছে বা শেষ হওয়ার অপেক্ষায়। আগে সেটি শেষ করুন।",
+noflow:"ভেতরের ত্রুটি: ট্রিপের অবস্থা পাওয়া যায়নি। অ্যাপটি আবার খুলে চেষ্টা করুন।",
+time:"ফোনের ঘড়ি ঠিক নেই (তারিখ-সময় ভুল)। ফোনের সেটিংয়ে ঘড়ি ঠিক করে আবার চেষ্টা করুন।",
+gps:"জিপিএস চালু করা যায়নি। ফোনের লোকেশন চালু আছে কি না দেখে আবার চেষ্টা করুন।",
+save:"ট্রিপ ফোনে রাখা গেল না, জায়গা ভরে গেছে মনে হচ্ছে। পুরোনো কিছু ট্রিপ মুছে আবার চেষ্টা করুন।",
+flow:"ভেতরের ত্রুটি: ট্রিপ শুরু করা যায়নি। আবার চেষ্টা করুন।"};
+var SP_MSG_WAKEDENY="স্ক্রিন জাগিয়ে রাখার অনুমতি পাওয়া যায়নি (ব্যাটারি সেভার চালু থাকলে এমন হয়)। ট্রিপ চলার সময় ফোনের স্ক্রিন নিজে চালু রাখুন, নইলে রেকর্ড থেমে যেতে পারে।";
+
+var spWakeSent=null,spWakeGen=0,spTripRow=null;
+
+function spWakeOn(){return spWakeSent!==null}
+function spWakeSay(cb,st){try{if(typeof cb==="function")cb(st)}catch(e){spErr("স্ক্রিন জাগানোর কলব্যাক",e)}}
+
+/* স্ক্রিন জাগানোর অনুরোধ। অনুরোধ গেলে true (ফল cb-তে), না গেলে false: আগে থেকেই ধরা আছে (cb ডাকা হয় না), বা সমর্থন নেই (cb("nosupport")), বা request ছুঁড়ল (cb("denied")) */
+function spWakeAcquire(cb){
+if(spWakeSent!==null)return false;
+if(!spHasWakeLock()){spWakeSay(cb,"nosupport");return false}
+var gen=++spWakeGen;
+try{
+navigator.wakeLock.request("screen").then(function(sn){
+if(gen!==spWakeGen){try{sn.release()}catch(e){}return}
+spWakeSent=sn;
+try{sn.addEventListener("release",function(){if(spWakeSent===sn){spWakeSent=null;spWakeSay(cb,"lost")}})}catch(e){}
+spWakeSay(cb,"on")},function(){if(gen!==spWakeGen)return;spWakeSay(cb,"denied")});
+return true}
+catch(e){spWakeSay(cb,"denied");return false}}
+
+/* স্ক্রিন ছাড়া (অপেক্ষারত অনুরোধও বাতিল)। ধরা ছিল হলে true */
+function spWakeRelease(){
+spWakeGen++;
+var sn=spWakeSent;spWakeSent=null;
+if(!sn)return false;
+try{var r=sn.release();if(r&&typeof r.catch==="function")r.catch(function(){})}
+catch(e){spErr("স্ক্রিন ছাড়া",e)}
+return true}
+
+/* চলতি ট্রিপের রো (মেমোরিতে): নতুন কপি বা null। ৭.৬.৩-৭.৬.৫ এটি ধরে কাজ করবে */
+function spTripCur(){return spTripRow?spCleanTrip(spTripRow):null}
+function spTripClear(){spTripRow=null}
+
+/* নতুন ট্রিপের রো: শুরুর সময় t (বৈধ), মোড ঐচ্ছিক। ফেরত spCleanTrip-এর ফল (m ভুল হলে বাদ), অথবা null */
+function spTripNew(t,mode,ids){
+var tm=spTime(t);if(!tm)return null;
+var taken={};if(Array.isArray(ids))ids.forEach(function(i){taken[i]=1});
+for(var k=0;k<5;k++){
+var id=spNewId();
+if(taken[id])continue;
+return spCleanTrip({id:id,s:tm,st:"run",u:tm,m:mode})}
+return null}
+
+function spStartFail(why,msg){return {ok:false,why:why,msg:msg}}
+
+function spTripStart(o){
+o=o&&typeof o==="object"?o:{};
+var f=o.flow;
+if(!f||typeof f.can!=="function"||typeof f.start!=="function")return spStartFail("noflow",SP_START_TXT.noflow);
+if(!f.can("start"))return spStartFail("busy",SP_START_TXT.busy);
+var pr=spGpsProblem();
+if(pr)return spStartFail(pr.code,pr.msg);
+var t=spTime(o.now===undefined?Date.now():o.now);
+if(!t)return spStartFail("time",SP_START_TXT.time);
+if(!spGpsStart(o.onPos,o.onErr))return spStartFail("gps",SP_START_TXT.gps);
+var list=spLoad(),trip=spTripNew(t,o.mode,list.map(function(x){return x.id}));
+if(!trip){spGpsStop();return spStartFail("save",SP_START_TXT.save)}
+var all=list.slice();all.push(trip);
+var saved=spSave(all)&&spLoad().some(function(x){return x.id===trip.id});
+if(!saved){spGpsStop();return spStartFail("save",SP_START_TXT.save)}
+if(!f.start(t)){
+spGpsStop();
+spSave(list);
+return spStartFail("flow",SP_START_TXT.flow)}
+spTripRow=trip;
+var wake,msg="";
+if(!spCfgLoad().wl)wake="off";
+else if(!spHasWakeLock()){wake="nosupport";msg=SP_MSG_NOWAKE}
+else{wake="pending";spWakeAcquire(o.onWake)}
+return {ok:true,trip:spCleanTrip(trip),wake:wake,msg:msg}}
