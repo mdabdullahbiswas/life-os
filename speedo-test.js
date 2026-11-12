@@ -872,5 +872,15 @@ chk('split: gap ahead of all points / before all points does not cut',(()=>{cons
 chk('split: one point -> one piece; empty / non-array -> []',SPL([GP2(1)],[[1,5]]).length===1&&SPL([],[[1,5]]).length===0&&SPL(null,null).length===0&&SPL("x",[[1,2]]).length===0);
 chk('split: bad gp ignored; input not mutated',(()=>{const p=[GP2(0),GP2(2)];const g=[[9,3],"x"];const r=SPL(p,g);return r.length===1&&p.length===2&&J(g)===J([[9,3],"x"])})());
 chk('split: distance over pieces excludes the jump (using the core)',(()=>{const p=[[23.8,90.4,0,3],[23.8001,90.4,2,3],[23.9,90.4,60,3],[23.9001,90.4,62,3]];const pieces=SPL(p,[[10,50]]);const d=pieces.reduce((s,a)=>s+(a.length>1?run('spDistSeg(__v)',a):0),0);return pieces.length===2&&d>0&&d<50})());
+/* ধাপ ৭.৭.১: মোডের তালিকা */
+chk('modes: eight modes in slow-to-fast order',J(run('SP_MODES'))===J(["walk","run","cycle","moto","bus","car","train","boat"]));
+chk('modes: Bengali names exactly as planned',J(run('spModeList()').map(x=>x.bn))===J(["হাঁটা","দৌড়","সাইকেল","মোটরসাইকেল","বাস","গাড়ি","ট্রেন","লঞ্চ"]));
+chk('modes: list ids match SP_MODES in order, one name each, names unique and non-empty',(()=>{const l=run('spModeList()');const ids=run('SP_MODES');return l.length===8&&l.every((x,i)=>x.id===ids[i]&&x.bn.length>0)&&new Set(l.map(x=>x.bn)).size===8})());
+chk('modes: every mode id passes spModeOk and has a name; name table has no extra keys',run('SP_MODES').every(m=>run('spModeOk(__v)',m)&&run('spModeBn(__v)',m)===run('SP_MODE_BN')[m])&&Object.keys(run('SP_MODE_BN')).length===8);
+chk('modes: spModeBn per mode',run('spModeBn("bus")')==="বাস"&&run('spModeBn("boat")')==="লঞ্চ"&&run('spModeBn("moto")')==="মোটরসাইকেল");
+chk('modes: unknown/absent -> empty string, no throw (incl. prototype names)',[undefined,null,"",5,"plane","constructor","__proto__","toString","Walk"].every(m=>run('spModeBn(__v)',m)===""));
+chk('modes: SP_MODE_NONE text exists',run('SP_MODE_NONE')==="ঠিক হয়নি");
+chk('modes: spModeList returns a fresh copy each time',(()=>{const a=run('spModeList()');a[0].bn="x";a.pop();const b=run('spModeList()');return b.length===8&&b[0].bn==="হাঁটা"})());
+chk('modes: a trip row\'s m maps to a name; a row without m shows nothing',(()=>{const a=run('spCleanTrip(__v)',{id:"tp_m1",s:S,m:"train"});const b=run('spCleanTrip(__v)',{id:"tp_m1",s:S});return run('spModeBn(__v)',a.m)==="ট্রেন"&&run('spModeBn(__v)',b.m)===""})());
 resetAll();
 console.log(ok?'ALL OK':'SOME FAILED');
