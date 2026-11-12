@@ -1,5 +1,5 @@
 /* আমার কাজ · books.js — বই পড়ার তালিকা
-   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। পরের ধাপে খোঁজা আসবে।
+   ধাপ ৪.১: বইয়ের ডেটার গঠন (একটি বই = একটি রো)। ধাপ ৪.২: বই যোগের ফর্ম (শুধু নাম আবশ্যক)। ধাপ ৪.৩: তিন ভাগে তালিকা আঁকা। ধাপ ৪.৪: বইয়ে চেপে "আজ কত পৃষ্ঠা" লেখা। ধাপ ৪.৫: অগ্রগতির বার ও আনুমানিক শেষের তারিখ। ধাপ ৪.৬: "শেষ করেছি" চাপলে শেষের তারিখ, রেটিং ও নোট নেওয়া। ধাপ ৪.৭: বছরের লক্ষ্য ও সারসংক্ষেপ (এ বছর কয়টি, মোট পৃষ্ঠা)। ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা।
    নির্ভর করে: core.js (ymd), daysync.js (dsDayOk, dsKeyOk, dsLs, dsCut)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৪.৯-এ)।
    ৪.২-এ ফর্ম (kbAddForm) ও বই যোগের ফাংশন (kbAdd) এসেছে, ৪.৩-এ তালিকা আঁকা (kbOpen/kbBuild, #bkRoot-এ) এসেছে। পাতার ঘর #bkRoot আর index.html/sw.js-এ জোড়া ৪.৯-এ, তাই এখনো ফাইলটি কোথাও জোড়া হয়নি। নির্ভরতা: toast (core.js)। */
 
@@ -213,7 +213,7 @@ setSt("want");return card}
    সারিতে: নাম, লেখক, মোট পৃষ্ঠা (জানা থাকলে), কোথায় আছে, তারিখ (পড়ছি: "শুরু …", শেষ: "শেষ …"), রেটিং থাকলে তারা, নোট থাকলে প্রথম দিকটুকু, পড়া পৃষ্ঠা (p) থাকলে "পড়া ১২০/২৫৬"।
    সারি চাপলে কী হবে (পৃষ্ঠা লেখা, বিস্তারিত) ৪.৪-এর কাজ। এখন সারি শুধু দেখায়, kbRowClick নামে একটি হুক রাখা আছে (৪.৪ সেটি বসাবে)।
    kbDraw: অন্য ডিভাইস থেকে কিছু এলে ডাকা হবে (৪.৯-এ সিঙ্ক জুড়লে); ফর্মে লেখা থাকলে ফর্ম মোছে না, শুধু তালিকা নতুন করে আঁকে। */
-var kbTab="",kbFormOpen=null,kbRowClick=function(id){kbToggleRow(id)},kbOpenId="";
+var kbTab="",kbQuery="",kbFormOpen=null,kbRowClick=function(id){kbToggleRow(id)},kbOpenId="";
 var KB_TAB_LABEL={now:"পড়ছি",want:"পড়ব",done:"শেষ করেছি"},KB_TAB_ORDER=["now","want","done"];
 var KB_EMPTY={now:"এখন কোনো বই পড়ছেন না",want:"পড়ার তালিকা খালি",done:"এখনো কোনো বই শেষ করা হয়নি"};
 function kbSorted(list,st){
@@ -245,9 +245,9 @@ if(b.r){R.setAttribute("aria-label","রেটিং "+kbBn(b.r)+"/৫")}
 row.appendChild(R);
 if(typeof kbRowClick==="function"){row.style.cursor="pointer";row.onclick=function(){kbRowClick(b.id)}}
 return row}
-function kbList(list,st){
+function kbList(list,st,q){
 var items=kbSorted(list,st),box=kbEl("div","card kb-list");
-if(!items.length){var e=kbEl("div","empty",null);e.appendChild(kbEl("b",null,KB_EMPTY[st]));box.appendChild(e);return box}
+if(!items.length){var e=kbEl("div","empty",null);e.appendChild(kbEl("b",null,q?"খোঁজার সাথে মেলে এমন বই এই ভাগে নেই":KB_EMPTY[st]));box.appendChild(e);return box}
 items.forEach(function(b){box.appendChild(kbRow(b));if(b.id===kbOpenId)box.appendChild(kbPanel(b))});return box}
 function kbOpen(){kbBuild()}
 function kbBuild(){
@@ -260,19 +260,29 @@ var top=kbEl("div","hs-add"),ab=kbEl("button","primary",kbFormOpen?"ফর্ম
 ab.setAttribute("aria-expanded",kbFormOpen?"true":"false");
 ab.onclick=function(){kbFormOpen=!kbFormOpen;kbBuild()};
 top.appendChild(ab);R.appendChild(top);
-if(kbFormOpen)R.appendChild(kbAddForm(function(b){kbTab=b.st;kbBuild()}));
+if(kbFormOpen)R.appendChild(kbAddForm(function(b){kbTab=b.st;kbQuery="";kbBuild()}));
+if(list.length)R.appendChild(kbSearchBox()); /* ৪.৮ */
 var body=kbEl("div","kb-body");R.appendChild(body);kbPaintBody()}
 function kbPaintBody(){
 var body=document.querySelector("#bkRoot .kb-body");if(!body)return;
-var list=kbLoad(),cnt=kbCounts(list);body.textContent="";
-body.appendChild(kbSummary(list));
+body.textContent="";
+body.appendChild(kbSummary(kbLoad()));
+body.appendChild(kbEl("div","kb-find"));
+kbPaintFind()}
+/* তিন ট্যাব + তালিকা (খোঁজা মেনে)। খোঁজার ঘর এর বাইরে, তাই লেখার সময় ঘর নতুন করে আঁকা হয় না। */
+function kbPaintFind(){
+var box=document.querySelector("#bkRoot .kb-find");if(!box)return;
+var all=kbLoad(),list=kbFilter(all,kbQuery),cnt=kbCounts(list);box.textContent="";
 var seg=kbEl("div","seg kb-tabs");
 KB_TAB_ORDER.forEach(function(x){
 var b=kbEl("button",null,KB_TAB_LABEL[x]+" "+kbBn(cnt[x]));b.type="button";
 b.setAttribute("aria-pressed",x===kbTab?"true":"false");
-b.onclick=function(){kbTab=x;kbBuild()};seg.appendChild(b)});
-body.appendChild(seg);
-body.appendChild(kbList(list,kbTab))}
+b.onclick=function(){kbTab=x;kbPaintFind()};seg.appendChild(b)});
+box.appendChild(seg);
+if(kbQuery.trim()&&!cnt[kbTab]){
+var other=KB_TAB_ORDER.filter(function(x){return cnt[x]}).map(function(x){return KB_TAB_LABEL[x]+" ভাগে "+kbBn(cnt[x])+"টি"});
+box.appendChild(kbEl("small","kb-hint",other.length?"অন্য ভাগে মিলেছে: "+other.join(", "):"কোনো বই মেলেনি"))}
+box.appendChild(kbList(list,kbTab,kbQuery.trim()))}
 function kbDraw(){
 var v=document.getElementById("books"),R=document.getElementById("bkRoot");
 if(!v||!v.classList.contains("on")||!R)return;
@@ -563,3 +573,24 @@ function go(){var n=kbGoalRaw(inp.value);if(n<0){toast("লক্ষ্য ১ �
 ok.onclick=go;
 inp.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}}}
 return card}
+
+
+/* ───── ধাপ ৪.৮: নাম বা লেখক দিয়ে খোঁজা ─────
+   বইয়ের তালিকার উপরে (বই যোগের ফর্মের নিচে) একটি খোঁজার ঘর; অন্তত একটি বই থাকলে দেখা যায়। লেখার সাথে সাথে তিন ভাগেরই বই ছেঁকে যায়: ট্যাবের সংখ্যাগুলো মেলা বইয়ের সংখ্যা দেখায়, আর বর্তমান ভাগে কিছু না মিললে অন্য কোন ভাগে মিলেছে তা জানায় (ট্যাব নিজে নিজে বদলায় না)। "✕" চাপলে খোঁজা মুছে সব ফিরে আসে। বই যোগ করলে খোঁজা মুছে যায়, যাতে নতুন বই লুকিয়ে না থাকে।
+   মেলানোর নিয়ম (kbMatch): বইয়ের নাম ও লেখকের নাম মিলিয়ে একটি লেখা ধরা হয়; খোঁজার লেখা স্পেসে ভাগ হয়ে প্রতিটি অংশ ওই লেখায় কোথাও থাকলেই মেলে (সব অংশ লাগবে, ক্রম নয়)। ইংরেজি বড়-ছোট হাতের অক্ষর ধরা হয় না, বাংলা ও ইংরেজি অঙ্ক এক ধরা হয়, ZWJ/ZWNJ উপেক্ষা হয়, ড়/ঢ়/য় আলাদা বা যুক্ত যেভাবেই লেখা হোক মেলে। "কোথায় আছেন" ঘরে খোঁজা হয় না। ফাঁকা খোঁজায় সব বই।
+   kbNorm(লেখা), kbMatch(বই, খোঁজা), kbFilter(তালিকা, খোঁজা): বিশুদ্ধ, ফাইল বা পর্দা ছোঁয় না। */
+function kbNorm(t){return kbAscii(String(t==null?"":t)).normalize("NFC").toLowerCase().replace(/[\u200c\u200d]/g,"").replace(/\s+/g," ").trim()}
+function kbMatch(b,q){
+var parts=kbNorm(q).split(" ").filter(Boolean);
+if(!parts.length)return true;
+var hay=kbNorm(b.n+" "+(b.a||""));
+return parts.every(function(x){return hay.indexOf(x)>=0})}
+function kbFilter(list,q){return kbNorm(q)?list.filter(function(b){return kbMatch(b,q)}):list}
+function kbSearchBox(){
+var wrap=kbEl("div","hs-find kb-search"),inp=document.createElement("input");
+inp.type="search";inp.maxLength=60;inp.autocomplete="off";inp.placeholder="নাম বা লেখক দিয়ে খুঁজুন";
+inp.setAttribute("aria-label","বইয়ের নাম বা লেখক দিয়ে খুঁজুন");inp.value=kbQuery;
+var x=kbEl("button","kb-clear","✕");x.type="button";x.setAttribute("aria-label","খোঁজা মুছুন");x.hidden=!kbQuery;
+inp.oninput=function(){kbQuery=inp.value;x.hidden=!kbQuery;kbPaintFind()};
+x.onclick=function(){kbQuery="";inp.value="";x.hidden=true;kbPaintFind();inp.focus()};
+wrap.appendChild(inp);wrap.appendChild(x);return wrap}
