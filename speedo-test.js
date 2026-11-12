@@ -882,5 +882,37 @@ chk('modes: unknown/absent -> empty string, no throw (incl. prototype names)',[u
 chk('modes: SP_MODE_NONE text exists',run('SP_MODE_NONE')==="ঠিক হয়নি");
 chk('modes: spModeList returns a fresh copy each time',(()=>{const a=run('spModeList()');a[0].bn="x";a.pop();const b=run('spModeList()');return b.length===8&&b[0].bn==="হাঁটা"})());
 chk('modes: a trip row\'s m maps to a name; a row without m shows nothing',(()=>{const a=run('spCleanTrip(__v)',{id:"tp_m1",s:S,m:"train"});const b=run('spCleanTrip(__v)',{id:"tp_m1",s:S});return run('spModeBn(__v)',a.m)==="ট্রেন"&&run('spModeBn(__v)',b.m)===""})());
+/* ধাপ ৭.৭.২: রং, আইকন ও সাধারণ গতিসীমা */
+const MC=run('SP_MODE_COLOR'),MR=run('SP_MODE_RANGE'),MI=run('SP_MODE_ICON'),IDS=run('SP_MODES');
+chk('mode colors: one valid lowercase #rrggbb per mode, no extra keys',IDS.every(m=>/^#[0-9a-f]{6}$/.test(MC[m]))&&Object.keys(MC).length===8);
+chk('mode colors: all eight are different',new Set(IDS.map(m=>MC[m])).size===8);
+chk('mode colors: spModeColor per mode; unknown/absent -> empty string (incl. prototype names)',IDS.every(m=>run('spModeColor(__v)',m)===MC[m])&&[undefined,null,"",5,"plane","constructor","__proto__","toString","Walk"].every(m=>run('spModeColor(__v)',m)===""));
+chk('mode ranges: one [lo,hi] per mode, 0<lo<hi, no extra keys, hi within the stored speed cap',IDS.every(m=>Array.isArray(MR[m])&&MR[m].length===2&&MR[m][0]>0&&MR[m][0]<MR[m][1]&&MR[m][1]<=run('SP_VMAX')*3.6)&&Object.keys(MR).length===8);
+chk('mode ranges: planned numbers (km/h)',J(IDS.map(m=>MR[m]))===J([[2,7],[7,18],[8,28],[15,80],[10,70],[15,100],[30,110],[10,35]]));
+chk('mode ranges: walking band is below running; bands overlap on purpose (run/cycle, bus/car)',MR.walk[1]<=MR.run[0]&&MR.run[1]>MR.cycle[0]&&MR.bus[1]>MR.car[0]);
+chk('spModeRange: m/s = km/h / 3.6 exactly (not rounded)',IDS.every(m=>{const r=run('spModeRange(__v)',m);return r.lo===MR[m][0]/3.6&&r.hi===MR[m][1]/3.6}));
+chk('spModeRange: walk 2..7 km/h -> about 0.556..1.944 m/s',(()=>{const r=run('spModeRange("walk")');return Math.abs(r.lo-0.5556)<1e-3&&Math.abs(r.hi-1.9444)<1e-3})());
+chk('spModeRange: unknown/absent -> null, no throw (incl. prototype names)',[undefined,null,"",5,"plane","constructor","__proto__","Walk"].every(m=>run('spModeRange(__v)',m)===null));
+chk('spModeRange: fresh copy; changing it does not change the table',(()=>{const a=run('spModeRange("bus")');a.lo=999;a.hi=1;const b=run('spModeRange("bus")');return Math.abs(b.lo-10/3.6)<1e-9&&J(run('SP_MODE_RANGE.bus'))===J([10,70])})());
+chk('mode icons: one glyph per mode, no extra keys, plus a neutral one',IDS.every(m=>typeof MI[m]==="string"&&MI[m].length>20)&&Object.keys(MI).length===8&&run('SP_MODE_ICON_NONE').length>20);
+chk('mode icons: all eight glyphs are different',new Set(IDS.map(m=>MI[m])).size===8);
+chk('spModeIconSvg: a well-formed single <svg> with the mode colour, aria-hidden, class sp-mi',IDS.every(m=>{const v=run('spModeIconSvg(__v)',m);return v.startsWith('<svg ')&&v.endsWith('</svg>')&&(v.match(/<svg /g)||[]).length===1&&v.indexOf('style="color:'+MC[m]+'"')>0&&v.indexOf('aria-hidden="true"')>0&&v.indexOf('class="sp-mi"')>0&&v.indexOf('viewBox="0 0 24 24"')>0}));
+chk('spModeIconSvg: tags balanced for every mode and for unknown',IDS.concat(["plane",undefined]).every(m=>{const v=run('spModeIconSvg(__v)',m);const open=(v.match(/<(circle|rect|path|g|svg)[ >]/g)||[]).length;const selfc=(v.match(/\/>/g)||[]).length;const closed=(v.match(/<\/(g|svg)>/g)||[]).length;return open===selfc+closed}));
+chk('spModeIconSvg: glyph is the mode\'s own; no text or script in it',IDS.every(m=>{const v=run('spModeIconSvg(__v)',m);return v.indexOf(MI[m])>0&&!/<text|<script|on[a-z]+=|href=/i.test(v)}));
+chk('spModeIconSvg: unknown/absent -> neutral "?" icon with no colour style (inherits text colour)',["plane",undefined,null,"constructor"].every(m=>{const v=run('spModeIconSvg(__v)',m);return v.indexOf(run('SP_MODE_ICON_NONE'))>0&&v.indexOf('style=')<0&&v.startsWith('<svg ')}));
+chk('spModeIconSvg: size default 24; valid sizes used; bad sizes -> 24',run('spModeIconSvg("car")').indexOf('width="24" height="24"')>0&&run('spModeIconSvg("car",40)').indexOf('width="40" height="40"')>0&&[7,257,NaN,Infinity,"40",null,-3].every(n=>run('spModeIconSvg("car",__v)',n).indexOf('width="24" height="24"')>0));
+chk('spModeIcon: no screen in the test -> null silently (no error logged)',(()=>{const n=errs.length;const r=run('spModeIcon("bus")');return r===null&&errs.length===n})());
+chk('spModeIcon: with a fake DOM builds svg > circle + g with the glyph and the colour',(()=>{
+const mk=(t)=>({t,a:{},kids:[],style:{},innerHTML:"",setAttribute(k,v){this.a[k]=v},appendChild(c){this.kids.push(c);return c}});
+ctx.document={createElementNS:(ns,t)=>mk(t)};
+const results=IDS.map(m=>run('spModeIcon(__v,32)',m));
+delete ctx.document;
+return results.every((s,i)=>s&&s.t==="svg"&&s.a.class==="sp-mi"&&s.a.width==="32"&&s.a.viewBox==="0 0 24 24"&&s.a["aria-hidden"]==="true"&&s.style.color===MC[IDS[i]]&&s.kids.length===2&&s.kids[0].t==="circle"&&s.kids[1].t==="g"&&s.kids[1].innerHTML===MI[IDS[i]])})());
+chk('spModeIcon: unknown mode with a fake DOM -> no colour set, "?" glyph',(()=>{
+const mk=(t)=>({t,a:{},kids:[],style:{},innerHTML:"",setAttribute(k,v){this.a[k]=v},appendChild(c){this.kids.push(c);return c}});
+ctx.document={createElementNS:(ns,t)=>mk(t)};const s=run('spModeIcon("plane")');delete ctx.document;
+return s&&s.style.color===undefined&&s.kids[1].innerHTML===run('SP_MODE_ICON_NONE')})());
+chk('spModeIcon: a DOM that throws -> null, error logged, no throw',(()=>{const n=errs.length;ctx.document={createElementNS(){throw new Error("boom")}};const r=run('spModeIcon("bus")');delete ctx.document;return r===null&&errs.length===n+1})());
+chk('modes 7.7.2: tables cover exactly the SP_MODES ids (colour, range, icon, name)',IDS.every(m=>m in MC&&m in MR&&m in MI&&m in run('SP_MODE_BN')));
 resetAll();
 console.log(ok?'ALL OK':'SOME FAILED');
