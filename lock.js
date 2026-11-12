@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ। ধাপ ৬.২ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ। ধাপ ৬.২ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: কোনো ফাইলের ওপর নয়। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -30,3 +30,24 @@ try{var r=localStorage.getItem(LK_KEY);if(!r)return null;var o=JSON.parse(r);ret
 function lkWrite(o){
 if(!lkShapeOk(o)){try{if(typeof logErr==="function")logErr("লক সংরক্ষণ বাতিল",new Error("আকৃতি ঠিক নেই"))}catch(e){}return false}
 try{localStorage.setItem(LK_KEY,JSON.stringify({v:1,s:o.s,h:o.h}));return true}catch(e){return false}}
+
+/* ───── ধাপ ৬.১.২: হ্যাশ ও সল্ট ─────
+   সল্ট = ১৬ বাইটের এলোমেলো মান (crypto.getRandomValues), প্রতিবার পিন বানানোর সময় নতুন। তাই একই পিন দুই ফোনে দুই রকম হ্যাশ দেয়।
+   হ্যাশ = SHA-256(সল্ট + ":" + পিন), crypto.subtle.digest দিয়ে। ফল ৬৪ অক্ষরের hex।
+   পিন শুধু এই ফাংশনগুলোর প্যারামিটারে থাকে, কোথাও জমা হয় না (নিয়ম ১-২)। crypto.subtle শুধু https বা localhost-এ চলে, না চললে false ফেরে, পিন সেভ হয় না। */
+function lkHex(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=(a[i]<16?"0":"")+a[i].toString(16);return s}
+function lkSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return lkHex(a)}
+function lkHash(pin,salt){
+return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin)).then(lkHex)}
+
+/* নতুন পিন বসানো: নতুন সল্ট বানিয়ে হ্যাশ সেভ করে। Promise<true|false> */
+function lkSetPin(pin){
+if(typeof pin!=="string"||!/^\d{4,8}$/.test(pin))return Promise.resolve(false);
+if(!window.crypto||!crypto.subtle)return Promise.resolve(false);
+var s=lkSalt();
+return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
+
+/* পিন মেলানো: সংরক্ষিত সল্ট দিয়ে হ্যাশ করে তুলনা। তুলনা অক্ষর ধরে ধরে, মাঝপথে থামে না (সময় মেপে আন্দাজ ঠেকাতে)। Promise<true|false> */
+function lkCheckPin(pin){
+var o=lkRead();if(!o||!window.crypto||!crypto.subtle)return Promise.resolve(false);
+return lkHash(pin,o.s).then(function(h){pin=null;var d=h.length^o.h.length;for(var i=0;i<h.length;i++)d|=h.charCodeAt(i)^o.h.charCodeAt(i);return d===0}).catch(function(){pin=null;return false})}
