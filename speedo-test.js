@@ -509,4 +509,27 @@ chk('sig: limits tied to 7.5.1 (fair limit 50)',run('SP_ACC_FAIR')===50&&run('SP
 chk('sig: result keys exactly code,bn,bars',Object.keys(sq(5)).join()==='code,bn,bars');
 chk('sig: new object each call',sq(5)!==sq(5));
 chk('sig: feeds from spFix.acc',run('spSigQ(spFix(__v).acc)',RAW({latitude:23.8,longitude:90.4,accuracy:12},S)).code==='good'&&run('spSigQ(spFix(__v).acc)',RAW({latitude:23.8,longitude:90.4},S)).code==='weak');
+/* ধাপ ৭.৩.৫: আসার হার */
+const ro=(l,t,g)=>{ctx.__l=l;ctx.__t=t;ctx.__g=g;return run('spRateOk(__l,__t,__g)')};
+chk('rate: first point always kept',ro(null,S)===true&&ro(undefined,S)===true);
+chk('rate: <1s dropped, exactly 1s kept, >1s kept',ro(S,S+999)===false&&ro(S,S+1000)===true&&ro(S,S+2500)===true);
+chk('rate: same time / slightly earlier dropped',ro(S,S)===false&&ro(S,S-1)===false&&ro(S,S-60000)===false);
+chk('rate: clock jumped back >60s -> kept',ro(S,S-60001)===true);
+chk('rate: invalid t -> false',[null,undefined,NaN,Infinity,"5",{}].every(t=>ro(S,t)===false&&ro(null,t)===false));
+chk('rate: invalid last treated as none',ro(NaN,S)===true&&ro("x",S)===true&&ro(Infinity,S)===true);
+chk('rate: custom gap honored',ro(S,S+1500,2000)===false&&ro(S,S+2000,2000)===true);
+chk('rate: bad gap -> default 1000',[0,-5,NaN,"2",null,undefined].every(g=>ro(S,S+999,g)===false&&ro(S,S+1000,g)===true));
+chk('rate: constants',run('SP_RATE_GAP')===1000&&run('SP_RATE_BACK')===60000);
+ctx.__G=run('spGate()');
+const gok=t=>{ctx.__t=t;return run('__G.ok(__t)')};
+chk('gate: starts empty',run('__G.last()')===null);
+chk('gate: dense stream (every 250 ms for 5 s) -> about 1 per second',(()=>{let n=0;for(let i=0;i<=20;i++)if(gok(S+i*250))n++;return n===6})());
+chk('gate: last = last accepted time',run('__G.last()')===S+5000);
+chk('gate: dropped point does not move memory',(()=>{const l=run('__G.last()');const r=gok(S+5400);return r===false&&run('__G.last()')===l})());
+chk('gate: slow stream (every 3 s) -> all kept',(()=>{ctx.__G=run('spGate()');let n=0;for(let i=0;i<10;i++)if(gok(S+i*3000))n++;return n===10})());
+chk('gate: invalid t does not move memory',(()=>{const l=run('__G.last()');return gok(NaN)===false&&gok(null)===false&&run('__G.last()')===l})());
+chk('gate: reset -> next point kept even if close',(()=>{const l=run('__G.last()');run('__G.reset()');return run('__G.last()')===null&&gok(l+10)===true})());
+chk('gate: custom gap and bad gap',(()=>{const g=run('spGate(2000)');ctx.__g2=g;const a=run('__g2.ok(1760000000000)')&&!run('__g2.ok(1760000001500)')&&run('__g2.ok(1760000002000)');const h=run('spGate(-1)');ctx.__g3=h;return a&&run('__g3.ok(1760000000000)')&&!run('__g3.ok(1760000000900)')&&run('__g3.ok(1760000001000)')})());
+chk('gate: two gates independent',(()=>{const a=run('spGate()'),b=run('spGate()');ctx.__a=a;ctx.__b=b;run('__a.ok(1760000000000)');return run('__b.last()')===null})());
+chk('gate: works with spFix (invalid fix never reaches gate)',(()=>{ctx.__G=run('spGate()');const f1=run('spFix(__v)',RAW({latitude:23.8,longitude:90.4},S)),f2=run('spFix(__v)',RAW({latitude:23.8,longitude:90.4},S+400)),f3=run('spFix(__v)',RAW({latitude:0,longitude:0},S+5000));ctx.__t=f1.t;const a=run('__G.ok(__t)');ctx.__t=f2.t;const b=run('__G.ok(__t)');return a===true&&b===false&&f3===null&&run('__G.last()')===S})());
 console.log(ok?'ALL OK':'SOME FAILED');
