@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২ থেকে ৬.১০ এখনো আসেনি।
    নির্ভর করে: কোনো ফাইলের ওপর নয়। এখনো index.html বা sw.js-এ জোড়া হয়নি (জোড়া হবে ৬.৪-এ, কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে)। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -39,17 +39,18 @@ function lkHex(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+
 function lkSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return lkHex(a)}
 function lkHash(pin,salt){
 return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin)).then(lkHex)}
+/* (ধাপ ৬.২.১: ব্রাউজারে লাগা সব জিনিস আছে কি না, আর SHA-256 আদৌ ঠিক ফল দেয় কি না, নিচে lkCryptoOk ও lkSelfTest-এ) */
 
 /* নতুন পিন বসানো: নতুন সল্ট বানিয়ে হ্যাশ সেভ করে। Promise<true|false> */
 function lkSetPin(pin){
 if(typeof pin!=="string"||!/^\d{4,8}$/.test(pin))return Promise.resolve(false);
-if(!window.crypto||!crypto.subtle)return Promise.resolve(false);
+if(!lkCryptoOk())return Promise.resolve(false);
 var s=lkSalt();
 return lkHash(pin,s).then(function(h){pin=null;return lkWrite({v:1,s:s,h:h})}).catch(function(e){pin=null;try{if(typeof logErr==="function")logErr("পিন হ্যাশ",e)}catch(x){}return false})}
 
 /* পিন মেলানো: সংরক্ষিত সল্ট দিয়ে হ্যাশ করে তুলনা। তুলনা অক্ষর ধরে ধরে, মাঝপথে থামে না (সময় মেপে আন্দাজ ঠেকাতে)। Promise<true|false> */
 function lkCheckPin(pin){
-var o=lkRead();if(!o||!window.crypto||!crypto.subtle)return Promise.resolve(false);
+var o=lkRead();if(!o||!lkCryptoOk())return Promise.resolve(false);
 return lkHash(pin,o.s).then(function(h){pin=null;var d=h.length^o.h.length;for(var i=0;i<h.length;i++)d|=h.charCodeAt(i)^o.h.charCodeAt(i);return d===0}).catch(function(){pin=null;return false})}
 
 /* ───── ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ ─────
@@ -66,3 +67,15 @@ function has(txt){for(var i=0;i<needles.length;i++)if(txt.indexOf(needles[i])>=0
 try{if(typeof bkData==="function"&&has(bkData()))bad.push("ব্যাকআপ ফাইলে লকের তথ্য আছে")}catch(e){bad.push("ব্যাকআপ যাচাই করা যায়নি")}
 try{if(typeof outbox!=="undefined"&&has(JSON.stringify(outbox)))bad.push("সিঙ্কের অপেক্ষা-তালিকায় লকের তথ্য আছে")}catch(e){bad.push("সিঙ্ক যাচাই করা যায়নি")}
 return bad}
+
+/* ───── ধাপ ৬.২.১: ক্রিপ্টো API ─────
+   পিনকে SHA-256-এ রূপান্তরের কাজ আসলে lkHash-এ (৬.১.২), আর সেটি ব্রাউজারের crypto.subtle.digest-ই ডাকে। এই ধাপে যোগ হলো দুটি যাচাই, যাতে লক সেটআপের আগেই জানা যায় ব্রাউজার পারবে কি না। */
+
+/* ব্রাউজারে দরকারি তিনটি জিনিসই আছে কি না: crypto.subtle (শুধু https বা localhost-এ থাকে), getRandomValues, TextEncoder */
+function lkCryptoOk(){
+try{return !!(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==="function"&&typeof crypto.getRandomValues==="function"&&typeof TextEncoder!=="undefined")}catch(e){return false}}
+
+/* জানা উত্তরে পরীক্ষা: SHA-256("abc") ঠিক এই ৬৪ অক্ষর হওয়ার কথা (আন্তর্জাতিক মান)। না মিললে লক চালু করা উচিত নয়, কারণ হ্যাশ নির্ভরযোগ্য নয়। Promise<true|false>; পিন ব্যবহার হয় না। */
+function lkSelfTest(){
+if(!lkCryptoOk())return Promise.resolve(false);
+return crypto.subtle.digest("SHA-256",new TextEncoder().encode("abc")).then(function(b){return lkHex(b)==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}).catch(function(){return false})}
