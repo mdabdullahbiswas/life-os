@@ -1,7 +1,7 @@
 /* আমার কাজ · speedo-core.js — জিপিএস স্পিডোমিটারের হিসাবের ইঞ্জিন (শুধু হিসাব, কোনো পর্দা বা সংরক্ষণ নেই)
    ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে। ধাপ ৭.৪.৪: গতি বের করা। ধাপ ৭.৪.৫: গতির একক বদল। ধাপ ৭.৪.৬: মোট দূরত্ব যোগ। ধাপ ৭.৪.৭: সর্বোচ্চ গতি রাখা। ধাপ ৭.৪.৮: গড় গতি। ধাপ ৭.৪.৯: চলার ও থামার সময় আলাদা গোনা।
    ধাপ ৭.৫.১: খুব খারাপ সঠিকতার বিন্দু বাদ। ধাপ ৭.৫.২: অসম্ভব লাফ বাদ। ধাপ ৭.৫.৩: থেমে থাকলে কাঁপুনির দূরত্ব না যোগ। ধাপ ৭.৫.৪: সর্বোচ্চ গতিতে ভুল স্পাইক আটকানো। ধাপ ৭.৫.৫: দেখানোর গতি মসৃণ করা।
-   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার। ধাপ ৭.৮.৫: প্রতিটি আন্দাজে আস্থা নম্বর। ধাপ ৭.৮.৬: মোড হুট করে না বদলানো (একই আন্দাজ কিছুক্ষণ টানা এলে তবেই)।
+   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন। ধাপ ৭.৮.৪: দিক বদলের হার। ধাপ ৭.৮.৫: প্রতিটি আন্দাজে আস্থা নম্বর। ধাপ ৭.৮.৬: মোড হুট করে না বদলানো (একই আন্দাজ কিছুক্ষণ টানা এলে তবেই)। ধাপ ৭.৮.৭: আস্থা কম হলে চুপচাপ না বদলে প্রস্তাব ("বাস মনে হচ্ছে, ঠিক?")।
    নির্ভরতা নেই: speedo.js বা অন্য কোনো ফাইল ছাড়াই চলে, তাই কম্পিউটারে নকল বিন্দু দিয়ে সরাসরি পরীক্ষা করা যায় (৭.১৪.১)। সব নাম sc দিয়ে শুরু (speedo.js-এর sp-র সঙ্গে না মেশার জন্য)।
    index.html-এ এই ফাইল speedo.js-এর আগে বা পরে, যেকোনো ক্রমে বসতে পারে (৭.১৩-এ ঠিক হবে)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
@@ -616,4 +616,66 @@ if(t-since>=ms&&cnt>=nn){fr=cur;cur=cand;cand=null;cnt=0;ch=true}}}
 last=out(ch,fr,t);return last},
 reset:function(st){init(st)},
 mode:function(){return cur},
+last:function(){return last}}}
+
+/* ───── ধাপ ৭.৮.৭: আস্থা কম হলে চুপচাপ না বদলে প্রস্তাব ─────
+   ৭.৮.৬ ঠিক করে কখন বদল পাকা, কিন্তু আস্থা দেখে না। এই ধাপ তার ওপর বসে: পাকা বদলে আন্দাজের গড় আস্থা SC_ASK_CONF (০.৪)-এর ওপরে হলে মোড চুপচাপ বদলায়, নিচে হলে মোড না বদলে একটি প্রস্তাব (ask) তৈরি হয়, যা পর্দা \"বাস মনে হচ্ছে, ঠিক?\" দেখাবে (লেখাটা পর্দার কাজ, এখানে শুধু মোড-আইডি)। ব্যবহারকারী হ্যাঁ বললে মোড বদলায়, না বললে বদলায় না।
+   scModeAuto(opts) → বস্তু (প্রতি ট্রিপে একটি, স্মৃতিসহ)। opts = {start, ms, n, conf, ttl, cool} সবই ঐচ্ছিক; start, ms, n scModeHold-এর নিয়মে (এখানে হুবহু পাঠানো হয়); conf ০..১, ttl ৫০০০..৬০০০০০ ms, cool ০..৩৬০০০০০ ms, বাইরে বা সংখ্যা না হলে ডিফল্ট (SC_ASK_CONF ০.৪, SC_ASK_TTL ৬০০০০ = ১ মিনিট, SC_ASK_COOL ৩০০০০০ = ৫ মিনিট)।
+     a.push(guess, t) → {mode, changed, from, ask, cand}।
+        guess scGuess-এর ফল (conf-সহ), t সময় (ms, বাড়ন্ত)। mode প্রয়োগ হওয়া মোড (পর্দা এটাই দেখায়, প্রস্তাব মানার আগে ইচ্ছাকৃতভাবে পুরোনো থাকে)। changed ও from এই ডাকেই মোড চুপচাপ বদলেছে কি না ও আগের মোড। cand বদলের অপেক্ষার প্রার্থী (৭.৮.৬-এর মতো)।
+        ask = null অথবা {mode, from, conf, t}: প্রস্তাবিত মোড, এখনকার মোড, অপেক্ষার গড় আস্থা, প্রস্তাবের সময়।
+     a.answer(yes) → একই আকারের ফল। yes সত্য হলে ask.mode প্রয়োগ হয় (changed সত্য), অন্যথায় প্রস্তাব বাদ। ask না থাকলে কিছু বদলায় না। উত্তর না আসা মানে \"না\" নয়, তাই ttl-এ প্রস্তাব নিজে থেকে মরে, কিছু প্রয়োগ হয় না।
+     a.reset(start), a.mode(), a.last(), a.ask() (এখনকার প্রস্তাব বা null)।
+   নিয়ম:
+     ১) আস্থা = প্রার্থী-মোডের টানা আন্দাজগুলোর conf-এর গড় (একটি স্পাইক নয়)। প্রার্থী বদলালে, এখনকার মোড ফিরলে বা SC_HOLD_GAP-এর বেশি ফাঁকে গড় নতুন করে শুরু, ঠিক ৭.৮.৬-এর টানা-র মতো। conf সংখ্যা না হলে ০ ধরা (প্রস্তাবের দিকে, চুপচাপ বদলের দিকে নয়)।
+     ২) এখনকার মোড না থাকলে (cur null, ট্রিপের শুরু) আস্থা যা-ই হোক চুপচাপ বসে, কারণ জিজ্ঞেস করার মতো \"আগের মোড\" নেই।
+     ৩) প্রস্তাব বাকি থাকতে একই মোডে আবার পাকা বদল এলে প্রস্তাব নতুন করে বানানো হয় না (ঝামেলা এড়াতে), শুধু আস্থা ও সময় হালনাগাদ। অন্য মোডে পাকা বদল এলে পুরোনো প্রস্তাব বদলে নতুনটি আসে।
+     ৪) ttl পার হলে (সর্বশেষ প্রস্তাব বা হালনাগাদ থেকে) প্রস্তাব মরে। না-বলা মোড cool সময় আর জিজ্ঞাসা হয় না, বদলও হয় না: ব্যবহারকারী \"না\" বলেছে বলেই সেই মোডে আন্দাজ ভুল ধরে নেওয়া হয়। cool পার হলে আবার জিজ্ঞাসা চলে।
+     ৫) প্রস্তাবের সময় এখনকার মোড আর আন্দাজ-মোড বদলালে (যেমন ফিরে এল) প্রস্তাব মোছে না, ttl-ই মোছে। এটা সরলতার জন্য, ৭.১৪.৩-এর আসল পরীক্ষায় অসুবিধা দেখা গেলে বদলানো যাবে।
+   সতর্কতা: SC_ASK_CONF প্রাথমিক আন্দাজ। মাপা: সব ইঙ্গিতসহ ট্রেন ~০.৪৩ (চুপচাপ), বাস ~০.৩৮ ও গাড়ি ~০.৩৩ (জিজ্ঞাসা), হাঁটা ও দৌড় ~০.৫৫-১.০ (চুপচাপ), শুধু গতিতে ব্যান্ড-২ গাড়ি-দল ~০.১২-০.১৫ (জিজ্ঞাসা)। ৭.৮.৮ হাতে বদল ও অটো বন্ধ করা এই বস্তুর বাইরে থাকে। কিছু লেখে না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না। */
+var SC_ASK_CONF=0.4,SC_ASK_TTL=60000,SC_ASK_COOL=300000;
+
+function scModeAuto(opts){
+var o=opts&&typeof opts==="object"?opts:{};
+var cf=typeof o.conf==="number"&&isFinite(o.conf)&&o.conf>=0&&o.conf<=1?o.conf:SC_ASK_CONF;
+var ttl=typeof o.ttl==="number"&&isFinite(o.ttl)&&o.ttl>=5000&&o.ttl<=600000?o.ttl:SC_ASK_TTL;
+var cool=typeof o.cool==="number"&&isFinite(o.cool)&&o.cool>=0&&o.cool<=3600000?o.cool:SC_ASK_COOL;
+var h,cur=null,pend=null,dec={},lt=null,cm=null,cs=0,cn=0,last=null;
+function known(m){return typeof m==="string"&&Object.prototype.hasOwnProperty.call(SC_GUESS_RANGE,m)}
+function mk(ch,fr,cand){return {mode:cur,changed:ch,from:fr,ask:pend===null?null:{mode:pend.mode,from:pend.from,conf:pend.conf,t:pend.t},cand:cand===undefined?null:cand}}
+function init(st){h=scModeHold({start:st,ms:o.ms,n:o.n});cur=h.mode();pend=null;dec={};lt=null;cm=null;cs=0;cn=0;last=mk(false,null,null)}
+init(o.start);
+function apply(m){var fr=cur;cur=m;h.reset(m);pend=null;return fr}
+return {
+push:function(g,t){
+if(typeof t!=="number"||!isFinite(t)||(lt!==null&&t<=lt))return last;
+if(lt!==null&&t-lt>SC_HOLD_GAP){cm=null;cs=0;cn=0}
+lt=t;
+if(pend!==null&&t-pend.t>ttl)pend=null;
+var m=g&&typeof g==="object"&&known(g.mode)?g.mode:null;
+if(m!==null){
+if(m===cur){cm=null;cs=0;cn=0}
+else{
+if(m!==cm){cm=m;cs=0;cn=0}
+cs+=typeof g.conf==="number"&&isFinite(g.conf)&&g.conf>=0?Math.min(g.conf,1):0;cn++}}
+var r=h.push(g,t),ch=false,fr=null;
+if(r.changed){
+var nm=r.mode,av=cn>0?cs/cn:0;
+cm=null;cs=0;cn=0;
+if(cur===null||av>=cf){fr=apply(nm);ch=true}
+else{
+h.reset(cur);
+if(dec[nm]!==undefined&&t-dec[nm]<cool){}
+else if(pend!==null&&pend.mode===nm){pend.conf=av;pend.t=t}
+else pend={mode:nm,from:cur,conf:av,t:t}}}
+last=mk(ch,fr,r.changed?null:r.cand);return last},
+answer:function(yes){
+if(pend===null)return last;
+var fr=null,ch=false;
+if(yes){fr=apply(pend.mode);ch=true}
+else{dec[pend.mode]=lt===null?0:lt;pend=null}
+last=mk(ch,fr,null);return last},
+reset:function(st){init(st)},
+mode:function(){return cur},
+ask:function(){return pend===null?null:{mode:pend.mode,from:pend.from,conf:pend.conf,t:pend.t}},
 last:function(){return last}}}
