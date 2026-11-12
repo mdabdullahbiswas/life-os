@@ -1,6 +1,6 @@
 /* আমার কাজ · speedo-share.js — ট্রিপের ছবি শেয়ার (ধাপ ৭.১২.২)
    ভাগ ১: ক্যানভাসে আলাদা শেয়ার কার্ড রেন্ডার (shCardMake)। অ্যাপের নাম ও লোগো, ট্রিপের নাম ও তারিখ, মোড, মোট দূরত্ব, সময়, সর্বোচ্চ গতি ও গড় গতি।
-   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩.১ (shCardURL, canvas.toDataURL) তৈরি; ৩.২ (shCardBlob, canvas.toBlob) তৈরি; ৩.৩ (shBlobURL, URL.createObjectURL) তৈরি, ভাগ ৩ সম্পূর্ণ; ৪.১ (shShareSupport, শেয়ার সমর্থন যাচাই) তৈরি; ৪.২ (shSharePayload, ফাইল ও ক্যাপশন) তৈরি; ভাগ ৪-এর বাকি (শেয়ার/ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
+   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩.১ (shCardURL, canvas.toDataURL) তৈরি; ৩.২ (shCardBlob, canvas.toBlob) তৈরি; ৩.৩ (shBlobURL, URL.createObjectURL) তৈরি, ভাগ ৩ সম্পূর্ণ; ৪.১ (shShareSupport, শেয়ার সমর্থন যাচাই) তৈরি; ৪.২ (shSharePayload, ফাইল ও ক্যাপশন) তৈরি; ৪.৩ (shShareNow, navigator.share চালানো) তৈরি; ভাগ ৪-এর বাকি (৪.৪ ফলব্যাক ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spCleanTrip, spSumMain, spModeBn, spModeColor, spCfgLoad, spBn; speedo-art.js-এর sgFmtDist, sgFmtSpeed, sgFmtTime।
    লোড হবে speedo.js ও speedo-art.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -601,3 +601,55 @@ var name=shFileName(c,mime);
 var f=new File([blob],name,{type:mime});
 return {files:[f],title:D.title,text:shCaption(D),name:name,mime:mime}}
 catch(e){shErr("শেয়ারের ফাইল ও ক্যাপশন",e);return null}}
+
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৪.৩: ওয়েব শেয়ার ট্রিগার (Execute Native Share) ─────
+   shShareNow(payload, opts) → Promise<{ok, status, reason, fallback, msg}>। কখনো reject হয় না, ত্রুটি ছোড়ে না, payload বদলায় না।
+     payload  ৪.২-এর shSharePayload-এর ফল ({files:[File], title, text})। navigator.share-এ শুধু files, title, text যায়।
+   এটি ব্রাউজারের নিজস্ব শেয়ার পপআপ খোলে; সেখান থেকে ব্যবহারকারী হোয়াটসঅ্যাপ, ফেসবুক, মেসেঞ্জার ইত্যাদিতে ছবিটি পাঠান।
+   status (ফলের ধরন):
+     "shared"      শেয়ার সম্পন্ন (ব্যবহারকারী কোনো অ্যাপ বেছে নিয়েছেন)। ok = true।
+     "cancelled"   ব্যবহারকারী পপআপ বন্ধ করেছেন (AbortError)। এটি ত্রুটি নয়, লগও হয় না, ডাউনলোডেও নামা উচিত নয় (fallback = false)।
+     "busy"        আগের শেয়ার পপআপ এখনো খোলা (InvalidStateError বা নিজের পাহারা)। কিছু করা হয়নি, fallback = false।
+     "unsupported" এই ফোন/ব্রাউজারে ফাইল সমেত শেয়ার চলে না (reason = ৪.১-এর কোড: nonav / insecure / noshare / nofiles / nofile)। fallback = true, ভাগ ৪.৪-এর ডাউনলোডে নামুন।
+     "failed"      শেয়ার চালাতে গিয়ে ভুল (payload ভুল, অনুমতি পাওয়া যায়নি, ফাইল নেওয়া গেল না ইত্যাদি)। লগ হয়। fallback = true।
+   reason: কারণের ছোট কোড; msg: তার বাংলা বার্তা (ব্যবহারকারীকে দেখানো যায়)। ok ও cancelled-এ কিছু দেখানোর দরকার নেই।
+   জরুরি: navigator.share শুধু ব্যবহারকারীর চাপের (click/tap) সরাসরি ফলে ডাকা যায় (transient activation); নইলে NotAllowedError। তাই ছবি (shCardBlob) ও payload আগেই, বাটন দেখানোর সময় বা পাতা খোলার সময়, বানিয়ে রাখুন, আর বাটনের click হ্যান্ডলারে সরাসরি shShareNow ডাকুন, তার আগে কোনো await বা দীর্ঘ কাজ না রেখে। এই ফাংশনের নিজের ভেতরে navigator.share ডাকার আগে কোনো await নেই, তাই চাপের অনুমতি নষ্ট হয় না।
+   একসঙ্গে একটিই শেয়ার: পপআপ খোলা থাকলে আবার চাপলে "busy"। পপআপ কোনো কারণে কখনো সাড়া না দিলে ৬০ সেকেন্ড পরে পাহারা নিজে ছেড়ে দেয়। */
+var SH_RES_BN={shared:"ছবিটি শেয়ার করা হয়েছে।",cancelled:"শেয়ার বাতিল করা হয়েছে।",busy:"আরেকটি শেয়ার চলছে, একটু অপেক্ষা করুন।",failed:"শেয়ার করা গেল না, ছবি ফোনে নামানো হবে।"};
+var shShareAt=0;
+
+function shShareNow(payload,opts){
+return new Promise(function(resolve){
+var done=false;
+function fin(status,reason,msg){
+if(done)return;done=true;
+resolve({ok:status==="shared",status:status,reason:reason||status,fallback:status==="unsupported"||status==="failed",msg:msg||SH_RES_BN[status]||""})}
+try{
+var f=payload&&typeof payload==="object"&&Array.isArray(payload.files)?payload.files:null;
+if(!f||!f.length||!f[0]||typeof f[0]!=="object"||!(f[0].size>0))return fin("failed","nopayload");
+var now=Date.now();
+if(shShareAt&&now-shShareAt<60000)return fin("busy");
+var sup=shShareSupport({file:f[0]});
+if(!sup.ok)return fin("unsupported",sup.reason,sup.msg);
+var data={files:f.slice()};
+if(typeof payload.title==="string"&&payload.title)data.title=payload.title;
+if(typeof payload.text==="string"&&payload.text)data.text=payload.text;
+var ok2=false;
+try{ok2=navigator.canShare(data)===true}catch(e){ok2=false}
+if(!ok2)return fin("unsupported","nofiles",SH_SUP_BN.nofiles);
+shShareAt=now;
+var pr;
+try{pr=navigator.share(data)}
+catch(e){shShareAt=0;return shFail(e,fin)}
+if(!pr||typeof pr.then!=="function"){shShareAt=0;return fin("shared")}
+pr.then(function(){shShareAt=0;fin("shared")},function(e){shShareAt=0;shFail(e,fin)})}
+catch(e){shShareAt=0;shFail(e,fin)}})}
+
+/* শেয়ারের ভুলকে ফলের ধরনে বদলায়: AbortError = বাতিল (ত্রুটি নয়), InvalidStateError = আগেরটি চলছে, বাকি সব failed (লগসহ)। */
+function shFail(e,fin){
+var n=e&&typeof e==="object"?String(e.name||""):"";
+if(n==="AbortError")return fin("cancelled");
+if(n==="InvalidStateError")return fin("busy");
+shErr("ওয়েব শেয়ার",e);
+return fin("failed",n==="NotAllowedError"?"gesture":(n==="DataError"||n==="TypeError"?"data":"error"))}

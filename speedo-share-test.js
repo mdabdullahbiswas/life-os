@@ -193,6 +193,56 @@ t('pay: blob without type -> opts.type, else png',run('shSharePayload(__v[0],__v
 t('pay: shFileName without a trip has no date part',(()=>{const q=run('shSharePayload(__v[0],__v[1],__v[2])',[{id:'tp_s9',s:S},bl,{}]);return /^amar-kaj-trip-\d{8}\.png$/.test(q.name)&&run('shFileName(__v[0],__v[1])',[null,'image/png'])==='amar-kaj-trip.png'})());
 t('pay: bad trip / bad or empty blob / no File -> null, no throw',run('shSharePayload(__v[0],__v[1],__v[2])',[null,bl,{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,null,{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,new Blob([]),{}])===null&&run('shSharePayload(__v[0],__v[1],__v[2])',[trip,{},{}])===null&&(()=>{const F=ctx.File;delete ctx.File;const r=run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{}]);ctx.File=F;return r===null})());
 t('pay: input trip not mutated; caption of bad D empty',trip.d===12345&&trip.n==='অফিস যাত্রা'&&run('shCaption(__v)',null)==='')}
+
+/* ৪.৩: ওয়েব শেয়ার ট্রিগার */
+{const bl=new Blob(['abc'],{type:'image/png'});
+const mk=()=>run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{}]);
+const go=(nav,pl,secure)=>{ctx.navigator=nav;if(secure===undefined)delete ctx.isSecureContext;else ctx.isSecureContext=secure;ctx.__v=pl;const p=vm.runInContext('shShareNow(__v)',ctx);delete ctx.navigator;delete ctx.isSecureContext;return p};
+const nav=(shareImpl,calls)=>({canShare:d=>!!(d&&d.files&&d.files.length),share(d){calls.push(d);return shareImpl(d)}});
+const reset=()=>{vm.runInContext('shShareAt=0',ctx)};
+{reset();const calls=[],pl=mk();const r=await go(nav(()=>Promise.resolve(),calls),pl);
+t('now: success -> shared, ok, no fallback',r.ok&&r.status==='shared'&&!r.fallback&&r.msg.length>0);
+t('now: navigator.share got only files, title, text (same File)',calls.length===1&&Object.keys(calls[0]).sort().join()==='files,text,title'&&calls[0].files[0]===pl.files[0]&&calls[0].title===pl.title&&calls[0].text===pl.text);
+t('now: payload not mutated (extra name/mime kept)',pl.name&&pl.mime==='image/png'&&pl.files.length===1)}
+{reset();const calls=[];let startedSync=false;const pl=mk();ctx.navigator=nav(()=>{startedSync=true;return Promise.resolve()},calls);ctx.__v=pl;const p=vm.runInContext('shShareNow(__v)',ctx);const syncNow=startedSync;delete ctx.navigator;await p;
+t('now: navigator.share is called synchronously (keeps tap permission)',syncNow===true)}
+{reset();const calls=[];const r=await go(nav(()=>Promise.reject(Object.assign(new Error('x'),{name:'AbortError'})),calls),mk());const n=errs.length;
+t('now: user closes popup (AbortError) -> cancelled, no fallback, not logged',r.status==='cancelled'&&!r.ok&&!r.fallback&&errs.length===n)}
+{reset();const r=await go(nav(()=>Promise.reject(Object.assign(new Error('x'),{name:'NotAllowedError'})),[]),mk());
+t('now: NotAllowedError -> failed/gesture, fallback, logged',r.status==='failed'&&r.reason==='gesture'&&r.fallback&&r.msg.length>0)}
+{reset();const r=await go(nav(()=>Promise.reject(Object.assign(new Error('x'),{name:'DataError'})),[]),mk());
+t('now: DataError -> failed/data, fallback',r.status==='failed'&&r.reason==='data'&&r.fallback)}
+{reset();const r=await go(nav(()=>Promise.reject(new Error('boom')),[]),mk());
+t('now: other rejection -> failed/error, fallback',r.status==='failed'&&r.reason==='error'&&r.fallback)}
+{reset();const r=await go(nav(()=>Promise.reject(Object.assign(new Error('x'),{name:'InvalidStateError'})),[]),mk());
+t('now: InvalidStateError -> busy, no fallback',r.status==='busy'&&!r.fallback&&!r.ok)}
+{reset();const r=await go(nav(()=>{throw new TypeError('sync')},[]),mk());
+t('now: share throws synchronously -> failed, resolves, lock released',r.status==='failed'&&r.fallback&&vm.runInContext('shShareAt',ctx)===0)}
+{reset();let release;const calls=[];const n1=nav(()=>new Promise(res=>{release=res}),calls);const p1=go(n1,mk());const r2=await go(n1,mk());release();const r1=await p1;
+t('now: second tap while popup open -> busy, share called once',r2.status==='busy'&&!r2.fallback&&calls.length===1&&r1.status==='shared')}
+{reset();const calls=[];await go(nav(()=>Promise.resolve(),calls),mk());const r=await go(nav(()=>Promise.resolve(),calls),mk());
+t('now: lock released after finish -> next share works',r.status==='shared'&&calls.length===2)}
+{reset();vm.runInContext('shShareAt=Date.now()-61000',ctx);const r=await go(nav(()=>Promise.resolve(),[]),mk());
+t('now: stale lock (>60 s, popup never answered) is ignored',r.status==='shared')}
+{reset();const r=await go(undefined,mk());
+t('now: no navigator -> unsupported/nonav, fallback',r.status==='unsupported'&&r.reason==='nonav'&&r.fallback&&r.msg.length>0)}
+{reset();const r=await go({canShare:()=>true},mk());
+t('now: no share function -> unsupported/noshare',r.status==='unsupported'&&r.reason==='noshare'&&r.fallback)}
+{reset();const r=await go({share(){}},mk());
+t('now: share without canShare -> unsupported/nofiles',r.status==='unsupported'&&r.reason==='nofiles'&&r.fallback)}
+{reset();const calls=[];const r=await go(nav(()=>Promise.resolve(),calls),mk(),false);
+t('now: insecure page -> unsupported/insecure, share never called',r.status==='unsupported'&&r.reason==='insecure'&&calls.length===0)}
+{reset();const calls=[];const r=await go({canShare:()=>false,share(d){calls.push(d)}},mk());
+t('now: canShare false for this file -> unsupported, share never called',r.status==='unsupported'&&r.fallback&&calls.length===0)}
+{reset();const r=await go(nav(()=>Promise.resolve(),[]),null);const r2=await go(nav(()=>Promise.resolve(),[]),{files:[]});const r3=await go(nav(()=>Promise.resolve(),[]),{files:[new File([],'e.png')]});const r4=await go(nav(()=>Promise.resolve(),[]),'x');
+t('now: bad / empty payload -> failed/nopayload, fallback, no throw',[r,r2,r3,r4].every(x=>x.status==='failed'&&x.reason==='nopayload'&&x.fallback))}
+{reset();const calls=[];const pl=mk();delete pl.title;pl.text='';await go(nav(()=>Promise.resolve(),calls),pl);
+t('now: empty title/text are left out of the share data',Object.keys(calls[0]).join()==='files')}
+{reset();const r=await go(nav(()=>({}),[]),mk());
+t('now: share returning non-promise -> treated as shared',r.status==='shared')}
+{reset();const r=await go(nav(()=>Promise.resolve(),[]),mk());
+t('now: result shape {ok,status,reason,fallback,msg}',['ok','status','reason','fallback','msg'].every(k=>k in r)&&r.reason==='shared')}
+}
 R.forEach(([n,c])=>{console.log(c?'PASS':'FAIL',n);if(!c)ok=false});
 console.log(ok?'ALL PASS':'SOME FAILED');process.exit(ok?0:1)})();
 
