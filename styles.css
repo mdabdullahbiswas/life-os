@@ -554,3 +554,23 @@ html.lk-locked body>*:not(#lkScreen){visibility:hidden}
 .sp-tot-note{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .sp-tot-note[hidden]{display:none}
 @media (max-width:360px){.sp-tot{padding:12px}.sp-tot-val{font-size:34px}.sp-tot-chart[data-period="year"] .sp-tot-lab{font-size:9px}}
+/* ৭.১১.৮: ব্যক্তিগত রেকর্ড (spRecords)। রং শুধু থিমের ভ্যারিয়েবলে, বাহনের রং JS থেকে --c-তে। নড়াচড়া নেই */
+.sp-rec{display:flex;flex-direction:column;gap:12px;padding:16px}
+.sp-rec-title{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.sp-rec-empty{margin:4px 0;text-align:center;color:var(--muted);font-size:14px}
+.sp-rec-empty[hidden]{display:none}
+.sp-rec-list{display:flex;flex-direction:column;gap:10px}
+.sp-rec-list[hidden]{display:none}
+.sp-rec-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;text-align:left}
+button.sp-rec-row{cursor:pointer}
+.sp-rec-dot{flex:none;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.sp-rec-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sp-rec-lab{font-size:13px;color:var(--muted)}
+.sp-rec-big{display:flex;align-items:baseline;gap:6px}
+.sp-rec-val{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--c)}
+.sp-rec-unit{font-size:14px;color:var(--muted)}
+.sp-rec-sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sp-rec-sub[hidden]{display:none}
+.sp-rec-note{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.sp-rec-note[hidden]{display:none}
+@media (max-width:360px){.sp-rec{padding:12px}.sp-rec-val{font-size:24px}}

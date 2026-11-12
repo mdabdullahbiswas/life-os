@@ -1,5 +1,5 @@
 /* আমার কাজ · speedo.js — জিপিএস স্পিডোমিটার
-   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)। ধাপ ৭.১১.৭: মোট পরিসংখ্যান (spStats, সপ্তাহ/মাস/বছরে কত কিমি, কোন বাহনে কত)।
+   ধাপ ৭.১.১: একটি ট্রিপের গঠন (একটি ট্রিপ = একটি রো)। ধাপ ৭.১.২: পথের একটি বিন্দুর গঠন। ধাপ ৭.১.৩: সীমা। ধাপ ৭.১.৪: সংরক্ষণের ফাংশন। ধাপ ৭.১.৫: সেটিংয়ের গঠন। ধাপ ৭.২.১: জিপিএস আছে কি না। ধাপ ৭.২.২: নিরাপদ ঠিকানা (https) যাচাই ও বাংলায় কারণ। ধাপ ৭.২.৩: Wake Lock আছে কি না। ধাপ ৭.২.৪: অনুমতির অবস্থা পড়া। ধাপ ৭.২.৫: অনুমতির আগের ব্যাখ্যার কার্ড। ধাপ ৭.২.৬: অনুমতি বন্ধ থাকলে চালুর নির্দেশ। ধাপ ৭.৩.১: জিপিএস শুরু ও বন্ধ (watchPosition)। ধাপ ৭.৩.২: কাঁচা অবস্থান থেকে পরিষ্কার বস্তু। ধাপ ৭.৩.৩: ত্রুটির ধরন আলাদা করা। ধাপ ৭.৩.৪: সিগন্যালের মান। ধাপ ৭.৩.৫: খুব ঘন বিন্দু ফেলা। ধাপ ৭.৬.১: ট্রিপের অবস্থা (থামা → চলছে → বিরতি → শেষ)। ধাপ ৭.৬.২: ট্রিপ শুরু (জিপিএস চালু, স্ক্রিন জাগানো, ট্রিপের রো তৈরি)। ধাপ ৭.৬.৩: বিরতি ও আবার শুরু। ধাপ ৭.৬.৪: শেষ (দুই ধাপে নিশ্চিত, জিপিএস ও স্ক্রিন ছাড়া, ছাঁটাই)। ধাপ ৭.৬.৫: চলার সময় প্রতি কয়েক সেকেন্ডে সেভ। ধাপ ৭.৬.৬: অসমাপ্ত ট্রিপ ফেরানোর প্রস্তাব। ধাপ ৭.৬.৭: ব্যাকগ্রাউন্ডে গেলে সতর্কতা। ধাপ ৭.৬.৮: পথের ফাঁক চিহ্নিত করা। ধাপ ৭.৭.১: মোডের (বাহনের) তালিকা। ধাপ ৭.৭.২: প্রতিটি মোডের রং, আইকন ও সাধারণ গতিসীমা। ধাপ ৭.৭.৩: হাতে মোড বাছার সারি (এক চাপে বদল)। ধাপ ৭.৭.৪: ট্রিপের মাঝে মোড বদল, প্রতিটি অংশ আলাদা মনে রাখা। ধাপ ৭.৭.৫: মোডভেদে সর্বোচ্চ গতির যুক্তিসঙ্গত সীমা ও সন্দেহের পাহারা। ধাপ ৭.১১.১: ট্রিপ শেষের সারসংক্ষেপ পর্দা (spSummary)। ধাপ ৭.১১.২: ইতিহাসের তালিকা (spHistory)। ধাপ ৭.১১.৩: এক ট্রিপের বিস্তারিত (spDetail)। ধাপ ৭.১১.৪: ট্রিপের নাম বদল ও নোট লেখা (spTripEdit, বিস্তারিতের ফর্ম)। ধাপ ৭.১১.৫: ট্রিপ মোছা (spTripDelete, বিস্তারিতের নিশ্চিত করার বাক্স)। ধাপ ৭.১১.৬: মোড ধরে ছাঁকা (spHistory-র ছাঁকনির সারি)। ধাপ ৭.১১.৭: মোট পরিসংখ্যান (spStats, সপ্তাহ/মাস/বছরে কত কিমি, কোন বাহনে কত)। ধাপ ৭.১১.৮: ব্যক্তিগত রেকর্ড (spRecords, সর্বকালের সর্বোচ্চ গতি ও সবচেয়ে লম্বা ট্রিপ)। ধাপ ৭.১১.৯: পুরোনো ট্রিপের পথ সংকুচিত করা (spZipOld)।
    নির্ভর করে: daysync.js (dsKeyOk, dsLs)। তাই index.html-এ এই ফাইল daysync.js-এর পরে বসবে (৭.১৩-এ)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
 /* ───── ধাপ ৭.১.১: ট্রিপের গঠন ─────
@@ -2566,6 +2566,220 @@ ST.data=function(){return data};
 ST.refresh();
 return ST}
 catch(e){spErr("মোট পরিসংখ্যান",e);return null}}
+
+/* ───── ধাপ ৭.১১.৮: ব্যক্তিগত রেকর্ড ─────
+   spRecords(opts) → RC বা null। শেষ-হওয়া সব ট্রিপের মধ্যে দুটি সর্বকালের রেকর্ড: সর্বোচ্চ গতি আর সবচেয়ে লম্বা ট্রিপ (দূরত্বে)। প্রতিটি সারিতে মান, বাহন (আইকনসহ), তারিখ; সবচেয়ে লম্বা ট্রিপে সঙ্গে সময়ও। এই ধাপে কোথাও জোড়া হয়নি: "আরও" পাতায় বসানো ৭.১৩-এর কাজ।
+     opts.list    ট্রিপের তালিকা (spCleanList দিয়ে যাচাই)। না দিলে (অ্যারে না হলে) ফোন থেকে spLoad()। শেষ নয় (st "done" নয়) এমন ট্রিপ বাদ।
+     opts.unit    "kmh"/"mph" (না দিলে সেটিংয়ের)।   opts.now  তারিখে বছর দেখানো ঠিক করার সময় (ms, না দিলে এখন)।
+     opts.onOpen  দিলে সারি বোতাম হয়, চাপলে onOpen(রেকর্ডধারী ট্রিপের রো) (৭.১১.৩ বিস্তারিত খুলবে)। না দিলে সারি শুধু লেখা। ত্রুটি ছুড়লে লগে যায়।
+   RC: root (div.card.sp-rec), title ("ব্যক্তিগত রেকর্ড"), empty ("এখনো কোনো রেকর্ড নেই…", শেষ-হওয়া ট্রিপ থাকলে লুকানো), list (দুই সারির জায়গা, ট্রিপ না থাকলে লুকানো), speed ও dist (দুই সারি: বাহনের আইকন, নাম, বড় মান ও একক, নিচে "বাহন · তারিখ" (লম্বা ট্রিপে " · সময়"ও, ট্রিপের নাম থাকলে শেষে)), note (সন্দেহের গতি বাদ পড়লে ব্যাখ্যা, নইলে লুকানো), un,
+     refresh(list?) → শেষ-হওয়া ট্রিপের সংখ্যা: আবার পড়ে ও আঁকে (list দিলে সেটি পরের বারের উৎসও)। data() → {trips, skipped, speed: ট্রিপের রো বা null, dist: ট্রিপের রো বা null} (কপি, বদলালে কিছু হয় না)।
+   নিয়ম:
+     ১ সর্বোচ্চ গতি = ট্রিপের x (৭.১.১)। যে ট্রিপে x নেই (০) সে প্রতিযোগী নয়। সন্দেহের গতি রেকর্ড হতে পারে না (spSpeedSuspect, ৭.৭.৫): ট্রিপের সব বাহনের সীমার ওপরে হলে তবেই সন্দেহ (হেঁটে বাসে উঠলে বাসের সীমা ধরা হয়, কারণ গতিটা কোন অংশের তা ট্রিপের রো-তে নেই)। বাহন ঠিক না হওয়া ট্রিপে সার্বজনীন সীমা (১২০ মি/সে), মানে বাস্তবে কখনো সন্দেহ নয়। বাদ পড়া ট্রিপ গোনা হয় (skipped) আর note দেখায়, কিন্তু ট্রিপটি অন্য রেকর্ডে (লম্বা ট্রিপ) আগের মতোই যোগ্য।
+     ২ সবচেয়ে লম্বা ট্রিপ = সবচেয়ে বড় d। d না থাকা ট্রিপ (০) প্রতিযোগী নয়।
+     ৩ সমান হলে আগের ট্রিপ রেকর্ডধারী (নতুনকে রেকর্ড ছাড়াতে হয়, ছুঁলে নয়), সেটি যে ট্রিপ আগে শুরু হয়েছে।
+     ৪ বাহন = ট্রিপের প্রধান বাহন (spSumMain, সারসংক্ষেপের মতো), না থাকলে "ঠিক হয়নি" ও আইকনের জায়গায় বিন্দু। রং বাহনের রঙে (--c), না থাকলে থিমের muted।
+     ৫ তারিখ ফোনের নিজের সময়-অঞ্চলে ট্রিপ যে দিন শুরু হয়েছে সেই দিন ("১২ নভেম্বর", অন্য বছর হলে সঙ্গে বছর)। "আজ"/"গতকাল" নয়, কারণ রেকর্ডের তারিখ স্থির থাকা দরকার।
+     ৬ শেষ-হওয়া ট্রিপ আছে অথচ একটিতেও গতি বা দূরত্ব নেই হলে সেই সারিতে "—" (সারি থাকে, কিছু লুকায় না)।
+   সহায়ক (পরীক্ষা সহজ রাখতে আলাদা): spRecCalc(list) → {trips, skipped, speed, dist} · spRecSuspect(trip) · spRecDate(ms, now) · spRecSpeed(মি/সে, unit) → {n,u}।
+   ফোনে কিছু লেখে না। ত্রুটি ছোড়ে না (লগে যায়, null ফেরে)। speedo-art.js না থাকলেও চলে (গতির লেখা নিজেই বানায়, আইকন না থাকলে বিন্দু)। */
+var SP_REC_TXT={title:"ব্যক্তিগত রেকর্ড",speed:"সর্বকালের সর্বোচ্চ গতি",dist:"সবচেয়ে লম্বা ট্রিপ",
+empty:"এখনো কোনো রেকর্ড নেই। একটি ট্রিপ শেষ করলে এখানে আসবে।",none:"—",dot:" · ",
+skipped:"কিছু ট্রিপের গতি বাহনের তুলনায় অসম্ভব বেশি ছিল (বাহন ভুল বাছা বা জিপিএসের গোলমাল হতে পারে), তাই সেগুলো সর্বোচ্চ গতির রেকর্ডে ধরা হয়নি।"};
+
+/* তারিখ: "১২ নভেম্বর", এখনের বছরের না হলে "১২ নভেম্বর ২০২৫" */
+function spRecDate(ms,now){
+var d=new Date(ms),n=new Date(spTime(now)||Date.now());
+var s=spBn(d.getDate())+" "+SP_MONTH_BN[d.getMonth()];
+if(d.getFullYear()!==n.getFullYear())s+=" "+spBn(d.getFullYear());
+return s}
+
+/* গতি মি/সে → {n, u}। speedo-art.js থাকলে তার লেখাই (অন্য পর্দার সঙ্গে হুবহু মেলে), নইলে একই নিয়মে নিজে */
+function spRecSpeed(v,un){
+if(typeof sgFmtSpeed==="function"){var f=sgFmtSpeed(v,un);if(f)return f}
+if(!spSpeedOk(v))return null;
+var mph=un==="mph",x=v*(mph?3600/1609.344:3.6);
+return {n:spBn(x<100?x.toFixed(1):x.toFixed(0)),u:mph?"মাইল/ঘণ্টা":"কিমি/ঘণ্টা"}}
+
+/* ট্রিপের সর্বোচ্চ গতি সন্দেহের কি না: ট্রিপের সব বাহনের সীমার ওপরে হলে true। বাহন না থাকলে সার্বজনীন সীমা দিয়ে। x অবৈধ হলে false (রেকর্ডের প্রতিযোগীই নয়) */
+function spRecSuspect(c){
+if(!c||!(c.x>0))return false;
+var ms=spSumModes(c),i;
+if(!ms.length)return spSpeedSuspect(null,c.x)===true;
+for(i=0;i<ms.length;i++)if(spSpeedSuspect(ms[i],c.x)!==true)return false;
+return true}
+
+/* হিসাব। ইনপুট বদলায় না। সবচেয়ে পুরোনো আগে ঘুরি, তাই সমান হলে আগের ট্রিপ ধরে রাখে (শুধু বেশি হলে বদলায়) */
+function spRecCalc(list){
+var out={trips:0,skipped:0,speed:null,dist:null};
+spHistSort(list).reverse().forEach(function(c){
+out.trips++;
+if(c.x>0){
+if(spRecSuspect(c))out.skipped++;
+else if(!out.speed||c.x>out.speed.x)out.speed=c}
+if(c.d>0&&(!out.dist||c.d>out.dist.d))out.dist=c});
+return out}
+
+/* একটি রেকর্ডের সারি। kind "speed"/"dist"; c = রেকর্ডধারী ট্রিপ বা null (এখনো নেই: "—")। onOpen থাকলে ও ট্রিপ থাকলে বোতাম */
+function spRecRow(kind,c,un,now,onOpen){
+var T=SP_REC_TXT,mid=c?spSumMain(c):null,btn=!!(c&&onOpen);
+var row=spEl(btn?"button":"div","sp-rec-row");
+if(btn)row.type="button";
+row.setAttribute("data-rec",kind);
+row.style.setProperty("--c",spModeColor(mid)||"var(--muted)");
+var ic=mid?spModeIcon(mid,28):null;
+row.appendChild(ic||spEl("span","sp-rec-dot"));
+var body=spEl("span","sp-rec-info");
+body.appendChild(spEl("span","sp-rec-lab",T[kind]));
+var big=spEl("span","sp-rec-big"),val=spEl("b","sp-rec-val",T.none),unit=spEl("span","sp-rec-unit","");
+var f=null;
+if(c)f=kind==="speed"?spRecSpeed(c.x,un):spStatDist(c.d,un);
+if(f){val.textContent=f.n;unit.textContent=f.u}
+big.appendChild(val);big.appendChild(unit);body.appendChild(big);
+var sub=[];
+if(c){
+sub.push(mid?spModeBn(mid):SP_MODE_NONE);
+sub.push(spRecDate(c.s,now));
+if(kind==="dist"){var du=spStatDur((c.mv||0)+(c.pz||0));if(du)sub.push(du)}
+if(c.n)sub.push(c.n)}
+var st=spEl("span","sp-rec-sub",sub.join(T.dot));st.hidden=sub.length===0;
+body.appendChild(st);row.appendChild(body);
+if(btn){var keep=spCleanTrip(c);row.addEventListener("click",function(){spSafeCb(onOpen,spCleanTrip(keep),"রেকর্ডের ট্রিপ খোলা")})}
+return row}
+
+function spRecords(opts){
+try{
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return null;
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var T=SP_REC_TXT,RC={};
+var un=o.unit==="mph"||o.unit==="kmh"?o.unit:spCfgLoad().un;
+var fixed=spTime(o.now)||0;
+var onOpen=typeof o.onOpen==="function"?o.onOpen:null;
+var src=Array.isArray(o.list)?o.list:null,data=null;
+RC.un=un;RC.root=spEl("div","card sp-rec");
+RC.title=spEl("h3","sp-rec-title",T.title);RC.root.appendChild(RC.title);
+RC.empty=spEl("p","sp-rec-empty",T.empty);RC.empty.hidden=true;RC.root.appendChild(RC.empty);
+RC.list=spEl("div","sp-rec-list");RC.root.appendChild(RC.list);
+RC.note=spEl("p","sp-rec-note",T.skipped);RC.note.hidden=true;RC.root.appendChild(RC.note);
+RC.speed=null;RC.dist=null;
+function paint(){
+var has=data.trips>0,now=fixed||Date.now();
+RC.empty.hidden=has;RC.list.hidden=!has;
+RC.note.hidden=!(has&&data.skipped>0);
+RC.list.textContent="";RC.speed=null;RC.dist=null;
+if(!has)return;
+RC.speed=spRecRow("speed",data.speed,un,now,onOpen);
+RC.dist=spRecRow("dist",data.dist,un,now,onOpen);
+RC.list.appendChild(RC.speed);RC.list.appendChild(RC.dist)}
+RC.refresh=function(list){
+if(Array.isArray(list))src=list;
+data=spRecCalc(src||spLoad());
+paint();return data.trips};
+RC.data=function(){return {trips:data.trips,skipped:data.skipped,speed:data.speed?spCleanTrip(data.speed):null,dist:data.dist?spCleanTrip(data.dist):null}};
+RC.refresh();
+return RC}
+catch(e){spErr("ব্যক্তিগত রেকর্ড",e);return null}}
+
+/* ───── ধাপ ৭.১১.৯: পুরোনো ট্রিপের বিন্দু সংকুচিত করা ─────
+   ফোনের জায়গা ফুরোয় না যাতে, তাই পুরোনো শেষ-হওয়া ট্রিপের পথ থেকে সোজা অংশের বাড়তি বিন্দু ফেলা হয়। সারসংক্ষেপ (দূরত্ব, সময়, গতি) ট্রিপের রো-তে আলাদা থাকে, তাই একটুও বদলায় না; শুধু পথের ছবির বিন্দু কমে। এতে ৭.১.৩-এর মোট বিন্দু-সীমায় (SP_PTS_TOTAL) বেশি ট্রিপের পথ জায়গা পায়, তাই সীমা ছাড়িয়ে পথ মোছার ঘটনা কমে।
+   spZipOld(opts) → {zipped:[id], failed:[id], skipped, before, after, more}। ফোন থেকে ট্রিপের তালিকা পড়ে, যোগ্য ট্রিপের পথ ছোট করে ফেরত লেখে। শুধু পথের চাবি (amarKajTp_<id>) লেখে, ট্রিপের তালিকা নয়। অ্যাপ চালুর সময় (৭.১৩), spPrune (৭.১.৪)-এর আগে ডাকবেন, যাতে ছাঁটাই ছোট হয়ে যাওয়া মাপ দেখে।
+     opts.list   ট্রিপের তালিকা (spCleanList দিয়ে যাচাই)। না দিলে spLoad()।
+     opts.now    "পুরোনো" ঠিক করার সময় (ms, না দিলে Date.now())।   opts.days  কত দিনের পুরোনো (১..৩৬৫০, শুরুর মান SP_ZIP_DAYS = ৩০)।
+     opts.eps    পথ কতটা বদলাতে দেওয়া যাবে, মিটারে (০.৫..৫০, শুরুর মান SP_ZIP_EPS = ৪)। জিপিএসের সাধারণ ভুলের (৫–১০ মিটার) সমান বা কম, তাই পর্দার ছবিতে ফারাক ধরা পড়ে না।
+     opts.max    একবারে সর্বোচ্চ কয়টি ট্রিপ (১..২০০০, শুরুর মান SP_ZIP_BATCH = ২০), যাতে অ্যাপ চালুর সময় আটকে না যায় (প্রথমবার পুরোনো ট্রিপ বেশি জমে থাকে)। বাকি থাকলে more true, পরের বার চালুর সময় বাকিটা হয়।
+   নিয়ম:
+     ১ যোগ্য = শেষ-হওয়া (st "done") ট্রিপ, শুরু opts.days দিনের আগে, পথ ফোনে আছে, আর আগে সংকুচিত নয়। চলমান ও বিরতির ট্রিপে কখনো হাত পড়ে না।
+     ২ সংকুচিত পথ চিহ্নিত: পথের চাবির মানে {"p":[...], "z":১}। চিহ্ন থাকলে আবার ছোঁয়া হয় না (skipped)। চিহ্ন ট্রিপের রো-তে নয়, যাতে ট্রিপের গঠন (৭.১.১) আর সিঙ্ক বদলাতে না হয়। পথ spPtsSave দিয়ে নতুন করে লিখলে চিহ্ন যায়, তখন পরের বার আবার সংকুচিত হয় (ক্ষতি নেই)।
+     ৩ কী ফেলা হয়: Douglas–Peucker (spZipRun)। কোনো বিন্দু তার দুই পাশের রেখা থেকে eps মিটারের বেশি দূরে না থাকলে সেটি বাদ। প্রতিটি টুকরোর প্রথম ও শেষ বিন্দু থাকে।
+     ৪ যা কখনো ফেলা হয় না: (ক) পথের ফাঁকের (gp, ৭.৬.৮) দুই পাশের বিন্দু, তাই ফাঁকের ওপর সোজা রেখা পড়ে না ও দূরত্ব ভুল ধরা হয় না। (খ) বাহন বদলের (g, ৭.৭.৪) দুই পাশের বিন্দু, তাই পরিসংখ্যানে (৭.১১.৭) বাহনভেদে ভাগ আগের মতো থাকে। এই দুই জায়গায় পথকে আলাদা টুকরো করে প্রতিটিকে নিজের মতো ছোট করা হয়।
+     ৫ গতির রং ও সময় টিকিয়ে রাখা: সোজা পথেও অন্তত প্রতি SP_ZIP_STEP (৬০) সেকেন্ডে একটি বিন্দু থাকে (সব ফেললে ট্রেনের লম্বা সোজা পথের গতির রং এক হয়ে যেত)। বিন্দু আগের মতোই [lat, lng, t, v], v আর t বদলায় না।
+     ৬ লেখা ব্যর্থ হলে (ভরা জায়গা) সেই ট্রিপের পুরোনো পথ অক্ষত থাকে, ট্রিপ failed-এ যায়, বাকিদের কাজ চলে।
+   সহায়ক (পরীক্ষা সহজ রাখতে আলাদা): spZipRun(টুকরো, eps) → রাখা-না-রাখার অ্যারে · spZipPts(ট্রিপ, বিন্দু, eps) → নতুন বিন্দুর অ্যারে (ইনপুট বদলায় না)।
+   যা এই ধাপ করে না: ৭.১০.৭-এর লাইভ পথের সরলীকরণ (সেখানে আলাদা ছোট হিসাব, আর এই spZipRun কাজে লাগানো যাবে), অ্যাপ চালুর সময় ডাকা (৭.১৩)। ত্রুটি ছোড়ে না (লগে যায়)। */
+var SP_ZIP_DAYS=30,SP_ZIP_EPS=4,SP_ZIP_STEP=60,SP_ZIP_BATCH=20,SP_ZIP_Z=1;
+
+/* বিন্দু p থেকে রেখাংশ a–b পর্যন্ত দূরত্ব (সমতলে, মিটারে) */
+function spZipDist(px,py,ax,ay,bx,by){
+var dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=0;
+if(l2>0){t=((px-ax)*dx+(py-ay)*dy)/l2;t=t<0?0:t>1?1:t}
+var ex=ax+t*dx-px,ey=ay+t*dy-py;
+return Math.sqrt(ex*ex+ey*ey)}
+
+/* একটি নিরবচ্ছিন্ন টুকরো (পরিষ্কার বিন্দুর অ্যারে) → রাখা-না-রাখার অ্যারে (true = রাখো)। প্রথম ও শেষ সবসময় রাখা। ছোট এলাকা ধরে lat/lng-কে মিটারে বদলায় (গড় অক্ষাংশের cos দিয়ে)। রিকার্সন নয়, তাই ৭২০০ বিন্দুতেও স্ট্যাক ভরে না */
+function spZipRun(run,eps){
+var n=run.length,keep=[],i;
+for(i=0;i<n;i++)keep.push(false);
+if(!n)return keep;
+keep[0]=true;keep[n-1]=true;
+if(n<3)return keep;
+if(!(eps>0))eps=SP_ZIP_EPS;
+var la=0;
+for(i=0;i<n;i++)la+=run[i][0];
+la/=n;
+var kx=111320*Math.cos(la*Math.PI/180),ky=110540,xs=[],ys=[];
+for(i=0;i<n;i++){xs.push(run[i][1]*kx);ys.push(run[i][0]*ky)}
+var st=[[0,n-1]];
+while(st.length){
+var r=st.pop(),a=r[0],b=r[1],mx=-1,mi=-1;
+for(i=a+1;i<b;i++){
+var d=spZipDist(xs[i],ys[i],xs[a],ys[a],xs[b],ys[b]);
+if(d>mx){mx=d;mi=i}}
+if(mi>=0&&mx>eps){keep[mi]=true;st.push([a,mi]);st.push([mi,b])}}
+var last=run[0][2];
+for(i=1;i<n;i++){
+if(keep[i])last=run[i][2];
+else if(run[i][2]-last>=SP_ZIP_STEP){keep[i]=true;last=run[i][2]}}
+return keep}
+
+/* ট্রিপ c-র পথ pts থেকে সংকুচিত নতুন পথ। ফাঁক (gp) ও বাহন বদলের জায়গায় টুকরো ভেঙে প্রতিটি আলাদা ছোট করা। c অবৈধ হলে ফাঁক ও বদলের খবর ছাড়াই (পুরো পথ একটি টুকরো)। ইনপুট বদলায় না */
+function spZipPts(c,pts,eps){
+var P=spCleanPts(pts);
+if(P.length<3)return P;
+var t=c&&typeof c==="object"?spCleanTrip(c):null,gp=t&&t.gp?t.gp:[],cuts=[],i,j;
+if(t){
+try{
+var parts=spSegParts(t);
+for(i=1;i<parts.length;i++)cuts.push((parts[i].from-t.s)/1000)}
+catch(e){spErr("সংকোচনে বাহনের অংশ",e);cuts=[]}}
+var runs=[],cur=[P[0]];
+for(i=1;i<P.length;i++){
+var a=P[i-1],b=P[i],cut=spStatGapCut(gp,a[2],b[2]);
+if(!cut)for(j=0;j<cuts.length;j++)if(cuts[j]>a[2]&&cuts[j]<=b[2]){cut=true;break}
+if(cut){runs.push(cur);cur=[]}
+cur.push(b)}
+runs.push(cur);
+var out=[];
+runs.forEach(function(run){
+var keep=spZipRun(run,eps);
+for(var k=0;k<run.length;k++)if(keep[k])out.push(run[k])});
+return out}
+
+function spZipOld(opts){
+var out={zipped:[],failed:[],skipped:0,before:0,after:0,more:false};
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var days=+o.days;if(!(days>=1&&days<=3650))days=SP_ZIP_DAYS;
+var eps=+o.eps;if(!(eps>=0.5&&eps<=50))eps=SP_ZIP_EPS;
+var max=Math.floor(+o.max);if(!(max>=1&&max<=SP_MAX))max=SP_ZIP_BATCH;
+var now=spTime(o.now)||Date.now(),edge=now-days*86400000;
+var list=Array.isArray(o.list)?spCleanList(o.list):spLoad(),done=0;
+for(var i=0;i<list.length;i++){
+var c=list[i];
+if(c.st!=="done"||!(c.s<edge))continue;
+var k=spPtsKey(c.id);if(!k)continue;
+try{
+var rec=dsLs(k);
+if(rec.z===SP_ZIP_Z){out.skipped++;continue}
+if(!Array.isArray(rec.p)||!rec.p.length)continue;
+var pts=spCleanPts(rec.p);
+if(!pts.length)continue;
+if(done>=max){out.more=true;break}
+var z=spZipPts(c,pts,eps);
+localStorage.setItem(k,JSON.stringify({p:z,z:SP_ZIP_Z}));
+done++;out.zipped.push(c.id);out.before+=pts.length;out.after+=z.length}
+catch(e){spErr("পুরোনো পথ সংকুচিত করা",e);out.failed.push(c.id)}}}
+catch(e){spErr("পুরোনো পথ সংকুচিত করা",e)}
+return out}
 
 function spOpen(){
 try{
