@@ -1,7 +1,7 @@
 /* আমার কাজ · speedo-core.js — জিপিএস স্পিডোমিটারের হিসাবের ইঞ্জিন (শুধু হিসাব, কোনো পর্দা বা সংরক্ষণ নেই)
    ধাপ ৭.৪.১: দুই বিন্দুর দূরত্ব (haversine)। ধাপ ৭.৪.২: দুই বিন্দুর মধ্যে দিক (bearing)। ধাপ ৭.৪.৩: ডিগ্রিকে বাংলা দিকে। ধাপ ৭.৪.৪: গতি বের করা। ধাপ ৭.৪.৫: গতির একক বদল। ধাপ ৭.৪.৬: মোট দূরত্ব যোগ। ধাপ ৭.৪.৭: সর্বোচ্চ গতি রাখা। ধাপ ৭.৪.৮: গড় গতি। ধাপ ৭.৪.৯: চলার ও থামার সময় আলাদা গোনা।
    ধাপ ৭.৫.১: খুব খারাপ সঠিকতার বিন্দু বাদ। ধাপ ৭.৫.২: অসম্ভব লাফ বাদ। ধাপ ৭.৫.৩: থেমে থাকলে কাঁপুনির দূরত্ব না যোগ। ধাপ ৭.৫.৪: সর্বোচ্চ গতিতে ভুল স্পাইক আটকানো। ধাপ ৭.৫.৫: দেখানোর গতি মসৃণ করা।
-   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা।
+   ধাপ ৭.৮.১: গতির ব্যান্ড দিয়ে মোডের প্রথম আন্দাজ। ধাপ ৭.৮.২: শেষ ৩০-৬০ সেকেন্ডের গতির গড় ও ওঠানামা। ধাপ ৭.৮.৩: থামার ধরন।
    নির্ভরতা নেই: speedo.js বা অন্য কোনো ফাইল ছাড়াই চলে, তাই কম্পিউটারে নকল বিন্দু দিয়ে সরাসরি পরীক্ষা করা যায় (৭.১৪.১)। সব নাম sc দিয়ে শুরু (speedo.js-এর sp-র সঙ্গে না মেশার জন্য)।
    index.html-এ এই ফাইল speedo.js-এর আগে বা পরে, যেকোনো ক্রমে বসতে পারে (৭.১৩-এ ঠিক হবে)। ফাইলটি এখনো কোথাও জোড়া হয়নি। */
 
@@ -407,6 +407,68 @@ if(t<=lt)return last;
 if(t-lt>SC_GAIT_GAP){w=[];last=null}}
 w.push({v:v,t:t});
 while(w.length>SC_GAIT_CAP||t-w[0].t>winMs)w.shift();
+last=calc();return last},
+reset:function(){w=[];last=null},
+size:function(){return w.length},
+last:function(){return last}}}
+
+/* ───── ধাপ ৭.৮.৩: থামার ধরন (ঘন ঘন থামা বনাম দীর্ঘ মসৃণ চলা) ─────
+   বাস ও শহুরে গাড়ি স্টপ ও সিগন্যালে বারবার থামে, ট্রেন ও লঞ্চ মাইলের পর মাইল না থেমে চলে। ৭.৮.২-এর ৪৫ সেকেন্ড এই ধরন ধরতে খুব ছোট, তাই এখানে আলাদা, লম্বা জানলা (৩ মিনিট)। এটা শুধু গতি (গতির ব্যান্ড ৭.৮.১ আর ওঠানামা ৭.৮.২ যেমন) থেকে একটি "ধরন" বের করে; কোন মোড হবে তা ৭.৮.৫-৭.৮.৬-এ আস্থার সঙ্গে ঠিক হবে।
+   scStops(winMs) → জানলা-বস্তু (প্রতি ট্রিপে একটি, স্মৃতিসহ)। winMs মিলিসেকেন্ডে, ৬০০০০..৬০০০০০-এর বাইরে বা সংখ্যা না হলে SC_STOPS_WIN (১৮০০০০ = ৩ মিনিট)।
+     s.push(v, t) → হিসাব বা null। v গতি (মি/সে), t সময় (ms, বাড়ন্ত)। সবচেয়ে নতুন t থেকে winMs-এর ভেতরের বিন্দু থাকে (ঠিক সীমায় থাকে), সর্বোচ্চ SC_STOPS_CAP (৭০০)।
+        ফল null যতক্ষণ না কমপক্ষে SC_STOPS_MIN_N (১০) বিন্দু ও SC_STOPS_MIN_MS (১ মিনিট) ব্যাপ্তি জমে: ৩০ সেকেন্ড না থামা মানে "মসৃণ" নয়।
+        "থামা" মানে গতি SC_STOP_V (০.৫ মি/সে, ৭.৪.৯)-র নিচে। জিপিএসের কাঁপুনিতে ভুল থামা গোনা এড়াতে দুই দিকে ছাঁকনি, প্রতিটি পরপর-বিন্দুর ধারা (run) ধরে সময় মেপে:
+          ক থামার মাঝে SC_STOPS_MIN_MOVE (২ সেকেন্ড)-এর কম চলার ধারা, যার দুই পাশেই থামা, সেটা থামার অংশ ধরা হয় (থেমে থাকতে একটি বিন্দুতে ০.৬ এলে থামা ভাঙে না)।
+          খ SC_STOPS_MIN_STOP (৩ সেকেন্ড)-এর কম থামার ধারা থামাই নয় (চলতে একটি-দুটি বিন্দুতে ০.২ এলে সেটা থামা না)। সীমায় ঠিক ২ সেকেন্ডের চলার ধারা ক-তে মেশে না (থামা ভাঙে); ঠিক ৩ সেকেন্ডের থামা খ-তে থামাই ধরা হয়।
+          ধারার সময় = তার প্রথম বিন্দুর t থেকে পরের ধারার প্রথম বিন্দুর t পর্যন্ত (শেষ ধারা: শেষ বিন্দুর t পর্যন্ত)। তাই শেষে একটিমাত্র থামার বিন্দু এখনো থামা নয় (সময় ০)।
+        ফল {n, span, stopMs, frac, longRun, perMin, stopped, pat}:
+          n থামার সংখ্যা। span জানলার ব্যাপ্তি (ms)। stopMs মোট থামার সময় (ms)। frac = stopMs ÷ span।
+          longRun সবচেয়ে লম্বা টানা চলার ধারা (ms)। perMin = n ÷ (span মিনিটে)।
+          stopped এখন (শেষ ধারা) থামা কি না।
+          pat ধরন, গতি ছাড়া শুধু থামা দেখে: "frequent" (n ≥ ২ আর perMin ≥ SC_STOPS_FREQ = ০.৫, মানে ঘন ঘন থামে: বাস বা গাড়ির ইঙ্গিত) · "smooth" (n = ০ আর longRun ≥ SC_STOPS_SMOOTH_MS = ৯০ সেকেন্ড: ট্রেন বা লঞ্চের ইঙ্গিত) · "unclear" (বাকি সব: একটি থামা, বা না-থেমে এখনো কম সময়)।
+        পুরো ধরনটি শুধু ইঙ্গিত: হাইওয়েতে গাড়িও মসৃণ চলে, জ্যামমুক্ত বাসও। তাই pat একা মোড বদলায় না।
+        অবৈধ v (সংখ্যা না, ঋণাত্মক, NaN, অসীম, SC_VMAX-এর বেশি) বা অবৈধ t (সংখ্যা না, আগের t-র সমান বা আগের) এলে বিন্দু ঢোকে না, জানলা বদলায় না, ফেরে সর্বশেষ ফল।
+        আগের বিন্দু থেকে SC_STOPS_GAP (৩০ সেকেন্ড)-এর বেশি ফাঁক পড়লে জানলা মুছে নতুন শুরু (সিগন্যাল বা স্ক্রিন ছিল না, ৭.৬.৮)। ৭.৮.২-এর ১৫ সেকেন্ডের চেয়ে বেশি, কারণ থেমে থাকা অবস্থায় ফোন কম ঘন বিন্দু দিতে পারে, আর থামা হারালে এই ধাপের মানেই থাকে না। ডাকনেওয়ালা নিজের ফাঁক (৭.৬.৮) ধরলে reset ডাকবে।
+     s.reset() জানলা খালি (বিরতি, মোড বদল ৭.৭.৪, ফাঁকের পর)। s.size() বিন্দু কয়টি। s.last() সর্বশেষ ফল (বা null)।
+   কিছু লেখে না, ত্রুটি ছোড়ে না, ইনপুট বদলায় না; স্মৃতি শুধু s-এর ভেতরে। */
+var SC_STOPS_WIN=180000,SC_STOPS_MIN_N=10,SC_STOPS_MIN_MS=60000,SC_STOPS_GAP=30000,SC_STOPS_CAP=700;
+var SC_STOPS_MIN_STOP=3000,SC_STOPS_MIN_MOVE=2000,SC_STOPS_FREQ=0.5,SC_STOPS_SMOOTH_MS=90000;
+
+function scStops(winMs){
+if(!(typeof winMs==="number"&&isFinite(winMs)&&winMs>=60000&&winMs<=600000))winMs=SC_STOPS_WIN;
+var w=[],last=null;
+function norm(r,end){
+var o=[],k;
+for(k=0;k<r.length;k++){if(o.length&&o[o.length-1].s===r[k].s)continue;o.push({s:r[k].s,a:r[k].a,b:0})}
+for(k=0;k<o.length;k++)o[k].b=k+1<o.length?o[k+1].a:end;
+return o}
+function calc(){
+var n=w.length;
+if(n<SC_STOPS_MIN_N)return null;
+var end=w[n-1].t,span=end-w[0].t;
+if(span<SC_STOPS_MIN_MS)return null;
+var r=[],i,k;
+for(i=0;i<n;i++)r.push({s:w[i].v<SC_STOP_V,a:w[i].t,b:0});
+r=norm(r,end);
+for(k=1;k<r.length-1;k++)if(!r[k].s&&r[k].b-r[k].a<SC_STOPS_MIN_MOVE&&r[k-1].s&&r[k+1].s)r[k].s=true;
+r=norm(r,end);
+for(k=0;k<r.length;k++)if(r[k].s&&r[k].b-r[k].a<SC_STOPS_MIN_STOP)r[k].s=false;
+r=norm(r,end);
+var c=0,sm=0,lr=0;
+for(k=0;k<r.length;k++){var d=r[k].b-r[k].a;if(r[k].s){c++;sm+=d}else if(d>lr)lr=d}
+var pm=c/(span/60000);
+var pat=c>=2&&pm>=SC_STOPS_FREQ?"frequent":c===0&&lr>=SC_STOPS_SMOOTH_MS?"smooth":"unclear";
+return {n:c,span:span,stopMs:sm,frac:sm/span,longRun:lr,perMin:pm,stopped:r[r.length-1].s,pat:pat}}
+return {
+push:function(v,t){
+if(!(typeof v==="number"&&isFinite(v)&&v>=0&&v<=SC_VMAX))return last;
+if(!(typeof t==="number"&&isFinite(t)))return last;
+if(w.length){
+var lt=w[w.length-1].t;
+if(t<=lt)return last;
+if(t-lt>SC_STOPS_GAP){w=[];last=null}}
+w.push({v:v,t:t});
+while(w.length>SC_STOPS_CAP||t-w[0].t>winMs)w.shift();
 last=calc();return last},
 reset:function(){w=[];last=null},
 size:function(){return w.length},
