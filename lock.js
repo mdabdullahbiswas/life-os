@@ -1,5 +1,5 @@
 /* আমার কাজ · lock.js — অ্যাপ লক (পিন ও বায়োমেট্রিক)
-   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) দিয়ে আনলক, ডিভাইসে সমর্থন থাকলে ও চালু করলে। ধাপ ৬.৭.২: বায়োমেট্রিক না হলে পিনে ফেরা। ধাপ ৬.৮.১: লক চালুর আগে ব্যাকআপ নেওয়ার সতর্কতা। ধাপ ৬.৮.২ থেকে ৬.১০ এখনো আসেনি।
+   ধাপ ৬.১.১: পিন সংরক্ষণ নীতি (পিন কখনো প্লেন টেক্সটে সেভ না করা)। ধাপ ৬.১.২: হ্যাশ ও সল্ট (পিনে সল্ট মিশিয়ে হ্যাশ বানানো ও মেলানো)। ধাপ ৬.১.৩: সিঙ্ক ও ব্যাকআপ থেকে বাদ (যাচাই ও লকের ডেটা বাইরে যাচ্ছে কি না দেখার ফাংশন)। ধাপ ৬.২.১: ক্রিপ্টো API (crypto.subtle.digest দিয়ে SHA-256, ব্রাউজারে চলে কি না ও ফল ঠিক কি না যাচাই)। ধাপ ৬.২.২: প্রথমবার পিন তৈরির ফর্ম ও কনফার্ম। ধাপ ৬.৩.১: ফুল-স্ক্রিন লক পর্দার লেআউট (পুরো অ্যাপের ওপর ঢাকা ওভারলে)। ধাপ ৬.৩.২: অন-স্ক্রিন নাম্বার প্যাড। ধাপ ৬.৩.৩: ভুল পিনের কাঁপুনি। ধাপ ৬.৪.১: অ্যাপ চালুর সময় লক পর্দা (রেন্ডারিং ব্লকিং)। ধাপ ৬.৫.১: ব্যাকগ্রাউন্ডে যাওয়ার পর সময় মাপা। ধাপ ৬.৫.২: লক হওয়ার সময় বেছে নেওয়া (১, ৫ বা ১৫ মিনিট)। ধাপ ৬.৬.১: ভুল পিনের গণনার কাউন্টার। ধাপ ৬.৬.২: কুল-ডাউন (৫ বার ভুলে ৩০ সেকেন্ড অপেক্ষা, পরের প্রতিটি ভুলে দ্বিগুণ)। ধাপ ৬.৭.১: বায়োমেট্রিক (WebAuthn) দিয়ে আনলক, ডিভাইসে সমর্থন থাকলে ও চালু করলে। ধাপ ৬.৭.২: বায়োমেট্রিক না হলে পিনে ফেরা। ধাপ ৬.৮.১: লক চালুর আগে ব্যাকআপ নেওয়ার সতর্কতা। ধাপ ৬.৮.২: পিন ভুলে গেলে সব মুছে নতুন করে শুরু (ইমার্জেন্সি রিসেট)। ধাপ ৬.৯ ও ৬.১০ এখনো আসেনি।
    নির্ভর করে: শুধু toast (core.js, না থাকলে চুপ) আর আগের ফাইলের CSS ক্লাস (card, zk-f, acts, primary)। index.html-এ <body>-এর ঠিক পরেই defer ছাড়া জোড়া (৬.৪.১), কারণ লক পর্দা অন্য সব কোডের আগে চালু হওয়া লাগবে। sw.js-এর CODE তালিকায়ও আছে। */
 
 /* ───── ধাপ ৬.১.১: পিন সংরক্ষণ নীতি ─────
@@ -17,6 +17,8 @@ var LK_KEY="amarKajLock",LK_TIMEOUTS=[1,5,15],LK_TIMEOUT_DEF=1;
 var LK_COOL_AT=5,LK_COOL_BASE=30,LK_COOL_MAX=3600,lkCoolT=null;
 /* ধাপ ৬.৭-এর ধ্রুবক ও অবস্থা, একই কারণে এখানে (lkBoot ফাইল লোডের সময়ই lkShow ডাকে) */
 var LK_BIO_ALGS=[-7,-257],lkBioBusy=false;
+/* ধাপ ৬.৮.২: রিসেট চলছে কি না (চলার সময় দ্বিতীয়বার শুরু হয় না) */
+var lkResetting=false;
 
 /* সংরক্ষণযোগ্য কি না যাচাই: সল্ট ও হ্যাশ দুটোই কমপক্ষে ৩২ অক্ষরের hex হতে হবে। ৪-৮ অঙ্কের কোনো সংখ্যা বা অন্য কোনো লেখা এখানে আটকে যাবে, তাই ভুল করেও প্লেন পিন সেভ হতে পারে না। */
 function lkCountOk(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n<=1000&&Math.floor(n)===n}
@@ -146,11 +148,11 @@ var p=document.createElementNS(ns,"path");p.setAttribute("d","M8 11V8a4 4 0 0 1 
 s.appendChild(r);s.appendChild(p);return s}
 function lkBuild(){
 var w=lkEl("div","lk-screen");w.id="lkScreen";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","অ্যাপ লক");w.tabIndex=-1;
-var b=lkEl("div","lk-box"),ic=lkEl("div","lk-ic");ic.appendChild(lkIcon());
+var b=lkEl("div","lk-box"),ic=lkEl("div","lk-ic");b.id="lkBox";ic.appendChild(lkIcon());
 b.appendChild(ic);b.appendChild(lkEl("h1","lk-ttl","আমার কাজ"));b.appendChild(lkEl("p","lk-sub","পিন দিন"));
 var d=lkEl("div","lk-dots");d.id="lkDots";d.setAttribute("aria-hidden","true");b.appendChild(d);
 var m=lkEl("p","lk-msg","");m.id="lkMsg";m.setAttribute("role","status");b.appendChild(m);
-var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);var bw=lkEl("div","lk-bio");bw.id="lkBio";b.appendChild(bw);
+var pd=lkEl("div","lk-pad");pd.id="lkPad";b.appendChild(pd);var bw=lkEl("div","lk-bio");bw.id="lkBio";b.appendChild(bw);var fg=lkEl("button","lk-forgot","পিন ভুলে গেছেন?");fg.type="button";fg.id="lkForgot";fg.onclick=lkResetOpen;b.appendChild(fg);
 w.appendChild(b);return w}
 function lkDots(n){
 var d=document.getElementById("lkDots");if(!d)return;
@@ -336,7 +338,7 @@ if(!lkScreen()){clearInterval(lkCoolT);lkCoolT=null;return}
 var left=lkCoolLeft();
 if(left>0){lkWrongMsg=false;lkMsg("অনেকবার ভুল পিন। "+lkCoolText(left)+" পরে চেষ্টা করুন",true);return}
 clearInterval(lkCoolT);lkCoolT=null;
-lkMsg("");if(lkCryptoOk())lkPadEnable(true)}
+lkMsg("");if(lkCryptoOk()&&!lkResetPanel())lkPadEnable(true)}
 tick();
 if(lkCoolLeft()>0)lkCoolT=setInterval(tick,250)}
 
@@ -508,3 +510,76 @@ function lkSetupFlow(onDone){
 var host=lkEl("div","lk-flow");
 host.appendChild(lkRecoveryWarn(function(){host.textContent="";host.appendChild(lkSetupForm(onDone))}));
 return host}
+
+/* ───── ধাপ ৬.৮.২: রিসেট অপশন (পিন ভুলে গেলে সব মুছে নতুন করে শুরু) ─────
+   লক পর্দার নিচে ছোট "পিন ভুলে গেছেন?" বোতাম। চাপলে পিনের জায়গায় একটি সতর্কতার পাতা আসে (lkResetOpen): কী কী মুছবে, টিক-ঘর "আমি বুঝেছি", আর লাল বোতাম। বোতাম দুই ধাপে চলে: প্রথম চাপে লেখা বদলে "আবার চাপুন, আর ফেরা নেই" হয় (৬ সেকেন্ড পর নিজে ফিরে যায়), দ্বিতীয় চাপে মোছা শুরু। টিক খুললেও ফিরে যায়। "ফিরে যান" দিলে আগের লক পর্দা।
+   এটি কুল-ডাউনের (৬.৬.২) সময়ও চলে, ক্রিপ্টো না চললেও চলে। নইলে সেসব অবস্থায় ব্যবহারকারী আটকে যেত। তথ্য মুছে যায় বলে এই পথে কেউ ঢুকতে পারে না, শুধু তথ্য হারায়।
+   lkWipeAll(): Promise<true|false>। ধাপগুলো ক্রমে:
+   ১) লেখা বন্ধ: storage.js-এর loaded=false ও চলমান save-এর টাইমার বাতিল, আর db সরিয়ে null (app.js-এর save() আর hisab.js-এর hsSave() দুটোই db না থাকলে কিছু লেখে না)। নইলে মেমোরিতে থাকা পুরোনো তথ্য মোছার পরেই আবার সেভ হয়ে ফিরে আসত।
+   ২) IndexedDB "amar-kaj"-এর kv ভান্ডার খালি করা (সব তথ্য এখানে: কাজ, সিঙ্ক অপেক্ষা-তালিকা, লগইনের তথ্য, হিসাব)। সফল না হলে এখানেই থামে, false ফেরে, আর লক ও লোকাল স্টোরেজ একটুও ছোঁয়া হয় না। কারণ তথ্য রেখে লক সরালে পিন এড়িয়ে ঢোকা যেত। ডেটাবেস মুছে ফেলার চেষ্টা (deleteDatabase) শুধু বাড়তি, ব্যর্থ হলে ক্ষতি নেই।
+   ৩) শুধু ২ সফল হলে localStorage.clear() ও sessionStorage.clear() (সব চাবি: লক, নামাজ, জিকির, রোজা, বই, ব্যাগ, সেটিংস, ত্রুটির লগ)। সার্ভারে আগে সিঙ্ক হওয়া তথ্য মোছে না: আবার লগইন করলে সেগুলো ফিরবে। সার্ভারে নিজের সেশন বাতিল হয় না, শুধু এই ফোন থেকে লগইন মুছে যায়।
+   সব ঠিক থাকলে পাতা রিলোড হয়; তখন amarKajLock নেই, তাই লক ছাড়া একদম নতুন অ্যাপ খোলে। সার্ভিস ওয়ার্কার ও ক্যাশ (অ্যাপের কোড) রাখা হয়, ওগুলো ব্যবহারকারীর তথ্য নয়, মুছলে অফলাইনে অ্যাপ খুলত না। */
+function lkWipeAll(){
+lkResetting=true;
+try{if(typeof loaded!=="undefined")loaded=false}catch(e){}
+try{if(typeof saveT!=="undefined")clearTimeout(saveT)}catch(e){}
+try{if(typeof db!=="undefined"&&db){var od=db;db=null;try{od.close()}catch(x){}}}catch(e){}
+function finish(){try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}return true}
+if(typeof indexedDB==="undefined"||!indexedDB)return Promise.resolve(finish());
+return new Promise(function(res){
+var settled=false,tm=null;
+function end(ok){if(settled)return;settled=true;clearTimeout(tm);res(ok?finish():(lkResetting=false,false))}
+tm=setTimeout(function(){end(false)},4000);
+try{
+var r=indexedDB.open("amar-kaj",1);
+r.onupgradeneeded=function(){try{if(!r.result.objectStoreNames.contains("kv"))r.result.createObjectStore("kv")}catch(e){}};
+r.onerror=r.onblocked=function(){end(false)};
+r.onsuccess=function(){
+var d=r.result;
+try{
+var tx=d.transaction("kv","readwrite");tx.objectStore("kv").clear();
+tx.onerror=tx.onabort=function(){try{d.close()}catch(e){}end(false)};
+tx.oncomplete=function(){
+try{d.close()}catch(e){}
+try{var q=indexedDB.deleteDatabase("amar-kaj");q.onsuccess=q.onerror=q.onblocked=function(){}}catch(e){}
+end(true)}
+}catch(e){try{d.close()}catch(x){}end(false)}}
+}catch(e){end(false)}})}
+
+/* পিন পর্দায় "পিন ভুলে গেছেন?" বোতামের নিচে সতর্কতার পাতা। lkResetClose() ফিরে যাওয়ার কাজ করে: পাতা সরায়, আগের লক পর্দা দেখায়, প্যাড আবার চালু করে (ক্রিপ্টো না চললে, বায়োমেট্রিক চলার সময় বা কুল-ডাউনে চালু করে না, কুল-ডাউন থাকলে আবার গুনতে দেয়)। */
+function lkResetPanel(){return !!document.getElementById("lkReset")}
+function lkResetClose(){
+var p=document.getElementById("lkReset");if(p&&p.parentNode)p.parentNode.removeChild(p);
+var bx=document.getElementById("lkBox");if(bx)bx.style.display="";
+if(lkCryptoOk()&&!lkBioBusy&&lkCoolLeft()<=0)lkPadEnable(true);
+lkCoolRun()}
+function lkResetOpen(){
+var s=lkScreen();if(!s||lkResetPanel()||lkResetting)return;
+lkPadEnable(false);
+var bx=document.getElementById("lkBox");if(bx)bx.style.display="none";
+var p=lkEl("div","lk-box lk-reset");p.id="lkReset";
+p.appendChild(lkEl("h2","lk-ttl","সব মুছে নতুন করে শুরু"));
+p.appendChild(lkEl("p","lk-rtxt","পিন ভুলে গেলে ফেরানোর কোনো উপায় নেই। শুধু এই ফোনের অ্যাপের সব তথ্য মুছে অ্যাপ নতুন করে শুরু করা যায়।"));
+p.appendChild(lkEl("p","lk-rtxt","মুছে যাবে: কাজ, নামাজ, জিকির, রোজা, বই, সফরের ব্যাগ, সেটিংস, এই পিন ও লক। এটি আর ফেরানো যাবে না, তবে আগে নেওয়া ব্যাকআপ ফাইল থেকে পরে ফেরাতে পারবেন।"));
+p.appendChild(lkEl("p","lk-rtxt","অ্যাকাউন্টে সিঙ্ক হওয়া তথ্য সার্ভারে থেকে যাবে। এই ফোনে আবার লগইন করলে সেগুলো ফিরে আসতে পারে।"));
+var ack=lkEl("label","lk-ack"),cb=document.createElement("input");cb.type="checkbox";cb.id="lkRAck";
+ack.appendChild(cb);ack.appendChild(lkEl("span",null,"আমি বুঝেছি, এই ফোনের সব তথ্য মুছে যাবে"));p.appendChild(ack);
+var st=lkEl("p","lk-msg","");st.setAttribute("role","status");p.appendChild(st);
+var LAB="সব মুছে নতুন করে শুরু করুন",go=lkEl("button","lk-danger",LAB),back=lkEl("button","lk-bio-btn","ফিরে যান");
+go.type="button";go.disabled=true;back.type="button";
+p.appendChild(go);p.appendChild(back);
+var armed=false,armT=null;
+function disarm(){armed=false;clearTimeout(armT);go.textContent=LAB}
+cb.onchange=function(){go.disabled=!cb.checked;if(!cb.checked)disarm()};
+back.onclick=function(){if(lkResetting)return;disarm();lkResetClose()};
+go.onclick=function(){
+if(!cb.checked||lkResetting)return;
+if(!armed){armed=true;go.textContent="আবার চাপুন, আর ফেরা নেই";armT=setTimeout(disarm,6000);return}
+disarm();go.disabled=true;back.disabled=true;cb.disabled=true;st.className="lk-msg";st.textContent="মোছা হচ্ছে…";
+lkWipeAll().then(function(ok){
+if(ok){st.textContent="মোছা হয়েছে, নতুন করে শুরু হচ্ছে…";setTimeout(function(){try{location.reload()}catch(e){}},300);return}
+st.className="lk-msg bad";st.textContent="মোছা যায়নি, কিছুই বদলায়নি। পাতা রিলোড করে আবার চেষ্টা করুন";
+back.disabled=false;cb.disabled=false;go.disabled=!cb.checked
+}).catch(function(){lkResetting=false;st.className="lk-msg bad";st.textContent="মোছা যায়নি, পাতা রিলোড করে আবার চেষ্টা করুন";back.disabled=false;cb.disabled=false;go.disabled=!cb.checked})};
+s.appendChild(p);
+try{cb.focus()}catch(e){}}
