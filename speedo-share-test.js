@@ -243,6 +243,66 @@ t('now: share returning non-promise -> treated as shared',r.status==='shared')}
 {reset();const r=await go(nav(()=>Promise.resolve(),[]),mk());
 t('now: result shape {ok,status,reason,fallback,msg}',['ok','status','reason','fallback','msg'].every(k=>k in r)&&r.reason==='shared')}
 }
+/* ৪.৪: ফলব্যাক ডাউনলোড */
+{const bl=new Blob(['abc'],{type:'image/png'});
+const mk=()=>run('shSharePayload(__v[0],__v[1],__v[2])',[trip,bl,{}]);
+const timers=[];ctx.setTimeout=(f,ms)=>{timers.push([f,ms]);return timers.length};
+const mkDoc=(over)=>{const d={anchors:[],appended:[],removed:[],body:{appendChild(a){d.appended.push(a);a.parentNode=d.body},removeChild(a){d.removed.push(a);a.parentNode=null}},
+createElement(t){const a={tag:t,style:{},clicks:0,href:'',download:'',click(){this.clicks++;if(d.clickThrows)throw new Error('click')}};d.anchors.push(a);return a}};return Object.assign(d,over||{})};
+const dl=(doc,win,v,o)=>{const od=ctx.document;ctx.document=doc;if(win)ctx.window=win;else delete ctx.window;ctx.__v=[v,o];const r=vm.runInContext('shDownloadNow(__v[0],__v[1])',ctx);ctx.document=od;delete ctx.window;return r};
+const reset=()=>{timers.length=0;FAKEURL.made.length=0;FAKEURL.revoked.length=0};
+
+{reset();const d=mkDoc();const pl=mk();const r=dl(d,null,pl);const a=d.anchors[0];
+t('dl: payload -> downloaded, ok, msg, name from payload',r.ok&&r.status==='downloaded'&&r.reason==='downloaded'&&r.name===pl.name&&r.msg.length>0);
+t('dl: hidden <a download href> clicked once, href is the blob url',d.anchors.length===1&&a.tag==='a'&&a.clicks===1&&a.download===pl.name&&a.href==='blob:test/1'&&a.style.display==='none');
+t('dl: anchor appended then removed again',d.appended[0]===a&&d.removed[0]===a&&a.parentNode===null);
+t('dl: createObjectURL got the same file; revoke is delayed 4 s, not immediate',FAKEURL.made[0]===pl.files[0]&&FAKEURL.revoked.length===0&&timers.length===1&&timers[0][1]===4000);
+timers[0][0]();t('dl: after the delay the url is revoked',FAKEURL.revoked[0]==='blob:test/1')}
+{reset();const d=mkDoc();const r=dl(d,null,bl);
+t('dl: plain Blob works, name falls back to amar-kaj-trip.png',r.ok&&r.name==='amar-kaj-trip.png'&&d.anchors[0].download==='amar-kaj-trip.png')}
+{reset();const d=mkDoc();const r=dl(d,null,{blob:new Blob(['x'],{type:'image/jpeg'}),url:'blob:x',mime:'image/jpeg'});
+t('dl: shCardObjectURL-style result uses its blob, jpeg -> .jpg',r.ok&&/\.jpg$/.test(r.name))}
+{reset();const d=mkDoc();const r=dl(d,null,mk(),{name:'আমার ট্রিপ.png'});
+t('dl: non-ASCII custom name is cleaned to a safe ASCII name',r.ok&&/^[A-Za-z0-9._-]+$/.test(r.name)&&/\.png$/.test(r.name))}
+{reset();const d=mkDoc();const r=dl(d,null,mk(),{name:'my-run'});
+t('dl: custom name without extension gets the right one',r.name==='my-run.png')}
+{reset();const d=mkDoc();const r=dl(d,null,mk(),{name:'../../x/evil'});
+t('dl: path characters stripped from the name',r.ok&&r.name.indexOf('/')<0&&r.name.indexOf('..')<0)}
+{reset();const d=mkDoc();const o={name:'a.png'};const pl=mk();const before=JSON.stringify([pl.name,pl.files.length,o]);dl(d,null,pl,o);
+t('dl: input payload and opts not mutated',JSON.stringify([pl.name,pl.files.length,o])===before)}
+
+/* ভুল ইনপুট */
+{reset();const d=mkDoc();const rs=[null,undefined,'x',{},{files:[]},{files:[new File([],'e.png')]},new Blob([]),{blob:new Blob([])}].map(v=>dl(d,null,v));
+t('dl: bad / empty source -> failed/nofile, no anchor, no url made',rs.every(r=>!r.ok&&r.status==='failed'&&r.reason==='nofile'&&r.msg.length>0)&&d.anchors.length===0&&FAKEURL.made.length===0)}
+{reset();const od=ctx.document;ctx.document=undefined;ctx.__v=[mk(),{}];const r=vm.runInContext('shDownloadNow(__v[0],__v[1])',ctx);ctx.document=od;
+t('dl: no document -> failed/nodoc, no url made',!r.ok&&r.reason==='nodoc'&&FAKEURL.made.length===0)}
+{reset();const f=FAKEURL.createObjectURL;FAKEURL.createObjectURL=()=>{throw new Error('x')};const n=errs.length;const r=dl(mkDoc(),null,mk());FAKEURL.createObjectURL=f;
+t('dl: createObjectURL fails -> failed/nourl, no throw',!r.ok&&r.reason==='nourl'&&errs.length===n+1)}
+{reset();const d=mkDoc({clickThrows:true});const n=errs.length;const r=dl(d,null,mk());
+t('dl: click throws -> failed/error, logged, anchor removed, url revoked at once',!r.ok&&r.status==='failed'&&r.reason==='error'&&errs.length===n+1&&d.removed.length===1&&FAKEURL.revoked.length===1&&timers.length===0)}
+{reset();const d=mkDoc({createElement(){return null}});const r=dl(d,null,mk());
+t('dl: createElement returns nothing -> failed, url revoked',!r.ok&&r.status==='failed'&&FAKEURL.revoked.length===1)}
+{reset();const d=mkDoc({body:null,documentElement:{appendChild(a){d.appended.push(a)}}});const r=dl(d,null,mk());
+t('dl: no document.body -> uses documentElement',r.ok&&d.appended.length===1)}
+
+/* download অ্যাট্রিবিউট না মানা ব্রাউজার */
+{reset();const opened=[];const d=mkDoc({createElement(t){const a={tag:t,style:{}};d.anchors.push(a);return a}});
+const r=dl(d,{open(u,w){opened.push([u,w]);return {}}},mk());
+t('dl: no download attribute -> opened in a new tab, ok, no click',r.ok&&r.status==='opened'&&opened.length===1&&opened[0][0]==='blob:test/1'&&opened[0][1]==='_blank'&&d.appended.length===0);
+t('dl: opened url is kept for 60 s, not 4 s',timers.length===1&&timers[0][1]===60000&&FAKEURL.revoked.length===0)}
+{reset();const d=mkDoc({createElement(t){const a={tag:t,style:{}};d.anchors.push(a);return a}});const r=dl(d,{open(){return null}},mk());
+t('dl: popup blocked -> failed/blocked, url revoked at once',!r.ok&&r.reason==='blocked'&&FAKEURL.revoked.length===1&&timers.length===0)}
+{reset();const d=mkDoc({createElement(t){const a={tag:t,style:{}};d.anchors.push(a);return a}});const r=dl(d,null,mk());
+t('dl: no download attribute and no window.open -> failed/blocked',!r.ok&&r.reason==='blocked'&&FAKEURL.revoked.length===1)}
+
+/* শেয়ারের সঙ্গে জোড়া */
+{reset();const calls=[];ctx.navigator={};delete ctx.isSecureContext;ctx.__v=mk();const sr=await vm.runInContext('shShareNow(__v)',ctx);delete ctx.navigator;
+const d=mkDoc();const r=sr.fallback?dl(d,null,mk()):null;
+t('dl: unsupported share result (fallback true) -> download works end to end',sr.status==='unsupported'&&sr.fallback&&r&&r.ok&&d.anchors[0].clicks===1)}
+{reset();ctx.navigator={canShare:()=>true,share(){const e=new Error('c');e.name='AbortError';return Promise.reject(e)}};ctx.__v=mk();vm.runInContext('shShareAt=0',ctx);const sr=await vm.runInContext('shShareNow(__v)',ctx);delete ctx.navigator;
+t('dl: cancelled share has fallback false, so the caller must not download',sr.status==='cancelled'&&sr.fallback===false)}
+{reset();const r=dl(mkDoc(),null,mk());t('dl: result shape {ok,status,reason,name,msg}',['ok','status','reason','name','msg'].every(k=>k in r))}
+}
 R.forEach(([n,c])=>{console.log(c?'PASS':'FAIL',n);if(!c)ok=false});
 console.log(ok?'ALL PASS':'SOME FAILED');process.exit(ok?0:1)})();
 

@@ -1,6 +1,6 @@
 /* আমার কাজ · speedo-share.js — ট্রিপের ছবি শেয়ার (ধাপ ৭.১২.২)
    ভাগ ১: ক্যানভাসে আলাদা শেয়ার কার্ড রেন্ডার (shCardMake)। অ্যাপের নাম ও লোগো, ট্রিপের নাম ও তারিখ, মোড, মোট দূরত্ব, সময়, সর্বোচ্চ গতি ও গড় গতি।
-   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩.১ (shCardURL, canvas.toDataURL) তৈরি; ৩.২ (shCardBlob, canvas.toBlob) তৈরি; ৩.৩ (shBlobURL, URL.createObjectURL) তৈরি, ভাগ ৩ সম্পূর্ণ; ৪.১ (shShareSupport, শেয়ার সমর্থন যাচাই) তৈরি; ৪.২ (shSharePayload, ফাইল ও ক্যাপশন) তৈরি; ৪.৩ (shShareNow, navigator.share চালানো) তৈরি; ভাগ ৪-এর বাকি (৪.৪ ফলব্যাক ডাউনলোড) এই ফাইলেই পরে যোগ হবে।
+   ভাগ ২.১ (shBounds, স্থানাঙ্ক বাউন্ডারি) তৈরি; ২.২ (shRouteFit, স্কেল ও মাঝে বসানো) তৈরি; ২.৩ (shRouteDraw/shRouteHook, পথ আঁকা) তৈরি; ২.৪ (shRouteMarkers, শুরু-শেষের মার্কার) তৈরি, ভাগ ২ সম্পূর্ণ। ভাগ ৩.১ (shCardURL, canvas.toDataURL) তৈরি; ৩.২ (shCardBlob, canvas.toBlob) তৈরি; ৩.৩ (shBlobURL, URL.createObjectURL) তৈরি, ভাগ ৩ সম্পূর্ণ; ৪.১ (shShareSupport, শেয়ার সমর্থন যাচাই) তৈরি; ৪.২ (shSharePayload, ফাইল ও ক্যাপশন) তৈরি; ৪.৩ (shShareNow, navigator.share চালানো) তৈরি; ৪.৪ (shDownloadNow, ফলব্যাক ডাউনলোড) তৈরি, ভাগ ৪ সম্পূর্ণ।
    নির্ভর করে (সবই ঐচ্ছিক, না থাকলে নিজস্ব বিকল্প): speedo.js-এর spCleanTrip, spSumMain, spModeBn, spModeColor, spCfgLoad, spBn; speedo-art.js-এর sgFmtDist, sgFmtSpeed, sgFmtTime।
    লোড হবে speedo.js ও speedo-art.js-এর পরে (index.html ও sw.js-এ জোড়া হবে ৭.১৩.৪-এ, এখনো কোথাও জোড়া হয়নি)।
 
@@ -653,3 +653,70 @@ if(n==="AbortError")return fin("cancelled");
 if(n==="InvalidStateError")return fin("busy");
 shErr("ওয়েব শেয়ার",e);
 return fin("failed",n==="NotAllowedError"?"gesture":(n==="DataError"||n==="TypeError"?"data":"error"))}
+
+/* ───── ধাপ ৭.১২.২ ভাগ ৪.৪: ফলব্যাক হিসেবে ডাউনলোড ট্রিগার (Fallback Download) ─────
+   shDownloadNow(src, opts) → {ok, status, reason, name, msg}। সাধারণ ফাংশন (Promise নয়), কখনো ছোড়ে না, src বদলায় না।
+     src   ৪.২-এর shSharePayload-এর ফল ({files:[File], name}), অথবা সরাসরি একটি Blob/File (size > ০), অথবা shCardObjectURL-এর ফল ({blob})।
+     opts.name  ফাইলের নাম (ঐচ্ছিক); না দিলে payload-এর নাম বা File-এর নাম, তাও না থাকলে shFileName-এর নাম। নাম ASCII-তে ছাঁটা হয় (বাংলা অক্ষর বাদ, অ্যাপে ঠিক থাকার জন্য)।
+   কখন ডাকবেন: shShareNow-এর ফলে fallback === true হলে (unsupported বা failed)। "cancelled" ও "busy"-তে ডাকবেন না (ব্যবহারকারী নিজেই বাতিল করেছেন)।
+   কাজ: ব্লব থেকে shBlobURL দিয়ে অস্থায়ী ইউআরএল, একটি লুকানো <a download> বানিয়ে ক্লিক, তারপর <a> সরিয়ে দেওয়া। ইউআরএল ছাড়া হয় ৪ সেকেন্ড পরে (shBlobRevoke, ক্লিকের ঠিক পরেই ছাড়লে কিছু ব্রাউজারে ফাইল পৌঁছায় না)।
+   status:
+     "downloaded"  ডাউনলোড চালু করা হয়েছে (ব্রাউজার ফাইল সেভ করল কি না আমরা জানতে পারি না; ফোনের ডাউনলোড ফোল্ডার/গ্যালারিতে যায়)। ok = true।
+     "opened"      ব্রাউজার download অ্যাট্রিবিউট মানে না (কিছু পুরোনো আইফোন ব্রাউজার), তাই ছবি নতুন পাতায় খোলা হয়েছে; ব্যবহারকারী চেপে ধরে সেভ করবেন। ok = true। ইউআরএল ৬০ সেকেন্ড পরে ছাড়া হয়।
+     "failed"      reason: "nofile" (ব্লব নেই/খালি) | "nodoc" (document নেই) | "nourl" (ইউআরএল বানানো গেল না) | "blocked" (নতুন পাতা আটকে দিয়েছে) | "error" (ক্লিক ইত্যাদিতে ভুল, লগ হয়)। ok = false।
+   জরুরি: এটি ব্যবহারকারীর চাপের হ্যান্ডলারেই (বা শেয়ার ব্যর্থ হওয়ার ফল ধরার পরপরই) ডাকুন। ডাউনলোড সাধারণত চাপ ছাড়াও চলে, তবে window.open (opened পথ) চাপ ছাড়া আটকে যেতে পারে। */
+var SH_DL_BN={downloaded:"ছবিটি ফোনে নামানো হচ্ছে। ডাউনলোড ফোল্ডার বা গ্যালারি দেখুন।",opened:"ছবিটি নতুন পাতায় খোলা হয়েছে। ছবির ওপর চেপে ধরে রাখলে সেভ করা যাবে।",nofile:"নামানোর মতো ছবির ফাইল নেই।",nodoc:"এই পাতা থেকে ছবি নামানো যায়নি।",nourl:"ছবি নামানোর লিংক বানানো যায়নি।",blocked:"ছবি খোলা গেল না, ব্রাউজার নতুন পাতা আটকে দিয়েছে।",error:"ছবি নামানো গেল না।"};
+
+function shDlBlob(src){
+if(!src||typeof src!=="object")return null;
+var b=null;
+if(Array.isArray(src.files)&&src.files.length)b=src.files[0];
+else if(src.blob&&typeof src.blob==="object")b=src.blob;
+else b=src;
+return b&&typeof b==="object"&&b.size>0?b:null}
+
+function shDlName(src,blob,o){
+var raw=typeof o.name==="string"&&o.name?o.name:(src&&typeof src.name==="string"&&src.name?src.name:(typeof blob.name==="string"?blob.name:""));
+var mime=SH_TYPES[blob.type]?blob.type:"image/png";
+var n=String(raw).replace(/[^A-Za-z0-9._-]/g,"").replace(/^\.+/,"");
+if(!n||n.length>120)return shFileName(null,mime);
+if(!/\.(png|jpe?g|webp)$/i.test(n))n+="."+(SH_EXT[mime]||"png");
+return n}
+
+function shDownloadNow(src,opts){
+var r={ok:false,status:"failed",reason:"error",name:"",msg:SH_DL_BN.error};
+function fin(ok,status,reason){r.ok=ok;r.status=status;r.reason=reason;r.msg=SH_DL_BN[ok?status:reason]||SH_DL_BN.error;return r}
+var u=null,a=null;
+try{
+var o=opts&&typeof opts==="object"&&!Array.isArray(opts)?opts:{};
+var b=shDlBlob(src);
+if(!b)return fin(false,"failed","nofile");
+if(typeof document==="undefined"||!document||typeof document.createElement!=="function")return fin(false,"failed","nodoc");
+r.name=shDlName(src,b,o);
+u=shBlobURL(b);
+if(!u)return fin(false,"failed","nourl");
+a=document.createElement("a");
+if(!a||typeof a!=="object")return shDlDrop(u,0,fin(false,"failed","nodoc"));
+if("download" in a){
+a.href=u;a.download=r.name;a.rel="noopener";
+if(a.style)a.style.display="none";
+var host=document.body||document.documentElement;
+if(host&&typeof host.appendChild==="function")host.appendChild(a);
+try{a.click()}
+finally{try{if(a.parentNode&&typeof a.parentNode.removeChild==="function")a.parentNode.removeChild(a)}catch(x){}}
+return shDlDrop(u,4000,fin(true,"downloaded","downloaded"))}
+var w=typeof window!=="undefined"&&window&&typeof window.open==="function"?window.open(u,"_blank"):null;
+if(!w)return shDlDrop(u,0,fin(false,"failed","blocked"));
+return shDlDrop(u,60000,fin(true,"opened","opened"))}
+catch(e){
+shErr("ফলব্যাক ডাউনলোড",e);
+return shDlDrop(u,0,fin(false,"failed","error"))}}
+
+/* ইউআরএল ছাড়া: ms = ০ হলে এখনই (ব্যর্থতায়), নইলে দেরিতে (সফলতায়)। timer না থাকলে সফল ক্ষেত্রে ছাড়া হয় না (ফাইল পৌঁছানো আগে)। r ফেরত দেয়। */
+function shDlDrop(u,ms,r){
+try{
+if(!u)return r;
+if(!ms){shBlobRevoke(u);return r}
+if(typeof setTimeout==="function")setTimeout(function(){shBlobRevoke(u)},ms)}
+catch(e){shErr("ডাউনলোডের ইউআরএল ছাড়া",e)}
+return r}
