@@ -48,6 +48,9 @@ P.sig=typeof sgSignalMake==="function"?sgSignalMake():null;
 if(P.sig)P.signal.appendChild(P.sig.el);
 meta.appendChild(P.compass);meta.appendChild(P.signal);hero.appendChild(meta);
 P.lim=spLimWatch();P.over=spEl("div","sp-over");P.over.hidden=true;P.over.setAttribute("role","status");hero.appendChild(P.over);
+P.mile=spEl("div","sp-mile");P.mile.hidden=true;P.mile.setAttribute("role","status");hero.appendChild(P.mile);
+P.elev=spEl("div","sp-elev");P.elev.hidden=true;hero.appendChild(P.elev);
+P.batt=spEl("div","sp-batt");P.batt.hidden=true;P.batt.setAttribute("role","status");hero.appendChild(P.batt);
 root.appendChild(hero);
 P.stats={};
 var grid=spEl("div","sp-stats");
@@ -67,6 +70,9 @@ P.ctl=spEl("div","sp-ctl");root.appendChild(P.ctl);
 P.rec=typeof sgRecMake==="function"?sgRecMake():null;
 P.go=typeof sgCtlMake==="function"?sgCtlMake():null;
 if(P.go)P.ctl.appendChild(P.go.el);
+P.hud=typeof spHudBtn==="function"?spHudBtn(P):null;
+if(P.hud)P.ctl.appendChild(P.hud);
+if(typeof spBattStart==="function")spBattStart(P);
 P.note=spEl("p","sp-note",T.note);root.appendChild(P.note);
 return P}
 
@@ -126,6 +132,14 @@ catch(e){spErr("নতুন সর্বোচ্চ গতি",e);return false
    spLimRow(opts) → div.sp-lim, সেটিংয়ে বসানোর সারি (spAutoRow-এর ধাঁচে)। chips: "বন্ধ" ও এখনকার এককের কয়েকটি বাঁধা মান (কিমি/ঘণ্টা: ৩০ ৪০ ৬০ ৮০ ১০০ ১২০; মাইল/ঘণ্টা: ২০ ২৫ ৪০ ৫০ ৬০ ৭০), নিচে এক লাইনের ব্যাখ্যা। opts.value (কিমি/ঘণ্টায়, না দিলে সেটিং), opts.unit (না দিলে সেটিং), opts.onChange(নতুন lim কিমি/ঘণ্টায়)।
      বাটন চাপলে এখনকার সমান হলে কিছু না। নইলে spCfgSet({lim}) লিখে ফোন থেকে পড়ে মেলায়; মিললে বদলায় ও onChange ডাকে, না মিললে আগের অবস্থা ও ব্যাখ্যায় সতর্কতা। মাইলের মান কিমি/ঘণ্টায় গোল করে রাখা হয় (২৫ মাইল = ৪০)।
      সেটিংয়ে বাঁধা মানের বাইরের সংখ্যা থাকলে কোনো বাটন বাছা দেখায় না, ব্যাখ্যায় সংখ্যাটি লেখা থাকে। ফেরত উপাদানে spGet() (lim, কিমি/ঘণ্টা) · spSet(lim) (পর্দা মেলানো, কিছু লেখে না) · spUnit(একক) (একক বদলালে বাটনের সংখ্যা নতুন করে)।
+   ধাপ ৭.১২.৬: প্রতিটি পূর্ণ কিমি/মাইলে ছোট বার্তা (speedo-mile.js, ঐচ্ছিক: না থাকলে typeof spMileFeed ভেতরে কিছুই হয় না, পাতা আগের মতোই)। P.mile = বার্তার লাইন (hero-তে P.over-এর নিচে, শুরুতে লুকানো, role=status)।
+   spMileFeedPage(P, now) → জিপিএসের প্রতিটি নতুন বিন্দুতে ডাকা হবে (spLimitFeed-এর পাশে, সংযোগ ৭.১৩-এ)। spTripCur().d (মিটার) ও সেটিংয়ের একক (kmh→কিমি, mph→মাইল) দিয়ে speedo-mile.js-এর spMileFeed ডাকে; সীমা পার হলে P.mile-এ বার্তা বসে ও SP_MILE_SHOW (৬ সেকেন্ড) পরে নিজে লুকায়। ট্রিপ না থাকলে কিছু করে না।
+   spMileResetPage(P) → অবস্থা শূন্য ও লাইন মোছা (ট্রিপ শুরু, শেষ; spLimitReset-এর পাশে)। বিরতির সময় ডাকার দরকার নেই: speedo-mile.js ঘড়ির সময় ধরে, তাই বিরতিও অংশের সময়ে ধরা পড়ে।
+   ধাপ ৭.১২.৭: উচ্চতা ও মোট ওঠা-নামা (speedo-elev.js, ঐচ্ছিক: না থাকলে বা জিপিএস উচ্চতা না দিলে P.elev লুকানো থাকে, পাতা আগের মতোই)। P.elev = এক লাইন (hero-তে P.mile-এর নিচে), যেমন "উচ্চতা ১২ মি · ওঠা ৪৫ মি · নামা ৩০ মি" (মাইল/ঘণ্টা সেটিংয়ে ফুট)।
+   spElevFeedPage(P, alt, acc) → জিপিএসের প্রতিটি নতুন বিন্দুতে (সংযোগ ৭.১৩-এ), alt = coords.altitude, acc = coords.altitudeAccuracy (না থাকলে null/undefined দিলেই হয়)। spElevPaint(P) → লাইন এখনকার মান থেকে বসায় (পাতা খোলা ও একক বদলের সময়, spPaintPage ডাকে)। spElevResetPage(P) → শূন্য, লাইন লুকানো (ট্রিপ শুরু, শেষ)।
+   মোট ওঠা-নামা এখন শুধু চলতি পাতার অবস্থায় থাকে। ট্রিপের রেকর্ডে ও ইতিহাসে সংরক্ষণ speedo-trip.js/speedo-history.js ছুঁতে হবে, তাই আলাদা ধাপে।
+   ধাপ ৭.১২.৮: HUD মোড (speedo-hud.js, ঐচ্ছিক: না থাকলে typeof spHudBtn ভেতরে কিছুই হয় না, P.hud null, পাতা আগের মতোই)। P.hud = \"HUD মোড\" বাটন (P.ctl-এ শুরু/বিরতির পাশে)। চাপলে পুরো পর্দা কালো করে শুধু বড় গতি, একক, গতিসীমা ছাড়ালে লাল সতর্কতা ও \"দূরত্ব · সময়\" দেখায়, ছবিটি আয়নার মতো উল্টানো (ওয়ার্ডশিল্ডে প্রতিফলনের জন্য)। P.num, P.unit, P.over, P.stats ও P.root-এর data-over দেখে নিজে মেলায়, তাই জিপিএস-সংযোগে (৭.১৩) আলাদা ডাক লাগে না। উল্টানোর ধরন (বাম-ডান / ওপর-নিচ / সোজা) পর্দার বাটনে বদলায় ও মনে থাকে। \"বের হন\" বাটন, Esc বা পাতা ছাড়লে বন্ধ। নিজের CSS নিজেই বসায়, styles.css ছুঁতে হয় না।
+   ধাপ ৭.১২.৯: ব্যাটারি কম হলে বার্তা ও কম-খরচের মোড (speedo-batt.js, ঐচ্ছিক: না থাকলে typeof ভেতরে কিছুই হয় না, P.batt লুকানো থাকে, পাতা আগের মতোই)। P.batt = বার্তার লাইন (hero-তে P.elev-এর নিচে, role=status)। spPage শেষে spBattStart(P) ব্যাটারির খবর শোনা শুরু করে (navigator.getBattery না থাকলে, যেমন আইফোনের Safari-তে, চুপচাপ কিছু হয় না)। চার্জে না থাকা অবস্থায় ২০%-এ \"চার্জ কম\", ১০%-এ \"প্রায় শেষ\" বার্তা ও কম্পন, চার্জে দিলে বা ২৫%-এ ফিরলে মুছে যায়। কম-খরচের মোড (অটো/চালু/বন্ধ, spBattRow সেটিংয়ে বসানোর সারি): চালু হলে root-এ data-lite=\"1\", নড়াচড়া ও অ্যানিমেশন বন্ধ (সেটিংয়ে কিছু লেখে না), আর spRoutePaint কম-খরচে ১০ সেকেন্ডে একবার আঁকে (spBattRouteSkip; বাদ গেলে ০ ফেরে)। spPaintPage শেষে spBattPaint(P) ডাকে, তাই spMotionApply-এর পরেও মোড টিকে থাকে। জিপিএসের নির্ভুলতা ছোঁয়া হয়নি।
    গতিমিটারের লাল রং ও লেখার চেহারা styles.css-এ (.sp-page[data-over="1"], .sp-over)। */
 var SP_LIM_N=2,SP_LIM_BACK=2,SP_LIM_REPEAT=20000,SP_LIM_BUZZ=[200,100,200];
 var SP_LIM_PRESETS={kmh:[30,40,60,80,100,120],mph:[20,25,40,50,60,70]};
@@ -200,6 +214,61 @@ if(r.buzz&&typeof sgBuzz==="function")sgBuzz(SP_LIM_BUZZ);
 return r.over}
 catch(e){spErr("গতিসীমা সতর্কতা",e);return false}}
 
+var SP_MILE_SHOW=6000,spMileTimer=null;
+function spMileHide(P){
+try{
+if(spMileTimer){clearTimeout(spMileTimer);spMileTimer=null}
+if(P&&P.mile){P.mile.hidden=true;P.mile.textContent=""}}
+catch(e){spErr("কিমি বার্তা মোছা",e)}}
+function spMileSay(P,msg){
+try{
+if(!P||!P.mile||typeof msg!=="string"||!msg)return false;
+P.mile.textContent=msg;P.mile.hidden=false;
+if(spMileTimer)clearTimeout(spMileTimer);
+spMileTimer=setTimeout(function(){spMileHide(P)},SP_MILE_SHOW);
+return true}
+catch(e){spErr("কিমি বার্তা",e);return false}}
+function spMileFeedPage(P,now){
+try{
+if(typeof spMileFeed!=="function"||!P)return false;
+var t=spTripCur();
+if(!t||typeof t.d!=="number"||!isFinite(t.d))return false;
+var un=spCfgLoad().un==="mph"?"mi":"km";
+spMileFeed(t.d,typeof now==="number"&&isFinite(now)?now:Date.now(),un,function(m){spMileSay(P,m)});
+return true}
+catch(e){spErr("কিমি পূর্ণ পাহারা",e);return false}}
+function spMileResetPage(P){
+try{
+spMileHide(P);
+if(typeof spMileReset==="function"){
+var t=spTripCur();
+spMileReset(spCfgLoad().un==="mph"?"mi":"km",t&&typeof t.d==="number"&&isFinite(t.d)?t.d:0,Date.now())}}
+catch(e){spErr("কিমি পাহারা শূন্য",e)}}
+
+var SP_ELEV_TXT={cur:"উচ্চতা",up:"ওঠা",down:"নামা"};
+function spElevPaint(P){
+try{
+if(!P||!P.elev)return false;
+if(typeof spElevGet!=="function"||typeof spElevFmt!=="function"){P.elev.hidden=true;return false}
+var g=spElevGet();
+if(!g.has){P.elev.hidden=true;P.elev.textContent="";return false}
+var u=spCfgLoad().un==="mph"?"mph":"kmh",T=SP_ELEV_TXT;
+P.elev.textContent=T.cur+" "+spElevFmt(g.cur,u)+" · "+T.up+" "+spElevFmt(g.up,u)+" · "+T.down+" "+spElevFmt(g.down,u);
+P.elev.hidden=false;
+return true}
+catch(e){spErr("উচ্চতার লাইন",e);return false}}
+function spElevFeedPage(P,alt,acc){
+try{
+if(typeof spElevFeed!=="function"||!P)return false;
+spElevFeed(alt,acc);
+return spElevPaint(P)}
+catch(e){spErr("উচ্চতা পাহারা",e);return false}}
+function spElevResetPage(P){
+try{
+if(typeof spElevReset==="function")spElevReset();
+if(P&&P.elev){P.elev.hidden=true;P.elev.textContent=""}}
+catch(e){spErr("উচ্চতা শূন্য করা",e)}}
+
 function spLimRow(opts){
 var o=opts&&typeof opts==="object"?opts:{};
 var T=SP_LIM_TXT,cfg=spCfgLoad();
@@ -255,7 +324,9 @@ if(P.g)P.g.setScale(sgMax(md,un));
 if(typeof sgSkin==="function")sgSkin(P.root,spModeColor(md));
 spStatsPaint(P,spTripCur(),un);
 spLimitPaint(P);
-spRoutePaint(P)}
+spElevPaint(P);
+spRoutePaint(P);
+if(typeof spBattPaint==="function")spBattPaint(P)}
 
 /* ধাপ ৭.১০.৬: ট্রিপের মোড বদলের জায়গার তালিকা পথের রেখার জন্য: [{t, c}, ...], t = ট্রিপের শুরু থেকে সেকেন্ড (পথের বিন্দুর t-র মতো), c = নতুন মোডের রং। প্রথম অংশ শুরুর মোড, বদল নয়, তাই বাদ; মোড একটাই (বা ট্রিপ অবৈধ) হলে খালি। */
 function spRouteSwitches(trip){
@@ -283,6 +354,7 @@ catch(e){spErr("পথের দিকের লেখা",e);return ""}}
 function spRoutePaint(P){
 try{
 if(!P||!P.route||!P.routeBox)return 0;
+if(typeof spBattRouteSkip==="function"&&spBattRouteSkip(P.routeBox.hidden!==true,Date.now()))return 0;
 if(spTripCur()&&typeof P.route.setScale==="function"&&typeof sgMax==="function")P.route.setScale(sgMax(spTripCurMode(),spCfgLoad().un),spCfgLoad().un);
 if(spTripCur()&&typeof P.route.setSwitches==="function")P.route.setSwitches(spRouteSwitches(spTripCur()));
 var first=P.routeBox.hidden===true;
