@@ -604,3 +604,66 @@ button.sp-rec-row{cursor:pointer}
 .sp-ps-col{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sp-ps-lab{font-size:12px;color:var(--muted)}
 .sp-ps-t{font-size:14px;font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+
+/* MyHayat থেকে আনা অংশ (mh-): Life OS-এর রঙ ও কার্ডই ব্যবহার করে */
+:root[data-accent="gold"]{--accent:#b8892b}
+:root[data-accent="emerald"]{--accent:#0f7a5c}
+:root[data-accent="navy"]{--accent:#274690}
+:root[data-accent="burgundy"]{--accent:#8e2a4a}
+.mh-card{margin-top:12px}
+.mh-card>small{display:block;color:var(--muted);margin-top:2px}
+.mh-card .acts{margin-top:12px;flex-wrap:wrap}
+.mh-field{margin-top:10px}
+.mh-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.mh-field input,.mh-field select,.mh-field textarea,.mh-card>input[type="search"],.mh-card>input[type="file"]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:15px}
+.mh-seg{flex-wrap:wrap}
+.mh-seg button{flex:1 1 auto}
+.mh-row{align-items:center}
+.mh-row .rs{margin-left:8px;flex:none}
+.mh-check{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:15px;cursor:pointer}
+.mh-check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.mh-done{text-decoration:line-through;color:var(--muted)}
+.mh-det{margin-top:10px}
+.mh-det summary{cursor:pointer;font-weight:600;padding:6px 2px}
+.mh-note{color:var(--muted);font-size:14px;margin:8px 0 0;white-space:pre-wrap}
+.mh-ar{font-size:20px;line-height:1.9;font-family:"Noto Naskh Arabic","Amiri",serif;text-align:right}
+.mh-person{display:flex;align-items:center;gap:12px}
+.mh-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:600;flex:none}
+.mh-person-mid{display:flex;flex-direction:column}
+.mh-person-mid small{color:var(--muted)}
+.mh-link{display:inline-block;text-decoration:none}
+.mh-status{font-weight:600;margin:8px 0 0}
+.mh-bad{color:#d92d20}
+.mh-warn{color:#b54708}
+.mh-timer{font-size:52px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0 4px}
+.mh-gap{display:block;color:var(--muted);text-align:center;margin:6px 0}
+.mh-total{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+.mh-blur{filter:blur(7px)}
+.mh-wal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+.mh-wal-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.mh-wal-dot{width:30px;height:30px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700}
+.mh-wal-amt{font-variant-numeric:tabular-nums;font-weight:600}
+.mh-amt{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 0}
+.mh-pos{color:#14804a}
+.mh-neg{color:#d92d20}
+.mh-mini{width:110px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;margin-left:8px}
+.mh-item-row{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:8px}
+.mh-item-row input{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:15px;width:100%}
+.mh-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.mh-table th,.mh-table td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-variant-numeric:tabular-nums}
+.mh-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mh-dot{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.mh-dot.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.mh-search{position:fixed;inset:0;background:rgba(20,15,40,.45);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:56px 16px 16px}
+.mh-search-card{width:min(100%,480px);max-height:80vh;overflow:auto}
+.mh-search-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mh-search-item{text-align:left}
+.mh-empty{margin-top:12px}
+@media print{
+body.mh-printing nav,body.mh-printing header,body.mh-printing .sheet,body.mh-printing .scrim{display:none!important}
+body.mh-printing main{padding:0}
+body.mh-printing .view{display:none!important}
+body.mh-printing #khata{display:block!important}
+body.mh-printing #khataRoot>*{display:none!important}
+body.mh-printing #khataRoot .mh-paper{display:block!important;box-shadow:none}
+}

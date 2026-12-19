@@ -1,0 +1,351 @@
+/* আমার কাজ · mh-wallet.js — ওয়ালেট ও খাতা (MyHayat hisab/invoice থেকে)
+   শিটের হিসাব (#money) আগের মতোই; এখানে MyHayat-এর ওয়ালেট হিসাব:
+   হাতে/বিকাশ/নগদ/রকেট/জমা, ট্রান্সফার, বাজেট, সঞ্চয় লক্ষ্য, স্বয়ংক্রিয় দান।
+   খাতা: মানুষভিত্তিক লেনদেন, বিবরণী, প্রিন্ট/শেয়ার, হিসাব মিটিয়ে দেওয়া।
+   টাকার অঙ্ক Latin সংখ্যায় (MyHayat হিসাবের নিয়ম)। */
+var MH_WAL_DEF=[
+{id:"cash",n:"হাতে",k:"cash",c:"#b8892b",o:0},
+{id:"bkash",n:"বিকাশ",k:"bkash",c:"#e2136e",o:0},
+{id:"nagad",n:"নগদ",k:"nagad",c:"#ee4023",o:0},
+{id:"rocket",n:"রকেট",k:"rocket",c:"#8c3494",o:0},
+{id:"save",n:"জমা",k:"save",c:"#0f9f7a",o:0}];
+var mhWalEdit=null,mhWalType="out",mhKhataSel="",mhKhataFilter="all",mhKhataEdit=null;
+function mhWalletData(){
+var o=mhGet("wallet",{});
+if(!Array.isArray(o.wal)||!o.wal.length)o.wal=JSON.parse(JSON.stringify(MH_WAL_DEF));
+if(!Array.isArray(o.fin))o.fin=[];if(!Array.isArray(o.tf))o.tf=[];
+if(!o.goal)o.goal={n:"",a:0};if(!o.auto)o.auto={on:0,a:0,t:"06:00",last:"",w:"cash"};
+if(!o.open)o.open={job:0,edu:0};
+return o;
+}
+function mhKhataData(){var o=mhGet("khata",{});if(!Array.isArray(o.led))o.led=[];if(!o.ppl)o.ppl={};return o}
+function mhWalBalances(w,kh){
+var bal={};w.wal.forEach(function(x){bal[x.id]=+x.o||0});
+function add(id,amt){if(bal[id]==null)bal[id]=0;bal[id]+=amt}
+w.fin.forEach(function(f){add(f.w||"cash",(f.t==="in"?1:-1)*(+f.a||0))});
+(kh.led||[]).forEach(function(e){if(!e.hs)return;var out=e.t==="give"||e.t==="repay";add(e.w||"cash",(out?-1:1)*(+e.a||0))});
+w.tf.forEach(function(t){add(t.from,-(+t.a||0));add(t.to,+(+t.a||0))});
+return bal;
+}
+function mhWalAutoRun(w){
+if(!w.auto.on||!(+w.auto.a>0))return 0;
+var today=mhToday(),last=w.auto.last||today,n=0,day=last;
+while(day<today&&n<400){day=mhAddDays(day,1);
+w.fin.push({t:"out",c:"don",cn:"দান",a:+w.auto.a,n:"স্বয়ংক্রিয় দান",d:day,au:1,w:w.auto.w||"cash"});n++}
+if(n||!w.auto.last){w.auto.last=today;mhSet("wallet",w)}
+return n;
+}
+function mhWalletOpen(){mhWalletDraw()}
+function mhWalletDraw(){
+var R=document.getElementById("walletRoot");if(!R)return;R.textContent="";
+var w=mhWalletData(),kh=mhKhataData();
+var autoN=mhWalAutoRun(w);if(autoN)toast(mhBn(autoN)+" দিনের স্বয়ংক্রিয় দান যোগ হয়েছে");
+var bal=mhWalBalances(w,kh);
+var total=w.wal.reduce(function(s,x){return s+(bal[x.id]||0)},0);
+var month=mhToday().slice(0,7);
+var mIn=0,mOut=0;w.fin.forEach(function(f){if((f.d||"").slice(0,7)===month){if(f.t==="in")mIn+=+f.a||0;else mOut+=+f.a||0}});
+var hero=mhCard("ওয়ালেট","সব ওয়ালেট মিলিয়ে");
+var tot=mhEl("div","mh-total"+(w.hide?" mh-blur":""),mhMoney(total));hero.appendChild(tot);
+hero.appendChild(mhEl("small",null,"এ মাসে আয় "+mhMoney(mIn)+" · ব্যয় "+mhMoney(mOut)));
+var hacts=mhEl("div","acts");
+hacts.appendChild(mhBtn(w.hide?"অঙ্ক দেখান":"অঙ্ক লুকান","ghost",function(){w.hide=w.hide?0:1;mhSet("wallet",w);mhWalletDraw()}));
+hero.appendChild(hacts);
+var grid=mhEl("div","mh-wal-grid");
+w.wal.filter(function(x){return!x.h}).forEach(function(x){
+var t=mhEl("button","mh-wal-tile");t.type="button";
+var dot=mhEl("span","mh-wal-dot",x.n.charAt(0));dot.style.background=x.c||"var(--accent)";
+t.appendChild(dot);t.appendChild(mhEl("b",null,x.n));
+var amt=mhEl("span","mh-wal-amt"+(w.hide?" mh-blur":""),mhMoney(bal[x.id]||0));t.appendChild(amt);
+t.onclick=function(){amt.classList.remove("mh-blur");setTimeout(function(){if(w.hide)amt.classList.add("mh-blur")},5000)};
+grid.appendChild(t)});
+hero.appendChild(grid);R.appendChild(hero);
+R.appendChild(mhWalForm(w));
+R.appendChild(mhWalBudget(w,mOut,total));
+R.appendChild(mhWalManage(w,bal));
+mhHead(R,"সাম্প্রতিক হিসাব");
+if(!w.fin.length)R.appendChild(mhEmpty("কোনো হিসাব নেই"));
+w.fin.slice().sort(function(a,b){return(a.d||"")<(b.d||"")?1:-1}).slice(0,40).forEach(function(f){
+var idx=w.fin.indexOf(f);
+var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
+var c=mhCard((f.cn||f.c||"হিসাব")+(f.n?" · "+f.n:""),mhDateBn(f.d)+" · "+(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":"")+(f.au?" · স্বয়ংক্রিয়":""));
+c.appendChild(mhEl("p","mh-amt "+(f.t==="in"?"mh-pos":"mh-neg"),(f.t==="in"?"+":"−")+mhMoney(f.a)));
+var acts=mhEl("div","acts");
+acts.appendChild(mhBtn("এডিট","ghost",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDraw();window.scrollTo(0,0)}));
+acts.appendChild(mhBtn("মুছুন","del",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()}));
+c.appendChild(acts);R.appendChild(c)});
+if(w.tf.length){mhHead(R,"ট্রান্সফার");
+w.tf.slice().reverse().slice(0,10).forEach(function(t){
+var from=w.wal.find(function(x){return x.id===t.from}),to=w.wal.find(function(x){return x.id===t.to});
+R.appendChild(mhCard((from?from.n:t.from)+" → "+(to?to.n:t.to),mhDateBn(t.d)+(t.fee?" · চার্জ "+mhMoney(t.fee):"")+(t.n?" · "+t.n:"")+" · "+mhMoney(t.a)))})}
+var csv=mhCard("রপ্তানি");csv.appendChild(mhBtn("CSV নামান","ghost",function(){mhWalCsv(w)}));R.appendChild(csv);
+}
+function mhWalForm(w){
+var editing=mhWalEdit!=null?w.fin[mhWalEdit]:null;
+var c=mhCard(editing?"হিসাব বদলান":"নতুন হিসাব");
+c.appendChild(mhSeg([["out","ব্যয়"],["in","আয়"],["tf","ট্রান্সফার"]],mhWalType,function(v){mhWalType=v;mhWalletDraw()}));
+var amt=mhInput("text","টাকা",editing?editing.a:"");amt.inputMode="decimal";
+var cat=mhInput("text","ক্যাটাগরি (যেমন: খাবার)",editing?(editing.cn||""):"");
+var note=mhInput("text","বিবরণ (ঐচ্ছিক)",editing?(editing.n||""):"");
+var date=mhInput("date","",editing?editing.d:mhToday());
+var walSel=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),editing?(editing.w||"cash"):"cash");
+var purpose=mhSelect([["","সাধারণ"],["edu","পড়াশোনা"],["job","চাকরি"]],editing?(editing.p||""):"");
+if(mhWalType==="tf"){
+var from=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),"cash");
+var to=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),w.wal[1]?w.wal[1].id:"cash");
+var fee=mhInput("text","চার্জ (ঐচ্ছিক — যেমন ক্যাশ-আউট ফি)");fee.inputMode="decimal";
+c.appendChild(mhField("কোন ওয়ালেট থেকে",from));c.appendChild(mhField("কোন ওয়ালেটে",to));
+c.appendChild(mhField("টাকা",amt));c.appendChild(mhField("চার্জ",fee));c.appendChild(mhField("তারিখ",date));c.appendChild(mhField("বিবরণ",note));
+c.appendChild(mhBtn("ট্রান্সফার করুন","primary",function(){
+var a=mhNum(amt.value);if(a<=0){toast("টাকার অঙ্ক লিখুন");return}
+if(from.value===to.value){toast("দুই ওয়ালেট আলাদা হতে হবে");return}
+var id=mhId("tf"),f=mhNum(fee.value);
+w.tf.push({id:id,from:from.value,to:to.value,a:a,fee:f,d:date.value||mhToday(),n:note.value.trim()});
+if(f>0)w.fin.push({t:"out",c:"o",cn:"ট্রান্সফার চার্জ",a:f,n:"",d:date.value||mhToday(),w:from.value,tid:id});
+if(mhSet("wallet",w)){toast("ট্রান্সফার হয়েছে");mhWalletDraw()}}));
+return c;
+}
+c.appendChild(mhField("টাকা",amt));c.appendChild(mhField("ক্যাটাগরি",cat));
+c.appendChild(mhField("ওয়ালেট",walSel));c.appendChild(mhField("খাত",purpose));
+c.appendChild(mhField("তারিখ",date));c.appendChild(mhField("বিবরণ",note));
+var acts=mhEl("div","acts");
+if(editing)acts.appendChild(mhBtn("বাদ দিন","ghost",function(){mhWalEdit=null;mhWalletDraw()}));
+acts.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
+var a=mhNum(amt.value);if(a<=0){toast("টাকার অঙ্ক লিখুন");return}
+var out={t:mhWalType,c:"o",cn:cat.value.trim()||(mhWalType==="in"?"আয়":"ব্যয়"),a:a,n:note.value.trim(),d:date.value||mhToday(),w:walSel.value};
+if(purpose.value)out.p=purpose.value;
+if(editing)w.fin[mhWalEdit]=out;else w.fin.push(out);
+mhWalEdit=null;
+if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
+c.appendChild(acts);return c;
+}
+function mhWalBudget(w,mOut,total){
+var c=mhCard("বাজেট ও লক্ষ্য");
+if(w.bud>0){var pct=Math.round(mOut/w.bud*100);
+c.appendChild(mhRow("মাসিক বাজেট",mhMoney(mOut)+" / "+mhMoney(w.bud),mhBn(pct)+"% শেষ"+(pct>=100?" · বাজেট ছাড়িয়েছে":pct>=80?" · সাবধান":"")));
+var bar=mhEl("div","bar");var bi=document.createElement("i");bi.style.width=Math.min(100,pct)+"%";bar.appendChild(bi);c.appendChild(bar);
+var leftDays=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1;
+c.appendChild(mhEl("small",null,"দৈনিক সীমা "+mhMoney(Math.max(0,(w.bud-mOut)/leftDays))))}
+if(w.goal&&w.goal.a>0){var gp=Math.max(0,Math.min(100,Math.round(total/w.goal.a*100)));
+c.appendChild(mhRow("সঞ্চয় লক্ষ্য — "+(w.goal.n||""),mhMoney(total)+" / "+mhMoney(w.goal.a),mhBn(gp)+"%"));
+var bar2=mhEl("div","bar");var bi2=document.createElement("i");bi2.style.width=gp+"%";bar2.appendChild(bi2);c.appendChild(bar2)}
+var bud=mhInput("text","বাজেট (৳)",w.bud||"");bud.inputMode="decimal";
+var gn=mhInput("text","লক্ষ্য (যেমন: বাইক)",w.goal?w.goal.n:""),ga=mhInput("text","৳",w.goal?w.goal.a:"");ga.inputMode="decimal";
+c.appendChild(mhField("মাসিক বাজেট",bud));c.appendChild(mhField("সঞ্চয় লক্ষ্যের নাম",gn));c.appendChild(mhField("লক্ষ্যের টাকা",ga));
+var autoOn=w.auto.on?1:0;
+c.appendChild(mhEl("div","gh","স্বয়ংক্রিয় দৈনিক দান"));
+c.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],autoOn,function(v){autoOn=+v}));
+var aa=mhInput("text","প্রতিদিন কত টাকা",w.auto.a||"");aa.inputMode="decimal";
+var aw=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),w.auto.w||"cash");
+c.appendChild(mhField("দানের টাকা",aa));c.appendChild(mhField("কোন ওয়ালেট থেকে",aw));
+c.appendChild(mhEl("small",null,"চালু থাকলে প্রতিদিনের দান নিজে থেকে ব্যয়ে যোগ হবে, বাদ পড়া দিনও পূরণ হবে।"));
+c.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
+w.bud=mhNum(bud.value);w.goal={n:gn.value.trim(),a:mhNum(ga.value)};
+w.auto={on:autoOn,a:mhNum(aa.value),t:w.auto.t||"06:00",last:autoOn?(w.auto.last||mhToday()):w.auto.last,w:aw.value};
+if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
+return c;
+}
+function mhWalManage(w,bal){
+var c=mhCard("ওয়ালেট সাজান","ব্যালান্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
+w.wal.forEach(function(x){
+var row=mhRow(x.n,mhMoney(bal[x.id]||0),x.h?"লুকানো":"");
+var set=mhInput("text","এখন কত আছে");set.inputMode="decimal";set.className="mh-mini";
+row.appendChild(set);
+row.appendChild(mhBtn("ঠিক করুন","rs",function(){
+if(set.value.trim()===""){toast("এখন কত আছে লিখুন");return}
+x.o=(x.o||0)+(mhNum(set.value)-(bal[x.id]||0));
+if(mhSet("wallet",w)){toast(x.n+"-এর ব্যালান্স ঠিক হয়েছে");mhWalletDraw()}}));
+row.appendChild(mhBtn(x.h?"দেখান":"লুকান","rs",function(){
+if(!x.h&&w.wal.filter(function(y){return!y.h}).length<=1){toast("অন্তত একটা ওয়ালেট দেখাতে হবে");return}
+x.h=x.h?0:1;mhSet("wallet",w);mhWalletDraw()}));
+if(x.id!=="cash")row.appendChild(mhBtn("মুছুন","rs",function(){
+if(!confirm(x.n+" ওয়ালেট মুছে ফেলবেন?"))return;
+w.wal=w.wal.filter(function(y){return y.id!==x.id});mhSet("wallet",w);mhWalletDraw()}));
+c.appendChild(row)});
+var nn=mhInput("text","নাম (যেমন: ব্যাংক)"),nb=mhInput("text","এখন কত আছে");nb.inputMode="decimal";
+c.appendChild(mhField("নতুন ওয়ালেট",nn));c.appendChild(mhField("শুরুর ব্যালান্স",nb));
+c.appendChild(mhBtn("ওয়ালেট যোগ করুন","primary",function(){
+var name=nn.value.trim();if(!name){toast("ওয়ালেটের নাম লিখুন");return}
+if(w.wal.some(function(x){return x.n===name})){toast("এই নামের ওয়ালেট আগেই আছে");return}
+w.wal.push({id:"w"+Date.now().toString(36),n:name.slice(0,20),k:"bank",c:"hsl("+(name.length*47%360)+" 52% 46%)",o:mhNum(nb.value)});
+if(mhSet("wallet",w)){toast("ওয়ালেট যোগ হয়েছে");mhWalletDraw()}}));
+return c;
+}
+function mhDownload(name,content,type){
+var b=new Blob([content],{type:type||"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
+a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+}
+function mhWalCsv(w){
+var rows=[["date","type","category","amount","note","wallet","purpose"]];
+w.fin.forEach(function(f){rows.push([f.d,f.t,f.cn||f.c||"",f.a,f.n||"",f.w||"cash",f.p||""])});
+w.tf.forEach(function(t){rows.push([t.d,"transfer",t.from+"->"+t.to,t.a,t.n||"","",""])});
+var csv="\ufeff"+rows.map(function(r){return r.map(function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+mhDownload("wallet.csv",csv,"text/csv;charset=utf-8");toast("CSV নামানো হয়েছে");
+}
+
+/* খাতা */
+function mhKhataBal(kh,name){
+var s=0;kh.led.forEach(function(e){if(e.p!==name)return;var give=e.t==="give"||e.t==="owe";s+=(give?1:-1)*(+e.a||0)});return Math.round(s*100)/100;
+}
+function mhKhataOpen(){mhKhataDraw()}
+function mhKhataDraw(){
+var R=document.getElementById("khataRoot");if(!R)return;R.textContent="";
+var kh=mhKhataData(),w=mhWalletData();
+var names=Object.keys(kh.ppl||{});
+kh.led.forEach(function(e){if(e.p&&names.indexOf(e.p)<0)names.push(e.p)});
+var recv=0,pay=0;names.forEach(function(n){var b=mhKhataBal(kh,n);if(b>0)recv+=b;else pay+=-b});
+var hero=mhCard("খাতা","আমি পাব "+mhMoney(recv)+" · আমি দেব "+mhMoney(pay));
+hero.appendChild(mhBtn("＋ নতুন লেনদেন","primary",function(){mhKhataEdit={};mhKhataDraw()}));
+R.appendChild(hero);
+if(mhKhataEdit!==null)R.appendChild(mhKhataForm(kh,w));
+var q=mhInput("search","নাম বা ফোন দিয়ে খুঁজুন");q.id="mhKhataQ";R.appendChild(q);
+var chips=mhEl("div","chips");
+[["all","সবাই"],["recv","আমি পাব"],["pay","আমি দেব"],["done","মিটে গেছে"]].forEach(function(f){
+var b=mhBtn(f[1],"",function(){mhKhataFilter=f[0];mhKhataDraw()});if(mhKhataFilter===f[0])b.setAttribute("aria-pressed","true");chips.appendChild(b)});
+R.appendChild(chips);
+var list=mhEl("div");R.appendChild(list);
+function drawList(){
+list.textContent="";var needle=q.value.trim().toLowerCase();
+var people=names.filter(function(n){
+var b=mhKhataBal(kh,n);
+if(mhKhataFilter==="recv"&&b<=0)return false;
+if(mhKhataFilter==="pay"&&b>=0)return false;
+if(mhKhataFilter==="done"&&Math.abs(b)>0.005)return false;
+if(needle&&n.toLowerCase().indexOf(needle)<0&&String((kh.ppl[n]||{}).ph||"").indexOf(needle)<0)return false;
+return true}).sort(function(a,b){return Math.abs(mhKhataBal(kh,b))-Math.abs(mhKhataBal(kh,a))});
+if(!people.length){list.appendChild(mhEmpty("কেউ নেই"));return}
+people.forEach(function(n){var b=mhKhataBal(kh,n);
+var c=mhCard(n,(kh.ppl[n]&&kh.ppl[n].ph?kh.ppl[n].ph+" · ":"")+(Math.abs(b)<0.005?"হিসাব মিটেছে":b>0?"আমি পাব "+mhMoney(b):"আমি দেব "+mhMoney(-b)));
+c.appendChild(mhBtn("বিবরণী দেখুন","rs",function(){mhKhataSel=n;mhKhataDraw();window.scrollTo(0,document.body.scrollHeight)}));
+list.appendChild(c)});
+}
+q.oninput=drawList;drawList();
+if(mhKhataSel&&names.indexOf(mhKhataSel)>=0)R.appendChild(mhKhataPerson(kh,w,mhKhataSel));
+var tools=mhCard("রপ্তানি");
+var tacts=mhEl("div","acts");
+tacts.appendChild(mhBtn("CSV নামান","ghost",function(){
+var rows=[["date","person","type","amount","note"]];
+kh.led.forEach(function(e){rows.push([e.d,e.p,e.t,e.a,e.n||""])});
+mhDownload("khata.csv","\ufeff"+rows.map(function(r){return r.map(function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv;charset=utf-8")}));
+tacts.appendChild(mhBtn("ব্যাকআপ নামান","ghost",function(){mhDownload("khata-backup.json",JSON.stringify({led:kh.led,ppl:kh.ppl},null,2),"application/json")}));
+tools.appendChild(tacts);R.appendChild(tools);
+}
+function mhKhataForm(kh,w){
+var e=mhKhataEdit||{},isNew=!e.id;
+var c=mhCard(isNew?"নতুন লেনদেন":"লেনদেন বদলান");
+var dir=(e.t==="recv"||e.t==="repay")?"recv":"give";
+c.appendChild(mhSeg([["give","আমি দিলাম"],["recv","সে দিল"]],dir,function(v){dir=v}));
+var name=mhInput("text","নাম",e.p||mhKhataSel||"");
+var dl=document.createElement("datalist");dl.id="mhKhataNames";
+Object.keys(kh.ppl||{}).forEach(function(n){var o=document.createElement("option");o.value=n;dl.appendChild(o)});
+name.setAttribute("list","mhKhataNames");
+var phone=mhInput("tel","ফোন (ঐচ্ছিক)",e.p&&kh.ppl[e.p]?kh.ppl[e.p].ph||"":"");
+var date=mhInput("date","",e.d||mhToday());
+c.appendChild(mhField("নাম",name));c.appendChild(dl);c.appendChild(mhField("ফোন",phone));c.appendChild(mhField("তারিখ",date));
+var itemsBox=mhEl("div");c.appendChild(itemsBox);
+var itemRows=[];
+function addItemRow(n,a){
+var row=mhEl("div","mh-item-row");
+var ni=mhInput("text","বাবদ",n||""),ai=mhInput("text","টাকা",a||"");ai.inputMode="decimal";
+var del=mhBtn("✕","rs",function(){row.remove();itemRows=itemRows.filter(function(r){return r.row!==row});paintTotal()});
+row.appendChild(ni);row.appendChild(ai);row.appendChild(del);itemsBox.appendChild(row);
+itemRows.push({row:row,n:ni,a:ai});ni.oninput=ai.oninput=paintTotal;
+}
+var total=mhEl("p","mh-amt","মোট "+mhMoney(0));
+function paintTotal(){var s=itemRows.reduce(function(x,r){return x+mhNum(r.a.value)},0);total.textContent="মোট "+mhMoney(s)}
+addItemRow(e.n||"",e.a||"");paintTotal();
+c.appendChild(mhBtn("＋ আরেকটা বাবদ","ghost",function(){addItemRow("","")}));
+c.appendChild(total);
+var hsWrap=mhEl("label","mh-check");var hs=document.createElement("input");hs.type="checkbox";hs.checked=e.hs!==0;
+hsWrap.appendChild(hs);hsWrap.appendChild(mhEl("span",null,"আয়-ব্যয়ের হিসাবেও রাখুন (ওয়ালেটে গণনা হবে)"));c.appendChild(hsWrap);
+var walSel=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),e.w||"cash");
+c.appendChild(mhField("ওয়ালেট",walSel));
+var acts=mhEl("div","acts");
+acts.appendChild(mhBtn("বাদ দিন","ghost",function(){mhKhataEdit=null;mhKhataDraw()}));
+acts.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
+var nm=name.value.trim();if(!nm){toast("নাম লিখুন");return}
+var rows=itemRows.map(function(r){return{n:r.n.value.trim(),a:mhNum(r.a.value)}}).filter(function(r){return r.a>0});
+if(!rows.length){toast("টাকার অঙ্ক লিখুন");return}
+kh.ppl[nm]=kh.ppl[nm]||{};if(phone.value.trim())kh.ppl[nm].ph=phone.value.trim();
+rows.forEach(function(r,i){
+if(!isNew&&i===0){e.p=nm;e.t=dir;e.a=r.a;e.d=date.value||mhToday();e.n=r.n;e.hs=hs.checked?1:0;e.w=walSel.value}
+else kh.led.push({id:mhId("ld"),p:nm,t:dir,a:r.a,d:date.value||mhToday(),n:r.n,hs:hs.checked?1:0,w:walSel.value})});
+mhKhataSel=nm;mhKhataEdit=null;
+if(mhSet("khata",kh)){toast("সংরক্ষণ হয়েছে");mhKhataDraw()}}));
+c.appendChild(acts);return c;
+}
+function mhKhataPerson(kh,w,name){
+var wrap=mhEl("div");
+var entries=kh.led.filter(function(e){return e.p===name}).slice().sort(function(a,b){return(a.d||"")<(b.d||"")?-1:1});
+var bal=mhKhataBal(kh,name);
+mhHead(wrap,name+"-এর খাতা");
+var paper=mhEl("div","card mh-paper");paper.id="mhPaper";
+var myName=mhInput("text","আমার নাম",kh.myName||"");
+paper.appendChild(mhEl("b",null,"হিসাব বিবরণী"));
+paper.appendChild(mhEl("small",null,(kh.myName?kh.myName+" · ":"")+name+((kh.ppl[name]||{}).ph?" · "+kh.ppl[name].ph:"")+" · "+mhDateBn(mhToday())));
+var table=mhEl("table","mh-table");
+var thead=mhEl("tr");["তারিখ","বাবদ","আমি দিয়েছি","আপনি দিয়েছেন"].forEach(function(h){thead.appendChild(mhEl("th",null,h))});table.appendChild(thead);
+var run=0;
+entries.forEach(function(e){var give=e.t==="give"||e.t==="owe";run+=(give?1:-1)*(+e.a||0);
+var tr=mhEl("tr");tr.appendChild(mhEl("td",null,mhDateBn(e.d)));tr.appendChild(mhEl("td",null,e.n||"—"));
+tr.appendChild(mhEl("td",null,give?mhMoney(e.a):""));tr.appendChild(mhEl("td",null,give?"":mhMoney(e.a)));table.appendChild(tr)});
+paper.appendChild(table);
+paper.appendChild(mhEl("p","mh-amt",Math.abs(bal)<0.005?"হিসাব মিটেছে, জাযাকাল্লাহু খাইরান":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal)));
+wrap.appendChild(paper);
+var setCard=mhCard("বিবরণী সাজান");
+setCard.appendChild(mhField("আমার নাম",myName));
+setCard.appendChild(mhBtn("নাম সংরক্ষণ","ghost",function(){kh.myName=myName.value.trim();mhSet("khata",kh);mhKhataDraw()}));
+var acts=mhEl("div","acts");
+acts.appendChild(mhBtn("ছবি শেয়ার","primary",function(){mhKhataShareImage(kh,name,entries,bal)}));
+acts.appendChild(mhBtn("লেখা শেয়ার","ghost",function(){
+var txt="হিসাব বিবরণী — "+name+"\n"+entries.map(function(e){return mhDateBn(e.d)+" · "+(e.n||"—")+" · "+((e.t==="give"||e.t==="owe")?"আমি দিয়েছি ":"আপনি দিয়েছেন ")+mhMoney(e.a)}).join("\n")+"\n"+(Math.abs(bal)<0.005?"হিসাব মিটেছে":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal));
+if(navigator.share)navigator.share({title:"হিসাব বিবরণী",text:txt}).catch(function(){});
+else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("বিবরণী কপি হয়েছে")})}));
+acts.appendChild(mhBtn("প্রিন্ট / PDF","ghost",function(){document.body.classList.add("mh-printing");window.print();setTimeout(function(){document.body.classList.remove("mh-printing")},500)}));
+if(Math.abs(bal)>0.005)acts.appendChild(mhBtn("হিসাব মিটিয়ে দিন","rs",function(){
+if(!confirm(name+"-এর হিসাব মিটিয়ে দেবেন?"))return;
+kh.led.push({id:mhId("ld"),p:name,t:bal>0?"recv":"give",a:Math.abs(bal),d:mhToday(),n:"হিসাব মিটল",hs:1,w:"cash"});
+mhSet("khata",kh);toast("হিসাব মিটেছে");mhKhataDraw()}));
+setCard.appendChild(acts);wrap.appendChild(setCard);
+mhHead(wrap,"লেনদেনসমূহ");
+entries.slice().reverse().forEach(function(e){
+var give=e.t==="give"||e.t==="owe";
+var c=mhCard((e.n||"লেনদেন")+" · "+(give?"আমি দিলাম":"সে দিল"),mhDateBn(e.d)+" · "+mhMoney(e.a)+(e.hs?" · হিসাবে আছে":""));
+var a2=mhEl("div","acts");
+a2.appendChild(mhBtn(e.hs?"হিসাব থেকে সরান":"হিসাবে তুলুন","rs",function(){e.hs=e.hs?0:1;mhSet("khata",kh);mhKhataDraw()}));
+a2.appendChild(mhBtn("এডিট","ghost",function(){mhKhataEdit=e;mhKhataDraw();window.scrollTo(0,0)}));
+a2.appendChild(mhBtn("মুছুন","del",function(){if(!confirm("এই লেনদেন মুছে ফেলবেন?"))return;kh.led=kh.led.filter(function(x){return x.id!==e.id});mhSet("khata",kh);mhKhataDraw()}));
+c.appendChild(a2);wrap.appendChild(c)});
+var danger=mhCard("পুরো খাতা");
+danger.appendChild(mhBtn(name+"-এর পুরো খাতা মুছুন","del",function(){
+if(!confirm(name+"-এর সব লেনদেন মুছে ফেলবেন?"))return;
+kh.led=kh.led.filter(function(e){return e.p!==name});delete kh.ppl[name];mhKhataSel="";
+mhSet("khata",kh);mhKhataDraw()}));
+wrap.appendChild(danger);
+return wrap;
+}
+function mhKhataShareImage(kh,name,entries,bal){
+try{
+var W=1080,lineH=54,H=Math.max(700,340+entries.length*lineH);
+var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+var x=cv.getContext("2d");
+x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+x.fillStyle="#6b4fd8";x.fillRect(0,0,W,150);
+x.fillStyle="#ffffff";x.font="bold 52px sans-serif";x.fillText("হিসাব বিবরণী",60,85);
+x.font="34px sans-serif";x.fillText(name,60,130);
+x.fillStyle="#231f33";x.font="32px sans-serif";
+var y=230;
+entries.forEach(function(e){var give=e.t==="give"||e.t==="owe";
+x.fillText(mhDateBn(e.d)+"  "+(e.n||"—"),60,y);
+var amt=(give?"+":"−")+mhMoney(e.a);x.fillText(amt,W-60-x.measureText(amt).width,y);
+y+=lineH});
+y+=30;x.fillStyle="#6b4fd8";x.fillRect(60,y,W-120,3);y+=70;
+x.fillStyle="#231f33";x.font="bold 42px sans-serif";
+x.fillText(Math.abs(bal)<0.005?"হিসাব মিটেছে":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal),60,y);
+cv.toBlob(function(blob){
+if(!blob){toast("ছবি বানানো যায়নি");return}
+var file=new File([blob],"Hisab_"+name+"_"+mhToday()+".png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"হিসাব বিবরণী"}).catch(function(){});
+else{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);toast("ছবি নামানো হয়েছে")}
+},"image/png");
+}catch(e){if(typeof logErr==="function")logErr("খাতার ছবি",e);toast("ছবি বানানো যায়নি")}
+}
