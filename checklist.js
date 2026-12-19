@@ -187,9 +187,10 @@ b.onclick=function(){var q=ckLoad(),v=((q[it[0]]||0)+1)%3;if(v)q[it[0]]=v;else d
 var ac=document.createElement("div");ac.className="acts";var rb=document.createElement("button");rb.type="button";rb.className="ghost";rb.textContent="সব টিক মুছুন";
 rb.onclick=function(){if(rb.dataset.c!=="1"){rb.dataset.c="1";rb.textContent="নিশ্চিত? আবার চাপুন";setTimeout(function(){if(rb.isConnected){rb.dataset.c="";rb.textContent="সব টিক মুছুন"}},4000);return}ckSave({});ckDraw()};ac.appendChild(rb);R.appendChild(ac)
 }
-var erShow="",erMsg="",erState="";
+var erShow="",erMsg="",erState="",erStateT=null;
 function erCopy(text){erShow=text;
-function done(){erState="ok";erMsg="✓ কপি সম্পন্ন — এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("✓ কপি সম্পন্ন")}
+function done(){erState="ok";erMsg="✓ কপি সম্পন্ন — এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("✓ কপি সম্পন্ন");
+clearTimeout(erStateT);erStateT=setTimeout(function(){erState="";erMsg="";erShow="";erUI()},4000)}
 function fall(){erShow=text;erState="fail";erMsg="✗ কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন, অথবা শেয়ার বাটন ব্যবহার করুন।";erUI();toast("✗ কপি হয়নি")}
 /* আগে সরাসরি পদ্ধতি (ফোনে সবচেয়ে নির্ভরযোগ্য), তারপর clipboard, শেষে লেখা দেখিয়ে দেওয়া */
 try{
@@ -229,3 +230,5 @@ var y=document.createElement("div");y.className="acts";c.appendChild(y);
 y.appendChild(bt("নকল ত্রুটি ঘটান","ghost",function(){erTest=true;erMsg="দুটি পরীক্ষামূলক ত্রুটি ঘটানো হয়েছে।";setTimeout(function(){throw new Error("পরীক্ষামূলক ত্রুটি (কোড)")},0);Promise.reject(new Error("পরীক্ষামূলক ত্রুটি (promise)"));setTimeout(function(){erTest=false},300)}));
 }
 erUI();
+/* পেজ বদলালে কপির অবস্থা মুছে যায়, আবার ঢুকলে আগের লেখা থাকে না */
+addEventListener("hashchange",function(){if(erState||erShow||erMsg){erState="";erMsg="";erShow="";clearTimeout(erStateT);erUI()}});
