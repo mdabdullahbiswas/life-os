@@ -187,10 +187,10 @@ b.onclick=function(){var q=ckLoad(),v=((q[it[0]]||0)+1)%3;if(v)q[it[0]]=v;else d
 var ac=document.createElement("div");ac.className="acts";var rb=document.createElement("button");rb.type="button";rb.className="ghost";rb.textContent="সব টিক মুছুন";
 rb.onclick=function(){if(rb.dataset.c!=="1"){rb.dataset.c="1";rb.textContent="নিশ্চিত? আবার চাপুন";setTimeout(function(){if(rb.isConnected){rb.dataset.c="";rb.textContent="সব টিক মুছুন"}},4000);return}ckSave({});ckDraw()};ac.appendChild(rb);R.appendChild(ac)
 }
-var erShow="",erMsg="";
+var erShow="",erMsg="",erState="";
 function erCopy(text){
-function done(){erShow="";erMsg="রিপোর্ট কপি হয়েছে। এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("রিপোর্ট কপি হয়েছে")}
-function fall(){erShow=text;erMsg="নিজে থেকে কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন, অথবা শেয়ার বাটন ব্যবহার করুন।";erUI()}
+function done(){erShow="";erState="ok";erMsg="✓ কপি সম্পন্ন — এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("✓ কপি সম্পন্ন")}
+function fall(){erShow=text;erState="fail";erMsg="✗ কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন, অথবা শেয়ার বাটন ব্যবহার করুন।";erUI();toast("✗ কপি হয়নি")}
 /* আগে সরাসরি পদ্ধতি (ফোনে সবচেয়ে নির্ভরযোগ্য), তারপর clipboard, শেষে লেখা দেখিয়ে দেওয়া */
 try{
 var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
@@ -212,7 +212,10 @@ c.appendChild(sm(erMsg||(a.length?"শেষটি: "+new Date(Math.max.apply(nu
 if(a.length){var d=document.createElement("details");d.className="hp";var su=document.createElement("summary");su.textContent="তালিকা দেখুন";d.appendChild(su);a.slice().reverse().slice(0,8).forEach(function(o){var h=document.createElement("div");h.className="hrow";var sp=document.createElement("span");sp.textContent=o.w+(o.n>1?" (×"+Bn(o.n)+")":"")+(o.ts?" · পরীক্ষামূলক":"");var s2=document.createElement("small");s2.textContent=o.m;sp.appendChild(s2);h.appendChild(sp);d.appendChild(h)});c.appendChild(d)}
 if(erShow){var ta=document.createElement("textarea");ta.readOnly=true;ta.value=erShow;ta.rows=6;ta.setAttribute("aria-label","রিপোর্ট");ta.style.cssText="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px";c.appendChild(ta);setTimeout(function(){try{ta.focus();ta.select()}catch(e){}},0)}
 var x=document.createElement("div");x.className="acts";c.appendChild(x);
-x.appendChild(bt("রিপোর্ট কপি করুন","primary",function(){erMsg="";erFull(erCopy)}));
+var copyBtn=bt(erState==="ok"?"✓ কপি সম্পন্ন":erState==="fail"?"✗ কপি হয়নি — আবার চেষ্টা":"রিপোর্ট কপি করুন","primary",function(){erMsg="";erState="";erFull(erCopy)});
+if(erState==="ok")copyBtn.style.background="#22a55b";
+if(erState==="fail")copyBtn.style.background="#e5484d";
+x.appendChild(copyBtn);
 if(navigator.share)x.appendChild(bt("রিপোর্ট শেয়ার করুন","ghost",function(){erFull(function(t){navigator.share({title:"আমার কাজ — ত্রুটির রিপোর্ট",text:t}).catch(function(){})})}));
 if(a.length)x.appendChild(bt("মুছুন","ghost",function(){erMsg="";erShow="";erClear()}));
 var y=document.createElement("div");y.className="acts";c.appendChild(y);
