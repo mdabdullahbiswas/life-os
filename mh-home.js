@@ -68,7 +68,7 @@ return fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&lon
 wxOut.textContent="";
 wxOut.appendChild(mhEl("b",null,p.name));
 var suggest=[];
-d.daily.time.forEach(function(day,i){
+if(!d.daily||!d.daily.time){wxOut.textContent="আবহাওয়া পাওয়া যায়নি";return}d.daily.time.forEach(function(day,i){
 wxOut.appendChild(mhRow(mhDateBn(day),mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+"°",
 "বৃষ্টির সম্ভাবনা "+mhBn(d.daily.precipitation_probability_max[i]||0)+"%"));
 var rain=d.daily.precipitation_probability_max[i]||0;
