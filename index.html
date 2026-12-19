@@ -135,29 +135,9 @@
 <a class="card hsl" href="#items" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="9" width="20" height="16" rx="4" fill="#ffedd5"/><path d="M6 15h20" stroke="#ea580c" stroke-width="2"/><circle cx="16" cy="20" r="2.4" fill="#ea580c"/></svg><span><b>জিনিসের মেয়াদ</b><small>সাবস্ক্রিপশন, ডকুমেন্ট ও জিনিসের মেয়াদ শেষের সতর্কতা</small></span></a>
 <a class="card hsl" href="#bag" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#ffedd5"/><rect x="9" y="12" width="14" height="11" rx="2" fill="#ea580c"/><path d="M13 12v-1.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5V12" fill="none" stroke="#9a3412" stroke-width="1.4"/><path d="M9 17h14" stroke="#fed7aa" stroke-width="1.2"/></svg><span><b>সফরের ব্যাগ</b><small>ছাঁচ থেকে নতুন সফর, প্যাক করার টিক ও গণনা, সফরের আগের দিন রিমাইন্ডার</small></span></a>
 </section>
-<section class="view" id="grp-settings"><a class="mh-back" href="#more">‹ আরও</a>
-<h2>সেক্টর</h2>
-<div class="sectors" id="secList"></div>
-<div id="secEd"></div>
-<h2>হোম স্ক্রিনে যোগ করুন</h2>
-<div class="card" id="inCard"></div>
-<h2>নোটিফিকেশন</h2>
-<div class="card" id="ntCard"></div>
-<h2>অ্যাকাউন্ট</h2>
-<div class="card" id="acCard"></div>
-<h2>সিঙ্ক</h2>
-<div class="card" id="syncCard"></div>
-<h2>ব্যাকআপ</h2>
-<div class="card" id="bkCard"></div>
-<h2>অ্যাপ লক</h2>
-<div id="lkCard"></div>
-<h2>দীর্ঘদিন টিকিয়ে রাখা</h2>
-<div class="card" id="hlCard"></div>
-<h2>স্থগিত কাজ</h2>
-<div id="pzList"></div>
-<h2>MyHayat সেটিং</h2>
-<div class="card" id="mhSetCard"></div>
-<h2>থিম</h2>
+<section class="view" id="grp-settings">
+<a class="mh-back" href="#more">‹ আরও</a>
+<div class="card mh-acc" data-acc="look"><button class="mh-acc-head" type="button"><span>চেহারা</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body">
 <div class="card">
 <div class="row"><span>অ্যাপের রঙ</span></div>
 <div class="seg" id="themeSeg">
@@ -165,8 +145,7 @@
 <button data-t="light">হালকা</button>
 <button data-t="dark">গাঢ়</button>
 </div>
-</div>
-<h2>অ্যানিমেশন</h2>
+</div><h2>অ্যানিমেশন</h2>
 <div class="card">
 <div class="seg" id="amSeg">
 <button data-a="auto">স্বয়ংক্রিয়</button>
@@ -174,10 +153,24 @@
 <button data-a="lite">কম</button>
 </div>
 <small id="amNote"></small>
-</div>
-<h2>পরীক্ষা ও ত্রুটি</h2>
+</div><div id="mhSetLook"></div></div></div>
+<div class="card mh-acc" data-acc="notify"><button class="mh-acc-head" type="button"><span>নোটিফিকেশন ও রিমাইন্ডার</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body">
+<div class="card" id="ntCard"></div><div id="mhSetNotify"></div></div></div>
+<div class="card mh-acc" data-acc="account"><button class="mh-acc-head" type="button"><span>অ্যাকাউন্ট ও সিঙ্ক</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body"><h2>অ্যাকাউন্ট</h2>
+<div class="card" id="acCard"></div><h2>সিঙ্ক</h2>
+<div class="card" id="syncCard"></div><h2>ব্যাকআপ</h2>
+<div class="card" id="bkCard"></div><h2>MyHayat থেকে ডাটা আনা</h2><div id="mhSetAccount"></div></div></div>
+<div class="card mh-acc" data-acc="security"><button class="mh-acc-head" type="button"><span>নিরাপত্তা</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body">
+<div id="lkCard"></div></div></div>
+<div class="card mh-acc" data-acc="work"><button class="mh-acc-head" type="button"><span>কাজের সেটিং</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body"><h2>সেক্টর</h2>
+<div class="sectors" id="secList"></div>
+<div id="secEd"></div><h2>স্থগিত কাজ</h2>
+<div id="pzList"></div><h2>হোম স্ক্রিনে যোগ করুন</h2>
+<div class="card" id="inCard"></div><h2>দীর্ঘদিন টিকিয়ে রাখা</h2>
+<div class="card" id="hlCard"></div><div id="mhSetWork"></div></div></div>
+<div class="card mh-acc" data-acc="app"><button class="mh-acc-head" type="button"><span>অ্যাপ</span><span class="mh-acc-arrow">›</span></button><div class="mh-acc-body"><h2>পরীক্ষা ও ত্রুটি</h2>
 <a class="card hsl" href="#check"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="25" rx="5" fill="#dcfce7"/><path d="M10 12l2.5 2.5L18 9M10 21l2.5 2.5L18 18" fill="none" stroke="#22a55b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13h3M21 22h3" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/></svg><span><b>পরীক্ষার তালিকা</b><small>ফোন ও কম্পিউটারে সব ফিচার একে একে মিলিয়ে দেখুন</small></span></a>
-<div class="card" id="erCard" style="margin-top:12px"></div>
+<div class="card" id="erCard" style="margin-top:12px"></div><div id="mhSetApp"></div></div></div>
 </section>
 <section class="view" id="money"><div id="hsRoot"></div></section>
 <section class="view" id="find"><div id="fdRoot"></div></section>

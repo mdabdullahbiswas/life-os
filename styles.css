@@ -416,3 +416,9 @@ body.mh-printing #khataRoot .mh-paper{display:block!important;box-shadow:none}
 .mh-back{display:inline-block;margin:2px 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
 .mh-fav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mh-fav a{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
+.mh-acc{padding:0;overflow:hidden;margin-top:12px}
+.mh-acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:none;border:none;font:inherit;font-weight:700;font-size:16px;color:var(--text);cursor:pointer;text-align:left}
+.mh-acc-arrow{color:var(--muted);font-size:20px;transition:transform .2s}
+.mh-acc.open .mh-acc-arrow{transform:rotate(90deg)}
+.mh-acc-body{padding:0 18px 18px}
+.mh-acc-body h2:first-child{margin-top:4px}

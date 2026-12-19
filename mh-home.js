@@ -122,47 +122,51 @@ if(typeof bgOpen==="function"){var mhOrigBgOpen=bgOpen;bgOpen=function(){mhOrigB
 
 /* সেটিং কার্ড (#more) */
 function mhSettingsDraw(){
-var c=document.getElementById("mhSetCard");if(!c)return;c.textContent="";
+var look=document.getElementById("mhSetLook"),notify=document.getElementById("mhSetNotify"),
+account=document.getElementById("mhSetAccount"),work=document.getElementById("mhSetWork"),
+app=document.getElementById("mhSetApp");
+if(!look||!notify||!account||!work||!app)return;
+[look,notify,account,work,app].forEach(function(c){c.textContent=""});
 var x=mhExtra();
-c.appendChild(mhEl("b",null,"MyHayat থেকে আনা সেটিং"));
-c.appendChild(mhEl("div","gh","ভাষা"));
-c.appendChild(mhSeg([["bn","বাংলা"],["en","English"]],x.lang,function(v){x.lang=v;mhExtraSave(x);toast("ভাষা বদলাতে পেজ আবার লোড হচ্ছে");setTimeout(function(){location.reload()},600)}));
-c.appendChild(mhEl("div","gh","রঙের সেট"));
-c.appendChild(mhSeg([["os","Life OS"],["gold","শ্যাম্পেইন গোল্ড"],["emerald","গোল্ড + এমারেল্ড"],["navy","গোল্ড + নেভি"],["burgundy","গোল্ড + বারগান্ডি"]],x.accent,function(v){x.accent=v;mhExtraSave(x);mhApplyAccent()}));
-c.appendChild(mhEl("div","gh","দৈনিক সারাংশ (দিনে দুইবার)"));
+/* চেহারা: ভাষা ও রঙ */
+look.appendChild(mhEl("div","gh","ভাষা"));
+look.appendChild(mhSeg([["bn","বাংলা"],["en","English"]],x.lang,function(v){x.lang=v;mhExtraSave(x);toast("ভাষা বদলাতে পেজ আবার লোড হচ্ছে");setTimeout(function(){location.reload()},600)}));
+look.appendChild(mhEl("div","gh","রঙের সেট"));
+look.appendChild(mhSeg([["os","Life OS"],["gold","শ্যাম্পেইন গোল্ড"],["emerald","গোল্ড + এমারেল্ড"],["navy","গোল্ড + নেভি"],["burgundy","গোল্ড + বারগান্ডি"]],x.accent,function(v){x.accent=v;mhExtraSave(x);mhApplyAccent()}));
+/* নোটিফিকেশন ও রিমাইন্ডার */
+notify.appendChild(mhEl("div","gh","দৈনিক সারাংশ (দিনে দুইবার)"));
 var dgOn=x.digest.on?1:0;
-c.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],dgOn,function(v){dgOn=+v}));
+notify.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],dgOn,function(v){dgOn=+v}));
 var am=mhInput("time","",x.digest.am),pm=mhInput("time","",x.digest.pm);
-c.appendChild(mhField("প্রথম সময় — আজকের কাজ",am));c.appendChild(mhField("দ্বিতীয় সময় — বাকি কাজ",pm));
-c.appendChild(mhEl("div","gh","রোজার রিমাইন্ডার"));
+notify.appendChild(mhField("প্রথম সময় — আজকের কাজ",am));notify.appendChild(mhField("দ্বিতীয় সময় — বাকি কাজ",pm));
+notify.appendChild(mhEl("div","gh","রোজার রিমাইন্ডার"));
 var rzOn=x.rozaRm.on?1:0;
-c.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],rzOn,function(v){rzOn=+v}));
+notify.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],rzOn,function(v){rzOn=+v}));
 var sh=mhSelect([[0,"সেহরি শেষে"],[10,"১০ মিনিট আগে"],[20,"২০ মিনিট আগে"],[30,"৩০ মিনিট আগে"],[45,"৪৫ মিনিট আগে"],[60,"১ ঘণ্টা আগে"]],x.rozaRm.sh);
 var ni=mhInput("time","",x.rozaRm.ni||"21:00");
-c.appendChild(mhField("সেহরির আগে মনে করানো",sh));c.appendChild(mhField("আগের রাতে মনে করানো",ni));
+notify.appendChild(mhField("সেহরির আগে মনে করানো",sh));notify.appendChild(mhField("আগের রাতে মনে করানো",ni));
 var wkWrap=mhEl("label","mh-check");var wk=document.createElement("input");wk.type="checkbox";wk.checked=!!x.rozaRm.wk;
-wkWrap.appendChild(wk);wkWrap.appendChild(mhEl("span",null,"সোম–বৃহস্পতিবারও ধরুন"));c.appendChild(wkWrap);
-c.appendChild(mhEl("div","gh","রাতের খরচ-চেক ও হোমের আবহাওয়া"));
+wkWrap.appendChild(wk);wkWrap.appendChild(mhEl("span",null,"সোম–বৃহস্পতিবারও ধরুন"));notify.appendChild(wkWrap);
+notify.appendChild(mhEl("div","gh","রাতের খরচ-চেক"));
 var ntOn=x.night.on?1:0;
-c.appendChild(mhSeg([[0,"খরচ-চেক বন্ধ"],[1,"খরচ-চেক চালু"]],ntOn,function(v){ntOn=+v}));
-var nt=mhInput("time","",x.night.time);c.appendChild(mhField("খরচ-চেকের সময়",nt));
-var wxWrap=mhEl("label","mh-check");var wx=document.createElement("input");wx.type="checkbox";wx.checked=!!x.homeWx;
-wxWrap.appendChild(wx);wxWrap.appendChild(mhEl("span",null,"হোমে আবহাওয়া কার্ড দেখান"));c.appendChild(wxWrap);
-c.appendChild(mhBtn("সেটিং সংরক্ষণ করুন","primary",function(){
+notify.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],ntOn,function(v){ntOn=+v}));
+var nt=mhInput("time","",x.night.time);notify.appendChild(mhField("খরচ-চেকের সময়",nt));
+notify.appendChild(mhBtn("রিমাইন্ডার সংরক্ষণ করুন","primary",function(){
 x.digest={on:dgOn,am:am.value||"07:00",pm:pm.value||"22:00"};
 x.rozaRm={on:rzOn,sh:+sh.value,ift:1,ni:ni.value,wk:wk.checked?1:0};
-x.night.on=ntOn;x.night.time=nt.value||"21:00";x.homeWx=wx.checked?1:0;
-mhExtraSave(x);toast("সেটিং সংরক্ষণ হয়েছে");
+x.night.on=ntOn;x.night.time=nt.value||"21:00";
+mhExtraSave(x);toast("সংরক্ষণ হয়েছে");
 if((dgOn||rzOn||ntOn)&&typeof Notification!=="undefined"&&Notification.permission==="default")Notification.requestPermission();
 mhSettingsDraw()}));
-var acts=mhEl("div","acts");
-acts.appendChild(mhBtn("পেজ খুঁজুন (Ctrl+K)","ghost",mhSearchOpen));
-acts.appendChild(mhBtn("রিমাইন্ডার পরীক্ষা","ghost",function(){
+notify.appendChild(mhBtn("রিমাইন্ডার পরীক্ষা","ghost",function(){
 if(typeof Notification!=="undefined"&&Notification.permission!=="granted"){Notification.requestPermission().then(function(){mhNotify("পরীক্ষা","রিমাইন্ডার ঠিকমতো কাজ করছে","mh-test-"+Date.now())})}
 else mhNotify("পরীক্ষা","রিমাইন্ডার ঠিকমতো কাজ করছে","mh-test-"+Date.now())}));
-c.appendChild(acts);
-c.appendChild(mhEl("div","gh","MyHayat থেকে ডাটা আনা"));
-c.appendChild(mhEl("small",null,"MyHayat-এর সেটিং থেকে ব্যাকআপ ফাইল নামিয়ে এখানে দিন। তথ্যভান্ডার, সাক্ষাৎ, জিনিস, পড়াশোনা, ওয়ালেট, খাতা ও কাজ চলে আসবে।"));
+/* কাজের সেটিং: হোমের আবহাওয়া */
+var wxWrap=mhEl("label","mh-check");var wx=document.createElement("input");wx.type="checkbox";wx.checked=!!x.homeWx;
+wx.onchange=function(){x.homeWx=wx.checked?1:0;mhExtraSave(x);toast(wx.checked?"হোমে আবহাওয়া দেখানো হবে":"হোমে আবহাওয়া লুকানো হলো")};
+wxWrap.appendChild(wx);wxWrap.appendChild(mhEl("span",null,"হোমে আবহাওয়া কার্ড দেখান"));work.appendChild(wxWrap);
+/* অ্যাকাউন্ট ও সিঙ্ক: MyHayat থেকে ডাটা আনা */
+account.appendChild(mhEl("small",null,"MyHayat-এর সেটিং থেকে ব্যাকআপ ফাইল নামিয়ে এখানে দিন। তথ্যভান্ডার, সাক্ষাৎ, জিনিস, পড়াশোনা, ওয়ালেট, খাতা ও কাজ চলে আসবে।"));
 var file=document.createElement("input");file.type="file";file.accept="application/json,.json";
 file.onchange=function(){
 var f=file.files&&file.files[0];if(!f)return;
@@ -174,8 +178,8 @@ toast(parts.length?"আনা হয়েছে: "+parts.join(", "):"আনা�
 mhSettingsDraw();
 }catch(e){toast("ফাইল পড়া যায়নি")}};
 r.readAsText(f)};
-c.appendChild(file);
-c.appendChild(mhEl("div","gh","অ্যাপ"));
+account.appendChild(file);
+/* অ্যাপ */
 var a2=mhEl("div","acts");
 a2.appendChild(mhBtn("আপডেট ও ক্যাশ পরিষ্কার","ghost",function(){
 if(!confirm("ক্যাশ পরিষ্কার করে অ্যাপ আবার লোড হবে। ডাটা থাকবে।"))return;
@@ -183,16 +187,31 @@ var jobs=[];
 if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
 if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
 Promise.all(jobs).then(function(){location.reload()}).catch(function(){location.reload()})}));
-a2.appendChild(mhBtn("সব তথ্য মুছুন","del",function(){
+app.appendChild(a2);
+app.appendChild(mhEl("div","gh","বিপজ্জনক"));
+app.appendChild(mhBtn("সব তথ্য মুছুন","del",function(){
 if(!confirm("এই ডিভাইসের সব তথ্য মুছে যাবে। নিশ্চিত?"))return;
 if(!confirm("সত্যিই সব মুছবেন? ব্যাকআপ না থাকলে ফেরানো যাবে না।"))return;
 Object.keys(localStorage).filter(function(k){return k.indexOf("amarKaj")===0&&k!=="amarKajLock"}).forEach(function(k){localStorage.removeItem(k)});
 if(typeof localWipe==="function")localWipe();
 toast("সব তথ্য মোছা হয়েছে");setTimeout(function(){location.reload()},800)}));
-c.appendChild(a2);
 }
-document.addEventListener("DOMContentLoaded",function(){mhSettingsDraw()});
-setTimeout(mhSettingsDraw,800);
+/* সেটিংয়ের ভাগ খোলা-বন্ধ; শেষ খোলা ভাগ মনে থাকে */
+function mhAccInit(){
+var x=mhExtra();var open=x.setOpen||"";
+document.querySelectorAll(".mh-acc").forEach(function(acc){
+var key=acc.dataset.acc,head=acc.querySelector(".mh-acc-head"),body=acc.querySelector(".mh-acc-body");
+if(!head||!body||head.dataset.wired)return;head.dataset.wired="1";
+function paint(){var on=open===key;body.style.display=on?"":"none";acc.classList.toggle("open",on);head.setAttribute("aria-expanded",String(on))}
+paint();
+head.onclick=function(){open=open===key?"":key;x.setOpen=open;mhExtraSave(x);
+document.querySelectorAll(".mh-acc").forEach(function(a){
+var b=a.querySelector(".mh-acc-body"),h=a.querySelector(".mh-acc-head"),on=open===a.dataset.acc;
+if(b)b.style.display=on?"":"none";a.classList.toggle("open",on);if(h)h.setAttribute("aria-expanded",String(on))})};
+});
+}
+document.addEventListener("DOMContentLoaded",function(){mhSettingsDraw();mhAccInit()});
+setTimeout(function(){mhSettingsDraw();mhAccInit()},800);
 
 /* "আরও" পাতার ওপরের অংশ: খোঁজা ও প্রিয় জিনিস (পিন করা) */
 var mhFavEdit=0;
