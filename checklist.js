@@ -155,6 +155,7 @@ var CKL=[
 ["ত্রুটি ধরা",[
 ["e1","b","\"আরও → পরীক্ষা ও ত্রুটি\"-তে \"নকল ত্রুটি ঘটান\" চাপুন।","ত্রুটির সংখ্যা বাড়বে, তালিকায় \"পরীক্ষামূলক\" লেখা দুটি এন্ট্রি আসবে।"],
 ["e2","b","\"রিপোর্ট কপি করুন\" চেপে কোথাও পেস্ট করুন।","ত্রুটি ও সমস্যা-চিহ্নিত পরীক্ষার তালিকা পেস্ট হবে।"]
+]],
 ["MyHayat থেকে আনা অংশ",[
 ["h1","b","আরও → ব্যক্তিগত তথ্যভান্ডার খুলুন, একজন মানুষ যোগ করে পেজ আবার খুলুন।","তালিকা প্রথমে লুকানো থাকবে, সব দেখুন চাপলে মানুষটি থাকবে।"],
 ["h2","b","সাক্ষাৎ যোগ করুন প্রস্তুতিসহ, একটি প্রস্তুতিতে টিক দিন।","টিক মনে থাকবে, পরিচিত মানুষে নাম আসবে।"],
@@ -164,7 +165,6 @@ var CKL=[
 ["h6","b","খাতায় লেনদেন যোগ করে বিবরণী শেয়ার করুন।","বিবরণীর ছবি তৈরি হবে।"],
 ["h7","b","রমজান পাতায় কাযা বাড়িয়ে-কমিয়ে দেখুন, খতম পাতা খুলুন।","গণনা মনে থাকবে, খতমের পরিকল্পনা খুলবে।"],
 ["h8","b","আরও → MyHayat সেটিং থেকে English বাছুন, তারপর বাংলা ফিরিয়ে আনুন।","লেখা English হবে, ফিরিয়ে আনলে বাংলা হবে।"]
-]],
 ]]
 ];
 function ckLoad(){try{var j=JSON.parse(localStorage.getItem(CKK)||"{}");if(j&&typeof j==="object"&&!Array.isArray(j))return j}catch(e){logErr("পরীক্ষার তালিকা পড়া",e)}return{}}
@@ -188,8 +188,8 @@ var ac=document.createElement("div");ac.className="acts";var rb=document.createE
 rb.onclick=function(){if(rb.dataset.c!=="1"){rb.dataset.c="1";rb.textContent="নিশ্চিত? আবার চাপুন";setTimeout(function(){if(rb.isConnected){rb.dataset.c="";rb.textContent="সব টিক মুছুন"}},4000);return}ckSave({});ckDraw()};ac.appendChild(rb);R.appendChild(ac)
 }
 var erShow="",erMsg="",erState="";
-function erCopy(text){
-function done(){erShow="";erState="ok";erMsg="✓ কপি সম্পন্ন — এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("✓ কপি সম্পন্ন")}
+function erCopy(text){erShow=text;
+function done(){erState="ok";erMsg="✓ কপি সম্পন্ন — এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("✓ কপি সম্পন্ন")}
 function fall(){erShow=text;erState="fail";erMsg="✗ কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন, অথবা শেয়ার বাটন ব্যবহার করুন।";erUI();toast("✗ কপি হয়নি")}
 /* আগে সরাসরি পদ্ধতি (ফোনে সবচেয়ে নির্ভরযোগ্য), তারপর clipboard, শেষে লেখা দেখিয়ে দেওয়া */
 try{
@@ -210,7 +210,14 @@ function bt(t,cl,fn){var b=document.createElement("button");b.type="button";b.cl
 var real=a.filter(function(o){return!o.ts}).length,r=document.createElement("div");r.className="row";var l=document.createElement("span");l.textContent="ধরা পড়া ত্রুটি";var b=document.createElement("b");b.textContent=Bn(a.length)+"টি"+(a.length&&real<a.length?" ("+Bn(real)+"টি আসল)":"");r.appendChild(l);r.appendChild(b);c.appendChild(r);
 c.appendChild(sm(erMsg||(a.length?"শেষটি: "+new Date(Math.max.apply(null,a.map(function(o){return o.t}))).toLocaleString("bn-BD",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})+"। রিপোর্ট কপি করে আমাকে দেখান।":"কিছু ভাঙলে এখানে নীরবে জমা হবে। এগুলো শুধু এই ডিভাইসে থাকে, কোথাও পাঠানো হয় না, কাজের নাম বা টাকার অঙ্ক রাখা হয় না।")));
 if(a.length){var d=document.createElement("details");d.className="hp";var su=document.createElement("summary");su.textContent="তালিকা দেখুন";d.appendChild(su);a.slice().reverse().slice(0,8).forEach(function(o){var h=document.createElement("div");h.className="hrow";var sp=document.createElement("span");sp.textContent=o.w+(o.n>1?" (×"+Bn(o.n)+")":"")+(o.ts?" · পরীক্ষামূলক":"");var s2=document.createElement("small");s2.textContent=o.m;sp.appendChild(s2);h.appendChild(sp);d.appendChild(h)});c.appendChild(d)}
-if(erShow){var ta=document.createElement("textarea");ta.readOnly=true;ta.value=erShow;ta.rows=6;ta.setAttribute("aria-label","রিপোর্ট");ta.style.cssText="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px";c.appendChild(ta);setTimeout(function(){try{ta.focus();ta.select()}catch(e){}},0)}
+if(erShow){var ta=document.createElement("textarea");ta.readOnly=true;ta.value=erShow;ta.rows=8;ta.setAttribute("aria-label","রিপোর্ট");ta.style.cssText="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px";c.appendChild(ta);
+var bx=document.createElement("div");bx.className="acts";c.appendChild(bx);
+bx.appendChild(bt("সব বেছে নিন","ghost",function(){ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length)}));
+bx.appendChild(bt("ফাইল নামান","ghost",function(){
+var blob=new Blob([erShow],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="amar-kaj-report.txt";document.body.appendChild(a);a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast("ফাইল নামানো হয়েছে")}));
+setTimeout(function(){try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length)}catch(e){}},0)}
 var x=document.createElement("div");x.className="acts";c.appendChild(x);
 var copyBtn=bt(erState==="ok"?"✓ কপি সম্পন্ন":erState==="fail"?"✗ কপি হয়নি — আবার চেষ্টা":"রিপোর্ট কপি করুন","primary",function(){erMsg="";erState="";erFull(erCopy)});
 if(erState==="ok")copyBtn.style.background="#22a55b";
