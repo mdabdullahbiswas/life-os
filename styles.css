@@ -429,3 +429,6 @@ button.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)
 button.del{background:color-mix(in srgb,var(--s-health) 15%,transparent);color:var(--s-health)}
 button.primary:active,button.ghost:active,button.del:active{transform:scale(.96)}
 .card>button.primary,.card>button.ghost,.card>button.del{margin-top:12px}
+/* প্রিয় — বেছে নেওয়া চিপ অ্যাকসেন্ট রঙে */
+#mhMoreTop .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.mh-fav a{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--text);font-weight:600}

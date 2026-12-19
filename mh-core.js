@@ -32,8 +32,8 @@ function mhEmpty(txt){return mhEl("div","empty mh-empty",txt)}
 function mhHead(root,txt){root.appendChild(mhEl("h2",null,txt))}
 
 /* বাড়তি সেটিং ও ছোট ডাটা (রমজান, জামাত, রিমাইন্ডার, ভাষা, রঙ) */
-function mhExtraDef(){return{lang:"bn",accent:"os",digest:{on:1,am:"07:00",pm:"22:00"},rozaRm:{on:0,sh:30,ift:1,ni:"21:00",wk:0},night:{on:1,time:"21:00",last:""},homeWx:1,ram:{rf:{},rq:0,ram:{}},naflX:{},jamaat:{},bagX:{ret:[],season:{}},fired:{}}}
-function mhExtra(){var d=mhExtraDef(),o=mhGet("extra",{});Object.keys(d).forEach(function(k){if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))d[k]=Object.assign(d[k],o[k]);else if(o[k]!=null)d[k]=o[k]});return d}
+function mhExtraDef(){return{lang:"bn",accent:"os",digest:{on:1,am:"07:00",pm:"22:00"},rozaRm:{on:0,sh:30,ift:1,ni:"21:00",wk:0},night:{on:1,time:"21:00",last:""},homeWx:1,ram:{rf:{},rq:0,ram:{}},naflX:{},jamaat:{},bagX:{ret:[],season:{}},fired:{},fav:["namaz","wallet","study","meet"],setOpen:"",ntSound:1,qazaManual:{}}}
+function mhExtra(){var d=mhExtraDef(),o=mhGet("extra",{}),r=Object.assign({},o);Object.keys(d).forEach(function(k){if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))r[k]=Object.assign({},d[k],o[k]);else if(o[k]==null)r[k]=d[k]});return r}
 function mhExtraSave(x){return mhSet("extra",x)}
 function mhApplyAccent(){try{var a=mhExtra().accent;if(a&&a!=="os")document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent}catch(e){}}
 
