@@ -11,7 +11,7 @@ const D={
 'নামাজ':'Prayer','জিকির ও তাসবিহ':'Dhikr & Tasbih','নফল রোজা':'Nafl Fasting','রমজান ও কাযা রোজা':'Ramadan & Qaza Fasts','কুরআন খতম':'Quran Khatm',
 'নামাজ শেখা ও জামাত':'Learn Prayer & Jamaat','বই পড়ার তালিকা':'Reading List','পড়াশোনা':'Study','সফরের ব্যাগ':'Travel Bag','জিনিসের মেয়াদ':'Item Expiry',
 'সাক্ষাৎ':'Meetings','কম্পিউটারের কাজ':'Computer Tasks','ব্যক্তিগত তথ্যভান্ডার':'Personal Info Vault','হিসাব':'Accounts','ওয়ালেট':'Wallet','খাতা':'Ledger',
-'স্পিডোমিটার':'Speedometer','খুঁজুন':'Search','পরিসংখ্যান':'Statistics','পরীক্ষার তালিকা':'Checklist','আরও ও সেটিং':'More & Settings',
+'খুঁজুন':'Search','পরিসংখ্যান':'Statistics','পরীক্ষার তালিকা':'Checklist','আরও ও সেটিং':'More & Settings',
 'সব দেখুন':'Show all','লুকান':'Hide','নতুন মানুষ':'New person','সংরক্ষণ করুন':'Save','বাদ দিন':'Cancel','মুছুন':'Delete','এডিট':'Edit','কপি':'Copy',
 'নতুন সাক্ষাৎ':'New meeting','সব সাক্ষাৎ':'All meetings','পরিচিত মানুষ':'People I know','পরের সাক্ষাৎ':'Next meeting',
 'নতুন জিনিস':'New item','সব জিনিস':'All items','মেয়াদের দিকে নজর':'Expiry watch','নবায়ন':'Renew',

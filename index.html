@@ -48,18 +48,6 @@
 <script defer src="khatm.js"></script>
 <script defer src="books.js"></script>
 <script defer src="bag.js"></script>
-<script defer src="speedo-core.js"></script>
-<script defer src="speedo-data.js"></script>
-<script defer src="speedo-gps.js"></script>
-<script defer src="speedo-trip.js"></script>
-<script defer src="speedo-modes.js"></script>
-<script defer src="speedo-page.js"></script>
-<script defer src="speedo-history.js"></script>
-<script defer src="speedo-art.js"></script>
-<script defer src="speedo-mile.js"></script>
-<script defer src="speedo-elev.js"></script>
-<script defer src="speedo-hud.js"></script>
-<script defer src="speedo-batt.js"></script>
 <script defer src="mh-core.js"></script>
 <script defer src="mh-vault.js"></script>
 <script defer src="mh-meet.js"></script>
@@ -113,7 +101,6 @@
 <a class="card hsl" href="#roza" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fef3c7"/><path d="M19.5 9a7.5 7.5 0 1 0 0 14 6 6 0 0 1 0-14z" fill="#d97706"/><circle cx="22.5" cy="11" r="1.6" fill="#6b4fd8"/></svg><span><b>নফল রোজা</b><small>মাসের ক্যালেন্ডারে সোম-বৃহস্পতি, আইয়ামে বীজ, আরাফা, আশুরা ও শাওয়ালের রোজা; নিষিদ্ধ দিন আলাদা, রেখেছি-র টিক</small></span></a>
 <a class="card hsl" href="#books" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#dbeafe"/><path d="M9.5 9.5h6.5v13H9.5z" fill="#2563eb"/><path d="M16 9.5h6.5v13H16z" fill="#93c5fd"/><path d="M16 9.5v13" stroke="#fff" stroke-width="1.2"/></svg><span><b>বই পড়ার তালিকা</b><small>পড়ব, পড়ছি ও শেষ করেছি; প্রতিদিনের পৃষ্ঠা, শেষের আনুমানিক তারিখ, রেটিং-নোট, বছরের লক্ষ্য ও খোঁজা</small></span></a>
 <a class="card hsl" href="#bag" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#ffedd5"/><rect x="9" y="12" width="14" height="11" rx="2" fill="#ea580c"/><path d="M13 12v-1.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5V12" fill="none" stroke="#9a3412" stroke-width="1.4"/><path d="M9 17h14" stroke="#fed7aa" stroke-width="1.2"/></svg><span><b>সফরের ব্যাগ</b><small>ছাঁচ থেকে নতুন সফর, প্যাক করার টিক ও গণনা, সফরের আগের দিন রিমাইন্ডার</small></span></a>
-<a class="card hsl" href="#speedo" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#dbeafe"/><path d="M7.5 21a9 9 0 1 1 17 0" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/><path d="M16 20l5-7" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="20" r="2" fill="#1e3a8a"/></svg><span><b>স্পিডোমিটার</b><small>জিপিএসে গতি, দূরত্ব ও পথের রেখা, ইন্টারনেট ছাড়াই</small></span></a>
 <a class="card hsl" href="#pending" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fde7c8"/><path d="M16 9v8l5 3" fill="none" stroke="#f08a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>বাকি কাজ</b><small>যে কাজ সময়মতো হয়নি, নীরবে জমে থাকা</small></span></a>
 <a class="card hsl" href="#money" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="5" fill="#22a55b"/><circle cx="16" cy="17" r="5" fill="#bbf7d0"/><path d="M16 14.5v5M14.3 16h3.4" stroke="#14804a" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>হিসাব</b><small>গুগল শিটের দৈনন্দিন, দেনা-পাওনা, পড়াশোনা ও চাকরির খরচ</small></span></a>
 <a class="card hsl" href="#vault" style="margin-top:12px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#ede9fe"/><circle cx="16" cy="13" r="4" fill="#6b4fd8"/><path d="M8 25c2-4 5-6 8-6s6 2 8 6" fill="#a78bfa"/></svg><span><b>ব্যক্তিগত তথ্যভান্ডার</b><small>নিজের ও পরিচিতদের তথ্য, শিক্ষা ও যাচাই — তালিকা প্রথমে লুকানো থাকে</small></span></a>
@@ -180,7 +167,6 @@
 <section class="view" id="roza"><div id="rzRoot"></div></section>
 <section class="view" id="books"><div id="bkRoot"></div></section>
 <section class="view" id="bag"><div id="bgRoot"></div></section>
-<section class="view" id="speedo"><div id="spRoot"></div></section>
 <section class="view" id="vault"><div id="vaultRoot"></div></section>
 <section class="view" id="meet"><div id="meetRoot"></div></section>
 <section class="view" id="pc"><div id="pcRoot"></div></section>

@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v86";
+const V = "amar-kaj-v87";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
@@ -36,18 +36,6 @@ const CODE = [
   "./roza.js",
   "./books.js",
   "./bag.js",
-  "./speedo-core.js",
-  "./speedo-data.js",
-  "./speedo-gps.js",
-  "./speedo-trip.js",
-  "./speedo-modes.js",
-  "./speedo-page.js",
-  "./speedo-history.js",
-  "./speedo-art.js",
-  "./speedo-mile.js",
-  "./speedo-elev.js",
-  "./speedo-hud.js",
-  "./speedo-batt.js",
   "./home.js",
   "./khatm.js",
   "./mh-core.js",
