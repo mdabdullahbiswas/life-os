@@ -136,7 +136,7 @@ look.appendChild(mhSeg([["os","Life OS"],["gold","শ্যাম্পেইন
 /* নোটিফিকেশন ও রিমাইন্ডার */
 notify.appendChild(mhEl("div","gh","অবস্থা"));
 var perm=("Notification" in window)?Notification.permission:"unsupported";
-notify.appendChild(mhEl("small",null,perm==="granted"?"✓ নোটিফিকেশনের অনুমতি দেওয়া আছে। অ্যাপ বন্ধ থাকলেও রিমাইন্ডার সার্ভার থেকে আসবে (লগইন থাকলে)।":perm==="denied"?"✗ অনুমতি ব্লক করা আছে — ব্রাউজারের সাইট সেটিংস থেকে অনুমতি দিন, নইলে কোনো রিমাইন্ডারই আসবে না।":"অনুমতি দেওয়া হয়নি — চালু না করলে কোনো রিমাইন্ডারই আসবে না।"));
+notify.appendChild(mhEl("small",null,perm==="granted"?"✓ অনুমতি দেওয়া আছে। অ্যাপ বন্ধ থাকলেও আসবে (লগইন থাকলে)।":perm==="denied"?"✗ অনুমতি ব্লক — ব্রাউজারের সাইট সেটিংস থেকে দিন।":"অনুমতি দেওয়া হয়নি।"));
 if(perm==="default")notify.appendChild(mhBtn("নোটিফিকেশন চালু করুন","primary",function(){
 Notification.requestPermission().then(function(r){toast(r==="granted"?"নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন চালু হয়নি");
 if(r==="granted"&&typeof pushOn==="function")pushOn(true);mhSettingsDraw()})}));
@@ -166,7 +166,7 @@ notify.appendChild(mhEl("div","gh","রাতের খরচ-চেক"));
 var ntOn=x.night.on?1:0;
 notify.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],ntOn,function(v){ntOn=+v}));
 var nt=mhInput("time","",x.night.time);notify.appendChild(mhField("খরচ-চেকের সময়",nt));
-notify.appendChild(mhBtn("রিমাইন্ডার সংরক্ষণ করুন","primary",function(){
+notify.appendChild(mhBtn("সংরক্ষণ","primary",function(){
 x.digest={on:dgOn,am:am.value||"07:00",pm:pm.value||"22:00"};
 x.rozaRm={on:rzOn,sh:+sh.value,ift:1,ni:ni.value,wk:wk.checked?1:0};
 x.night.on=ntOn;x.night.time=nt.value||"21:00";
@@ -182,7 +182,7 @@ var wxWrap=mhEl("label","mh-check");var wx=document.createElement("input");wx.ty
 wx.onchange=function(){x.homeWx=wx.checked?1:0;mhExtraSave(x);toast(wx.checked?"হোমে আবহাওয়া দেখানো হবে":"হোমে আবহাওয়া লুকানো হলো")};
 wxWrap.appendChild(wx);wxWrap.appendChild(mhEl("span",null,"হোমে আবহাওয়া কার্ড দেখান"));work.appendChild(wxWrap);
 /* অ্যাকাউন্ট ও সিঙ্ক: MyHayat থেকে ডাটা আনা */
-account.appendChild(mhEl("small",null,"MyHayat-এর সেটিং থেকে ব্যাকআপ ফাইল নামিয়ে এখানে দিন। তথ্যভান্ডার, সাক্ষাৎ, জিনিস, পড়াশোনা, ওয়ালেট, খাতা ও কাজ চলে আসবে।"));
+account.appendChild(mhEl("small",null,"MyHayat-এর ব্যাকআপ ফাইল দিন — সব ডাটা চলে আসবে।"));
 var file=document.createElement("input");file.type="file";file.accept="application/json,.json";
 file.onchange=function(){
 var f=file.files&&file.files[0];if(!f)return;
@@ -235,7 +235,7 @@ function mhMoreOpen(){
 var top=document.getElementById("mhMoreTop");if(!top)return;top.textContent="";
 var x=mhExtra();
 if(!Array.isArray(x.fav))x.fav=["namaz","wallet","study","meet"];
-var c=mhCard("প্রিয়","বেশি ব্যবহারের জিনিস এক চাপে");
+var c=mhCard("প্রিয়");
 var favRow=mhEl("div","mh-fav");
 x.fav.forEach(function(id){
 var page=MH_PAGES.find(function(p){return p[0]===id});if(!page)return;
