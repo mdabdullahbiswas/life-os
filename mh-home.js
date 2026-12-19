@@ -134,6 +134,21 @@ look.appendChild(mhSeg([["bn","বাংলা"],["en","English"]],x.lang,functi
 look.appendChild(mhEl("div","gh","রঙের সেট"));
 look.appendChild(mhSeg([["os","Life OS"],["gold","শ্যাম্পেইন গোল্ড"],["emerald","গোল্ড + এমারেল্ড"],["navy","গোল্ড + নেভি"],["burgundy","গোল্ড + বারগান্ডি"]],x.accent,function(v){x.accent=v;mhExtraSave(x);mhApplyAccent()}));
 /* নোটিফিকেশন ও রিমাইন্ডার */
+notify.appendChild(mhEl("div","gh","অবস্থা"));
+var perm=("Notification" in window)?Notification.permission:"unsupported";
+notify.appendChild(mhEl("small",null,perm==="granted"?"✓ নোটিফিকেশনের অনুমতি দেওয়া আছে। অ্যাপ বন্ধ থাকলেও রিমাইন্ডার সার্ভার থেকে আসবে (লগইন থাকলে)।":perm==="denied"?"✗ অনুমতি ব্লক করা আছে — ব্রাউজারের সাইট সেটিংস থেকে অনুমতি দিন, নইলে কোনো রিমাইন্ডারই আসবে না।":"অনুমতি দেওয়া হয়নি — চালু না করলে কোনো রিমাইন্ডারই আসবে না।"));
+if(perm==="default")notify.appendChild(mhBtn("নোটিফিকেশন চালু করুন","primary",function(){
+Notification.requestPermission().then(function(r){toast(r==="granted"?"নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন চালু হয়নি");
+if(r==="granted"&&typeof pushOn==="function")pushOn(true);mhSettingsDraw()})}));
+var sndWrap=mhEl("label","mh-check");var snd=document.createElement("input");snd.type="checkbox";snd.checked=x.ntSound!==0;
+snd.onchange=function(){x.ntSound=snd.checked?1:0;mhExtraSave(x);toast(snd.checked?"শব্দ ও কম্পন চালু":"নীরব নোটিফিকেশন")};
+sndWrap.appendChild(snd);sndWrap.appendChild(mhEl("span",null,"শব্দ ও কম্পন"));notify.appendChild(sndWrap);
+try{
+var upcoming=(typeof mhPushEvents==="function"?mhPushEvents():[]).filter(function(e){return e.at>Date.now()}).sort(function(a,b){return a.at-b.at}).slice(0,6);
+if(upcoming.length){notify.appendChild(mhEl("div","gh","পরের রিমাইন্ডার"));
+upcoming.forEach(function(e){var d=new Date(e.at);
+notify.appendChild(mhEl("small",null,"• "+e.title+" — "+d.toLocaleDateString("bn-BD",{day:"numeric",month:"long"})+" "+d.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"})))})}
+}catch(e){}
 notify.appendChild(mhEl("div","gh","দৈনিক সারাংশ (দিনে দুইবার)"));
 var dgOn=x.digest.on?1:0;
 notify.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],dgOn,function(v){dgOn=+v}));
@@ -156,6 +171,7 @@ x.digest={on:dgOn,am:am.value||"07:00",pm:pm.value||"22:00"};
 x.rozaRm={on:rzOn,sh:+sh.value,ift:1,ni:ni.value,wk:wk.checked?1:0};
 x.night.on=ntOn;x.night.time=nt.value||"21:00";
 mhExtraSave(x);toast("সংরক্ষণ হয়েছে");
+try{if(typeof ntH!=="undefined"){ntH=parseInt(x.digest.am,10)||8;if(typeof save==="function")save();if(typeof pushOn==="function")pushOn(true)}}catch(e){}
 if((dgOn||rzOn||ntOn)&&typeof Notification!=="undefined"&&Notification.permission==="default")Notification.requestPermission();
 mhSettingsDraw()}));
 notify.appendChild(mhBtn("রিমাইন্ডার পরীক্ষা","ghost",function(){

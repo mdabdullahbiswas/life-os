@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v89";
+const V = "amar-kaj-v90";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
@@ -124,7 +124,7 @@ self.addEventListener("push", (e) => {
   const title = (typeof d.title === "string" && d.title) || "আমার কাজ";
   const body = typeof d.body === "string" ? d.body : "";
   const tag = typeof d.tag === "string" && d.tag ? d.tag : "server-push";
-  e.waitUntil(self.registration.showNotification(title, { body, tag, silent: true, requireInteraction: false, icon: "icon-192.png", data: { url: typeof d.url === "string" ? d.url : "./" } }));
+  e.waitUntil(self.registration.showNotification(title, { body, tag, silent: d.silent === true, vibrate: d.silent === true ? undefined : [120, 60, 120], requireInteraction: false, icon: "icon-192.png", data: { url: typeof d.url === "string" ? d.url : "./" } }));
 });
 
 self.addEventListener("notificationclick", (e) => {

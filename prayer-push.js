@@ -48,6 +48,7 @@ for(o=-1;o<=2;o++){
 day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+o);ds=ymd(day);
 prmEvents(day).forEach(function(e){
 out.push({id:e.id,at:e.at,until:e.until,title:e.title,body:e.body,tag:"prm-"+ds+"|"+e.id})})}
+if(typeof mhPushEvents==="function")try{out=out.concat(mhPushEvents())}catch(e){}
 return out}
 
 function prsUpload(ev,sig,n){
@@ -72,7 +73,7 @@ function prsTick(){
 if(PRS_BUSY||typeof prmEvents!=="function"||typeof prmCount!=="function")return;
 if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){prsSet("nopush");return}
 if(Notification.permission!=="granted"){prsSet("noperm");return}
-var n=prmCount(),last=prsLoad();
+var n=prmCount()+(typeof mhPushEvents==="function"?mhPushEvents().length:0),last=prsLoad();
 /* রিমাইন্ডার কখনো চালু হয়নি আর সার্ভারেও কিছু পাঠানো নেই: কিছু করার নেই */
 if(!n&&!last.n&&!last.sig){prsSet("off");return}
 if(!navigator.onLine)return;
