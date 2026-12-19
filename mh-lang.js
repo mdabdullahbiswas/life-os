@@ -18,7 +18,7 @@ const D={
 'ফোকাস টাইমার':'Focus timer','আজকের পড়া':'Studied today','দৈনিক রুটিন':'Daily routine','বিষয়সমূহ':'Subjects','পরীক্ষা':'Exams','সাপ্তাহিক পড়া':'Weekly study',
 'নতুন হিসাব':'New entry','ব্যয়':'Expense','আয়':'Income','ট্রান্সফার':'Transfer','মাসিক বাজেট':'Monthly budget','সঞ্চয় লক্ষ্য':'Savings goal',
 'নতুন লেনদেন':'New transaction','হিসাব বিবরণী':'Account statement','আমি পাব':'I will receive','আমি দেব':'I will pay','হিসাব মিটেছে':'Settled',
-'ভাষা':'Language','রঙের সেট':'Colour set','দৈনিক সারাংশ':'Daily summary','রোজার রিমাইন্ডার':'Fasting reminder','পেজ খুঁজুন':'Find a page',
+'ভাষা':'Language','ইবাদত':'Worship','কাজ ও পরিকল্পনা':'Work & Planning','টাকা':'Money','ব্যক্তিগত':'Personal','সেটিং':'Settings','প্রিয়':'Favourites','প্রিয় সাজান':'Edit favourites','রঙের সেট':'Colour set','দৈনিক সারাংশ':'Daily summary','রোজার রিমাইন্ডার':'Fasting reminder','পেজ খুঁজুন':'Find a page',
 'সেটিং সংরক্ষণ করুন':'Save settings','সব তথ্য মুছুন':'Delete all data','আপডেট ও ক্যাশ পরিষ্কার':'Update & clear cache',
 'ব্যালেন্স দেখতে ট্যাপ করুন':'Tap to reveal balance',
 'হাতে আছে':'In hand',
@@ -115,7 +115,7 @@ const D={
 'গন্তব্যের আবহাওয়া':'Destination weather','খুঁজুন':'Search','জেলা/উপজেলা বা শহরের নাম':'District, upazila or city name','গন্তব্যের নাম দিলে সেখানকার আবহাওয়া দেখে দরকারি জিনিসের পরামর্শ দেওয়া হবে।':'Enter a destination to get packing suggestions based on its weather.','জায়গাটি খুঁজে পাওয়া যায়নি':'Place not found','তারিখটি ১৬ দিনের পূর্বাভাসের বাইরে — কাছাকাছি এলে পরামর্শ আসবে।':'The date is beyond the 16-day forecast — suggestions will appear closer to the date.','দরকারি জিনিস যোগ করা আছে ✓':'Needed items are already added ✓','আবহাওয়া স্বাভাবিক — বাড়তি কিছু লাগবে না।':'Weather looks normal — nothing extra needed.','কাল':'Tomorrow','যাত্রার সময়':'Trip time','টুপি':'Cap',
 /* শ্রুতিমধুর নতুন লেখা (namaz.html) — পুরোনো চাবি অন্য পেজের জন্য রাখা আছে */
 'কোন যিকির কতবার পড়লেন, এখানে যত্ন করে লিখে রাখুন':'Log what you recited and how many times','এখনও কিছু লেখা হয়নি':'No entries yet','যে ওয়াক্ত পেরিয়ে গেছে অথচ টিক পড়েনি, তা এখানে জমা থাকবে · কাযা আদায় করে ওয়াক্তের নামে ট্যাপ করুন — তা আদায় হিসেবে লেখা থাকবে আর তালিকা থেকে সরে যাবে':'Prayers whose time ended without a tick appear here · tap a prayer once made up — it counts as prayed, is recorded, and leaves this list',
-'ভাষা':'Language','সেটিং':'Settings','হোম':'Home',
+'ভাষা':'Language','ইবাদত':'Worship','কাজ ও পরিকল্পনা':'Work & Planning','টাকা':'Money','ব্যক্তিগত':'Personal','সেটিং':'Settings','প্রিয়':'Favourites','প্রিয় সাজান':'Edit favourites','সেটিং':'Settings','হোম':'Home',
 /* লেনদেনের খাতা (invoice.html) */
 'জানু':'Jan','ফেব্রু':'Feb','সেপ্টে':'Sep','অক্টো':'Oct','নভে':'Nov','ডিসে':'Dec',
 'লেনদেনের খাতা':'Transaction ledger',

@@ -193,3 +193,44 @@ c.appendChild(a2);
 }
 document.addEventListener("DOMContentLoaded",function(){mhSettingsDraw()});
 setTimeout(mhSettingsDraw,800);
+
+/* "আরও" পাতার ওপরের অংশ: খোঁজা ও প্রিয় জিনিস (পিন করা) */
+var mhFavEdit=0;
+function mhMoreOpen(){
+var top=document.getElementById("mhMoreTop");if(!top)return;top.textContent="";
+var x=mhExtra();
+if(!Array.isArray(x.fav))x.fav=["namaz","wallet","study","meet"];
+var c=mhCard("প্রিয়","বেশি ব্যবহারের জিনিস এক চাপে");
+var favRow=mhEl("div","mh-fav");
+x.fav.forEach(function(id){
+var page=MH_PAGES.find(function(p){return p[0]===id});if(!page)return;
+var a=mhEl("a",null,page[1]);a.href="#"+id;favRow.appendChild(a)});
+if(!x.fav.length)favRow.appendChild(mhEl("small",null,"কিছু পিন করা নেই"));
+c.appendChild(favRow);
+c.appendChild(mhBtn(mhFavEdit?"সাজানো শেষ":"প্রিয় সাজান","ghost",function(){mhFavEdit=mhFavEdit?0:1;mhMoreOpen()}));
+if(mhFavEdit){
+c.appendChild(mhEl("small",null,"সর্বোচ্চ ৬টি পিন করা যাবে। চাপলেই যোগ বা বাদ হবে।"));
+var chips=mhEl("div","chips");
+MH_PAGES.filter(function(p){return["home","today","upcoming","more"].indexOf(p[0])<0}).forEach(function(p){
+var on=x.fav.indexOf(p[0])>=0;
+var b=mhBtn((on?"★ ":"")+p[1],"",function(){
+var i=x.fav.indexOf(p[0]);
+if(i>=0)x.fav.splice(i,1);
+else if(x.fav.length>=6){toast("সর্বোচ্চ ৬টি পিন করা যাবে");return}
+else x.fav.push(p[0]);
+mhExtraSave(x);mhMoreOpen()});
+b.setAttribute("aria-pressed",String(on));chips.appendChild(b)});
+c.appendChild(chips);
+}
+top.appendChild(c);
+var searchCard=mhCard("পেজ খুঁজুন");
+var inp=mhInput("search","পেজের নাম লিখুন…");
+var results=mhEl("div","mh-fav");
+inp.oninput=function(){
+results.textContent="";var q=inp.value.trim().toLowerCase();if(!q)return;
+MH_PAGES.filter(function(p){return p[1].toLowerCase().indexOf(q)>=0||p[0].indexOf(q)>=0}).forEach(function(p){
+var a=mhEl("a",null,p[1]);a.href="#"+p[0];results.appendChild(a)});
+if(!results.children.length)results.appendChild(mhEl("small",null,"কোনো পেজ মিলল না"))};
+searchCard.appendChild(inp);searchCard.appendChild(results);
+top.appendChild(searchCard);
+}
