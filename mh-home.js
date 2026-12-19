@@ -113,7 +113,7 @@ try{var bag=JSON.parse(localStorage.getItem("amarKajBag")||"{}");
 (bag.t||[]).forEach(function(t){txt+="\n"+(t.n||"ছাঁচ")+"\n";(t.g||[]).forEach(function(cat){(cat.i||[]).forEach(function(it){txt+="☐ "+it.n+"\n"})})});
 }catch(e){}
 if(navigator.share)navigator.share({title:"সফরের ব্যাগ",text:txt}).catch(function(){});
-else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("তালিকা কপি হয়েছে")});
+else mhCopyText(txt,"তালিকা কপি হয়েছে");
 }));
 wrap.appendChild(share);
 sec.appendChild(wrap);

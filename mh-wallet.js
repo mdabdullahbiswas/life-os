@@ -299,7 +299,7 @@ acts.appendChild(mhBtn("ছবি শেয়ার","primary",function(){mhKha
 acts.appendChild(mhBtn("লেখা শেয়ার","ghost",function(){
 var txt="হিসাব বিবরণী — "+name+"\n"+entries.map(function(e){return mhDateBn(e.d)+" · "+(e.n||"—")+" · "+((e.t==="give"||e.t==="owe")?"আমি দিয়েছি ":"আপনি দিয়েছেন ")+mhMoney(e.a)}).join("\n")+"\n"+(Math.abs(bal)<0.005?"হিসাব মিটেছে":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal));
 if(navigator.share)navigator.share({title:"হিসাব বিবরণী",text:txt}).catch(function(){});
-else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("বিবরণী কপি হয়েছে")})}));
+else mhCopyText(txt,"বিবরণী কপি হয়েছে")}));
 acts.appendChild(mhBtn("প্রিন্ট / PDF","ghost",function(){document.body.classList.add("mh-printing");window.print();setTimeout(function(){document.body.classList.remove("mh-printing")},500)}));
 if(Math.abs(bal)>0.005)acts.appendChild(mhBtn("হিসাব মিটিয়ে দিন","rs",function(){
 if(!confirm(name+"-এর হিসাব মিটিয়ে দেবেন?"))return;

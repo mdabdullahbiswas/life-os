@@ -1,6 +1,8 @@
 /* আমার কাজ · errlog.js (ধাপ ৫৩) — ত্রুটি নীরবে জমানো। সবার আগে লোড হয়, যাতে বাকি ফাইলের ত্রুটিও ধরা পড়ে।
    জমা থাকে এই ফোনেই (localStorage), কোথাও পাঠানো হয় না। কাজের নাম, টাকা বা পাসওয়ার্ড রাখা হয় না। */
-var ERK="amar-kaj-errs",ERMAX=40,erMem=[],erTest=false;
+var ERK="amar-kaj-errs",ERMAX=40,erMem=[],erTest=false,erVer="";
+/* সংস্করণ আগেই জেনে রাখা হয়, যাতে রিপোর্ট এক চাপেই (দেরি ছাড়া) তৈরি হয় — দেরি হলে ফোন কপি আটকে দেয় */
+try{if(window.caches&&caches.keys)caches.keys().then(function(k){erVer=k.filter(function(x){return x.indexOf("amar-kaj")===0}).join(", ")}).catch(function(){})}catch(e){}
 function erClean(s,n){s=String(s==null?"":s);s=s.replace(/(access_token|refresh_token|apikey|token|password|Bearer)([=:\s]+)[^\s&"',;]+/gi,"$1$2***");s=s.split(location.origin).join("");return s.length>n?s.slice(0,n)+"…":s}
 function erLoad(){try{var j=JSON.parse(localStorage.getItem(ERK)||"[]");if(Array.isArray(j))return j}catch(e){}return erMem.slice()}
 function erSave(a){erMem=a.slice();try{localStorage.setItem(ERK,JSON.stringify(a))}catch(e){}}

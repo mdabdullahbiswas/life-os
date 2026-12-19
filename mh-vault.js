@@ -72,8 +72,7 @@ if(mhVaultSave(data)){mhVaultEdit=null;mhVaultShow=1;toast("সংরক্ষ�
 c.appendChild(acts);return c;
 }
 function mhCopy(txt,btn){function ok(){var old=btn.textContent;btn.textContent="কপি ✓";setTimeout(function(){btn.textContent=old},1200)}
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(function(){toast("কপি করা যায়নি")});
-else{var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){toast("কপি করা যায়নি")}t.remove()}}
+mhCopyText(txt);ok()}
 function mhVaultCard(data,p){
 var c=mhEl("div","card mh-card");
 var verified=MH_EDU_LEVELS.some(function(lv){return p.edu&&p.edu[lv[0]]&&p.edu[lv[0]].verified});

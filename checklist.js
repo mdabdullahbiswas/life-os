@@ -189,8 +189,17 @@ rb.onclick=function(){if(rb.dataset.c!=="1"){rb.dataset.c="1";rb.textContent="�
 }
 var erShow="",erMsg="";
 function erCopy(text){
-function fall(){erShow=text;erMsg="নিজে থেকে কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন।";erUI()}
-try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){erShow="";erMsg="রিপোর্ট কপি হয়েছে।";erUI();toast("রিপোর্ট কপি হয়েছে")}).catch(fall);return}}catch(e){}
+function done(){erShow="";erMsg="রিপোর্ট কপি হয়েছে। এখন যেখানে পাঠাবেন সেখানে পেস্ট করুন।";erUI();toast("রিপোর্ট কপি হয়েছে")}
+function fall(){erShow=text;erMsg="নিজে থেকে কপি হয়নি। নিচের লেখাটি চেপে ধরে সব বেছে কপি করুন, অথবা শেয়ার বাটন ব্যবহার করুন।";erUI()}
+/* আগে সরাসরি পদ্ধতি (ফোনে সবচেয়ে নির্ভরযোগ্য), তারপর clipboard, শেষে লেখা দেখিয়ে দেওয়া */
+try{
+var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
+ta.style.cssText="position:fixed;left:0;top:0;opacity:0";
+document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,text.length);
+var ok=document.execCommand&&document.execCommand("copy");ta.remove();
+if(ok){done();return}
+}catch(e){}
+try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fall);return}}catch(e){}
 fall()
 }
 function erFull(cb){erReport(function(t){var p=ckProb();if(p.length){t+="\n\nসমস্যা চিহ্নিত পরীক্ষা ("+p.length+"টি):";p.forEach(function(it){t+="\n- ["+ckTag(it[1])+"] "+it[2]+" → হওয়া উচিত ছিল: "+it[3]})}cb(t)})}
@@ -204,6 +213,7 @@ if(a.length){var d=document.createElement("details");d.className="hp";var su=doc
 if(erShow){var ta=document.createElement("textarea");ta.readOnly=true;ta.value=erShow;ta.rows=6;ta.setAttribute("aria-label","রিপোর্ট");ta.style.cssText="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px";c.appendChild(ta);setTimeout(function(){try{ta.focus();ta.select()}catch(e){}},0)}
 var x=document.createElement("div");x.className="acts";c.appendChild(x);
 x.appendChild(bt("রিপোর্ট কপি করুন","primary",function(){erMsg="";erFull(erCopy)}));
+if(navigator.share)x.appendChild(bt("রিপোর্ট শেয়ার করুন","ghost",function(){erFull(function(t){navigator.share({title:"আমার কাজ — ত্রুটির রিপোর্ট",text:t}).catch(function(){})})}));
 if(a.length)x.appendChild(bt("মুছুন","ghost",function(){erMsg="";erShow="";erClear()}));
 var y=document.createElement("div");y.className="acts";c.appendChild(y);
 y.appendChild(bt("নকল ত্রুটি ঘটান","ghost",function(){erTest=true;erMsg="দুটি পরীক্ষামূলক ত্রুটি ঘটানো হয়েছে।";setTimeout(function(){throw new Error("পরীক্ষামূলক ত্রুটি (কোড)")},0);Promise.reject(new Error("পরীক্ষামূলক ত্রুটি (promise)"));setTimeout(function(){erTest=false},300)}));

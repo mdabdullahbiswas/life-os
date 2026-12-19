@@ -124,6 +124,19 @@ else if(tag.indexOf("mh-test")===0&&typeof toast==="function")toast(title+" — 
 else return false;
 return true;
 }
+/* নির্ভরযোগ্য কপি: আগে সরাসরি পদ্ধতি, তারপর clipboard */
+function mhCopyText(txt,okMsg){
+function done(){toast(okMsg||"কপি হয়েছে")}
+try{
+var ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");
+ta.style.cssText="position:fixed;left:0;top:0;opacity:0";
+document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt.length);
+var ok=document.execCommand&&document.execCommand("copy");ta.remove();
+if(ok){done();return}
+}catch(e){}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(function(){toast("কপি করা যায়নি")});
+else toast("কপি করা যায়নি");
+}
 function mhHm(d){return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function mhReminderTick(){
 try{
