@@ -11,14 +11,17 @@ var MH_WX_LABEL={0:"পরিষ্কার আকাশ",1:"প্রায়
 function mhBalCapsule(){
 var wrap=mhEl("div","hbal");
 var v=0;try{var w=mhWalletData();v=mhWalBalances(w,mhKhataData()).cash||0}catch(e){}
-var txt="৳"+Math.round(v).toLocaleString("en-IN");
+var txt="৳"+mhBn((Math.round(v*100)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}));
 var b=mhEl("button","bpill");b.type="button";b.setAttribute("aria-label","ব্যালেন্স দেখতে ট্যাপ করুন");
-b.innerHTML='<span class="bcoin">৳</span><span class="bl"><em>ব্যালেন্স দেখুন</em></span><span class="bv"><b class="'+(v<0?"neg ":"")+(txt.length>10?"lg":"")+'">'+txt+'</b></span>';
+b.innerHTML='<span class="brp"></span><span class="bcoin">৳</span><span class="bl"><em>ব্যালেন্স দেখুন</em></span><span class="bv"><b class="'+(v<0?"neg ":"")+(txt.length>10?"lg":"")+'">'+txt+'</b></span>';
 var t=null;
-b.onclick=function(){
+b.onclick=function(ev){
 if(b.classList.contains("open")){b.classList.remove("open");clearTimeout(t);return}
 b.classList.add("open");clearTimeout(t);
+var r=b.querySelector(".brp");
+if(r&&ev){var q=b.getBoundingClientRect();r.style.setProperty("--rx",(ev.clientX-q.left)+"px");r.style.setProperty("--ry",(ev.clientY-q.top)+"px");r.classList.remove("go");void r.offsetWidth;r.classList.add("go")}
 t=setTimeout(function(){b.classList.remove("open")},2800)};
+document.addEventListener("visibilitychange",function(){if(document.hidden){clearTimeout(t);b.classList.remove("open")}});
 wrap.appendChild(b);
 var go=mhEl("a","hbtn","→");go.href="#money";go.setAttribute("aria-label","হিসাব");
 wrap.appendChild(go);
