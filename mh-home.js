@@ -6,9 +6,30 @@ var g=h<5?"শুভ রাত্রি":h<12?"শুভ সকাল":h<16?"শ
 return g+", আসসালামু আলাইকুম";
 }
 var MH_WX_LABEL={0:"পরিষ্কার আকাশ",1:"প্রায় পরিষ্কার",2:"আংশিক মেঘলা",3:"মেঘলা",45:"কুয়াশা",48:"কুয়াশা",51:"গুঁড়ি বৃষ্টি",53:"গুঁড়ি বৃষ্টি",55:"গুঁড়ি বৃষ্টি",61:"বৃষ্টি",63:"বৃষ্টি",65:"ভারী বৃষ্টি",80:"বৃষ্টি",81:"বৃষ্টি",82:"ভারী বৃষ্টি",95:"বজ্রসহ বৃষ্টি",96:"বজ্রসহ বৃষ্টি",99:"বজ্রসহ বৃষ্টি"};
+
+/* ব্যালেন্স ক্যাপসুল — MyHayat-এর হোমের মতো: চাপ দিলে অঙ্ক, কয়েক সেকেন্ডে ঢেকে যায় */
+function mhBalCapsule(){
+var wrap=mhEl("div","hbal");
+var v=0;try{var w=mhWalletData();v=mhWalBalances(w,mhKhataData()).cash||0}catch(e){}
+var txt="৳"+Math.round(v).toLocaleString("en-IN");
+var b=mhEl("button","bpill");b.type="button";b.setAttribute("aria-label","ব্যালেন্স দেখতে ট্যাপ করুন");
+b.innerHTML='<span class="bcoin">৳</span><span class="bl"><em>ব্যালেন্স দেখুন</em></span><span class="bv"><b class="'+(v<0?"neg ":"")+(txt.length>10?"lg":"")+'">'+txt+'</b></span>';
+var t=null;
+b.onclick=function(){
+if(b.classList.contains("open")){b.classList.remove("open");clearTimeout(t);return}
+b.classList.add("open");clearTimeout(t);
+t=setTimeout(function(){b.classList.remove("open")},2800)};
+wrap.appendChild(b);
+var go=mhEl("a","hbtn","→");go.href="#money";go.setAttribute("aria-label","হিসাব");
+wrap.appendChild(go);
+return wrap;
+}
 function mhWeatherCard(){
 var x=mhExtra();if(!x.homeWx)return null;
-var c=mhCard(mhGreeting(),"ঢাকা · আবহাওয়া");
+var c=mhCard(null,null);
+var head=mhEl("div","mh-home-head");
+var gt=mhEl("div");gt.appendChild(mhEl("b",null,mhGreeting()));gt.appendChild(mhEl("small",null,"ঢাকা · আবহাওয়া"));
+head.appendChild(gt);head.appendChild(mhBalCapsule());c.appendChild(head);
 var body=mhEl("div");body.appendChild(mhEl("small",null,"লোড হচ্ছে…"));c.appendChild(body);
 function paint(d){
 body.textContent="";
@@ -231,6 +252,20 @@ setTimeout(function(){mhSettingsDraw();mhAccInit()},800);
 
 /* "আরও" পাতার ওপরের অংশ: খোঁজা ও প্রিয় জিনিস (পিন করা) */
 var mhFavEdit=0;
+
+/* আরও পেজ: অ্যাপের মতো আইকন গ্রিড */
+var MH_GRID=[["ইবাদত", [["more", "নামাজ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#d1f5ea\"/><path d=\"M21 9.5a7.5 7.5 0 1 0 0 13 6 6 0 0 1 0-13z\" fill=\"#0f9f7a\"/><circle cx=\"22\" cy=\"10\" r=\"1.6\" fill=\"#fbbf24\"/></svg>"], ["zikr", "জিকির ও তাসবিহ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#ede9fe\"/><circle cx=\"16\" cy=\"8.5\" r=\"2.4\" fill=\"#6b4fd8\"/><circle cx=\"22.6\" cy=\"12.3\" r=\"2.4\" fill=\"#6b4fd8\"/><circle cx=\"22.6\" cy=\"19.7\" r=\"2.4\" fill=\"#8b6fe8\"/><circle cx=\"16\" cy=\"23.5\" r=\"2.4\" fill=\"#8b6fe8\"/><circle cx=\"9.4\" cy=\"19.7\" r=\"2.4\" fill=\"#a78bfa\"/><circle cx=\"9.4\" cy=\"12.3\" r=\"2.4\" fill=\"#a78bfa\"/></svg>"], ["roza", "নফল রোজা", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#fef3c7\"/><path d=\"M19.5 9a7.5 7.5 0 1 0 0 14 6 6 0 0 1 0-14z\" fill=\"#d97706\"/><circle cx=\"22.5\" cy=\"11\" r=\"1.6\" fill=\"#6b4fd8\"/></svg>"], ["ramadan", "রমজান ও কাযা রোজা", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#e0e7ff\"/><path d=\"M20 9a7.5 7.5 0 1 0 0 14 6 6 0 0 1 0-14z\" fill=\"#4338ca\"/><circle cx=\"22\" cy=\"11\" r=\"1.6\" fill=\"#fbbf24\"/></svg>"], ["khatm", "কুরআন খতম", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M8 6h13a3 3 0 0 1 3 3v17H11a3 3 0 0 1-3-3z\" fill=\"#0f9f7a\"/><path d=\"M8 23a3 3 0 0 1 3-3h13\" fill=\"none\" stroke=\"#d1f5ea\" stroke-width=\"2\"/></svg>"], ["learn", "নামাজ শেখা ও জামাত", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#d1f5ea\"/><path d=\"M11 22V13a5 5 0 0 1 10 0v9\" fill=\"none\" stroke=\"#0f9f7a\" stroke-width=\"2.4\"/><path d=\"M16 6v3\" stroke=\"#0f9f7a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>"]]], ["কাজ ও পরিকল্পনা", [["upcoming", "সামনের কাজ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"24\" height=\"22\" rx=\"5\" fill=\"#dbeafe\"/><rect x=\"4\" y=\"6\" width=\"24\" height=\"8\" rx=\"4\" fill=\"#3b82f6\"/><circle cx=\"11\" cy=\"21\" r=\"2\" fill=\"#3b82f6\"/><circle cx=\"17\" cy=\"21\" r=\"2\" fill=\"#93c5fd\"/><circle cx=\"23\" cy=\"21\" r=\"2\" fill=\"#93c5fd\"/></svg>"], ["more", "বাকি কাজ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#fde7c8\"/><path d=\"M16 9v8l5 3\" fill=\"none\" stroke=\"#f08a24\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], ["meet", "সাক্ষাৎ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"13\" r=\"5\" fill=\"#dbeafe\"/><circle cx=\"21\" cy=\"13\" r=\"5\" fill=\"#bfdbfe\"/><path d=\"M5 26c1.5-4 4-6 7-6s5.5 2 7 6M16 26c1-3 2.5-4.5 5-4.5s4 1.5 5 4.5\" fill=\"#3b82f6\"/></svg>"], ["pc", "কম্পিউটারের কাজ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"7\" width=\"22\" height=\"15\" rx=\"3\" fill=\"#e0e7ff\"/><rect x=\"8\" y=\"10\" width=\"16\" height=\"9\" rx=\"2\" fill=\"#6b4fd8\"/><path d=\"M12 26h8\" stroke=\"#6b4fd8\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"], ["find", "খুঁজুন", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"14\" cy=\"14\" r=\"8\" fill=\"#e0e7ff\" stroke=\"#6b4fd8\" stroke-width=\"2.5\"/><path d=\"M20 20l7 7\" stroke=\"#6b4fd8\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"], ["stats", "পরিসংখ্যান ও ইতিহাস", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"16\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#a78bfa\"/><rect x=\"13\" y=\"8\" width=\"6\" height=\"19\" rx=\"2\" fill=\"#6b4fd8\"/><rect x=\"22\" y=\"12\" width=\"6\" height=\"15\" rx=\"2\" fill=\"#c4b5fd\"/></svg>"]]], ["টাকা", [["more", "হিসাব", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"26\" height=\"18\" rx=\"5\" fill=\"#22a55b\"/><circle cx=\"16\" cy=\"17\" r=\"5\" fill=\"#bbf7d0\"/><path d=\"M16 14.5v5M14.3 16h3.4\" stroke=\"#14804a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"], ["wallet", "ওয়ালেট", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"8\" width=\"24\" height=\"17\" rx=\"5\" fill=\"#6b4fd8\"/><rect x=\"4\" y=\"12\" width=\"24\" height=\"4\" fill=\"#a78bfa\"/><circle cx=\"23\" cy=\"20\" r=\"2.2\" fill=\"#fbbf24\"/></svg>"], ["khata", "খাতা", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"7\" y=\"4\" width=\"18\" height=\"24\" rx=\"3\" fill=\"#dcfce7\"/><path d=\"M11 11h10M11 16h10M11 21h6\" stroke=\"#22a55b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"]]], ["পড়াশোনা", [["more", "পড়াশোনা", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#fef3c7\"/><path d=\"M16 10v6l4 3\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>"], ["books", "বই পড়ার তালিকা", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#dbeafe\"/><path d=\"M9.5 9.5h6.5v13H9.5z\" fill=\"#2563eb\"/><path d=\"M16 9.5h6.5v13H16z\" fill=\"#93c5fd\"/><path d=\"M16 9.5v13\" stroke=\"#fff\" stroke-width=\"1.2\"/></svg>"]]], ["ব্যক্তিগত", [["more", "ব্যক্তিগত তথ্যভান্ডার", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#ede9fe\"/><circle cx=\"16\" cy=\"13\" r=\"4\" fill=\"#6b4fd8\"/><path d=\"M8 25c2-4 5-6 8-6s6 2 8 6\" fill=\"#a78bfa\"/></svg>"], ["items", "জিনিসের মেয়াদ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"9\" width=\"20\" height=\"16\" rx=\"4\" fill=\"#ffedd5\"/><path d=\"M6 15h20\" stroke=\"#ea580c\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"20\" r=\"2.4\" fill=\"#ea580c\"/></svg>"], ["bag", "সফরের ব্যাগ", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#ffedd5\"/><rect x=\"9\" y=\"12\" width=\"14\" height=\"11\" rx=\"2\" fill=\"#ea580c\"/><path d=\"M13 12v-1.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5V12\" fill=\"none\" stroke=\"#9a3412\" stroke-width=\"1.4\"/><path d=\"M9 17h14\" stroke=\"#fed7aa\" stroke-width=\"1.2\"/></svg>"]]], ["সেটিং", [["grp-settings", "সেটিং", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#e5e7eb\"/><path d=\"M16 10a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z\" fill=\"#6f6a82\"/></svg>"]]]];
+function mhGridDraw(top){
+MH_GRID.forEach(function(g){
+var card=mhCard(g[0]);card.classList.add("mh-grid-card");
+var grid=mhEl("div","mh-grid");
+g[1].forEach(function(it){
+var a=mhEl("a","mh-grid-item");a.href="#"+it[0];
+a.innerHTML=it[2];
+a.appendChild(mhEl("span",null,it[1]));
+grid.appendChild(a)});
+card.appendChild(grid);top.appendChild(card)});
+}
 function mhMoreOpen(){
 var top=document.getElementById("mhMoreTop");if(!top)return;top.textContent="";
 var x=mhExtra();
@@ -267,5 +302,5 @@ MH_PAGES.filter(function(p){return p[1].toLowerCase().indexOf(q)>=0||p[0].indexO
 var a=mhEl("a",null,p[1]);a.href="#"+p[0];results.appendChild(a)});
 if(!results.children.length)results.appendChild(mhEl("small",null,"কোনো পেজ মিলল না"))};
 searchCard.appendChild(inp);searchCard.appendChild(results);
-top.appendChild(searchCard);
+top.appendChild(searchCard);mhGridDraw(top);
 }

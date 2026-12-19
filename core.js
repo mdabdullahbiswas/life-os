@@ -1,12 +1,12 @@
 /* আমার কাজ · core.js — শুরু: লগইন-লিংক ধরা, পাতা বদল (router), টোস্ট, সেক্টরের শুরুর তালিকা, কাজের তালিকা ও তারিখের সহায়ক */
 var RC=null,RCerr="",RCsc=0;(function(){var h=location.hash;if(h.indexOf("access_token=")<0&&h.indexOf("error=")<0)return;var p=new URLSearchParams(h.slice(1));if(p.get("type")==="recovery"&&p.get("access_token")){RC={at:p.get("access_token"),rt:p.get("refresh_token")||"",ex:+p.get("expires_in")||3600}}else if(p.get("error")){RCerr="লিংকের মেয়াদ শেষ হয়েছে বা আগেই ব্যবহার হয়েছে। পাসওয়ার্ড বদলাতে চাইলে ইমেইল লিখে \"পাসওয়ার্ড ভুলে গেছেন?\" চাপুন।"}else return;try{history.replaceState(null,"",location.pathname+location.search+"#more")}catch(e){location.hash="#more"}})();
-var titles={home:"হোম",today:"আজকের কাজ",upcoming:"সামনের কাজ",pending:"বাকি কাজ",more:"আরও",money:"হিসাব",find:"খুঁজুন",stats:"পরিসংখ্যান",check:"পরীক্ষার তালিকা",namaz:"নামাজ",zikr:"জিকির ও তাসবিহ",roza:"নফল রোজা",books:"বই পড়ার তালিকা",bag:"সফরের ব্যাগ",vault:"ব্যক্তিগত তথ্যভান্ডার",meet:"সাক্ষাৎ",pc:"কম্পিউটারের কাজ",items:"জিনিসের মেয়াদ",study:"পড়াশোনা",wallet:"ওয়ালেট",khata:"খাতা",ramadan:"রমজান ও কাযা রোজা",khatm:"কুরআন খতম",learn:"নামাজ শেখা ও জামাত","grp-ibadat":"ইবাদত","grp-work":"কাজ ও পরিকল্পনা","grp-money":"টাকা","grp-study":"পড়াশোনা","grp-personal":"ব্যক্তিগত","grp-settings":"সেটিং"};
+var titles={home:"হোম",today:"আজকের কাজ",upcoming:"সামনের কাজ",pending:"বাকি কাজ",more:"আরও",money:"হিসাব",find:"খুঁজুন",stats:"পরিসংখ্যান",check:"পরীক্ষার তালিকা",namaz:"নামাজ",zikr:"জিকির ও তাসবিহ",roza:"নফল রোজা",books:"বই পড়ার তালিকা",bag:"সফরের ব্যাগ",vault:"ব্যক্তিগত তথ্যভান্ডার",meet:"সাক্ষাৎ",pc:"কম্পিউটারের কাজ",items:"জিনিসের মেয়াদ",study:"পড়াশোনা",wallet:"ওয়ালেট",khata:"খাতা",ramadan:"রমজান ও কাযা রোজা",khatm:"কুরআন খতম",learn:"নামাজ শেখা ও জামাত","grp-settings":"সেটিং"};
 var views=document.querySelectorAll(".view"),links=document.querySelectorAll("nav a");
 function show(){
 var v=location.hash.slice(1);if(!titles[v])v="home";
 views.forEach(function(s){s.classList.toggle("on",s.id===v)});
 links.forEach(function(a){
-if(a.dataset.v===v||((v==="pending"||v==="money"||v==="find"||v==="stats"||v==="check"||v==="namaz"||v==="zikr"||v==="roza"||v==="books"||v==="bag"||v==="vault"||v==="meet"||v==="pc"||v==="items"||v==="study"||v==="wallet"||v==="khata"||v==="ramadan"||v==="khatm"||v==="learn"||v.indexOf("grp-")===0)&&a.dataset.v==="more"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+if(a.dataset.v===v||((v==="pending"||v==="upcoming"||v==="find"||v==="stats"||v==="check"||v==="namaz"||v==="zikr"||v==="roza"||v==="books"||v==="bag"||v==="vault"||v==="meet"||v==="pc"||v==="items"||v==="study"||v==="wallet"||v==="khata"||v==="ramadan"||v==="khatm"||v==="learn"||v.indexOf("grp-")===0)&&a.dataset.v==="more"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
 });
 document.getElementById("title").textContent=titles[v];
 window.scrollTo(0,0);

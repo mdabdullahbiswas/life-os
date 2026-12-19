@@ -92,7 +92,7 @@
 /* নিচের মেনু: ভাসমান কাচের পিল, + বোতাম সব পাতায় ঠিক মাঝখানে (ক্রম order দিয়ে বাঁধা) */
 nav[aria-label]{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
 nav[aria-label] .in{pointer-events:auto;position:relative;height:68px;align-items:center;grid-template-columns:1fr 1fr 84px 1fr 1fr;border-radius:30px;padding:0 6px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);box-shadow:0 18px 40px -14px rgba(70,40,160,.45),0 2px 8px rgba(60,40,120,.08),inset 0 1px 0 rgba(255,255,255,.5)}
-nav[aria-label] a[data-v="home"]{order:1}nav[aria-label] a[data-v="today"]{order:2}nav[aria-label] .add{order:3}nav[aria-label] a[data-v="upcoming"]{order:4}nav[aria-label] a[data-v="more"]{order:5}
+nav[aria-label] a[data-v="home"]{order:1}nav[aria-label] a[data-v="today"]{order:2}nav[aria-label] .add{order:3}nav[aria-label] a[data-v="money"]{order:4}nav[aria-label] a[data-v="more"]{order:5}
 nav[aria-label] a{align-self:stretch;justify-content:center;padding:6px 0;gap:3px;font-size:11.5px;transition:color .2s}
 nav[aria-label] a svg{width:25px;height:25px;opacity:.6;transition:transform .25s cubic-bezier(.3,1.4,.5,1),opacity .2s,filter .2s}
 nav[aria-label] a[aria-current="page"]{color:var(--accent);font-weight:600}
@@ -432,3 +432,26 @@ button.primary:active,button.ghost:active,button.del:active{transform:scale(.96)
 /* প্রিয় — বেছে নেওয়া চিপ অ্যাকসেন্ট রঙে */
 #mhMoreTop .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .mh-fav a{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--text);font-weight:600}
+/* আরও: আইকন গ্রিড */
+.mh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mh-grid-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 10px;border-radius:16px;text-decoration:none;color:var(--text);text-align:center;transition:transform .15s var(--ease),background .2s}
+.mh-grid-item:active{transform:scale(.94);background:var(--bg)}
+.mh-grid-item svg{width:44px;height:44px}
+.mh-grid-item span{font-size:12px;line-height:1.35;font-weight:600}
+/* হোম: শুভেচ্ছা + ব্যালেন্স ক্যাপসুল (MyHayat ধাঁচ) */
+.mh-home-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mh-home-head b{font-size:17px}
+.hbal{flex:none;display:flex;align-items:center;gap:6px;padding:3px;border:1px solid rgba(201,151,47,.55);border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#FBF3DE);box-shadow:inset 0 1px 0 #fff,0 10px 18px -12px rgba(138,100,32,.75)}
+.hbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;text-decoration:none;background:linear-gradient(145deg,#FDEBB0,#D0A038 60%,#B98826);color:#2A1E0F;border:1px solid rgba(255,236,176,.8)}
+.bpill{position:relative;display:block;width:112px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;cursor:pointer;overflow:hidden;text-align:left;-webkit-tap-highlight-color:transparent}
+.bcoin{position:absolute;top:5px;left:4px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:700 16px/1 "Noto Serif Bengali",Inter,serif;color:#2A1E0F;background:linear-gradient(145deg,#FDEBB0,#D0A038 60%,#B98826);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 9px -5px rgba(138,100,32,.9);transition:left .8s cubic-bezier(.6,0,.25,1)}
+.bpill.open .bcoin{left:calc(100% - 32px)}
+.bl,.bv{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;transition:opacity .7s ease,transform .9s cubic-bezier(.25,.8,.25,1),filter .7s ease}
+.bl{left:36px;right:2px}
+.bv{left:2px;right:36px;justify-content:center;opacity:0;transform:translateY(8px);filter:blur(4px)}
+.bl em{font-style:normal;font-size:11.5px;font-weight:700;color:#2A1E0F}
+.bv b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#4A3414}
+.bv b.lg{font-size:11.5px}
+.bv b.neg{color:#C0392B}
+.bpill.open .bl{opacity:0;transform:translateY(-8px);filter:blur(4px)}
+.bpill.open .bv{opacity:1;transform:none;filter:none;transition-delay:.25s}
