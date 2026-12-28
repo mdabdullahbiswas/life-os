@@ -340,6 +340,7 @@ function mhMoneyOpen(){
 var hr=document.getElementById("hsRoot");
 if(hr&&!window._sheetOpen)hr.style.display="none";
 mhWalletDraw();
+setTimeout(function(){mhSheetBackup(false)},1500);
 }
 
 function mhWalIcon(id){
@@ -394,6 +395,7 @@ Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,8).forEach
 card.appendChild(mhRow(cn,mhMoney(cats[cn]),"এ মাসে"));
 });
 }
+card.appendChild(mhBtn("এখনই শিটে ব্যাকআপ পাঠান","ghost",function(){mhSheetBackup(true)}));
 card.appendChild(mhBtn("শিটের পুরনো ডাটা আনুন","ghost",function(){mhSheetImport()}));
 var sh=mhBtn(window._sheetOpen?"গুগল শিট লুকান":"গুগল শিট (ব্যাকআপ)","ghost",function(){
 window._sheetOpen=!window._sheetOpen;
@@ -419,4 +421,20 @@ if(x.k>0)push({t:"out",c:"o",cn:x.c||"খরচ",a:+x.k,n:x.b||"",d:x.d||"",w:"c
 });
 if(added&&mhSet("wallet",w)){toast(mhBn(added)+"টি পুরনো হিসাব আনা হয়েছে");mhWalletDraw()}
 else toast("নতুন কিছু নেই — সব আগেই আছে");
+}
+
+/* অ্যাপের নতুন এন্ট্রি শিটে ব্যাকআপ: হিসাব পেজ খুললেই, দিনে অন্তত একবার */
+function mhSheetBackup(manual){
+if(typeof HS==="undefined"||!HS.ready||!HS.u)return;
+var w=mhWalletData(),n=0;
+w.fin.forEach(function(f){
+if(f.hist||f.sh||!(+f.a>0)||!f.d)return;
+var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
+var b=((f.cn||"হিসাব")+(f.n?" · "+f.n:"")+" ("+(wal?wal.n:"")+")").slice(0,200);
+HS.q.push({op:{kind:"daily",id:(typeof hsRid==="function"?hsRid():mhId("op")),d:f.d,tm:"",b:b,dan:0,j:f.t==="in"?+f.a:0,k:f.t==="out"?+f.a:0},ok:0,at:Date.now()});
+f.sh=1;n++;
+});
+if(n){mhSet("wallet",w);if(typeof hsSave==="function")hsSave();if(typeof hsFlush==="function")hsFlush();
+if(manual)toast(mhBn(n)+"টি এন্ট্রি শিটে পাঠানো হচ্ছে")}
+else if(manual)toast("শিটে পাঠানোর মতো নতুন এন্ট্রি নেই");
 }
