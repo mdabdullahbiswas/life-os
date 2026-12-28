@@ -103,7 +103,9 @@ return any};
 E.seed=function(){
 E.scan();
 Object.keys(E.m).forEach(function(d){queue(d)});
-if(Object.keys(FD).length)queueSet(C.fields())};
+if(Object.keys(FD).length){var cur=C.fields(),now=Date.now();
+Object.keys(FD).forEach(function(f){if(JSON.stringify(cur[f])!==FD[f])E.ft[f]=Math.max(now,(E.ft[f]||0)+1)});
+put();queueSet(cur)}};
 
 /* অন্য অ্যাকাউন্টে গেলে এই ফোনের তথ্য মুছে ফেলা (কাজের তালিকার মতোই)।
    সেটিং থাকে, কিন্তু "পুরোনো" (সময় ১) ধরা হয়, যাতে নতুন অ্যাকাউন্টের নিজের সেটিং থাকলে সেটাই জেতে */
@@ -232,3 +234,9 @@ fieldMerge:function(f,loc,rem){return CF&&typeof CF.merge==="function"?CF.merge(
 wipe:function(){localStorage.removeItem(LS);if(CF)localStorage.removeItem(CF.ls)},
 watch:CF?[LS,CF.ls]:[LS],
 redraw:function(){if(typeof o.redraw==="function")o.redraw()}})}
+
+/* অ্যাপ খুললে/ফিরলে/ইন্টারনেট ফিরলে: নিজের ডাটা নতুন ছাপে পাঠানো + সার্ভার থেকে নামানো */
+function dsKick(){try{if(typeof loaded!=="undefined"&&loaded&&typeof au!=="undefined"&&au&&navigator.onLine){dsSeedAll();if(typeof trySync==="function")trySync();if(typeof pull==="function")pull()}}catch(e){}}
+addEventListener("online",dsKick);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dsKick()});
+setTimeout(dsKick,3000);
