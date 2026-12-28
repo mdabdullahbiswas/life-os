@@ -414,8 +414,8 @@ function push(f){var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.n||f.cn||"");if(se
 if(x.j>0)push({t:"in",c:"o",cn:x.c||"জমা",a:+x.j,n:x.b||"",d:x.d||"",w:"cash",hist:1});
 if(x.k>0)push({t:"out",c:"o",cn:x.c||"খরচ",a:+x.k,n:x.b||"",d:x.d||"",w:"cash",hist:1});
 });
-[["edu","পড়াশোনা"],["job","চাকরি"]].forEach(function(k){
-(HS.d[k[0]]||[]).forEach(function(x){if(x.a>0)push({t:"out",c:"o",cn:k[1],a:+x.a,n:x.b||x.p||"",d:x.d||"",w:"cash",p:k[0],hist:1})});
+[["study","পড়াশোনা","edu"],["job","চাকরি","job"]].forEach(function(k){
+(HS.d[k[0]]||[]).forEach(function(x){if(x.a>0)push({t:"out",c:"o",cn:k[1],a:+x.a,n:x.b||x.p||"",d:x.d||"",w:"cash",p:k[2],hist:1})});
 });
 if(added&&mhSet("wallet",w)){toast(mhBn(added)+"টি পুরনো হিসাব আনা হয়েছে");mhWalletDraw()}
 else toast("নতুন কিছু নেই — সব আগেই আছে");
