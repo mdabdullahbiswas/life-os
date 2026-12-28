@@ -15,5 +15,5 @@ if(CAL.sel){var ds=CAL.sel,o=calDay(ds),P=E("div","calp");P.appendChild(E("h3","
 if(!o.length)P.appendChild(E("p","sum","এই দিনে কোনো কাজ নেই।"));
 o.forEach(function(e){var k=e.k,el=E("div","task"+(e.done?" done":""));el.style.setProperty("--c","var(--s-"+k.s+",var(--muted))");el.tabIndex=0;var n=E("b","",k.t),m=E("small","",[k.tm?tName(k.tm):"",ukMeta(k)].filter(Boolean).join(" · "));el.appendChild(E("em","",sName(k.s)));el.appendChild(n);if(m.textContent)el.appendChild(m);
 if(ds<=td){var ck=document.createElement("button");ck.type="button";ck.className="ck";ck.setAttribute("aria-label",e.done?"আবার চালু করুন":"সম্পন্ন করুন");ck.setAttribute("aria-pressed",e.done?"true":"false");ck.onclick=function(ev){ev.stopPropagation();calTog(k,ds,!e.done)};el.appendChild(ck)}else el.style.paddingRight="16px";
-el.onclick=function(ev){if(!ev.target.closest(".ck"))openSheet(k)};el.onkeydown=function(ev){if(ev.key==="Enter"&&ev.target===el)openSheet(k)};P.appendChild(el)});
+el.onclick=function(ev){if(!ev.target.closest(".ck"))openDetail(k)};el.onkeydown=function(ev){if(ev.key==="Enter"&&ev.target===el)openDetail(k)};P.appendChild(el)});
 var ad=E("button","add2","+ এই দিনে কাজ যোগ করুন");ad.type="button";ad.onclick=function(){openSheet();day.value=ds};P.appendChild(ad);R.appendChild(P)}}

@@ -485,3 +485,9 @@ button.primary:active,button.ghost:active,button.del:active{transform:scale(.96)
 @media(prefers-reduced-motion:reduce){.bpill::before,.bl em,.bcoin{animation:none}.bl,.bv,.bcoin{transition:opacity .2s!important}.bpill.open .bcoin{animation:none}.brp.go{animation:none}}
 #upBox{margin-top:22px}
 #upBox .up-empty{padding:18px}
+.dt-row{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.dt-row span{color:var(--muted);font-size:14px}
+.dt-row b{font-size:15px;text-align:right}
+.dt-note{margin-top:14px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);white-space:pre-wrap}
+.dt-sub{display:block;width:100%;text-align:left;padding:11px 12px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:15px}
+.dt-sub.dn{opacity:.55;text-decoration:line-through}

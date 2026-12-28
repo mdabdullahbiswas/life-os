@@ -29,7 +29,7 @@ function ukLoad(k){tkNt.value=k&&typeof k.nt==="string"?k.nt:"";ukv=k&&Array.isA
 function ukApply(o){var n=tkNt.value.trim();if(n)o.nt=n;else delete o.nt;if(ukv.length)o.st=ukv.slice();else delete o.st}
 function ukMeta(k){var a=[];if(k&&Array.isArray(k.st)&&k.st.length){var d=k.st.filter(function(x){return x.charAt(0)==="1"}).length;a.push(Bn(d)+"/"+Bn(k.st.length)+" উপকাজ")}if(k&&k.nt)a.push("নোট");return a.join(" · ")}
 var freshT=null,justDone=null;var pendingEnd=null;var editing=null;function openSheet(k,nw){editing=nw?null:(k||null);document.getElementById("shT").textContent=k?"কাজ সম্পাদনা":"নতুন কাজ";document.getElementById("del").hidden=!k;document.getElementById("save").textContent=k?"সংরক্ষণ করুন":"যোগ করুন";if(k){sel=k.s;ttl.value=k.t;tm.value=k.tm||"";day.value=nw?ymd(new Date()):k.d;if(nw){document.getElementById("shT").textContent="নতুন নিয়ম";document.getElementById("del").hidden=true;document.getElementById("save").textContent="যোগ করুন"}}else{sel="personal";ttl.value="";tm.value="";day.value=ymd(new Date())}rep=k&&k.rep?k.rep:"once";mdLoad(k);rm.value=k&&!nw&&k.rm!=null?String(k.rm):"";rmShow();wsel=k&&k.wd?k.wd.slice():[];dsel=k&&Array.isArray(k.ds)?k.ds.slice():[];dsIn.value="";dsPaint();wkS.value=k&&k.wk?String(k.wk):"1";ivN.value=k&&k.iv?String(k.iv):"2";paintWd();paintRep();ukLoad(k);paintChips();sheet.classList.add("on");scrim.classList.add("on");setTimeout(function(){ttl.focus()},300)}
-function closeSheet(){document.getElementById("ask").classList.remove("on");pendingEnd=null;sheet.classList.remove("on");scrim.classList.remove("on")}
+function closeSheet(){var dt=document.getElementById("dtSheet");if(dt)dt.classList.remove("on");document.getElementById("ask").classList.remove("on");pendingEnd=null;sheet.classList.remove("on");scrim.classList.remove("on")}
 document.getElementById("add").onclick=function(){openSheet()};
 document.getElementById("cancel").onclick=closeSheet;scrim.onclick=closeSheet;document.getElementById("tmx").onclick=function(){tm.value="";rmShow()};
 document.getElementById("del").onclick=function(){var k=editing;if(!k)return;if(k.rep&&k.rep!=="once"){closeSheet();openAsk(k)}else delTask(k)};
@@ -50,3 +50,25 @@ if(!day.value)day.value=ymd(new Date());if(rep==="weekly"&&!wsel.length){toast("
 if(editing){editing.t=t;editing.s=sel;editing.d=day.value;if(editing.tm!==tm.value||String(editing.rm==null?"":editing.rm)!==(tm.value?rm.value:""))editing.rn={};editing.tm=tm.value;editing.rm=tm.value?rm.value:"";editing.rep=rep;editing.wd=wsel.slice();if(rep==="dates")editing.ds=dsel.slice();else delete editing.ds;if(rep==="weekly"&&+wkS.value>1)editing.wk=+wkS.value;else delete editing.wk;if(rep==="every")editing.iv=ivv;else delete editing.iv;editing.md=mdGet();if(rep==="monthly"&&+mo.value>1)editing.mo=+mo.value;else delete editing.mo;ukApply(editing);closeSheet();render();toast("কাজ বদলানো হয়েছে");return}
 if(pendingEnd){var yd=new Date();yd.setDate(yd.getDate()-1);pendingEnd.ed=ymd(yd);pendingEnd=null}tasks.push(freshT={t:t,s:sel,d:day.value,tm:tm.value,rm:tm.value?rm.value:"",rep:rep,wd:wsel.slice(),md:mdGet(),c:ymd(new Date())});if(rep==="monthly"&&+mo.value>1)freshT.mo=+mo.value;if(rep==="dates")freshT.ds=dsel.slice();if(rep==="weekly"&&+wkS.value>1)freshT.wk=+wkS.value;if(rep==="every")freshT.iv=ivv;ukApply(freshT);closeSheet();render();setTimeout(function(){freshT=null},700);toast("কাজ যোগ হয়েছে");
 };
+/* কাজের বিবরণ — ক্লিকে আগে গুরুত্বপূর্ণ তথ্য, সম্পাদনা বাটনে পুরো ফর্ম */
+var dtK=null;
+function dtRow(l,v){var r=document.createElement("div");r.className="dt-row";var a=document.createElement("span");a.textContent=l;var b=document.createElement("b");b.textContent=v;r.appendChild(a);r.appendChild(b);return r}
+function openDetail(k){if(!k)return;dtK=k;document.getElementById("dtT").textContent=k.t;var B=document.getElementById("dtBody");B.textContent="";
+B.appendChild(dtRow("সেক্টর",sName(k.s)));
+var dstr=new Date(k.d+"T00:00").toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+B.appendChild(dtRow("দিন",dstr));
+if(k.tm)B.appendChild(dtRow("সময়",new Date(k.d+"T"+k.tm).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"})));
+var rp={once:"একবার",daily:"প্রতিদিন",weekly:"সাপ্তাহিক",monthly:"মাসিক",yearly:"বিশেষ দিন (বছরে একবার)",dates:"নির্দিষ্ট তারিখে",every:"কয়েক দিন পর পর"}[k.rep||"once"]||"একবার";
+if(k.rep==="weekly"&&k.wd&&k.wd.length)rp+=" · "+WD.filter(function(w){return k.wd.indexOf(w[0])>=0}).map(function(w){return w[1]}).join(", ");
+if(k.rep==="every"&&k.iv)rp="প্রতি "+Bn(k.iv)+" দিন পর পর";
+B.appendChild(dtRow("পুনরাবৃত্তি",rp));
+if(k.tm&&k.rm!=null&&k.rm!=="")B.appendChild(dtRow("রিমাইন্ডার",+k.rm===0?"ঠিক সময়ে":Bn(k.rm)+" মিনিট আগে"));
+B.appendChild(dtRow("অবস্থা",k.done?"সম্পন্ন":"বাকি"));
+if(k.nt){var n=document.createElement("div");n.className="dt-note";n.textContent=k.nt;B.appendChild(n)}
+if(Array.isArray(k.st)&&k.st.length){var h=document.createElement("div");h.className="lbl";h.textContent="উপকাজ";B.appendChild(h);
+k.st.forEach(function(x,i){var dn=x.charAt(0)==="1",r=document.createElement("button");r.type="button";r.className="dt-sub"+(dn?" dn":"");r.textContent=(dn?"✓ ":"○ ")+x.slice(1);
+r.onclick=function(){k.st[i]=(dn?"0":"1")+x.slice(1);if(typeof render==="function")render();openDetail(k)};B.appendChild(r)})}
+document.getElementById("dtSheet").classList.add("on");scrim.classList.add("on")}
+function closeDetail(){document.getElementById("dtSheet").classList.remove("on");if(!sheet.classList.contains("on"))scrim.classList.remove("on")}
+document.getElementById("dtClose").onclick=closeDetail;
+document.getElementById("dtEdit").onclick=function(){var k=dtK;closeDetail();openSheet(k)};
