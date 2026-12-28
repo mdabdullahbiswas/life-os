@@ -574,3 +574,5 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-wq[data-k="isha"]{background:rgba(23,58,120,.6)}
 #home .hm-wq.on{background:rgba(255,255,255,.94)}
 #home .hm-wq.fut{opacity:.38;filter:blur(.6px) saturate(.5);cursor:not-allowed}
+#home .hm-ftop{animation-duration:.22s}
+#home .hm-fbot{animation-duration:.22s;animation-delay:.22s}

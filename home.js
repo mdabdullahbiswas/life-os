@@ -84,8 +84,8 @@ function homeNzStart(){
 if(homeNzTimer)return;
 var step=function(){var h=document.getElementById("home");
 if(h&&h.classList.contains("on"))homeNzTick();
-homeNzTimer=setTimeout(step,1000-(Date.now()%1000)+5)};
-homeNzTimer=setTimeout(step,1000-(Date.now()%1000)+5)}
+homeNzTimer=setTimeout(step,1000-(Date.now()%1000))};
+homeNzTimer=setTimeout(step,1000-(Date.now()%1000))}
 function homeNzTick(){
 var card=document.getElementById("hmNz");if(!card)return;
 if(typeof prNowSet!=="function")return;
