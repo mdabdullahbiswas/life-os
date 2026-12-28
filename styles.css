@@ -593,3 +593,5 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 .mh-sms-row{padding:10px 0;border-top:1px solid var(--line)}
 .mh-sms-row:first-child{border-top:none}
 .mh-sms-row small{display:block;margin:3px 0 8px;color:var(--muted)}
+#moneySeg{display:flex;margin-bottom:14px}
+#moneySeg button[aria-pressed="true"]{background:var(--accent);color:#fff}

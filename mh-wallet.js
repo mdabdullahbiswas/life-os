@@ -350,3 +350,21 @@ else{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.do
 },"image/png");
 }catch(e){if(typeof logErr==="function")logErr("খাতার ছবি",e);toast("ছবি বানানো যায়নি")}
 }
+
+/* ওয়ালেট + শিটের হিসাব এক পেজে */
+function mhMoneyOpen(){
+var seg=document.getElementById("moneySeg");
+var tab=window._moneyTab||null;window._moneyTab=null;
+if(!tab){try{tab=(mhExtra().moneyTab)||"wallet"}catch(e){tab="wallet"}}
+function set(t){
+try{var ex=mhExtra();ex.moneyTab=t;mhSet("extra",ex)}catch(e){}
+if(seg)seg.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.mt===t);b.setAttribute("aria-pressed",String(b.dataset.mt===t))});
+var wr=document.getElementById("walletRoot"),hr=document.getElementById("hsRoot");
+if(wr)wr.style.display=t==="wallet"?"":"none";
+if(hr)hr.style.display=t==="hisab"?"":"none";
+if(t==="wallet")mhWalletDraw();
+else if(typeof hisabOpen==="function")hisabOpen();
+}
+if(seg&&!seg.dataset.wired){seg.dataset.wired="1";seg.querySelectorAll("button").forEach(function(b){b.onclick=function(){set(b.dataset.mt)}})}
+set(tab);
+}
