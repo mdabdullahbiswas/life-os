@@ -1,0 +1,19 @@
+// AloBD selfcare: লগইন করে মেয়াদ শেষের তারিখ আনে। পাসওয়ার্ড সংরক্ষণ হয় না।
+export async function onRequestPost(ctx){
+  var j={};try{j=await ctx.request.json()}catch(e){}
+  var u=String(j.u||"").slice(0,60),p=String(j.p||"").slice(0,120);
+  if(!u||!p)return Response.json({ok:false,error:"ইউজারনেম ও পাসওয়ার্ড দিন"},{status:400});
+  var body=new URLSearchParams({USERNAME:u,PASS:p});
+  var r=await fetch("https://selfcare.alobd.com/customer/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body.toString(),redirect:"manual"});
+  var cookie=(r.headers.get("set-cookie")||"").split(";")[0];
+  if(!cookie)return Response.json({ok:false,error:"লগইন হয়নি, ইউজারনেম বা পাসওয়ার্ড মেলেনি"});
+  var d=await fetch("https://selfcare.alobd.com/customer/dashboard",{headers:{Cookie:cookie}});
+  var html=await d.text();
+  function grab(re){var m=html.match(re);return m?m[1].replace(/<[^>]+>/g,"").trim():""}
+  var expiry=grab(/Expiry Date[\s\S]{0,200}?>([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})</);
+  var pkg=grab(/(Package[0-9A-Za-z_]+)/);
+  var rate=grab(/Plan rate[\s\S]{0,200}?>([^<]*\d[\d,.]*)</);
+  var status=grab(/Account Status[\s\S]{0,200}?>(Active|Inactive|Expired)</i);
+  if(!expiry)return Response.json({ok:false,error:"লগইন হলেও মেয়াদের তারিখ পাওয়া যায়নি"});
+  return Response.json({ok:true,expiry:expiry,package:pkg,rate:rate,status:status});
+}
