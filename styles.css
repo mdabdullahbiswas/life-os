@@ -576,3 +576,10 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-wq.fut{opacity:.38;filter:blur(.6px) saturate(.5);cursor:not-allowed}
 #home .hm-ftop{animation-duration:.22s}
 #home .hm-fbot{animation-duration:.22s;animation-delay:.22s}
+/* ফ্লিপ মসৃণ: ছায়া ধীরে বদলায়, পাতা নরমভাবে পড়ে */
+#home .hm-ftop,#home .hm-fbot{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#home .hm-ftop{animation:hmFT2 .3s cubic-bezier(.4,.05,.6,1) forwards}
+#home .hm-fbot{animation:hmFB2 .34s cubic-bezier(.2,.7,.3,1.05) .29s forwards}
+@keyframes hmFT2{0%{transform:rotateX(0deg);filter:brightness(1)}100%{transform:rotateX(-90deg);filter:brightness(.55)}}
+@keyframes hmFB2{0%{transform:rotateX(90deg);filter:brightness(.55)}70%{filter:brightness(1.06)}100%{transform:rotateX(0deg);filter:brightness(1)}}
+#home .hm-fbox{transform-style:preserve-3d}
