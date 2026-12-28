@@ -614,3 +614,6 @@ nav .in{max-width:430px}
 .mh-wal-tile .mh-wal-amt{font-size:12.5px}
 .mh-total{font-size:32px}
 .mh-more-link{display:block;margin-top:10px;color:var(--accent);font-weight:600;text-decoration:none}
+.mh-wal-dot{width:44px;height:44px;border-radius:13px;background:#fff!important;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.mh-wal-dot img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}
+.mh-wal-tile{align-items:center;text-align:center}

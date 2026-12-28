@@ -325,12 +325,12 @@ setTimeout(function(){mhSheetBackup(false)},1500);
 }
 
 function mhWalIcon(id){
-var s='width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-if(id==="cash")return '<svg '+s+'><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg>';
-if(id==="bkash")return '<svg '+s+'><path d="M6 3.5c4 1 8.5 5 10 10l2.5-1-1 4.5c-5.5-.5-10-4-11.5-9.5z"/><circle cx="9" cy="8" r="1" fill="#fff"/></svg>';
-if(id==="nagad")return '<svg '+s+'><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
-if(id==="rocket")return '<svg '+s+'><path d="M12 2.5c3 2 4.5 5.5 4.5 9l-4.5 4.5L7.5 11.5c0-3.5 1.5-7 4.5-9z"/><circle cx="12" cy="9" r="1.8"/><path d="M7.5 13L4 17l3.5-.5M16.5 13L20 17l-3.5-.5M10 18.5c.5 1.5 3.5 1.5 4 0"/></svg>';
-return '<svg '+s+'><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.2" fill="#fff"/></svg>';
+if(id==="bkash")return '<img src="logo-bkash.png" alt="বিকাশ">';
+if(id==="nagad")return '<img src="logo-nagad.svg" alt="নগদ">';
+if(id==="rocket")return '<img src="logo-rocket.png" alt="রকেট">';
+var s='width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b4fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+if(id==="cash")return '<svg '+s+'><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.3" fill="#6b4fd8"/></svg>';
+return '<svg '+s+'><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.2" fill="#6b4fd8"/></svg>';
 }
 
 /* এক হিসাব: দৈনন্দিন, দেনা-পাওনা, খাত — সব ওয়ালেটের এন্ট্রি থেকে */
