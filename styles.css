@@ -506,3 +506,5 @@ button.primary:active,button.ghost:active,button.del:active{transform:scale(.96)
 @font-face{font-family:"BnDigits";font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoREP-0vQVKxGv.woff2) format("woff2");unicode-range:U+09E6-09EF}
 @font-face{font-family:"BnDigits";font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0vQVKxGv.woff2) format("woff2");unicode-range:U+09E6-09EF}
 body,button,input,select,textarea{font-family:"BnDigits",Inter,"Noto Serif Bengali","SolaimanLipi",sans-serif}
+@font-face{font-family:"BnText";font-weight:400 700;font-display:swap;src:url(https://fonts.gstatic.com/s/notoserifbengali/v31/hYkhPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdKyg8JCJZ.woff2) format("woff2");unicode-range:U+0980-09E5,U+09F0-09FE,U+200C-200D}
+body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-family:"BnDigits","BnText",Inter,"Noto Serif Bengali","SolaimanLipi",sans-serif}
