@@ -408,8 +408,8 @@ R.appendChild(card);
 function mhSheetImport(){
 if(typeof HS==="undefined"||!HS.d){toast("আগে গুগল শিট (ব্যাকআপ) খুলে ডাটা আনুন");return}
 var w=mhWalletData(),seen={},added=0;
-w.fin.forEach(function(f){seen[(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.n||f.cn||"")]=1});
-function push(f){var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.n||f.cn||"");if(seen[k])return;seen[k]=1;w.fin.push(f);added++}
+w.fin.forEach(function(f){if(f.hist){var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.n||f.cn||"");seen[k]=(seen[k]||0)+1}});
+function push(f){var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.n||f.cn||"");if(seen[k]>0){seen[k]--;return}w.fin.push(f);added++}
 (HS.d.daily||[]).forEach(function(x){
 if(x.j>0)push({t:"in",c:"o",cn:x.c||"জমা",a:+x.j,n:x.b||"",d:x.d||"",w:"cash",hist:1});
 if(x.k>0)push({t:"out",c:"o",cn:x.c||"খরচ",a:+x.k,n:x.b||"",d:x.d||"",w:"cash",hist:1});
