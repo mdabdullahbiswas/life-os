@@ -19,7 +19,7 @@ assert.strictEqual(ctx.mhNum("৳300"),300);
 assert.strictEqual(ctx.mhDaysBetween("2026-12-19","2026-12-26"),7);
 assert.strictEqual(ctx.mhAddDays("2026-12-31",1),"2027-01-01");
 
-/* ওয়ালেট ব্যালান্স: শুরুর হিসাব + আয়-খরচ + খাতা + ট্রান্সফার */
+/* ওয়ালেট ব্যালেন্স: শুরুর হিসাব + আয়-খরচ + খাতা + ট্রান্সফার */
 const w=ctx.mhWalletData();
 w.wal.find(x=>x.id==="cash").o=1000;
 w.fin.push({t:"out",cn:"খাবার",a:200,d:"2026-12-19",w:"cash"});

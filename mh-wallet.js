@@ -146,15 +146,15 @@ if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWallet
 return c;
 }
 function mhWalManage(w,bal){
-var c=mhCard("ওয়ালেট সাজান","ব্যালান্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
+var c=mhCard("ওয়ালেট সাজান","ব্যালেন্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
 w.wal.forEach(function(x){
-var row=mhRow(x.n,mhMoney(bal[x.id]||0),x.h?"লুকানো":"");
+var row=mhRow(x.n,mhMoney(bal[x.id]||0),x.h?"লুকানো":"");row.classList.add("mh-wal-row");
 var set=mhInput("text","এখন কত আছে");set.inputMode="decimal";set.className="mh-mini";
 row.appendChild(set);
 row.appendChild(mhBtn("ঠিক করুন","rs",function(){
 if(set.value.trim()===""){toast("এখন কত আছে লিখুন");return}
 x.o=(x.o||0)+(mhNum(set.value)-(bal[x.id]||0));
-if(mhSet("wallet",w)){toast(x.n+"-এর ব্যালান্স ঠিক হয়েছে");mhWalletDraw()}}));
+if(mhSet("wallet",w)){toast(x.n+"-এর ব্যালেন্স ঠিক হয়েছে");mhWalletDraw()}}));
 row.appendChild(mhBtn(x.h?"দেখান":"লুকান","rs",function(){
 if(!x.h&&w.wal.filter(function(y){return!y.h}).length<=1){toast("অন্তত একটা ওয়ালেট দেখাতে হবে");return}
 x.h=x.h?0:1;mhSet("wallet",w);mhWalletDraw()}));
@@ -163,7 +163,7 @@ if(!confirm(x.n+" ওয়ালেট মুছে ফেলবেন?"))retur
 w.wal=w.wal.filter(function(y){return y.id!==x.id});mhSet("wallet",w);mhWalletDraw()}));
 c.appendChild(row)});
 var nn=mhInput("text","নাম (যেমন: ব্যাংক)"),nb=mhInput("text","এখন কত আছে");nb.inputMode="decimal";
-c.appendChild(mhField("নতুন ওয়ালেট",nn));c.appendChild(mhField("শুরুর ব্যালান্স",nb));
+c.appendChild(mhField("নতুন ওয়ালেট",nn));c.appendChild(mhField("শুরুর ব্যালেন্স",nb));
 c.appendChild(mhBtn("ওয়ালেট যোগ করুন","primary",function(){
 var name=nn.value.trim();if(!name){toast("ওয়ালেটের নাম লিখুন");return}
 if(w.wal.some(function(x){return x.n===name})){toast("এই নামের ওয়ালেট আগেই আছে");return}
