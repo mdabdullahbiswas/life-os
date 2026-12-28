@@ -583,3 +583,10 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 @keyframes hmFT2{0%{transform:rotateX(0deg);filter:brightness(1)}100%{transform:rotateX(-90deg);filter:brightness(.55)}}
 @keyframes hmFB2{0%{transform:rotateX(90deg);filter:brightness(.55)}70%{filter:brightness(1.06)}100%{transform:rotateX(0deg);filter:brightness(1)}}
 #home .hm-fbox{transform-style:preserve-3d}
+/* গ্লো: সংখ্যা বদলালে হালকা আলো */
+#home .hm-fbox::after{display:none}
+#home .hm-fbox.hm-glow{animation:hmGlow .55s ease-out}
+@keyframes hmGlow{0%{box-shadow:0 0 0 0 rgba(255,230,160,.0),inset 0 1px 0 rgba(255,255,255,.18)}25%{box-shadow:0 0 22px 4px rgba(255,226,150,.55),inset 0 0 18px rgba(255,226,150,.35)}100%{box-shadow:0 0 0 0 rgba(255,230,160,0),inset 0 1px 0 rgba(255,255,255,.18)}}
+#home .hm-fbox.hm-glow .hm-fv{animation:hmGlowT .55s ease-out}
+@keyframes hmGlowT{0%{text-shadow:0 2px 6px rgba(0,0,0,.35)}25%{text-shadow:0 0 16px rgba(255,236,180,.95),0 0 30px rgba(255,220,140,.6)}100%{text-shadow:0 2px 6px rgba(0,0,0,.35)}}
+#home .hm-fbox{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.16) 55%,rgba(0,0,0,.22))}
