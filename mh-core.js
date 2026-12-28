@@ -208,10 +208,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)mhRe
 function mhSyncRedraw(){var h=(location.hash||"#home").slice(1);
 var map={vault:"mhVaultOpen",meet:"mhMeetOpen",pc:"mhPcOpen",items:"mhItemsOpen",study:"mhStudyOpen",wallet:"mhWalletOpen",khata:"mhKhataOpen",ramadan:"mhRamOpen",learn:"mhLearnOpen",more:"mhMoreOpen"};
 var f=map[h];if(f&&typeof window[f]==="function")window[f]();
-if(h==="home"&&typeof homeDraw==="function")homeDraw()}
+if(h==="home"&&typeof homeDraw==="function")homeDraw();
+try{var mu=JSON.parse(localStorage.getItem("amarKajHisabUrl")||"{}");
+if(mu.u&&typeof HS!=="undefined"&&mu.u!==HS.u){HS.u=mu.u;HS.at=0;if(typeof hsSave==="function")hsSave();
+if(h==="money"&&typeof hisabOpen==="function")hisabOpen()}}catch(e){}}
 if(typeof dsReg==="function"){
 [["mhv","তথ্যভান্ডার","amarKajVault"],["mhm","সাক্ষাৎ","amarKajMeet"],["mhi","জিনিসের মেয়াদ","amarKajItems"],
 ["mhs","পড়াশোনা","amarKajStudy"],["mhw","ওয়ালেট","amarKajWallet"],["mhk","খাতা","amarKajKhata"],
-["mhx","MyHayat সেটিং","amarKajExtra"]].forEach(function(r){
+["mhx","MyHayat সেটিং","amarKajExtra"],["mhh","হিসাবের শিট ঠিকানা","amarKajHisabUrl"]].forEach(function(r){
 dsReg({id:r[0],name:r[1],ls:r[2]+"Days",redraw:mhSyncRedraw,
 cfg:{ls:r[2],def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}}})})}
