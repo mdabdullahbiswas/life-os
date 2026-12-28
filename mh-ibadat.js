@@ -111,15 +111,6 @@ var row=mhEl("label","mh-check");var cb=document.createElement("input");cb.type=
 cb.onchange=function(){if(cb.checked)x.naflX[today][n[0]]=1;else delete x.naflX[today][n[0]];mhExtraSave(x)};
 row.appendChild(cb);row.appendChild(mhEl("span",null,n[1]));c.appendChild(row)});
 R.appendChild(c);
-var q=mhCard("কাযা নামাজের হিসাব (হাতে গণনা)","বাকি থাকলে +, আদায় করলে − চাপুন।");
-x.qazaManual=x.qazaManual||[0,0,0,0,0,0];
-["ফজর","যোহর","আসর","মাগরিব","এশা","বিতর"].forEach(function(name,i){
-var row=mhRow(name,mhBn(x.qazaManual[i]||0)+"টি");
-row.appendChild(mhBtn("−","rs",function(){x.qazaManual[i]=Math.max(0,(x.qazaManual[i]||0)-1);mhExtraSave(x);mhLearnDraw()}));
-row.appendChild(mhBtn("+","rs",function(){x.qazaManual[i]=(x.qazaManual[i]||0)+1;mhExtraSave(x);mhLearnDraw()}));
-q.appendChild(row)});
-q.appendChild(mhBtn("সবগুলোতে +১","ghost",function(){x.qazaManual=x.qazaManual.map(function(v){return(v||0)+1});mhExtraSave(x);mhLearnDraw()}));
-R.appendChild(q);
 var j=mhCard("আজান ও জামাতের সময়","নিজের মসজিদের আজান ও জামাতের সময় বসান, নামাজের পেজে দেখা যাবে।");
 x.azan=x.azan||{};x.jamaat=x.jamaat||{};
 var waqts=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"],["jumma","জুমা"]];
