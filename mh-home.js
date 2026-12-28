@@ -232,7 +232,10 @@ work.appendChild(locActs);
 /* ইন্টারনেট (AloBD): মেয়াদ শেষের দিন সন্ধ্যা ৬টায় বিলের কাজ */
 work.appendChild(mhEl("small",null,"ইন্টারনেট (AloBD)"+(x.aloExp?" · মেয়াদ শেষ: "+x.aloExp:"")));
 var aloU=mhInput("text",x.aloU||"","AloBD ইউজারনেম");work.appendChild(aloU);
-var aloP=mhInput("password",x.aloP||"","AloBD পাসওয়ার্ড");work.appendChild(aloP);
+var aloP=mhInput("password",x.aloP||"","AloBD পাসওয়ার্ড");
+var aloPw=mhEl("div","mh-pw");aloPw.appendChild(aloP);
+var eye=mhBtn("দেখুন","ghost",function(){aloP.type=aloP.type==="password"?"text":"password";eye.textContent=aloP.type==="password"?"দেখুন":"লুকান"});
+aloPw.appendChild(eye);work.appendChild(aloPw);
 var aloActs=mhEl("div","acts");
 aloActs.appendChild(mhBtn("সংরক্ষণ ও মেয়াদ দেখুন","primary",function(){
 x.aloU=aloU.value.trim();x.aloP=aloP.value;mhExtraSave(x);mhAloCheck(true)}));

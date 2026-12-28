@@ -636,3 +636,5 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .nz-rk-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .nz-rk-row em{font-style:normal;font-weight:700}
 .nz-rk small{color:var(--muted)}
+
+.mh-pw{display:flex;gap:8px;align-items:stretch}.mh-pw input{flex:1;min-width:0}
