@@ -229,6 +229,14 @@ navigator.geolocation.getCurrentPosition(function(pos){
 x.wxLoc={name:"আমার এলাকা",lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4)};
 mhExtraSave(x);toast("লোকেশন সংরক্ষণ হয়েছে");mhSettingsDraw()},function(){toast("লোকেশনের অনুমতি দিন")})}));
 work.appendChild(locActs);
+/* ইন্টারনেট (AloBD): মেয়াদ শেষের দিন সন্ধ্যা ৬টায় বিলের কাজ */
+work.appendChild(mhEl("small",null,"ইন্টারনেট (AloBD)"+(x.aloExp?" · মেয়াদ শেষ: "+x.aloExp:"")));
+var aloU=mhInput("text",x.aloU||"","AloBD ইউজারনেম");work.appendChild(aloU);
+var aloP=mhInput("password",x.aloP||"","AloBD পাসওয়ার্ড");work.appendChild(aloP);
+var aloActs=mhEl("div","acts");
+aloActs.appendChild(mhBtn("সংরক্ষণ ও মেয়াদ দেখুন","primary",function(){
+x.aloU=aloU.value.trim();x.aloP=aloP.value;mhExtraSave(x);mhAloCheck(true)}));
+work.appendChild(aloActs);
 /* অ্যাকাউন্ট ও সিঙ্ক: MyHayat থেকে ডাটা আনা */
 account.appendChild(mhEl("small",null,"MyHayat-এর ব্যাকআপ ফাইল দিন — সব ডাটা চলে আসবে।"));
 var file=document.createElement("input");file.type="file";file.accept="application/json,.json";
@@ -347,3 +355,22 @@ if(d.daily&&d.daily.time)d.daily.time.forEach(function(day,i){
 var card=mhEl("div","mh-card mh-wx-day");
 card.innerHTML=mhWxIcon(d.daily.weather_code[i],34)+'<div class="mh-wx-day-main"><b>'+(i===0?"আজ":mhParseDay(day).toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"}))+'</b><small>'+(MH_WX_LABEL[d.daily.weather_code[i]]||"")+" · বৃষ্টি "+mhBn(d.daily.precipitation_probability_max[i]||0)+'%</small></div><b class="mh-wx-day-temp">'+mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+'°</b>';
 body.appendChild(card)})})}
+
+/* AloBD মেয়াদ: দিনে একবার দেখে, শেষের দিন সন্ধ্যা ৬টায় কাজ যোগ করে */
+function mhAloCheck(force){
+try{var x=mhExtra();if(!x.aloU||!x.aloP)return;
+var today=mhToday();if(!force&&x.aloDay===today)return;
+fetch("/api/alo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u:x.aloU,p:x.aloP})})
+.then(function(r){return r.json()}).then(function(j){
+if(!j||!j.ok){if(force)toast(j&&j.error?j.error:"AloBD থেকে ডাটা আসেনি");return}
+var dt=new Date(j.expiry);if(isNaN(dt))return;
+var exp=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+x=mhExtra();x.aloDay=today;x.aloExp=exp;mhExtraSave(x);
+var title="ইন্টারনেট বিল দিন (AloBD)";
+var exists=(typeof tasks!=="undefined"?tasks:[]).some(function(t){return t.t===title&&t.d===exp});
+if(!exists&&exp>=today&&typeof tasks!=="undefined"){
+tasks.push({id:mhId("t"),t:title,s:"personal",rep:"once",d:exp,tm:"18:00",rm:"60",nt:(j.package||"")+(j.rate?" · "+j.rate+" টাকা":""),c:today,u:Date.now()});
+if(typeof save==="function")save();if(typeof render==="function")render()}
+if(force)toast("মেয়াদ শেষ: "+exp+" · সন্ধ্যা ৬টায় কাজ যোগ হয়েছে")})
+.catch(function(){if(force)toast("ইন্টারনেট দেখুন")})}catch(e){}}
+setTimeout(function(){mhAloCheck(false)},4000);
