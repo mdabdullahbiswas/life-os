@@ -240,3 +240,5 @@ function dsKick(){try{if(typeof loaded!=="undefined"&&loaded&&typeof au!=="undef
 addEventListener("online",dsKick);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)dsKick()});
 setTimeout(dsKick,3000);
+
+addEventListener("focus",dsKick);addEventListener("pageshow",dsKick);setInterval(function(){if(!document.hidden)dsKick()},30000);
