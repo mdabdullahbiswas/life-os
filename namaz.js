@@ -72,6 +72,10 @@ var nb=nzEl("b");nb.appendChild(pzIcon(f[0]));nb.appendChild(document.createText
 var t=nzEl("span","nz-t");
 t.appendChild(nzEl("em",null,p?prFmt(p.start,tz):"—"));
 t.appendChild(nzEl("small",null,p?"শেষ "+prFmt(p.end,tz):""));
+try{var _x=typeof mhExtra==="function"?mhExtra():{};var _aj=[];
+if(_x.azan&&_x.azan[f[0]])_aj.push("আজান "+_x.azan[f[0]]);
+if(_x.jamaat&&_x.jamaat[f[0]])_aj.push("জামাত "+_x.jamaat[f[0]]);
+if(_aj.length)t.appendChild(nzEl("small",null,_aj.join(" · ")))}catch(e){}
 r.appendChild(t);list.appendChild(r)});
 R.appendChild(list);
 if(typeof trSum==="function")trSum(R,ymd(day),today);

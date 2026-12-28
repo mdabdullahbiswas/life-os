@@ -120,20 +120,43 @@ row.appendChild(mhBtn("+","rs",function(){x.qazaManual[i]=(x.qazaManual[i]||0)+1
 q.appendChild(row)});
 q.appendChild(mhBtn("সবগুলোতে +১","ghost",function(){x.qazaManual=x.qazaManual.map(function(v){return(v||0)+1});mhExtraSave(x);mhLearnDraw()}));
 R.appendChild(q);
-var j=mhCard("জামাতের সময়","মসজিদের জামাতের সময় বসিয়ে রাখুন, নামাজের সময়ের পাশে দেখা যাবে।");
+var j=mhCard("আজান ও জামাতের সময়","নিজের মসজিদের আজান ও জামাতের সময় বসান, নামাজের পেজে দেখা যাবে।");
+x.azan=x.azan||{};x.jamaat=x.jamaat||{};
 var waqts=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"],["jumma","জুমা"]];
-var inputs={};
-var T=typeof prTimesSet==="function"?prTimesSet(new Date()):{};
+var azIn={},jmIn={};
 waqts.forEach(function(wq){
-var i=mhInput("time","",x.jamaat[wq[0]]||"");inputs[wq[0]]=i;
-var label=wq[1]+(T[wq[0]]&&typeof prFmt==="function"?" · ওয়াক্ত শুরু "+prFmt(T[wq[0]]):"");
-j.appendChild(mhField(label,i))});
+var ai=mhInput("time","",x.azan[wq[0]]||"");azIn[wq[0]]=ai;
+var ji=mhInput("time","",x.jamaat[wq[0]]||"");jmIn[wq[0]]=ji;
+j.appendChild(mhEl("div","gh",wq[1]));
+j.appendChild(mhField("আজান",ai));j.appendChild(mhField("জামাত",ji))});
+var rmSel=mhSelect([[0,"নোটিফিকেশন নয়"],[5,"৫ মিনিট আগে"],[10,"১০ মিনিট আগে"],[15,"১৫ মিনিট আগে"],[20,"২০ মিনিট আগে"],[30,"৩০ মিনিট আগে"]],x.jamaatRm==null?10:x.jamaatRm);
+j.appendChild(mhField("জামাত শুরুর কত আগে নোটিফিকেশন",rmSel));
 j.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
-waqts.forEach(function(wq){if(inputs[wq[0]].value)x.jamaat[wq[0]]=inputs[wq[0]].value;else delete x.jamaat[wq[0]]});
-mhExtraSave(x);toast("জামাতের সময় সংরক্ষণ হয়েছে");mhLearnDraw()}));
+waqts.forEach(function(wq){
+if(azIn[wq[0]].value)x.azan[wq[0]]=azIn[wq[0]].value;else delete x.azan[wq[0]];
+if(jmIn[wq[0]].value)x.jamaat[wq[0]]=jmIn[wq[0]].value;else delete x.jamaat[wq[0]]});
+x.jamaatRm=+rmSel.value;
+mhExtraSave(x);toast("আজান ও জামাতের সময় সংরক্ষণ হয়েছে");mhLearnDraw()}));
 R.appendChild(j);
 mhHead(R,"নামাজ শেখা");
 MH_LEARN.forEach(function(item){
 var det=mhEl("details","hp mh-det card mh-card");det.appendChild(mhEl("summary",null,item[0]));
 det.appendChild(mhEl("p","mh-note",item[1]));R.appendChild(det)});
 }
+
+/* জামাতের আগে নোটিফিকেশন (অ্যাপ খোলা থাকলে) */
+setInterval(function(){try{
+if(typeof mhExtra!=="function"||typeof showNt!=="function")return;
+if(!("Notification" in window)||Notification.permission!=="granted")return;
+var x=mhExtra(),rm=x.jamaatRm==null?10:+x.jamaatRm;if(!rm||!x.jamaat)return;
+var now=new Date(),td=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+var names={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা",jumma:"জুমা"};
+Object.keys(x.jamaat).forEach(function(k){
+var p=String(x.jamaat[k]).split(":");if(p.length<2)return;
+var jt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1]);
+var diff=(jt-now)/60000;
+var key="jm-"+td+"-"+k;
+if(diff<=rm&&diff>rm-1.2&&!(x.fired&&x.fired[key])){
+x.fired=x.fired||{};x.fired[key]=1;mhExtraSave(x);
+showNt((names[k]||k)+" জামাত "+rm+" মিনিটে","জামাত শুরু "+x.jamaat[k],key)}});
+}catch(e){}},30000);
