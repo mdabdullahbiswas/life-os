@@ -239,6 +239,7 @@ return inf&&inf.nafl&&inf.h.m!==9?inf:null}
 function rzTodayYmd(){var t=new Date();return rzYmd(t.getFullYear(),t.getMonth(),t.getDate())}
 function rzHomeCard(){
 var inf=rzToday();if(!inf)return null;
+try{var _sk=JSON.parse(localStorage.getItem("amarKajRozaSkip")||"{}");if(_sk[rzTodayYmd()])return null}catch(e){}
 var ds=rzTodayYmd(),on=rzOn(ds),a=rzEl("div","card hm hm-rz"),t=rzEl("div","hm-top");
 a.id="hmRz";
 t.appendChild(rzEl("b",null,"আজকের নফল রোজা"));
@@ -256,6 +257,10 @@ if(r===null){if(typeof toast==="function")toast("সংরক্ষণ করা
 rzHomeUpd();
 var v=document.getElementById("roza");if(v&&v.classList.contains("on"))rzBuild()};
 a.appendChild(b);
+if(!on){var nb=rzEl("button","ghost rz-tk","রাখিনি");nb.type="button";
+nb.onclick=function(){try{var o={};o[rzTodayYmd()]=1;localStorage.setItem("amarKajRozaSkip",JSON.stringify(o))}catch(e){}
+var old=document.getElementById("hmRz");if(old&&old.parentNode)old.parentNode.removeChild(old)};
+a.appendChild(nb)}
 var l=rzEl("a","hm-more","ক্যালেন্ডার দেখুন");l.href="#roza";a.appendChild(l);
 return a}
 /* হোমে কার্ড থাকলে (বা থাকার কথা) সেটি জায়গায় নতুন করে আঁকা; টিক বদলালে ও অন্য ডিভাইস থেকে টিক এলে */
