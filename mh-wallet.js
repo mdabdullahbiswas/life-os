@@ -54,17 +54,6 @@ if(typeof mhSmsBox==="function")mhSmsBox(R);
 R.appendChild(mhWalForm(w));
 R.appendChild(mhWalManage(w,bal));
 mhUnified(R,w,kh);
-mhHead(R,"সাম্প্রতিক হিসাব");
-if(!w.fin.length)R.appendChild(mhEmpty("কোনো হিসাব নেই"));
-w.fin.slice().sort(function(a,b){return(a.d||"")<(b.d||"")?1:-1}).slice(0,40).forEach(function(f){
-var idx=w.fin.indexOf(f);
-var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
-var c=mhCard((f.cn||f.c||"হিসাব")+(f.n?" · "+f.n:""),mhDateBn(f.d)+" · "+(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":"")+(f.au?" · স্বয়ংক্রিয়":""));
-c.appendChild(mhEl("p","mh-amt "+(f.t==="in"?"mh-pos":"mh-neg"),(f.t==="in"?"+":"−")+mhMoney(f.a)));
-var acts=mhEl("div","acts");
-acts.appendChild(mhBtn("এডিট","ghost",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDraw();window.scrollTo(0,0)}));
-acts.appendChild(mhBtn("মুছুন","del",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()}));
-c.appendChild(acts);R.appendChild(c)});
 if(w.tf.length){mhHead(R,"ট্রান্সফার");
 w.tf.slice().reverse().slice(0,10).forEach(function(t){
 var from=w.wal.find(function(x){return x.id===t.from}),to=w.wal.find(function(x){return x.id===t.to});
@@ -356,7 +345,11 @@ var dayOut=byDay[d].filter(function(f){return f.t==="out"}).reduce(function(s,f)
 card.appendChild(mhEl("div","gh",mhDateBn(d)+(dayOut?" · খরচ "+mhMoney(dayOut):"")));
 byDay[d].forEach(function(f){
 var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
-card.appendChild(mhRow((f.cn||"হিসাব")+(f.n?" · "+f.n:""),(f.t==="in"?"+":"−")+mhMoney(f.a),(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":"")));
+var row=mhRow((f.cn||"হিসাব")+(f.n?" · "+f.n:""),(f.t==="in"?"+":"−")+mhMoney(f.a),(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":""));
+if(!f.hist){var idx=w.fin.indexOf(f);
+row.appendChild(mhBtn("এডিট","rs",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDraw();window.scrollTo(0,0)}));
+row.appendChild(mhBtn("মুছুন","rs",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()}));}
+card.appendChild(row);
 });});
 }else if(mhUniTab==="debts"){
 var ppl={};(kh.led||[]).forEach(function(e){ppl[e.p]=(ppl[e.p]||0)+((e.t==="give"||e.t==="repay")?1:-1)*(+e.a||0)});
