@@ -31,31 +31,32 @@ function mhWeatherCard(){
 var x=mhExtra();if(!x.homeWx)return null;
 var c=mhCard(null,null);
 var head=mhEl("div","mh-home-head");
-var gt=mhEl("div");gt.appendChild(mhEl("b",null,mhGreeting()));gt.appendChild(mhEl("small",null,"ঢাকা · আবহাওয়া"));
+var gt=mhEl("div");gt.appendChild(mhEl("b",null,mhGreeting()));gt.appendChild(mhEl("small",null,mhWxLoc().name+" · আবহাওয়া"));
 head.appendChild(gt);head.appendChild(mhBalCapsule());c.appendChild(head);
 var body=mhEl("div");body.appendChild(mhEl("small",null,"লোড হচ্ছে…"));c.appendChild(body);
 function paint(d){
 body.textContent="";
 if(!d||!d.current){body.appendChild(mhEl("small",null,"আবহাওয়া পাওয়া যায়নি।"));
 body.appendChild(mhBtn("আবার চেষ্টা","rs",function(){localStorage.removeItem("amarKajWx");mhWeatherLoad(body,paint)}));return}
-var cur=d.current;
-body.appendChild(mhRow(MH_WX_LABEL[cur.weather_code]||"আবহাওয়া",mhBn(Math.round(cur.temperature_2m))+"°C",
-"অনুভূত "+mhBn(Math.round(cur.apparent_temperature))+"° · আর্দ্রতা "+mhBn(cur.relative_humidity_2m)+"% · বাতাস "+mhBn(Math.round(cur.wind_speed_10m))+" কিমি/ঘ"));
-if(d.daily&&d.daily.time){d.daily.time.slice(0,5).forEach(function(day,i){
-body.appendChild(mhRow(mhParseDay(day).toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"short"}),
-mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+"°",
-(MH_WX_LABEL[d.daily.weather_code[i]]||"")+" · বৃষ্টির সম্ভাবনা "+mhBn(d.daily.precipitation_probability_max[i]||0)+"%"))})}
+var cur=d.current,line=mhEl("button","mh-wx-line");
+var rain=d.daily&&d.daily.precipitation_probability_max?d.daily.precipitation_probability_max[0]||0:0;
+var mm=d.daily?mhBn(Math.round(d.daily.temperature_2m_min[0]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[0]))+"°":"";
+line.textContent=mhBn(Math.round(cur.temperature_2m))+"°C · "+(MH_WX_LABEL[cur.weather_code]||"আবহাওয়া")+" · "+mm+" · বৃষ্টি "+mhBn(rain)+"%  ›";
+line.onclick=function(){location.hash="#weather"};
+body.appendChild(line)
 }
 mhWeatherLoad(body,paint);
 return c;
 }
+function mhWxLoc(){var x=mhExtra();return x.wxLoc&&x.wxLoc.lat?x.wxLoc:{name:"ঢাকা",lat:23.8103,lon:90.4125}}
 function mhWeatherLoad(body,paint){
-try{var cache=JSON.parse(localStorage.getItem("amarKajWx")||"null");
+var loc=mhWxLoc(),ck="amarKajWx:"+loc.lat+","+loc.lon;
+try{var cache=JSON.parse(localStorage.getItem(ck)||"null");
 if(cache&&Date.now()-cache.at<1800000){paint(cache.d);return}}catch(e){}
 if(!navigator.onLine||typeof fetch!=="function"){paint(null);return}
-fetch("https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDhaka&forecast_days=5")
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7")
 .then(function(r){return r.json()}).then(function(d){
-try{localStorage.setItem("amarKajWx",JSON.stringify({at:Date.now(),d:d}))}catch(e){}
+try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),d:d}))}catch(e){}
 paint(d)}).catch(function(){paint(null)});
 }
 function mhHomeExtras(){
@@ -205,6 +206,21 @@ else mhNotify("পরীক্ষা","রিমাইন্ডার ঠিক�
 var wxWrap=mhEl("label","mh-check");var wx=document.createElement("input");wx.type="checkbox";wx.checked=!!x.homeWx;
 wx.onchange=function(){x.homeWx=wx.checked?1:0;mhExtraSave(x);toast(wx.checked?"হোমে আবহাওয়া দেখানো হবে":"হোমে আবহাওয়া লুকানো হলো")};
 wxWrap.appendChild(wx);wxWrap.appendChild(mhEl("span",null,"হোমে আবহাওয়া কার্ড দেখান"));work.appendChild(wxWrap);
+var locNow=mhWxLoc();
+work.appendChild(mhEl("small",null,"আবহাওয়ার এলাকা: "+locNow.name));
+var locIn=mhInput("text","","এলাকার নাম লিখুন (যেমন: বরিশাল)");
+work.appendChild(locIn);
+var locActs=mhEl("div","acts");
+locActs.appendChild(mhBtn("এলাকা সংরক্ষণ","primary",function(){var q=locIn.value.trim();if(!q){toast("এলাকার নাম লিখুন");return}
+fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=bn").then(function(r){return r.json()}).then(function(g){
+var p=g&&g.results&&g.results[0];if(!p){toast("এলাকা পাওয়া যায়নি");return}
+x.wxLoc={name:p.name,lat:p.latitude,lon:p.longitude};mhExtraSave(x);toast("আবহাওয়ার এলাকা: "+p.name);mhSettingsDraw()}).catch(function(){toast("ইন্টারনেট দেখুন")})}));
+locActs.appendChild(mhBtn("আমার লোকেশন","ghost",function(){
+if(!navigator.geolocation){toast("লোকেশন পাওয়া যায়নি");return}
+navigator.geolocation.getCurrentPosition(function(pos){
+x.wxLoc={name:"আমার এলাকা",lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4)};
+mhExtraSave(x);toast("লোকেশন সংরক্ষণ হয়েছে");mhSettingsDraw()},function(){toast("লোকেশনের অনুমতি দিন")})}));
+work.appendChild(locActs);
 /* অ্যাকাউন্ট ও সিঙ্ক: MyHayat থেকে ডাটা আনা */
 account.appendChild(mhEl("small",null,"MyHayat-এর ব্যাকআপ ফাইল দিন — সব ডাটা চলে আসবে।"));
 var file=document.createElement("input");file.type="file";file.accept="application/json,.json";
@@ -307,3 +323,19 @@ if(!results.children.length)results.appendChild(mhEl("small",null,"কোনো 
 searchCard.appendChild(inp);searchCard.appendChild(results);
 top.appendChild(searchCard);mhGridDraw(top);
 }
+
+function mhWeatherOpen(){var R=document.getElementById("wxRoot");if(!R)return;R.textContent="";
+var back=mhEl("a","mh-back","‹ হোম");back.href="#home";R.appendChild(back);
+var loc=mhWxLoc(),hero=mhCard(loc.name+" · আবহাওয়া","আজসহ আগামী ৭ দিন");hero.classList.add("mh-hero");R.appendChild(hero);
+var body=mhEl("div");body.appendChild(mhEl("small",null,"লোড হচ্ছে…"));R.appendChild(body);
+mhWeatherLoad(body,function(d){body.textContent="";
+if(!d||!d.current){body.appendChild(mhEmpty("আবহাওয়া পাওয়া যায়নি"));return}
+var cur=d.current,c=mhCard("এখন",mhBn(Math.round(cur.temperature_2m))+"°C · "+(MH_WX_LABEL[cur.weather_code]||""));
+c.appendChild(mhRow("অনুভূত",mhBn(Math.round(cur.apparent_temperature))+"°C"));
+c.appendChild(mhRow("আর্দ্রতা",mhBn(cur.relative_humidity_2m)+"%"));
+c.appendChild(mhRow("বাতাস",mhBn(Math.round(cur.wind_speed_10m))+" কিমি/ঘণ্টা"));
+body.appendChild(c);
+if(d.daily&&d.daily.time)d.daily.time.forEach(function(day,i){
+var card=mhCard(i===0?"আজ":mhParseDay(day).toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"}),
+mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+"°C · "+(MH_WX_LABEL[d.daily.weather_code[i]]||"")+" · বৃষ্টির সম্ভাবনা "+mhBn(d.daily.precipitation_probability_max[i]||0)+"%");
+body.appendChild(card)})})}
