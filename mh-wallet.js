@@ -366,7 +366,8 @@ var nav=mhEl("div","mnav");
 var pv=mhBtn("‹","ghost",function(){window._uniMon=months[mi-1];mhWalletDraw()});pv.disabled=mi<=0;
 var nx=mhBtn("›","ghost",function(){window._uniMon=months[mi+1];mhWalletDraw()});nx.disabled=mi>=months.length-1;
 nav.appendChild(pv);nav.appendChild(mhEl("b",null,window._uniMon));nav.appendChild(nx);card.appendChild(nav);
-var rows=w.fin.filter(function(f){return (f.d||"").slice(0,7)===window._uniMon});
+var liveKeys={};w.fin.forEach(function(f){if(!f.hist)liveKeys[(f.d||"")+"|"+f.t+"|"+(+f.a||0)]=1});
+var rows=w.fin.filter(function(f){return (f.d||"").slice(0,7)===window._uniMon&&!(f.hist&&liveKeys[(f.d||"")+"|"+f.t+"|"+(+f.a||0)])});
 if(!rows.length)card.appendChild(mhEl("small",null,"এই মাসে কোনো হিসাব নেই"));
 var byDay={};rows.forEach(function(f){(byDay[f.d]=byDay[f.d]||[]).push(f)});
 Object.keys(byDay).sort().reverse().slice(0,31).forEach(function(d){
