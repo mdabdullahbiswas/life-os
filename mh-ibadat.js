@@ -111,24 +111,6 @@ var row=mhEl("label","mh-check");var cb=document.createElement("input");cb.type=
 cb.onchange=function(){if(cb.checked)x.naflX[today][n[0]]=1;else delete x.naflX[today][n[0]];mhExtraSave(x)};
 row.appendChild(cb);row.appendChild(mhEl("span",null,n[1]));c.appendChild(row)});
 R.appendChild(c);
-var j=mhCard("আজান ও জামাতের সময়","নিজের মসজিদের আজান ও জামাতের সময় বসান, নামাজের পেজে দেখা যাবে।");
-x.azan=x.azan||{};x.jamaat=x.jamaat||{};
-var waqts=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"],["jumma","জুমা"]];
-var azIn={},jmIn={};
-waqts.forEach(function(wq){
-var ai=mhInput("time","",x.azan[wq[0]]||"");azIn[wq[0]]=ai;
-var ji=mhInput("time","",x.jamaat[wq[0]]||"");jmIn[wq[0]]=ji;
-j.appendChild(mhEl("div","gh",wq[1]));
-j.appendChild(mhField("আজান",ai));j.appendChild(mhField("জামাত",ji))});
-var rmSel=mhSelect([[0,"নোটিফিকেশন নয়"],[5,"৫ মিনিট আগে"],[10,"১০ মিনিট আগে"],[15,"১৫ মিনিট আগে"],[20,"২০ মিনিট আগে"],[30,"৩০ মিনিট আগে"]],x.jamaatRm==null?10:x.jamaatRm);
-j.appendChild(mhField("জামাত শুরুর কত আগে নোটিফিকেশন",rmSel));
-j.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
-waqts.forEach(function(wq){
-if(azIn[wq[0]].value)x.azan[wq[0]]=azIn[wq[0]].value;else delete x.azan[wq[0]];
-if(jmIn[wq[0]].value)x.jamaat[wq[0]]=jmIn[wq[0]].value;else delete x.jamaat[wq[0]]});
-x.jamaatRm=+rmSel.value;
-mhExtraSave(x);toast("আজান ও জামাতের সময় সংরক্ষণ হয়েছে");mhLearnDraw(document.getElementById("learnRoot2")?"learnRoot2":undefined)}));
-R.appendChild(j);
 mhHead(R,"নামাজ শেখা");
 MH_LEARN.forEach(function(item){
 var det=mhEl("details","hp mh-det card mh-card");det.appendChild(mhEl("summary",null,item[0]));

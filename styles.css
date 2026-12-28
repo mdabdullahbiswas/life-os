@@ -626,3 +626,8 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 
 .mh-icbtn{background:var(--bg)!important;color:var(--accent);box-shadow:none}
 .mh-icbtn:last-child{color:#e5484d}
+
+.nz-aj{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:6px 0}
+.nz-aj-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.nz-aj input,.nz-aj select{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.nz-row{cursor:pointer}

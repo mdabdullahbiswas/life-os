@@ -76,7 +76,24 @@ try{var _x=typeof mhExtra==="function"?mhExtra():{};var _aj=[];
 if(_x.azan&&_x.azan[f[0]])_aj.push("আজান "+_x.azan[f[0]]);
 if(_x.jamaat&&_x.jamaat[f[0]])_aj.push("জামাত "+_x.jamaat[f[0]]);
 if(_aj.length)t.appendChild(nzEl("small",null,_aj.join(" · ")))}catch(e){}
-r.appendChild(t);list.appendChild(r)});
+r.appendChild(t);
+r.onclick=function(ev){if(ev.target.closest("button,input,label"))return;
+var ex=r.nextSibling;if(ex&&ex.className==="nz-aj"){ex.remove();return}
+var old=list.querySelector(".nz-aj");if(old)old.remove();
+var x=typeof mhExtra==="function"?mhExtra():{};x.azan=x.azan||{};x.jamaat=x.jamaat||{};
+var pn=nzEl("div","nz-aj");
+var ai=document.createElement("input");ai.type="time";ai.value=x.azan[f[0]]||"";
+var ji=document.createElement("input");ji.type="time";ji.value=x.jamaat[f[0]]||"";
+var sel=document.createElement("select");
+[[0,"নোটিফিকেশন নয়"],[5,"৫ মিনিট আগে"],[10,"১০ মিনিট আগে"],[15,"১৫ মিনিট আগে"],[20,"২০ মিনিট আগে"],[30,"৩০ মিনিট আগে"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent="জামাতের "+o[1];sel.appendChild(op)});
+sel.value=x.jamaatRm==null?10:x.jamaatRm;
+var sv=nzEl("button","primary","সংরক্ষণ করুন");sv.type="button";
+sv.onclick=function(){if(ai.value)x.azan[f[0]]=ai.value;else delete x.azan[f[0]];
+if(ji.value)x.jamaat[f[0]]=ji.value;else delete x.jamaat[f[0]];
+x.jamaatRm=+sel.value;mhExtraSave(x);toast(f[1]+"র আজান ও জামাত সংরক্ষণ হয়েছে");nzDraw()};
+[["আজান",ai],["জামাত",ji],["নোটিফিকেশন",sel]].forEach(function(fd){var lb=nzEl("label","nz-aj-f");lb.appendChild(nzEl("span",null,fd[0]));lb.appendChild(fd[1]);pn.appendChild(lb)});
+pn.appendChild(sv);r.after(pn)};
+list.appendChild(r)});
 R.appendChild(list);
 if(typeof trSum==="function")trSum(R,ymd(day),today);
 
