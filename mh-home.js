@@ -27,6 +27,14 @@ var go=mhEl("a","hbtn","→");go.href="#money";go.setAttribute("aria-label","হ
 wrap.appendChild(go);
 return wrap;
 }
+function mhWxIcon(code,size){var s=size||26,k=code===0?"sun":(code===1||code===2)?"part":code===3?"cloud":(code>=51&&code<=67)||(code>=80&&code<=82)?"rain":(code>=71&&code<=77)?"snow":code>=95?"storm":"cloud";
+var inner={sun:'<circle cx="16" cy="16" r="7" fill="#f59e0b"/><g stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M9 23l-2 2"/></g>',
+part:'<circle cx="12" cy="12" r="5.5" fill="#f59e0b"/><path d="M10 26h13a5 5 0 0 0 .8-9.9A7 7 0 0 0 10.4 18 4.5 4.5 0 0 0 10 26z" fill="#94a3b8"/>',
+cloud:'<path d="M8 25h16a6 6 0 0 0 .9-11.9A8.5 8.5 0 0 0 8.6 15 5.5 5.5 0 0 0 8 25z" fill="#94a3b8"/>',
+rain:'<path d="M8 21h16a6 6 0 0 0 .9-11.9A8.5 8.5 0 0 0 8.6 11 5.5 5.5 0 0 0 8 21z" fill="#94a3b8"/><g stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"><path d="M11 25l-1.5 3M17 25l-1.5 3M23 25l-1.5 3"/></g>',
+snow:'<path d="M8 21h16a6 6 0 0 0 .9-11.9A8.5 8.5 0 0 0 8.6 11 5.5 5.5 0 0 0 8 21z" fill="#94a3b8"/><g fill="#38bdf8"><circle cx="11" cy="26" r="1.8"/><circle cx="17" cy="27" r="1.8"/><circle cx="23" cy="26" r="1.8"/></g>',
+storm:'<path d="M8 20h16a6 6 0 0 0 .9-11.9A8.5 8.5 0 0 0 8.6 10 5.5 5.5 0 0 0 8 20z" fill="#64748b"/><path d="M17 20l-4 7h4l-2 5 7-8h-4l2-4z" fill="#f59e0b"/>'}[k];
+return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 32 32" aria-hidden="true">'+inner+'</svg>'}
 function mhWeatherCard(){
 var x=mhExtra();if(!x.homeWx)return null;
 var c=mhCard(null,null);
@@ -41,7 +49,7 @@ body.appendChild(mhBtn("আবার চেষ্টা","rs",function(){localSt
 var cur=d.current,line=mhEl("button","mh-wx-line");
 var rain=d.daily&&d.daily.precipitation_probability_max?d.daily.precipitation_probability_max[0]||0:0;
 var mm=d.daily?mhBn(Math.round(d.daily.temperature_2m_min[0]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[0]))+"°":"";
-line.textContent=mhBn(Math.round(cur.temperature_2m))+"°C · "+(MH_WX_LABEL[cur.weather_code]||"আবহাওয়া")+" · "+mm+" · বৃষ্টি "+mhBn(rain)+"%  ›";
+line.innerHTML=mhWxIcon(cur.weather_code,30)+'<span class="mh-wx-temp">'+mhBn(Math.round(cur.temperature_2m))+'°</span><span class="mh-wx-meta">'+(MH_WX_LABEL[cur.weather_code]||"আবহাওয়া")+" · "+mm+" · বৃষ্টি "+mhBn(rain)+'%</span><span class="mh-wx-go">›</span>';
 line.onclick=function(){location.hash="#weather"};
 body.appendChild(line)
 }
@@ -336,6 +344,6 @@ c.appendChild(mhRow("আর্দ্রতা",mhBn(cur.relative_humidity_2m)+"%
 c.appendChild(mhRow("বাতাস",mhBn(Math.round(cur.wind_speed_10m))+" কিমি/ঘণ্টা"));
 body.appendChild(c);
 if(d.daily&&d.daily.time)d.daily.time.forEach(function(day,i){
-var card=mhCard(i===0?"আজ":mhParseDay(day).toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"}),
-mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+"°C · "+(MH_WX_LABEL[d.daily.weather_code[i]]||"")+" · বৃষ্টির সম্ভাবনা "+mhBn(d.daily.precipitation_probability_max[i]||0)+"%");
+var card=mhEl("div","mh-card mh-wx-day");
+card.innerHTML=mhWxIcon(d.daily.weather_code[i],34)+'<div class="mh-wx-day-main"><b>'+(i===0?"আজ":mhParseDay(day).toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"}))+'</b><small>'+(MH_WX_LABEL[d.daily.weather_code[i]]||"")+" · বৃষ্টি "+mhBn(d.daily.precipitation_probability_max[i]||0)+'%</small></div><b class="mh-wx-day-temp">'+mhBn(Math.round(d.daily.temperature_2m_min[i]))+"°–"+mhBn(Math.round(d.daily.temperature_2m_max[i]))+'°</b>';
 body.appendChild(card)})})}
