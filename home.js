@@ -44,7 +44,6 @@ a.appendChild(el("small",null,"নতুন কাজ যোগ করতে ন
 root.appendChild(a);
 if(late){var l=el("a","hm-late","আগের "+Bn(late)+"টি কাজ জমে আছে");l.href="#pending";root.appendChild(l)}
 }
-if(homeOn("recent")){any=1;var rb=el("div");rb.id="hmRecent";root.appendChild(rb);homeRecent()}
 if(homeOn("dua")&&typeof pxDuaCard==="function"){any=1;root.appendChild(pxDuaCard())}
 homeSet(root,any);
 }
@@ -59,12 +58,12 @@ if(!HM.ed)return;
 var c=el("div","card hm hm-set");c.appendChild(el("b",null,"হোমে কোন কার্ড দেখাবেন"));
 var sg=el("div","seg");
 HCARDS.forEach(function(x){var on=homeOn(x[0]),b=el("button",null,x[1]);b.type="button";b.setAttribute("aria-pressed",String(on));
-b.onclick=function(){var i=HM.off.indexOf(x[0]);if(i<0)HM.off.push(x[0]);else HM.off.splice(i,1);homeSave();homeDraw();if(i>=0&&x[0]==="recent")homeOpen()};sg.appendChild(b)});
+b.onclick=function(){var i=HM.off.indexOf(x[0]);if(i<0)HM.off.push(x[0]);else HM.off.splice(i,1);homeSave();homeDraw();};sg.appendChild(b)});
 c.appendChild(sg);c.appendChild(el("small",null,"রঙিন বোতামের কার্ডগুলো হোমে দেখাচ্ছে। চাপলে চালু বা বন্ধ হবে। পছন্দ এই ফোনে সংরক্ষিত থাকে।"));
 root.appendChild(c)}
 /* এখন কত টাকা আছে: হিসাব পাতার ডেটা (HS) থেকে, ফোনের কপি থেকেই দেখায়। টাকা = দৈনন্দিনের জমা − খরচ (hsCalc), অপেক্ষায় থাকা এন্ট্রিসহ */
 /* হোমের কার্ডের তালিকা: নতুন কার্ড এলে এখানে এক লাইন যোগ করলেই বাছাইয়ে আসবে। বন্ধ করা কার্ডের নাম HM.off-এ থাকে, তাই নতুন কার্ড নিজে থেকে চালু থাকে */
-var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["recent","সাম্প্রতিক এন্ট্রি"],["ramadan","রমজান সেহরি-ইফতার"],["jumah","জুমার কার্ড"],["dua","আজকের দোয়া/আয়াত"],["zikr","আজকের জিকির"],["roza","আজকের নফল রোজা"],["books","বই পড়া"],["bag","সফরের ব্যাগ"]];
+var HCARDS=[["namaz","চলমান নামাজ"],["work","আজকের কাজ"],["ramadan","রমজান সেহরি-ইফতার"],["jumah","জুমার কার্ড"],["dua","আজকের দোয়া/আয়াত"],["zikr","আজকের জিকির"],["roza","আজকের নফল রোজা"],["books","বই পড়া"],["bag","সফরের ব্যাগ"]];
 var homeMW=0,homeRW=0,HM={hide:0,lvl:0,opt:0,ed:0,off:[]};
 try{var _hp=JSON.parse(localStorage.getItem("amarKajHome")||"{}");HM.hide=_hp.hide?1:0;HM.lvl=_hp.lvl===1||_hp.lvl===2?_hp.lvl:0;if(Array.isArray(_hp.off))HM.off=_hp.off.filter(function(x){return typeof x==="string"})}catch(e){}
 function homeOn(id){return HM.off.indexOf(id)<0}
@@ -74,36 +73,6 @@ var a=E("a","card hm hm-money");a.href=href;
 var t=E("div","hm-top");t.appendChild(E("b",null,title));a.appendChild(t);
 if(sub)a.appendChild(E("small",null,sub));
 return a}
-/* সাম্প্রতিক এন্ট্রি: দৈনন্দিনের শেষ ৫টি (ধার-আদায়, পড়াশোনা, চাকরির এন্ট্রিও দৈনন্দিনে আসে, তাই সবই এক তালিকায়)। বাতিল সারি বাদ। অপেক্ষায় থাকা এন্ট্রিও দেখায়। টাকা লুকানো থাকলে অঙ্ক ঢাকা থাকে */
-var HREC=5;
-function homeRecent(){
-var box=document.getElementById("hmRecent");if(!box)return;
-if(typeof HS==="undefined"||typeof hsInit!=="function")return;
-if(!HS.ready){if(!homeRW){homeRW=1;hsInit(function(){homeRW=0;homeRecent()})}return}
-box.textContent="";
-/* লগইন, শিট বা ডেটা না থাকলে নির্দেশ টাকার কার্ড আগেই দেখায়, দুবার দেখাই না। টাকার কার্ড বন্ধ থাকলে এখানে দেখাই */
-if(typeof au==="undefined"||!au||!HS.u||!HS.d){
-if(typeof au==="undefined"||!au)box.appendChild(homeMoneyCard("#more","সাম্প্রতিক এন্ট্রি দেখতে লগইন করুন","“আরও” পাতার অ্যাকাউন্ট অংশ থেকে লগইন হয়।"));
-else if(!HS.u)box.appendChild(homeMoneyCard("#money","গুগল শিট যুক্ত করুন","হিসাব পাতায় গিয়ে শিটের Web app ঠিকানা বসালে এখানে এন্ট্রি দেখা যাবে।"));
-else box.appendChild(homeMoneyCard("#money","সাম্প্রতিক এন্ট্রি",HS.busy?"শিট থেকে আনা হচ্ছে…":navigator.onLine?"হিসাব এখনও আসেনি।":"অফলাইন, আর ফোনে কোনো কপি নেই।"));
-return}
-var rows=(hsData().daily||[]).filter(function(x){return x.d&&!hsIsCan(x)});
-rows.sort(function(a,b){if(a.d!==b.d)return a.d<b.d?1:-1;var at=a.t||"",bt=b.t||"";if(at!==bt)return at<bt?1:-1;return b.r-a.r});
-rows=rows.slice(0,HREC);
-var hd=HM.hide,a=E("div","card hm hm-rec"),t=E("div","hm-top");t.appendChild(E("b",null,"সাম্প্রতিক এন্ট্রি"));a.appendChild(t);
-if(!rows.length)a.appendChild(E("small",null,"এখনও কোনো এন্ট্রি নেই। নিচের + থেকে যোগ করুন।"));
-rows.forEach(function(x){
-var net=x.j-x.k,r=E("div","hrow "+(net<0?"out":"in")),l=E("span",null,x.b==="*"?"দান":(x.b||"—"));
-l.appendChild(E("small",null,[dName(x.d),x.t?tName(x.t):"",x.pend?"শিটে যায়নি এখনও":""].filter(Boolean).join(" · ")));
-r.appendChild(l);
-r.appendChild(E("em",hd?"":net<0?"neg":"pos",hd?"৳ ••••":(net<0?"−":"+")+mny(Math.abs(x.j&&x.k?net:(x.j||x.k)))));
-a.appendChild(r)});
-var more=E("a","hm-more","সব এন্ট্রি দেখুন");more.href="#money";a.appendChild(more);
-box.appendChild(a)}
-/* হিসাব পাতার হালনাগাদ হলেই (শিট থেকে আনা, নতুন এন্ট্রি, মুছে ফেলা) হোমের টাকার কার্ডও নতুন হয় */
-(function(){if(typeof hsDraw!=="function")return;var f=hsDraw;hsDraw=function(){var r=f.apply(this,arguments);try{homeRecent()}catch(e){logErr("হোমের টাকা",e)}return r}})();
-/* হোম খুললে ফোনের কপি আগে দেখায়, তারপর (২ মিনিটের বেশি পুরোনো হলে) শিট থেকে নতুন আনে */
-function homeOpen(){if(!homeOn("recent")||typeof hsInit!=="function")return;hsInit(function(){homeRecent();hsFetch(false)})}
 /* চলমান নামাজের ওয়াক্ত: প্রতি সেকেন্ডে হালনাগাদ। গণনা prayer.js-এ (prNowSet), এখানে শুধু দেখানো।
    কার্ডের উপাদান homeDraw একবার আঁকে, এই ফাংশন শুধু লেখা ও রং বদলায়। হোম পাতা খোলা না থাকলে কিছু করে না */
 var homeNzTimer=null;
@@ -145,4 +114,3 @@ pzSkin(card,key,fr,!!N.forbidden);pzRingSet(rg,fr);
 if(ic&&ic.dataset.k!==key){ic.dataset.k=key;ic.textContent="";ic.appendChild(pzIcon(key))}
 if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
-homeOpen();
