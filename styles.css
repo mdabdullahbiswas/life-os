@@ -559,3 +559,18 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-wq i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.75);display:grid;place-items:center;font-style:normal;font-size:13px;color:transparent}
 #home .hm-wq.on{background:rgba(255,255,255,.92);color:#333}
 #home .hm-wq.on i{background:#0f9f7a;border-color:#0f9f7a;color:#fff}
+/* ফ্লিপ আরও প্রফেশনাল: ছায়া ও কব্জার রেখা */
+#home .hm-fbox{perspective:520px}
+#home .hm-fbox::after{content:"";position:absolute;left:6px;right:6px;top:35px;height:1px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.25);z-index:3}
+#home .hm-ftop i{background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.45))}
+#home .hm-fbot i{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.34))}
+#home .hm-ftop{animation:hmFT .34s cubic-bezier(.55,.06,.68,.19) forwards}
+#home .hm-fbot{animation:hmFB .34s cubic-bezier(.22,.61,.36,1) .34s forwards}
+/* ওয়াক্ত বোতাম: আলাদা রঙ, ভবিষ্যৎ ঝাপসা */
+#home .hm-wq[data-k="fajr"]{background:rgba(91,108,216,.55)}
+#home .hm-wq[data-k="dhuhr"]{background:rgba(217,154,28,.55)}
+#home .hm-wq[data-k="asr"]{background:rgba(212,128,30,.55)}
+#home .hm-wq[data-k="maghrib"]{background:rgba(220,79,60,.55)}
+#home .hm-wq[data-k="isha"]{background:rgba(23,58,120,.6)}
+#home .hm-wq.on{background:rgba(255,255,255,.94)}
+#home .hm-wq.fut{opacity:.38;filter:blur(.6px) saturate(.5);cursor:not-allowed}

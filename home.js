@@ -118,7 +118,10 @@ if(typeof trToggle==="function")trToggle(ymd(new Date()),p[0]);homeNzTick()};
 x.appendChild(b)})}
 Array.prototype.forEach.call(x.querySelectorAll(".hm-wq"),function(b){
 var on=typeof trDone==="function"&&trDone(ymd(new Date()),b.dataset.k);
-b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",String(!!on))});
+b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",String(!!on));
+var st=N.today&&N.today[b.dataset.k];
+var fut=st&&st.getTime()>now.getTime();
+b.disabled=!!fut;b.classList.toggle("fut",!!fut)});
 w.hidden=!N.forbidden;
 if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
 card.classList.toggle("hm-nz-forb",!!N.forbidden);
@@ -127,7 +130,7 @@ pzSkin(card,key,fr,!!N.forbidden);
 var hh=document.getElementById("hmHH"),mm=document.getElementById("hmMM"),ss=document.getElementById("hmSS");
 if(hh){var hr=now.getHours()%12,mi=now.getMinutes(),se=now.getSeconds();
 hh.style.transform="rotate("+((hr+mi/60)*30)+"deg)";mm.style.transform="rotate("+((mi+se/60)*6)+"deg)";ss.style.transform="rotate("+(se*6)+"deg)"}
-var leftS=Math.max(0,Math.floor(((N.cur?N.toEnd:N.toNext)||0)/1000));
+var leftS=Math.max(0,Math.ceil(((N.cur?N.toEnd:N.toNext)||0)/1000));
 [["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
 var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
 if(e2.textContent!==v){var old=e2.textContent;e2.textContent=v;
