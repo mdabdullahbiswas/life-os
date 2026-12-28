@@ -326,10 +326,10 @@ setTimeout(function(){mhSheetBackup(false)},1500);
 
 function mhWalIcon(id){
 if(id==="bkash")return '<img src="logo-bkash.png" alt="বিকাশ">';
-if(id==="nagad")return '<img src="logo-nagad.svg" alt="নগদ">';
+if(id==="nagad")return '<img src="logo-nagad.png" alt="নগদ">';
 if(id==="rocket")return '<img src="logo-rocket.png" alt="রকেট">';
 var s='width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b4fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-if(id==="cash")return '<svg '+s+'><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.3" fill="#6b4fd8"/></svg>';
+if(id==="cash")return '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6cf0"/><stop offset="1" stop-color="#5b3df0"/></linearGradient></defs><rect x="2.5" y="5.5" width="19" height="14" rx="3.5" fill="url(#wg)"/><path d="M2.5 9.5h19" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.4"/><rect x="14.5" y="12" width="7" height="4.6" rx="2.3" fill="#ffffff" fill-opacity=".92"/><circle cx="17" cy="14.3" r="1.15" fill="#5b3df0"/></svg>';
 return '<svg '+s+'><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.2" fill="#6b4fd8"/></svg>';
 }
 
