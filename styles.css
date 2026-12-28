@@ -539,3 +539,8 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 .pz-sky[data-wk="asr"]{--g1:#c25e1e;--g2:#e07b39;--g3:#8a3b2e}
 .pz-sky[data-wk="maghrib"]{--g1:#7c2d5e;--g2:#c94f4f;--g3:#f59e4c}
 .pz-sky[data-wk="isha"]{--g1:#0a1638;--g2:#173a78;--g3:#0d2b52}
+/* ফ্লিপ: ক্যালেন্ডারের পাতা নিচে পড়ে */
+#home .hm-fbox{position:relative;overflow:visible}
+#home .hm-ss{transition:none}
+@keyframes hmPageFall{0%{transform:rotateX(0deg);opacity:1}70%{opacity:1}100%{transform:rotateX(-96deg);opacity:0}}
+#home .hm-fpage{position:absolute;left:0;right:0;top:9px;font-size:31px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25);background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.2));border-radius:10px;transform-origin:50% 100%;animation:hmPageFall .62s cubic-bezier(.45,.05,.65,1) forwards;pointer-events:none;backface-visibility:hidden}

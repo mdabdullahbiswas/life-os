@@ -121,6 +121,8 @@ hh.style.transform="rotate("+((hr+mi/60)*30)+"deg)";mm.style.transform="rotate("
 var leftS=Math.max(0,Math.floor(((N.cur?N.toEnd:N.toNext)||0)/1000));
 [["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
 var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
-if(e2.textContent!==v){e2.textContent=v;e2.classList.remove("hm-flip-anim");void e2.offsetWidth;e2.classList.add("hm-flip-anim")}})
+if(e2.textContent!==v){var old=e2.textContent;e2.textContent=v;
+var pg=document.createElement("span");pg.className="hm-fpage";pg.textContent=old;e2.parentNode.appendChild(pg);
+setTimeout(function(){pg.remove()},650)}})
 if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
