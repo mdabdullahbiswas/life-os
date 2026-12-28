@@ -168,7 +168,9 @@ E.q=1;
 try{Object.keys(FD).forEach(function(f){
 var rt=+d.t[f]||0,lt=E.ft[f]||0,val=rt>0?C.fieldClean(f,d.v[f]):undefined;
 if(val===undefined){if(lt>0)push=true;return}
-if(rt>lt){C.fieldWrite(f,val);E.fg[f]=JSON.stringify(val);E.ft[f]=rt;ch=true}
+if(rt>lt){var mv=val;if(typeof C.fieldMerge==="function"){try{mv=C.fieldMerge(f,C.fields()[f],val)}catch(e){mv=val}}
+C.fieldWrite(f,mv);E.fg[f]=JSON.stringify(mv);E.ft[f]=rt;ch=true;
+if(JSON.stringify(mv)!==JSON.stringify(val)){E.ft[f]=Math.max(Date.now(),rt+1);push=true}}
 else if(lt>rt)push=true})}
 catch(e){err("সেটিং সিঙ্ক",e)}
 E.q=0;
@@ -226,6 +228,7 @@ var after=JSON.stringify(v);if(after!==before)localStorage.setItem(LS,after)},
 fields:function(){return CF?{cfg:CF.clean(dsLs(CF.ls))}:{}},
 fieldClean:function(f,v){return CF&&f==="cfg"&&v&&typeof v==="object"&&!Array.isArray(v)?CF.clean(v):undefined},
 fieldWrite:function(f,val){if(CF&&f==="cfg")localStorage.setItem(CF.ls,JSON.stringify(val))},
+fieldMerge:function(f,loc,rem){return CF&&typeof CF.merge==="function"?CF.merge(loc,rem):rem},
 wipe:function(){localStorage.removeItem(LS);if(CF)localStorage.removeItem(CF.ls)},
 watch:CF?[LS,CF.ls]:[LS],
 redraw:function(){if(typeof o.redraw==="function")o.redraw()}})}

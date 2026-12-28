@@ -217,4 +217,11 @@ if(typeof dsReg==="function"){
 ["mhs","পড়াশোনা","amarKajStudy"],["mhw","ওয়ালেট","amarKajWallet"],["mhk","খাতা","amarKajKhata"],
 ["mhx","MyHayat সেটিং","amarKajExtra"],["mhh","হিসাবের শিট ঠিকানা","amarKajHisabUrl"]].forEach(function(r){
 dsReg({id:r[0],name:r[1],ls:r[2]+"Days",redraw:mhSyncRedraw,
-cfg:{ls:r[2],def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}}})})}
+cfg:{ls:r[2],def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},merge:mhSyncMerge}})})}
+function mhSyncMerge(loc,rem){loc=loc&&typeof loc==="object"?loc:{};rem=rem&&typeof rem==="object"?rem:{};
+var out={},k;for(k in loc)out[k]=loc[k];for(k in rem)out[k]=rem[k];
+Object.keys(out).forEach(function(key){var a=loc[key],b=rem[key];
+if(Array.isArray(a)&&Array.isArray(b)){var seen={},merged=[];
+b.concat(a).forEach(function(x){var id=x&&typeof x==="object"?(x.id!=null?"i"+x.id:(x.name?"n"+x.name:JSON.stringify(x))):JSON.stringify(x);
+if(!seen[id]){seen[id]=1;merged.push(x)}});out[key]=merged}});
+return out}
