@@ -529,8 +529,6 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-fbox{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.16) 50%,rgba(0,0,0,.3) 51%,rgba(0,0,0,.2));border:1px solid rgba(255,255,255,.45);border-radius:15px;padding:9px 0 7px;min-width:78px;box-shadow:0 12px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4)}
 #home .hm-fv{display:block;font-size:31px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25)}
 #home .hm-fbox small{display:block;font-size:11.5px;color:rgba(255,255,255,.92);margin:0}
-@keyframes hmFlip{0%{transform:rotateX(88deg);opacity:.2}55%{transform:rotateX(-14deg);opacity:1}100%{transform:rotateX(0)}}
-#home .hm-flip-anim{animation:hmFlip .55s cubic-bezier(.2,.8,.3,1.2);transform-origin:50% 50%}
 /* প্রতিটি ওয়াক্তের আলাদা প্রফেশনাল কালার থিম */
 .card.pz-sky{transition:background 1.2s ease}
 .pz-sky[data-wk="fajr"]{--g1:#2b3a8f;--g2:#7b5ea7;--g3:#e88ca0}
@@ -543,16 +541,8 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-fbox{position:relative;overflow:visible}
 #home .hm-ss{transition:none}
 @keyframes hmPageFall{0%{transform:rotateX(0deg);opacity:1}70%{opacity:1}100%{transform:rotateX(-96deg);opacity:0}}
-#home .hm-fpage{position:absolute;left:0;right:0;top:9px;font-size:31px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25);background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.2));border-radius:10px;transform-origin:50% 100%;animation:hmPageFall .62s cubic-bezier(.45,.05,.65,1) forwards;pointer-events:none;backface-visibility:hidden}
 /* স্প্লিট-ফ্ল্যাপ ফ্লিপ (Fliqlo ধরনের) */
 #home .hm-fbox{overflow:hidden}
-#home .hm-ftop,#home .hm-fbot{position:absolute;left:0;right:0;height:27px;overflow:hidden;pointer-events:none;z-index:2}
-#home .hm-ftop{top:9px;transform-origin:50% 100%;animation:hmFT .32s ease-in forwards}
-#home .hm-fbot{top:36px;transform-origin:50% 0;transform:rotateX(90deg);animation:hmFB .32s ease-out .32s forwards}
-#home .hm-ftop i,#home .hm-fbot i{display:block;font-style:normal;font-size:31px;font-weight:700;line-height:1.15;color:#fff;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.28))}
-#home .hm-fbot i{margin-top:-27px}
-@keyframes hmFT{to{transform:rotateX(-90deg)}}
-@keyframes hmFB{to{transform:rotateX(0deg)}}
 /* পাঁচ ওয়াক্তের টিক */
 #home .hm-waqts{display:flex;gap:7px;padding:10px;background:rgba(255,255,255,.16)}
 #home .hm-wq{flex:1;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:8px 2px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -562,10 +552,6 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 /* ফ্লিপ আরও প্রফেশনাল: ছায়া ও কব্জার রেখা */
 #home .hm-fbox{perspective:520px}
 #home .hm-fbox::after{content:"";position:absolute;left:6px;right:6px;top:35px;height:1px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.25);z-index:3}
-#home .hm-ftop i{background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.45))}
-#home .hm-fbot i{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.34))}
-#home .hm-ftop{animation:hmFT .34s cubic-bezier(.55,.06,.68,.19) forwards}
-#home .hm-fbot{animation:hmFB .34s cubic-bezier(.22,.61,.36,1) .34s forwards}
 /* ওয়াক্ত বোতাম: আলাদা রঙ, ভবিষ্যৎ ঝাপসা */
 #home .hm-wq[data-k="fajr"]{background:rgba(91,108,216,.55)}
 #home .hm-wq[data-k="dhuhr"]{background:rgba(217,154,28,.55)}
@@ -574,24 +560,26 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-wq[data-k="isha"]{background:rgba(23,58,120,.6)}
 #home .hm-wq.on{background:rgba(255,255,255,.94)}
 #home .hm-wq.fut{opacity:.38;filter:blur(.6px) saturate(.5);cursor:not-allowed}
-#home .hm-ftop{animation-duration:.22s}
-#home .hm-fbot{animation-duration:.22s;animation-delay:.22s}
 /* ফ্লিপ মসৃণ: ছায়া ধীরে বদলায়, পাতা নরমভাবে পড়ে */
-#home .hm-ftop,#home .hm-fbot{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#home .hm-ftop{animation:hmFT2 .3s cubic-bezier(.4,.05,.6,1) forwards}
-#home .hm-fbot{animation:hmFB2 .34s cubic-bezier(.2,.7,.3,1.05) .29s forwards}
-@keyframes hmFT2{0%{transform:rotateX(0deg);filter:brightness(1)}100%{transform:rotateX(-90deg);filter:brightness(.55)}}
-@keyframes hmFB2{0%{transform:rotateX(90deg);filter:brightness(.55)}70%{filter:brightness(1.06)}100%{transform:rotateX(0deg);filter:brightness(1)}}
 #home .hm-fbox{transform-style:preserve-3d}
 /* গ্লো: সংখ্যা বদলালে হালকা আলো */
 #home .hm-fbox::after{display:none}
-#home .hm-fbox.hm-glow{animation:hmGlow .55s ease-out}
-@keyframes hmGlow{0%{box-shadow:0 0 0 0 rgba(255,230,160,.0),inset 0 1px 0 rgba(255,255,255,.18)}25%{box-shadow:0 0 22px 4px rgba(255,226,150,.55),inset 0 0 18px rgba(255,226,150,.35)}100%{box-shadow:0 0 0 0 rgba(255,230,160,0),inset 0 1px 0 rgba(255,255,255,.18)}}
-#home .hm-fbox.hm-glow .hm-fv{animation:hmGlowT .55s ease-out}
-@keyframes hmGlowT{0%{text-shadow:0 2px 6px rgba(0,0,0,.35)}25%{text-shadow:0 0 16px rgba(255,236,180,.95),0 0 30px rgba(255,220,140,.6)}100%{text-shadow:0 2px 6px rgba(0,0,0,.35)}}
 #home .hm-fbox{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.16) 55%,rgba(0,0,0,.22))}
 .mh-sms-row{padding:10px 0;border-top:1px solid var(--line)}
 .mh-sms-row:first-child{border-top:none}
 .mh-sms-row small{display:block;margin:3px 0 8px;color:var(--muted)}
 #moneySeg{display:flex;margin-bottom:14px}
 #moneySeg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+/* পাশে-স্ক্রল ও লেখা-ভাঙা রোধ: পুরো সাইটের নিয়ম */
+html,body{overflow-x:clip;max-width:100%}
+.app,main,.view,.card,.mh-card{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+p,span,b,small,em,h1,h2,h3,button,a,li,td,th,label{overflow-wrap:break-word}
+.row>*,.acts>*,.hs-top>*,.hrow>*,.mh-row>*,.kpis>*,.seg>*,.mh-seg>*{min-width:0}
+input,select,textarea{min-width:0;max-width:100%}
+.hs-top{flex-wrap:wrap}
+.hs-top .rs{flex:none}
+.hrow em,.mh-row em{flex:none;text-align:right}
+.mh-card .acts button{white-space:normal;line-height:1.35}
+button{max-width:100%}
