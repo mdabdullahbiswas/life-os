@@ -136,6 +136,6 @@ _ms=Math.max(0,_tgt-now.getTime());
 var leftS=Math.max(0,now.getSeconds()===0?Math.ceil(_ms/1000):Math.floor((_ms-1)/1000));
 [["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
 var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
-if(e2.textContent!==v){e2.textContent=v;var bx=e2.parentNode;bx.classList.remove("hm-glow");void bx.offsetWidth;bx.classList.add("hm-glow")}})
+if(e2.textContent!==v){e2.textContent=v;}})
 if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
