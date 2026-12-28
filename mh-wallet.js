@@ -1,6 +1,6 @@
 /* আমার কাজ · mh-wallet.js — ওয়ালেট ও খাতা (MyHayat hisab/invoice থেকে)
    শিটের হিসাব (#money) আগের মতোই; এখানে MyHayat-এর ওয়ালেট হিসাব:
-   হাতে/বিকাশ/নগদ/রকেট/জমা, ট্রান্সফার, বাজেট, সঞ্চয় লক্ষ্য।
+   হাতে/বিকাশ/নগদ/রকেট/জমা, ট্রান্সফার।
    খাতা: মানুষভিত্তিক লেনদেন, বিবরণী, প্রিন্ট/শেয়ার, হিসাব মিটিয়ে দেওয়া।
    টাকার অঙ্ক Latin সংখ্যায় (MyHayat হিসাবের নিয়ম)। */
 var MH_WAL_DEF=[
@@ -52,7 +52,6 @@ grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
 if(typeof mhSmsBox==="function")mhSmsBox(R);
 R.appendChild(mhWalForm(w));
-R.appendChild(mhWalBudget(w,mOut,total));
 R.appendChild(mhWalManage(w,bal));
 mhUnified(R,w,kh);
 mhHead(R,"সাম্প্রতিক হিসাব");
@@ -110,24 +109,6 @@ if(editing)w.fin[mhWalEdit]=out;else w.fin.push(out);
 mhWalEdit=null;
 if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
 c.appendChild(acts);return c;
-}
-function mhWalBudget(w,mOut,total){
-var c=mhCard("বাজেট ও লক্ষ্য");
-if(w.bud>0){var pct=Math.round(mOut/w.bud*100);
-c.appendChild(mhRow("মাসিক বাজেট",mhMoney(mOut)+" / "+mhMoney(w.bud),mhBn(pct)+"% শেষ"+(pct>=100?" · বাজেট ছাড়িয়েছে":pct>=80?" · সাবধান":"")));
-var bar=mhEl("div","bar");var bi=document.createElement("i");bi.style.width=Math.min(100,pct)+"%";bar.appendChild(bi);c.appendChild(bar);
-var leftDays=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1;
-c.appendChild(mhEl("small",null,"দৈনিক সীমা "+mhMoney(Math.max(0,(w.bud-mOut)/leftDays))))}
-if(w.goal&&w.goal.a>0){var gp=Math.max(0,Math.min(100,Math.round(total/w.goal.a*100)));
-c.appendChild(mhRow("সঞ্চয় লক্ষ্য — "+(w.goal.n||""),mhMoney(total)+" / "+mhMoney(w.goal.a),mhBn(gp)+"%"));
-var bar2=mhEl("div","bar");var bi2=document.createElement("i");bi2.style.width=gp+"%";bar2.appendChild(bi2);c.appendChild(bar2)}
-var bud=mhInput("text","বাজেট (৳)",w.bud||"");bud.inputMode="decimal";
-var gn=mhInput("text","লক্ষ্য (যেমন: বাইক)",w.goal?w.goal.n:""),ga=mhInput("text","৳",w.goal?w.goal.a:"");ga.inputMode="decimal";
-c.appendChild(mhField("মাসিক বাজেট",bud));c.appendChild(mhField("সঞ্চয় লক্ষ্যের নাম",gn));c.appendChild(mhField("লক্ষ্যের টাকা",ga));
-c.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
-w.bud=mhNum(bud.value);w.goal={n:gn.value.trim(),a:mhNum(ga.value)};
-if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
-return c;
 }
 function mhWalManage(w,bal){
 var c=mhCard("ওয়ালেট সাজান","ব্যালেন্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
