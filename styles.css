@@ -613,3 +613,4 @@ nav .in{max-width:430px}
 .mh-wal-tile b{font-size:13.5px;line-height:1.3}
 .mh-wal-tile .mh-wal-amt{font-size:12.5px}
 .mh-total{font-size:32px}
+.mh-more-link{display:block;margin-top:10px;color:var(--accent);font-weight:600;text-decoration:none}
