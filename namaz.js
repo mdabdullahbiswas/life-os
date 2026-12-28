@@ -110,6 +110,7 @@ if(typeof nfDraw==="function")nfDraw(R,day,nzOff,T);
 if(typeof prmDraw==="function")prmDraw(R);
 if(typeof pxBottom==="function")pxBottom(R,day,nzDraw);
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
+var _lr=nzEl("div");_lr.id="learnRoot2";R.appendChild(_lr);if(typeof mhLearnDraw==="function")mhLearnDraw("learnRoot2");
 nzTick()}
 
 /* প্রতি সেকেন্ডে: চলমান ওয়াক্ত, বাকি সময়, রঙিন সারি, নিষিদ্ধ সময় (শুধু আজ) */

@@ -101,8 +101,8 @@ var MH_LEARN=[
 ];
 var MH_EXTRA_NAFL=[["wudu","তাহিয়াতুল ওজু"],["masjid","তাহিয়াতুল মসজিদ"],["tasbih","সালাতুত তাসবিহ"],["istikhara","ইস্তিখারা"],["hajat","হাজাত"],["tawba","তওবা"],["shukr","শুকরানা"],["dukhul","দুখুলুল মানজিল"],["khuruj","খুরুজুল মানজিল"],["zawal","যাওয়ালের নফল"]];
 function mhLearnOpen(){mhLearnDraw()}
-function mhLearnDraw(){
-var R=document.getElementById("learnRoot");if(!R)return;R.textContent="";
+function mhLearnDraw(rootId){
+var R=document.getElementById(rootId||"learnRoot");if(!R)return;R.textContent="";
 var x=mhExtra(),today=mhToday();
 x.naflX[today]=x.naflX[today]||{};
 var c=mhCard("আজকের বাড়তি নফল","পড়লে টিক দিন। এগুলো ফরজের হিসাবে গণনা হয় না।");
@@ -136,7 +136,7 @@ waqts.forEach(function(wq){
 if(azIn[wq[0]].value)x.azan[wq[0]]=azIn[wq[0]].value;else delete x.azan[wq[0]];
 if(jmIn[wq[0]].value)x.jamaat[wq[0]]=jmIn[wq[0]].value;else delete x.jamaat[wq[0]]});
 x.jamaatRm=+rmSel.value;
-mhExtraSave(x);toast("আজান ও জামাতের সময় সংরক্ষণ হয়েছে");mhLearnDraw()}));
+mhExtraSave(x);toast("আজান ও জামাতের সময় সংরক্ষণ হয়েছে");mhLearnDraw(document.getElementById("learnRoot2")?"learnRoot2":undefined)}));
 R.appendChild(j);
 mhHead(R,"নামাজ শেখা");
 MH_LEARN.forEach(function(item){
