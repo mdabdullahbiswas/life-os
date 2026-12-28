@@ -621,3 +621,5 @@ nav .in{max-width:430px}
 body{font-kerning:normal;text-rendering:optimizeLegibility}
 
 .mh-icbtn{display:inline-grid;place-items:center;width:34px;height:34px;padding:0!important;border-radius:10px}
+
+.mh-icbtn:last-child{color:#e5484d}
