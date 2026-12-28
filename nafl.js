@@ -131,6 +131,19 @@ if(x.k==="tahajjud")body.appendChild(nfEl("small",null,"এশার পর থ�
 var chip=nfEl("span","nf-chip","");chip.id="nfS_"+x.k;body.appendChild(chip);
 row.appendChild(body);
 list.appendChild(row)});
+/* বাড়তি নফল: সময় অনুযায়ী সাজানো, একই তালিকায় */
+var EXTRA=[["zawal","যাওয়ালের নফল","যোহরের ওয়াক্ত শুরুর ঠিক আগে"],["wudu","তাহিয়াতুল ওজু","ওজুর পরপরই, যেকোনো সময়"],["masjid","তাহিয়াতুল মসজিদ","মসজিদে ঢুকেই বসার আগে"],["dukhul","দুখুলুল মানজিল","বাসায় ঢোকার সময়"],["khuruj","খুরুজুল মানজিল","বাসা থেকে বের হওয়ার সময়"],["istikhara","ইস্তিখারা","সিদ্ধান্তের আগে, যেকোনো সময়"],["hajat","হাজাত","প্রয়োজনের সময়"],["tawba","তওবা","গুনাহের পর অনুতপ্ত হয়ে"],["shukr","শুকরানা","নেয়ামত পেলে কৃতজ্ঞতায়"]];
+try{var _x=typeof mhExtra==="function"?mhExtra():{};_x.naflX=_x.naflX||{};_x.naflX[ds]=_x.naflX[ds]||{};
+EXTRA.forEach(function(e){
+var row=nfEl("div","nz-row nf-row"+(_x.naflX[ds][e[0]]?" nf-done":""));
+var ck=nfEl("button","nf-ck");ck.type="button";
+ck.setAttribute("aria-pressed",_x.naflX[ds][e[0]]?"true":"false");
+if(off>0)ck.disabled=true;
+ck.onclick=function(){if(_x.naflX[ds][e[0]])delete _x.naflX[ds][e[0]];else _x.naflX[ds][e[0]]=1;mhExtraSave(_x);
+ck.setAttribute("aria-pressed",_x.naflX[ds][e[0]]?"true":"false");row.classList.toggle("nf-done",!!_x.naflX[ds][e[0]])};
+row.appendChild(ck);
+var body=nfEl("div","nf-body");body.appendChild(nfEl("b",null,e[1]));
+body.appendChild(nfEl("small",null,e[2]));row.appendChild(body);list.appendChild(row)})}catch(e){}
 R.appendChild(list);
 R.appendChild(nfEl("small","nz-foot","ফজরের ফরজের পর সূর্যোদয় পর্যন্ত এবং আসরের ফরজের পর সূর্যাস্ত পর্যন্ত নফল নামাজ শুরু করা মাকরুহ (হানাফি)। সময়গুলো আনুমানিক, মাযহাব ও আলেমভেদে সামান্য আলাদা হতে পারে।"));
 

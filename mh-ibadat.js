@@ -105,12 +105,6 @@ function mhLearnDraw(rootId){
 var R=document.getElementById(rootId||"learnRoot");if(!R)return;R.textContent="";
 var x=mhExtra(),today=mhToday();
 x.naflX[today]=x.naflX[today]||{};
-var c=mhCard("আজকের বাড়তি নফল","পড়লে টিক দিন। এগুলো ফরজের হিসাবে গণনা হয় না।");
-MH_EXTRA_NAFL.forEach(function(n){
-var row=mhEl("label","mh-check");var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!x.naflX[today][n[0]];
-cb.onchange=function(){if(cb.checked)x.naflX[today][n[0]]=1;else delete x.naflX[today][n[0]];mhExtraSave(x)};
-row.appendChild(cb);row.appendChild(mhEl("span",null,n[1]));c.appendChild(row)});
-R.appendChild(c);
 mhHead(R,"নামাজ শেখা");
 MH_LEARN.forEach(function(item){
 var det=mhEl("details","hp mh-det card mh-card");det.appendChild(mhEl("summary",null,item[0]));
