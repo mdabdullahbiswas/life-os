@@ -12,11 +12,15 @@ if(PXH.rz){any=1;root.appendChild(PXH.rz)}
 if(homeOn("namaz")&&typeof prNowSet==="function"){any=1;
 var nz=el("a","card hm hm-nz pz-sky");nz.href="#namaz";nz.id="hmNz";
 var nt=el("div","hm-top");nt.appendChild(el("small",null,"")).id="hmNzK";nt.appendChild(el("small",null,"")).id="hmNzD";nz.appendChild(nt);
-var rg=pzRingMake();rg.box.id="hmNzRing";
-rg.inner.appendChild(el("span","pz-ic","")).id="hmNzI";
-rg.inner.appendChild(el("b","hm-nz-n","")).id="hmNzN";
-rg.inner.appendChild(el("div","hm-nz-c pz-num","")).id="hmNzC";
-nz.appendChild(rg.box);
+var ck=el("div","hm-clock");ck.id="hmNzRing";
+["hm-hand hm-hh","hm-hand hm-mm","hm-hand hm-ss"].forEach(function(cn,i){var hd=el("i",cn);hd.id=["hmHH","hmMM","hmSS"][i];ck.appendChild(hd)});
+ck.appendChild(el("i","hm-dot"));
+nz.appendChild(ck);
+nz.appendChild(el("b","hm-nz-n","")).id="hmNzN";
+var fl=el("div","hm-flip");
+[["hmFH","ঘণ্টা"],["hmFM","মিনিট"],["hmFS","সেকেন্ড"]].forEach(function(p){var bx=el("div","hm-fbox");var v=el("span","hm-fv","০০");v.id=p[0];bx.appendChild(v);bx.appendChild(el("small",null,p[1]));fl.appendChild(bx)});
+nz.appendChild(fl);
+var hid=el("div","hm-nz-c pz-num","");hid.id="hmNzC";hid.hidden=true;nz.appendChild(hid);
 nz.appendChild(el("small","hm-nz-s","")).id="hmNzS";
 var nw=el("div","hm-nz-w","");nw.id="hmNzW";nw.hidden=true;nz.appendChild(nw);
 var nx=el("div","hm-nz-x","");nx.id="hmNzX";nz.appendChild(nx);
@@ -110,7 +114,13 @@ w.hidden=!N.forbidden;
 if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
 card.classList.toggle("hm-nz-forb",!!N.forbidden);
 var key=pzKey(N),fr=pzFrac(N,now);
-pzSkin(card,key,fr,!!N.forbidden);pzRingSet(rg,fr);
-if(ic&&ic.dataset.k!==key){ic.dataset.k=key;ic.textContent="";ic.appendChild(pzIcon(key))}
+pzSkin(card,key,fr,!!N.forbidden);
+var hh=document.getElementById("hmHH"),mm=document.getElementById("hmMM"),ss=document.getElementById("hmSS");
+if(hh){var hr=now.getHours()%12,mi=now.getMinutes(),se=now.getSeconds();
+hh.style.transform="rotate("+((hr+mi/60)*30)+"deg)";mm.style.transform="rotate("+((mi+se/60)*6)+"deg)";ss.style.transform="rotate("+(se*6)+"deg)"}
+var leftS=Math.max(0,Math.floor(((N.cur?N.toEnd:N.toNext)||0)/1000));
+[["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
+var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
+if(e2.textContent!==v){e2.textContent=v;e2.classList.remove("hm-flip-anim");void e2.offsetWidth;e2.classList.add("hm-flip-anim")}})
 if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
