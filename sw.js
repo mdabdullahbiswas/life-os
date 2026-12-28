@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v107";
+const V = "amar-kaj-v108";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest",
@@ -60,7 +60,7 @@ function netFirst(r, key) {
     const finish = (res) => { if (!done) { done = true; resolve(res); } };
     const cached = () => caches.match(key || r);
     const timer = setTimeout(() => { cached().then((hit) => { if (hit) finish(hit); }); }, NET_MS);
-    fetch(r).then((res) => {
+    fetch(r,{cache:"no-store"}).then((res) => {
       clearTimeout(timer);
       if (res && res.ok) {
         const cp = res.clone(); caches.open(V).then((c) => c.put(key || r, cp));
