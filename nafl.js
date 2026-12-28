@@ -147,24 +147,7 @@ body.appendChild(nfEl("small",null,e[2]));row.appendChild(body);list.appendChild
 R.appendChild(list);
 R.appendChild(nfEl("small","nz-foot","ফজরের ফরজের পর সূর্যোদয় পর্যন্ত এবং আসরের ফরজের পর সূর্যাস্ত পর্যন্ত নফল নামাজ শুরু করা মাকরুহ (হানাফি)। সময়গুলো আনুমানিক, মাযহাব ও আলেমভেদে সামান্য আলাদা হতে পারে।"));
 
-/* সুন্নাত ও বিতরের রাকাত: চলমান ওয়াক্তের তালিকা খোলা থাকে (শুধু আজ) */
-R.appendChild(nfEl("h2",null,"সুন্নাত ও বিতরের রাকাত"));
-var openKey=null;
-if(today&&typeof prNowSet==="function"){var nw=prNowSet(new Date());if(nw.cur)openKey=nw.cur.key}
-NF_SUN.forEach(function(g){
-var d=nfEl("details","hp");if(g[0]===openKey)d.open=true;
-var sm=document.createElement("summary"),l=nfEl("span");
-l.appendChild(nfEl("b",null,g[1]));
-l.appendChild(nfEl("small",null,g[2].map(function(r){return prBn(r[2])}).join(" → ")));
-sm.appendChild(l);d.appendChild(sm);
-var hl=nfEl("div","hl");
-g[2].forEach(function(r){
-var h=nfEl("div","hrow nf-k-"+r[0]);
-h.appendChild(nfEl("span",null,r[1]));
-h.appendChild(nfEl("em",null,prBn(r[2])+" রাকাত"));
-hl.appendChild(h)});
-d.appendChild(hl);R.appendChild(d)});
-R.appendChild(nfEl("small","nz-foot","হানাফি মাযহাব অনুযায়ী। মুয়াক্কাদা সুন্নাতের তাকিদ বেশি, গায়রে মুয়াক্কাদা ও নফল ঐচ্ছিক। বিতর ওয়াজিব।"))}
+}
 
 /* ---- প্রতি সেকেন্ডে অবস্থা (শুধু আজ) ---- */
 function nfTick(now,N){

@@ -631,3 +631,8 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .nz-aj-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .nz-aj input,.nz-aj select{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
 .nz-row{cursor:pointer}
+
+.nz-rk{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px}
+.nz-rk-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.nz-rk-row em{font-style:normal;font-weight:700}
+.nz-rk small{color:var(--muted)}

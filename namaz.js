@@ -92,7 +92,13 @@ sv.onclick=function(){if(ai.value)x.azan[f[0]]=ai.value;else delete x.azan[f[0]]
 if(ji.value)x.jamaat[f[0]]=ji.value;else delete x.jamaat[f[0]];
 x.jamaatRm=+sel.value;mhExtraSave(x);toast(f[1]+"র আজান ও জামাত সংরক্ষণ হয়েছে");nzDraw()};
 [["আজান",ai],["জামাত",ji],["নোটিফিকেশন",sel]].forEach(function(fd){var lb=nzEl("label","nz-aj-f");lb.appendChild(nzEl("span",null,fd[0]));lb.appendChild(fd[1]);pn.appendChild(lb)});
-pn.appendChild(sv);r.after(pn)};
+pn.appendChild(sv);
+try{var g=(typeof NF_SUN!=="undefined"?NF_SUN:[]).filter(function(z){return z[0]===f[0]})[0];
+if(g){var rk=nzEl("div","nz-rk");rk.appendChild(nzEl("b",null,"রাকাতের ধারাবাহিকতা"));
+g[2].forEach(function(rr){var h=nzEl("div","nz-rk-row nf-k-"+rr[0]);
+h.appendChild(nzEl("span",null,rr[1]));h.appendChild(nzEl("em",null,(typeof prBn==="function"?prBn(rr[2]):rr[2])+" রাকাত"));rk.appendChild(h)});
+rk.appendChild(nzEl("small",null,"হানাফি মাযহাব অনুযায়ী।"));pn.appendChild(rk)}}catch(e){}
+r.after(pn)};
 list.appendChild(r)});
 R.appendChild(list);
 if(typeof trSum==="function")trSum(R,ymd(day),today);
