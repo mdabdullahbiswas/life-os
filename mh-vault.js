@@ -19,7 +19,7 @@ function mhVaultOpen(){mhVaultDraw()}
 function mhVaultDraw(){
 var R=document.getElementById("vaultRoot");if(!R)return;R.textContent="";
 var data=mhVaultData();
-var top=mhCard("ব্যক্তিগত তথ্যভান্ডার","নিজের ও পরিচিতদের তথ্য এক জায়গায়। তালিকা প্রথমে লুকানো থাকে।");
+var top=mhCard(null,"তালিকা প্রথমে লুকানো থাকে।");top.classList.add("mh-hero");
 var acts=mhEl("div","acts");
 acts.appendChild(mhBtn(mhVaultShow?"লুকান":"সব দেখুন","primary",function(){mhVaultShow=mhVaultShow?0:1;mhVaultDraw()}));
 acts.appendChild(mhBtn("＋ নতুন মানুষ","ghost",function(){mhVaultEdit={};mhVaultDraw()}));

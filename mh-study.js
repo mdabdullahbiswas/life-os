@@ -43,7 +43,7 @@ var gacts=mhEl("div","acts");
 gacts.appendChild(mhBtn("লক্ষ্য −১৫","ghost",function(){o.goal=Math.max(15,o.goal-15);mhStudySave(o);mhStudyDraw()}));
 gacts.appendChild(mhBtn("লক্ষ্য +১৫","ghost",function(){o.goal=Math.min(720,o.goal+15);mhStudySave(o);mhStudyDraw()}));
 var bk=mhEl("a","rs mh-link","বই পড়ার তালিকা");bk.href="#books";gacts.appendChild(bk);
-hero.appendChild(gacts);R.appendChild(hero);
+hero.appendChild(gacts);hero.classList.add("mh-hero");R.appendChild(hero);
 R.appendChild(mhFocusCard(o));
 R.appendChild(mhRoutineCard(o));
 R.appendChild(mhManualCard(o));

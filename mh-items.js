@@ -20,7 +20,7 @@ var urgent=data.items.filter(function(it){var s=mhItemStatus(it);return s.d!=nul
 var hero=mhCard("মেয়াদের দিকে নজর",urgent.length?mhBn(urgent.length)+"টি জিনিসের মেয়াদ ৩০ দিনের মধ্যে":"৩০ দিনের মধ্যে মেয়াদ শেষ হওয়ার কিছু নেই");
 urgent.slice(0,3).forEach(function(it){hero.appendChild(mhRow(it.name,mhItemStatus(it).t))});
 hero.appendChild(mhBtn("＋ নতুন জিনিস","primary",function(){mhItemEdit={start:mhToday()};mhItemsDraw()}));
-R.appendChild(hero);
+hero.classList.add("mh-hero");R.appendChild(hero);
 if(mhItemEdit!==null)R.appendChild(mhItemForm(data));
 var chips=mhEl("div","chips");
 [""].concat(MH_ITEM_CATS).forEach(function(cat){var b=mhBtn(cat||"সব","",function(){mhItemFilter=cat;mhItemsDraw()});if(cat===mhItemFilter)b.setAttribute("aria-pressed","true");chips.appendChild(b)});

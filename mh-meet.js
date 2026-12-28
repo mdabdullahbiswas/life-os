@@ -15,7 +15,7 @@ if(upcoming.length){var n=upcoming[0],pr=mhMeetPrep(n);
 var hero=mhCard("পরের সাক্ষাৎ — "+mhMeetName(data,n),mhDateBn(n.date)+(n.time?" · "+n.time:"")+(n.place?" · "+n.place:"")+(pr.total?" · প্রস্তুতি "+mhBn(pr.done)+"/"+mhBn(pr.total):""));
 if(n.date===today)hero.appendChild(mhEl("small",null,"আজই সাক্ষাৎ"));
 R.appendChild(hero)}
-var top=mhCard("সাক্ষাৎ","কার সাথে, কখন, কোথায় দেখা — আর যা বলব, যা করব, যা নিব-দেব।");
+var top=mhCard(null,"কার সাথে, কখন, কোথায় — প্রস্তুতিসহ।");top.classList.add("mh-hero");
 top.appendChild(mhBtn("＋ নতুন সাক্ষাৎ","primary",function(){mhMeetEdit={date:today};mhMeetDraw()}));
 R.appendChild(top);
 if(mhMeetEdit!==null)R.appendChild(mhMeetForm(data));

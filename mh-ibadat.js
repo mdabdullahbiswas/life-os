@@ -6,7 +6,7 @@ var R=document.getElementById("ramadanRoot");if(!R)return;R.textContent="";
 var x=mhExtra(),today=mhToday(),now=new Date();
 var h=typeof pxHijri==="function"?pxHijri(now,0):{y:0,m:0,d:0,txt:""};
 var isRam=h.m===9;
-var hero=mhCard(isRam?"রমজান চলছে — "+mhBn(h.d)+" রমজান":"রমজান ও কাযা রোজা",h.txt||"");
+var hero=mhCard(isRam?"রমজান চলছে — "+mhBn(h.d)+" রমজান":null,h.txt||"");hero.classList.add("mh-hero");
 if(typeof prTimesSet==="function"){
 var T=prTimesSet(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
 if(T.sehriEnd)hero.appendChild(mhRow("সেহরি শেষ",typeof prFmt==="function"?prFmt(T.sehriEnd):mhHm(T.sehriEnd)));
