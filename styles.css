@@ -483,3 +483,5 @@ button.primary:active,button.ghost:active,button.del:active{transform:scale(.96)
 @keyframes bsh{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @media(max-width:374px){.bpill{width:98px}.bcoin{width:24px;height:24px;top:7px;font-size:14px}.bpill.open .bcoin{left:calc(100% - 28px)}.bl{left:31px}.bv{right:31px}.bl em{font-size:10.5px}.hbtn{width:32px;height:32px;min-width:32px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.bpill::before,.bl em,.bcoin{animation:none}.bl,.bv,.bcoin{transition:opacity .2s!important}.bpill.open .bcoin{animation:none}.brp.go{animation:none}}
+#upBox{margin-top:22px}
+#upBox .up-empty{padding:18px}
