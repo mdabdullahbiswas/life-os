@@ -590,3 +590,6 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-fbox.hm-glow .hm-fv{animation:hmGlowT .55s ease-out}
 @keyframes hmGlowT{0%{text-shadow:0 2px 6px rgba(0,0,0,.35)}25%{text-shadow:0 0 16px rgba(255,236,180,.95),0 0 30px rgba(255,220,140,.6)}100%{text-shadow:0 2px 6px rgba(0,0,0,.35)}}
 #home .hm-fbox{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.16) 55%,rgba(0,0,0,.22))}
+.mh-sms-row{padding:10px 0;border-top:1px solid var(--line)}
+.mh-sms-row:first-child{border-top:none}
+.mh-sms-row small{display:block;margin:3px 0 8px;color:var(--muted)}

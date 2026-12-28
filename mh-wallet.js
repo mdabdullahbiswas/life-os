@@ -59,6 +59,7 @@ var amt=mhEl("span","mh-wal-amt"+(w.hide?" mh-blur":""),mhMoney(bal[x.id]||0));t
 t.onclick=function(){amt.classList.remove("mh-blur");setTimeout(function(){if(w.hide)amt.classList.add("mh-blur")},5000)};
 grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
+if(typeof mhSmsBox==="function")mhSmsBox(R);
 R.appendChild(mhWalForm(w));
 R.appendChild(mhWalBudget(w,mOut,total));
 R.appendChild(mhWalManage(w,bal));
