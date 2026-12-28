@@ -92,6 +92,19 @@ sv.onclick=function(){if(ai.value)x.azan[f[0]]=ai.value;else delete x.azan[f[0]]
 if(ji.value)x.jamaat[f[0]]=ji.value;else delete x.jamaat[f[0]];
 x.jamaatRm=+sel.value;mhExtraSave(x);toast(f[1]+"র আজান ও জামাত সংরক্ষণ হয়েছে");nzDraw()};
 [["আজান",ai],["জামাত",ji],["নোটিফিকেশন",sel]].forEach(function(fd){var lb=nzEl("label","nz-aj-f");lb.appendChild(nzEl("span",null,fd[0]));lb.appendChild(fd[1]);pn.appendChild(lb)});
+try{if(typeof PRM!=="undefined"&&PRM.farz[f[0]]){
+var rc=PRM.farz[f[0]];
+var on=document.createElement("input");on.type="checkbox";on.checked=!!rc.on;
+var st=document.createElement("select");
+[[0,"শুরুতে"],[5,"শুরুর ৫ মিনিট আগে"],[10,"শুরুর ১০ মিনিট আগে"],[15,"শুরুর ১৫ মিনিট আগে"],[30,"শুরুর ৩০ মিনিট আগে"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];st.appendChild(op)});
+st.value=rc.st==null?0:rc.st;
+var en=document.createElement("select");
+[["","শেষের রিমাইন্ডার নয়"],[10,"শেষের ১০ মিনিট আগে"],[15,"শেষের ১৫ মিনিট আগে"],[20,"শেষের ২০ মিনিট আগে"],[30,"শেষের ৩০ মিনিট আগে"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];en.appendChild(op)});
+en.value=rc.en==null?"":rc.en;
+var lb=nzEl("label","nz-aj-f");lb.appendChild(nzEl("span",null,"রিমাইন্ডার চালু"));lb.appendChild(on);pn.appendChild(lb);
+[["শুরুর রিমাইন্ডার",st],["শেষের রিমাইন্ডার",en]].forEach(function(fd){var l2=nzEl("label","nz-aj-f");l2.appendChild(nzEl("span",null,fd[0]));l2.appendChild(fd[1]);pn.appendChild(l2)});
+var apply=function(){rc.on=on.checked;rc.st=+st.value;rc.en=en.value===""?null:+en.value;if(typeof prmSave==="function")prmSave()};
+on.onchange=apply;st.onchange=apply;en.onchange=apply}}catch(e){}
 pn.appendChild(sv);
 try{var g=(typeof NF_SUN!=="undefined"?NF_SUN:[]).filter(function(z){return z[0]===f[0]})[0];
 if(g){var rk=nzEl("div","nz-rk");rk.appendChild(nzEl("b",null,"রাকাতের ধারাবাহিকতা"));
@@ -130,7 +143,6 @@ R.appendChild(fb);
 R.appendChild(nzEl("small","nz-foot","এই তিন সময়ে নামাজ শুরু করা নিষেধ। সূর্যাস্তের আগে সেদিনের আসর তখনও না পড়া থাকলে পড়ে নেওয়া যায়।"));
 
 if(typeof nfDraw==="function")nfDraw(R,day,nzOff,T);
-if(typeof prmDraw==="function")prmDraw(R);
 if(typeof pxBottom==="function")pxBottom(R,day,nzDraw);
 R.appendChild(nzEl("small","nz-foot",d.bn+" · "+PR_METHODS[PR_SET.method].name+" · আসর "+(PR_SET.asr===2?"হানাফি":"শাফেয়ি")));
 var _lr=nzEl("div");_lr.id="learnRoot2";R.appendChild(_lr);if(typeof mhLearnDraw==="function")mhLearnDraw("learnRoot2");
