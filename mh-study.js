@@ -31,8 +31,11 @@ return n;
 }
 function mhFmtMin(m){m=Math.round(m);if(m<60)return mhBn(m)+" মিনিট";return mhBn(Math.floor(m/60))+" ঘণ্টা"+(m%60?" "+mhBn(m%60)+" মিনিট":"")}
 function mhStudyOpen(){mhStudyDraw()}
+var mhStudyTab="study";
 function mhStudyDraw(){
 var R=document.getElementById("studyRoot");if(!R)return;R.textContent="";
+R.appendChild(mhSeg([["study","পড়াশোনা"],["books","বইয়ের তালিকা"]],mhStudyTab,function(v){mhStudyTab=v;mhStudyDraw()}));
+if(mhStudyTab==="books"){var bk=mhEl("div");bk.id="bkRoot";R.appendChild(bk);if(typeof kbOpen==="function")kbOpen();return}
 var o=mhStudyData(),today=mhToday(),todayMin=mhStudyDay(o,today);
 var week=0;for(var i=0;i<7;i++)week+=mhStudyDay(o,mhAddDays(today,-i));
 var nextExam=o.exams.filter(function(e){return!e.done&&e.d>=today}).sort(function(a,b){return a.d<b.d?-1:1})[0];
