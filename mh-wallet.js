@@ -46,7 +46,7 @@ var month=mhToday().slice(0,7);
 var mIn=0,mOut=0;w.fin.forEach(function(f){if((f.d||"").slice(0,7)===month){if(f.t==="in")mIn+=+f.a||0;else mOut+=+f.a||0}});
 var hero=mhCard(null,"সব ওয়ালেট মিলিয়ে");hero.classList.add("mh-hero");
 var tot=mhEl("div","mh-total"+(w.hide?" mh-blur":""),mhMoney(total));hero.appendChild(tot);
-hero.appendChild(mhEl("small",null,"এ মাসে আয় "+mhMoney(mIn)+" · ব্যয় "+mhMoney(mOut)));
+hero.appendChild(mhEl("small",null,"এ মাসে আয় "+mhMoney(mIn)+" · খরচ "+mhMoney(mOut)));
 var hacts=mhEl("div","acts");
 hacts.appendChild(mhBtn(w.hide?"অঙ্ক দেখান":"অঙ্ক লুকান","ghost",function(){w.hide=w.hide?0:1;mhSet("wallet",w);mhWalletDraw()}));
 hero.appendChild(hacts);
@@ -83,7 +83,7 @@ var csv=mhCard("রপ্তানি");csv.appendChild(mhBtn("CSV নামা�
 function mhWalForm(w){
 var editing=mhWalEdit!=null?w.fin[mhWalEdit]:null;
 var c=mhCard(editing?"হিসাব বদলান":"নতুন হিসাব");
-c.appendChild(mhSeg([["out","ব্যয়"],["in","আয়"],["tf","ট্রান্সফার"]],mhWalType,function(v){mhWalType=v;mhWalletDraw()}));
+c.appendChild(mhSeg([["out","খরচ"],["in","আয়"],["tf","ট্রান্সফার"]],mhWalType,function(v){mhWalType=v;mhWalletDraw()}));
 var amt=mhInput("text","টাকা",editing?editing.a:"");amt.inputMode="decimal";
 var cat=mhInput("text","ক্যাটাগরি (যেমন: খাবার)",editing?(editing.cn||""):"");
 var note=mhInput("text","বিবরণ (ঐচ্ছিক)",editing?(editing.n||""):"");
@@ -112,7 +112,7 @@ var acts=mhEl("div","acts");
 if(editing)acts.appendChild(mhBtn("বাদ দিন","ghost",function(){mhWalEdit=null;mhWalletDraw()}));
 acts.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
 var a=mhNum(amt.value);if(a<=0){toast("টাকার অঙ্ক লিখুন");return}
-var out={t:mhWalType,c:"o",cn:cat.value.trim()||(mhWalType==="in"?"আয়":"ব্যয়"),a:a,n:note.value.trim(),d:date.value||mhToday(),w:walSel.value};
+var out={t:mhWalType,c:"o",cn:cat.value.trim()||(mhWalType==="in"?"আয়":"খরচ"),a:a,n:note.value.trim(),d:date.value||mhToday(),w:walSel.value};
 if(purpose.value)out.p=purpose.value;
 if(editing)w.fin[mhWalEdit]=out;else w.fin.push(out);
 mhWalEdit=null;
@@ -138,7 +138,7 @@ c.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],autoOn,function(v){a
 var aa=mhInput("text","প্রতিদিন কত টাকা",w.auto.a||"");aa.inputMode="decimal";
 var aw=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),w.auto.w||"cash");
 c.appendChild(mhField("দানের টাকা",aa));c.appendChild(mhField("কোন ওয়ালেট থেকে",aw));
-c.appendChild(mhEl("small",null,"চালু থাকলে প্রতিদিনের দান নিজে থেকে ব্যয়ে যোগ হবে, বাদ পড়া দিনও পূরণ হবে।"));
+c.appendChild(mhEl("small",null,"চালু থাকলে প্রতিদিনের দান নিজে থেকে খরচে যোগ হবে, বাদ পড়া দিনও পূরণ হবে।"));
 c.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
 w.bud=mhNum(bud.value);w.goal={n:gn.value.trim(),a:mhNum(ga.value)};
 w.auto={on:autoOn,a:mhNum(aa.value),t:w.auto.t||"06:00",last:autoOn?(w.auto.last||mhToday()):w.auto.last,w:aw.value};
@@ -257,7 +257,7 @@ addItemRow(e.n||"",e.a||"");paintTotal();
 c.appendChild(mhBtn("＋ আরেকটা বাবদ","ghost",function(){addItemRow("","")}));
 c.appendChild(total);
 var hsWrap=mhEl("label","mh-check");var hs=document.createElement("input");hs.type="checkbox";hs.checked=e.hs!==0;
-hsWrap.appendChild(hs);hsWrap.appendChild(mhEl("span",null,"আয়-ব্যয়ের হিসাবেও রাখুন (ওয়ালেটে গণনা হবে)"));c.appendChild(hsWrap);
+hsWrap.appendChild(hs);hsWrap.appendChild(mhEl("span",null,"আয়-খরচের হিসাবেও রাখুন (ওয়ালেটে গণনা হবে)"));c.appendChild(hsWrap);
 var walSel=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),e.w||"cash");
 c.appendChild(mhField("ওয়ালেট",walSel));
 var acts=mhEl("div","acts");
