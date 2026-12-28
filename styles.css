@@ -606,3 +606,10 @@ nav .in{max-width:430px}
 .hrow{gap:8px}
 .mh-wal-row .mh-mini{flex:1 1 100%;order:4}
 .mh-wal-row .rs{order:5}
+
+/* ওয়ালেট কার্ড ছোট ও আইকনসহ */
+.mh-wal-tile{flex:1 1 21%;max-width:24%;padding:10px 4px 9px;gap:3px;border-radius:16px}
+.mh-wal-tile .mh-wal-dot{width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.mh-wal-tile b{font-size:13.5px;line-height:1.3}
+.mh-wal-tile .mh-wal-amt{font-size:12.5px}
+.mh-total{font-size:32px}
