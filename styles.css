@@ -583,3 +583,10 @@ input,select,textarea{min-width:0;max-width:100%}
 .hrow em,.mh-row em{flex:none;text-align:right}
 .mh-card .acts button{white-space:normal;line-height:1.35}
 button{max-width:100%}
+
+/* লেখা ভাঙা রোধ: শিরোনাম এক লাইনে/ভারসাম্যে, শব্দ মাঝখানে ভাঙবে না */
+h1,h2,h3,.mh-card-title{text-wrap:balance}
+p,span,b,small,em,button,a,li,label{overflow-wrap:normal;word-break:normal}
+.mh-grid-item span{font-size:12.5px;line-height:1.3;text-wrap:balance}
+.mh-home-head h2,.mh-greet{font-size:19px;line-height:1.35}
+.chips button,.mh-seg button,.seg button{white-space:nowrap}
