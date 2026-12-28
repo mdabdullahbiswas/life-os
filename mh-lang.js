@@ -477,8 +477,6 @@ const D={
 'ট্রেনিং':'Training',
 'পোশাক':'Clothing',
 'দান':'Donation',
-'স্বয়ংক্রিয় দান':'Auto donation',
-'স্বয়ংক্রিয় দৈনিক দান':'Automatic daily donation',
 'চালু করুন':'Turn on',
 'পরের কাটা':'Next deduction',
 'দানের টাকা ও সময় দুটোই দিন':'Enter both the donation amount and the time',

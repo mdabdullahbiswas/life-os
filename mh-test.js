@@ -33,12 +33,6 @@ assert.strictEqual(bal.cash,1000-200+100-300+100);
 assert.strictEqual(bal.bkash,500-100);
 assert.strictEqual(ctx.mhKhataBal(kh,"করিম"),200);
 
-/* স্বয়ংক্রিয় দান: বাদ পড়া দিন পূরণ */
-const w2=ctx.mhWalletData();
-w2.auto={on:1,a:10,t:"06:00",last:ctx.mhAddDays(ctx.mhToday(),-3),w:"cash"};
-assert.strictEqual(ctx.mhWalAutoRun(w2),3);
-assert.strictEqual(w2.fin.filter(f=>f.au).length,3);
-
 /* জিনিসের মেয়াদ */
 assert.strictEqual(ctx.mhItemStatus({end:ctx.mhToday()}).d,0);
 assert.strictEqual(ctx.mhItemStatus({}).d,null);

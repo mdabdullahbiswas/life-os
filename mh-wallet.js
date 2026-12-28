@@ -1,6 +1,6 @@
 /* আমার কাজ · mh-wallet.js — ওয়ালেট ও খাতা (MyHayat hisab/invoice থেকে)
    শিটের হিসাব (#money) আগের মতোই; এখানে MyHayat-এর ওয়ালেট হিসাব:
-   হাতে/বিকাশ/নগদ/রকেট/জমা, ট্রান্সফার, বাজেট, সঞ্চয় লক্ষ্য, স্বয়ংক্রিয় দান।
+   হাতে/বিকাশ/নগদ/রকেট/জমা, ট্রান্সফার, বাজেট, সঞ্চয় লক্ষ্য।
    খাতা: মানুষভিত্তিক লেনদেন, বিবরণী, প্রিন্ট/শেয়ার, হিসাব মিটিয়ে দেওয়া।
    টাকার অঙ্ক Latin সংখ্যায় (MyHayat হিসাবের নিয়ম)। */
 var MH_WAL_DEF=[
@@ -14,7 +14,7 @@ function mhWalletData(){
 var o=mhGet("wallet",{});
 if(!Array.isArray(o.wal)||!o.wal.length)o.wal=JSON.parse(JSON.stringify(MH_WAL_DEF));
 if(!Array.isArray(o.fin))o.fin=[];if(!Array.isArray(o.tf))o.tf=[];
-if(!o.goal)o.goal={n:"",a:0};if(!o.auto)o.auto={on:0,a:0,t:"06:00",last:"",w:"cash"};
+if(!o.goal)o.goal={n:"",a:0};
 if(!o.open)o.open={job:0,edu:0};
 return o;
 }
@@ -27,19 +27,10 @@ w.fin.forEach(function(f){add(f.w||"cash",(f.t==="in"?1:-1)*(+f.a||0))});
 w.tf.forEach(function(t){add(t.from,-(+t.a||0));add(t.to,+(+t.a||0))});
 return bal;
 }
-function mhWalAutoRun(w){
-if(!w.auto.on||!(+w.auto.a>0))return 0;
-var today=mhToday(),last=w.auto.last||today,n=0,day=last;
-while(day<today&&n<400){day=mhAddDays(day,1);
-w.fin.push({t:"out",c:"don",cn:"দান",a:+w.auto.a,n:"স্বয়ংক্রিয় দান",d:day,au:1,w:w.auto.w||"cash"});n++}
-if(n||!w.auto.last){w.auto.last=today;mhSet("wallet",w)}
-return n;
-}
 function mhWalletOpen(){mhWalletDraw()}
 function mhWalletDraw(){
 var R=document.getElementById("walletRoot");if(!R)return;R.textContent="";
 var w=mhWalletData(),kh=mhKhataData();
-var autoN=mhWalAutoRun(w);if(autoN)toast(mhBn(autoN)+" দিনের স্বয়ংক্রিয় দান যোগ হয়েছে");
 var bal=mhWalBalances(w,kh);
 var total=w.wal.reduce(function(s,x){return s+(bal[x.id]||0)},0);
 var month=mhToday().slice(0,7);
@@ -132,16 +123,8 @@ var bar2=mhEl("div","bar");var bi2=document.createElement("i");bi2.style.width=g
 var bud=mhInput("text","বাজেট (৳)",w.bud||"");bud.inputMode="decimal";
 var gn=mhInput("text","লক্ষ্য (যেমন: বাইক)",w.goal?w.goal.n:""),ga=mhInput("text","৳",w.goal?w.goal.a:"");ga.inputMode="decimal";
 c.appendChild(mhField("মাসিক বাজেট",bud));c.appendChild(mhField("সঞ্চয় লক্ষ্যের নাম",gn));c.appendChild(mhField("লক্ষ্যের টাকা",ga));
-var autoOn=w.auto.on?1:0;
-c.appendChild(mhEl("div","gh","স্বয়ংক্রিয় দৈনিক দান"));
-c.appendChild(mhSeg([[0,"বন্ধ"],[1,"চালু"]],autoOn,function(v){autoOn=+v}));
-var aa=mhInput("text","প্রতিদিন কত টাকা",w.auto.a||"");aa.inputMode="decimal";
-var aw=mhSelect(w.wal.map(function(x){return[x.id,x.n]}),w.auto.w||"cash");
-c.appendChild(mhField("দানের টাকা",aa));c.appendChild(mhField("কোন ওয়ালেট থেকে",aw));
-c.appendChild(mhEl("small",null,"চালু থাকলে প্রতিদিনের দান নিজে থেকে খরচে যোগ হবে, বাদ পড়া দিনও পূরণ হবে।"));
 c.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
 w.bud=mhNum(bud.value);w.goal={n:gn.value.trim(),a:mhNum(ga.value)};
-w.auto={on:autoOn,a:mhNum(aa.value),t:w.auto.t||"06:00",last:autoOn?(w.auto.last||mhToday()):w.auto.last,w:aw.value};
 if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
 return c;
 }
