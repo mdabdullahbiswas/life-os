@@ -105,10 +105,12 @@ function mhLearnDraw(rootId){
 var R=document.getElementById(rootId||"learnRoot");if(!R)return;R.textContent="";
 var x=mhExtra(),today=mhToday();
 x.naflX[today]=x.naflX[today]||{};
-mhHead(R,"নামাজ শেখা");
+var wrap=mhEl("details","hp mh-det card mh-card");
+wrap.appendChild(mhEl("summary",null,"নামাজ শেখা"));
 MH_LEARN.forEach(function(item){
-var det=mhEl("details","hp mh-det card mh-card");det.appendChild(mhEl("summary",null,item[0]));
-det.appendChild(mhEl("p","mh-note",item[1]));R.appendChild(det)});
+var det=mhEl("details","hp mh-det");det.appendChild(mhEl("summary",null,item[0]));
+det.appendChild(mhEl("p","mh-note",item[1]));wrap.appendChild(det)});
+R.appendChild(wrap);
 }
 
 /* জামাতের আগে নোটিফিকেশন (অ্যাপ খোলা থাকলে) */
