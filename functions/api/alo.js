@@ -9,6 +9,8 @@ export async function onRequestPost(ctx){
   var body=new URLSearchParams({USERNAME:u,PASS:p});
   var r=await fetch("https://selfcare.alobd.com/customer/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:c0,Referer:"https://selfcare.alobd.com/customer/login"},body:body.toString(),redirect:"manual"});
   var cookie=cookies(r.headers)||c0;
+  var loc=r.headers.get("location")||"";
+  if(loc.indexOf("logout")>=0||loc.indexOf("login")>=0)return Response.json({ok:false,error:"লগইন হয়নি, ইউজারনেম বা পাসওয়ার্ড মেলেনি"});
   if(!cookie)return Response.json({ok:false,error:"লগইন হয়নি, ইউজারনেম বা পাসওয়ার্ড মেলেনি"});
   var d=await fetch("https://selfcare.alobd.com/customer/dashboard",{headers:{Cookie:cookie}});
   var html=await d.text();
@@ -17,6 +19,6 @@ export async function onRequestPost(ctx){
   var pkg=grab(/(Package[0-9A-Za-z_]+)/);
   var rate=grab(/Plan rate[\s\S]{0,200}?>([^<]*\d[\d,.]*)</);
   var status=grab(/Account Status[\s\S]{0,200}?>(Active|Inactive|Expired)</i);
-  if(!expiry)return Response.json({ok:false,error:"লগইন হলেও মেয়াদের তারিখ পাওয়া যায়নি"});
+  if(!expiry)return Response.json({ok:false,error:"মেয়াদ পাওয়া যায়নি",debug:{len:html.length,title:grab(/<title>([^<]*)</),hasExpiry:html.indexOf("Expiry")>=0,hasLogin:html.toLowerCase().indexOf("password")>=0,snip:html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,300)}});
   return Response.json({ok:true,expiry:expiry,package:pkg,rate:rate,status:status});
 }
