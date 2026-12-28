@@ -531,3 +531,11 @@ body,button,input,select,textarea,h1,h2,h3,b,small,span,div,p,a,em,label{font-fa
 #home .hm-fbox small{display:block;font-size:11.5px;color:rgba(255,255,255,.92);margin:0}
 @keyframes hmFlip{0%{transform:rotateX(88deg);opacity:.2}55%{transform:rotateX(-14deg);opacity:1}100%{transform:rotateX(0)}}
 #home .hm-flip-anim{animation:hmFlip .55s cubic-bezier(.2,.8,.3,1.2);transform-origin:50% 50%}
+/* প্রতিটি ওয়াক্তের আলাদা প্রফেশনাল কালার থিম */
+.card.pz-sky{transition:background 1.2s ease}
+.pz-sky[data-wk="fajr"]{--g1:#2b3a8f;--g2:#7b5ea7;--g3:#e88ca0}
+.pz-sky[data-wk="duha"]{--g1:#1d7fc4;--g2:#43b3d9;--g3:#f6d67c}
+.pz-sky[data-wk="dhuhr"]{--g1:#c98a12;--g2:#f0b93e;--g3:#d97706}
+.pz-sky[data-wk="asr"]{--g1:#c25e1e;--g2:#e07b39;--g3:#8a3b2e}
+.pz-sky[data-wk="maghrib"]{--g1:#7c2d5e;--g2:#c94f4f;--g3:#f59e4c}
+.pz-sky[data-wk="isha"]{--g1:#0a1638;--g2:#173a78;--g3:#0d2b52}
