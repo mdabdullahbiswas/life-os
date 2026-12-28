@@ -130,7 +130,8 @@ pzSkin(card,key,fr,!!N.forbidden);
 var hh=document.getElementById("hmHH"),mm=document.getElementById("hmMM"),ss=document.getElementById("hmSS");
 if(hh){var hr=now.getHours()%12,mi=now.getMinutes(),se=now.getSeconds();
 hh.style.transform="rotate("+((hr+mi/60)*30)+"deg)";mm.style.transform="rotate("+((mi+se/60)*6)+"deg)";ss.style.transform="rotate("+(se*6)+"deg)"}
-var leftS=Math.max(0,Math.ceil(((N.cur?N.toEnd:N.toNext)||0)/1000));
+var _ms=(N.cur?N.toEnd:N.toNext)||0;
+var leftS=Math.max(0,now.getSeconds()===0?Math.ceil(_ms/1000):Math.floor((_ms-1)/1000));
 [["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
 var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
 if(e2.textContent!==v){var old=e2.textContent;e2.textContent=v;
