@@ -160,3 +160,29 @@ if(diff<=rm&&diff>rm-1.2&&!(x.fired&&x.fired[key])){
 x.fired=x.fired||{};x.fired[key]=1;mhExtraSave(x);
 showNt((names[k]||k)+" জামাত "+rm+" মিনিটে","জামাত শুরু "+x.jamaat[k],key)}});
 }catch(e){}},30000);
+
+/* ওয়াক্ত শেষের ৩০ ও ১৫ মিনিট আগে মনে করিয়ে দেওয়া (টিক না থাকলে) */
+var MH_WAQT_UPDESH=[
+"নামাজ মুমিনের মিরাজ, দেরি না করে পড়ে নিন।",
+"আল্লাহর ডাকে সাড়া দিন, নামাজই জান্নাতের চাবি।",
+"কাজ ফুরাবে না, কিন্তু ওয়াক্ত ফুরিয়ে যাবে, এখনই পড়ুন।",
+"নামাজ ছাড়া ঈমানের স্বাদ পাওয়া যায় না।",
+"একটু থামুন, আল্লাহর সামনে দাঁড়ান, মন শান্ত হবে ইন-শা-আল্লাহ।",
+"যে নামাজকে হেফাজত করে, আল্লাহ তাকে হেফাজত করেন।"];
+setInterval(function(){try{
+if(typeof prNowSet!=="function"||typeof showNt!=="function"||typeof trDone!=="function")return;
+if(!("Notification" in window)||Notification.permission!=="granted")return;
+var now=new Date(),N=prNowSet(now);
+if(!N||!N.cur||N.toEnd==null)return;
+var mins=N.toEnd/60000;
+var td=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+if(trDone(td,N.cur.key))return;
+[30,15].forEach(function(m){
+if(mins<=m&&mins>m-1.2){
+var key="wq-"+td+"-"+N.cur.key+"-"+m;
+var x=mhExtra();x.fired=x.fired||{};
+if(x.fired[key])return;
+x.fired[key]=1;mhExtraSave(x);
+var up=MH_WAQT_UPDESH[Math.floor(Math.random()*MH_WAQT_UPDESH.length)];
+showNt(N.cur.name+" নামাজের আর "+m+" মিনিট বাকি","না পড়ে থাকলে দ্রুত পড়ে নিন। "+up,key)}});
+}catch(e){}},30000);
