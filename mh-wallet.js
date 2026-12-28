@@ -346,9 +346,12 @@ card.appendChild(mhEl("div","gh",mhDateBn(d)+(dayOut?" · খরচ "+mhMoney(da
 byDay[d].forEach(function(f){
 var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
 var row=mhRow((f.cn||"হিসাব")+(f.n?" · "+f.n:""),(f.t==="in"?"+":"−")+mhMoney(f.a),(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":""));
-if(!f.hist){var idx=w.fin.indexOf(f);
-row.appendChild(mhBtn("এডিট","rs",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDraw();window.scrollTo(0,0)}));
-row.appendChild(mhBtn("মুছুন","rs",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()}));}
+var _y=new Date();_y.setDate(_y.getDate()-1);var _yd=_y.getFullYear()+"-"+String(_y.getMonth()+1).padStart(2,"0")+"-"+String(_y.getDate()).padStart(2,"0");
+if(!f.hist&&(f.d||"")>=_yd){var idx=w.fin.indexOf(f);
+var eb=mhBtn("","rs mh-icbtn",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDraw();window.scrollTo(0,0)});
+eb.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';eb.title="এডিট";row.appendChild(eb);
+var db=mhBtn("","rs mh-icbtn",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()});
+db.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';db.title="মুছুন";row.appendChild(db);}
 card.appendChild(row);
 });});
 }else if(mhUniTab==="debts"){
