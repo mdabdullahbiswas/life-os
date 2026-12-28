@@ -82,10 +82,10 @@ return a}
 var homeNzTimer=null;
 function homeNzStart(){
 if(homeNzTimer)return;
-homeNzTimer=setInterval(function(){
-var h=document.getElementById("home");
-if(!h||!h.classList.contains("on"))return;
-homeNzTick()},1000)}
+var step=function(){var h=document.getElementById("home");
+if(h&&h.classList.contains("on"))homeNzTick();
+homeNzTimer=setTimeout(step,1000-(Date.now()%1000)+5)};
+homeNzTimer=setTimeout(step,1000-(Date.now()%1000)+5)}
 function homeNzTick(){
 var card=document.getElementById("hmNz");if(!card)return;
 if(typeof prNowSet!=="function")return;
@@ -101,15 +101,24 @@ if(N.cur){
 K.textContent="এখন চলছে";
 n.textContent=N.cur.name+" ওয়াক্ত";
 pzText(c,prLeft(N.toEnd,true));
-s.textContent="শেষ হতে বাকি · শেষ "+prFmt(N.cur.end,tz);
-x.textContent=N.next?"পরের নামাজ: "+N.next.name+" · "+prFmt(N.next.start,tz)+" · বাকি "+prLeft(N.toNext,false):""}
+s.textContent="শেষ হতে বাকি · শেষ "+prFmt(N.cur.end,tz)}
 else{
 K.textContent="এখন ফরজ ওয়াক্ত নেই";
 n.textContent=N.next?"পরের নামাজ: "+N.next.name:"";
 pzText(c,prLeft(N.toNext,true));
 s.textContent=N.next?"শুরু হতে বাকি · শুরু "+prFmt(N.next.start,tz):"";
-x.textContent=""}
-x.hidden=!x.textContent;
+}
+x.hidden=false;
+if(!x.dataset.wk){x.dataset.wk="1";x.textContent="";x.className="hm-nz-x hm-waqts";
+[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]].forEach(function(p){
+var b=document.createElement("button");b.type="button";b.className="hm-wq";b.dataset.k=p[0];
+b.innerHTML="<i>✓</i><span>"+p[1]+"</span>";
+b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+if(typeof trToggle==="function")trToggle(ymd(new Date()),p[0]);homeNzTick()};
+x.appendChild(b)})}
+Array.prototype.forEach.call(x.querySelectorAll(".hm-wq"),function(b){
+var on=typeof trDone==="function"&&trDone(ymd(new Date()),b.dataset.k);
+b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",String(!!on))});
 w.hidden=!N.forbidden;
 if(N.forbidden)w.textContent="এখন নিষিদ্ধ সময় ("+N.forbidden.name+"), "+prFmt(N.forbidden.to,tz)+" পর্যন্ত। এ সময় নামাজ শুরু করবেন না।";
 card.classList.toggle("hm-nz-forb",!!N.forbidden);
@@ -122,7 +131,9 @@ var leftS=Math.max(0,Math.floor(((N.cur?N.toEnd:N.toNext)||0)/1000));
 [["hmFH",Math.floor(leftS/3600)],["hmFM",Math.floor(leftS%3600/60)],["hmFS",leftS%60]].forEach(function(p){
 var e2=document.getElementById(p[0]);if(!e2)return;var v=Bn(p[1]);if(v.length<2)v="০"+v;
 if(e2.textContent!==v){var old=e2.textContent;e2.textContent=v;
-var pg=document.createElement("span");pg.className="hm-fpage";pg.textContent=old;e2.parentNode.appendChild(pg);
-setTimeout(function(){pg.remove()},650)}})
+var bx=e2.parentNode;
+var t1=document.createElement("span");t1.className="hm-ftop";t1.innerHTML="<i>"+old+"</i>";bx.appendChild(t1);
+var b1=document.createElement("span");b1.className="hm-fbot";b1.innerHTML="<i>"+v+"</i>";bx.appendChild(b1);
+setTimeout(function(){t1.remove();b1.remove()},700)}})
 if(typeof pxTick==="function")pxTick(now)
 }catch(e){logErr("হোমের নামাজ কার্ড",e)}}
