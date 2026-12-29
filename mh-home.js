@@ -362,7 +362,7 @@ body.appendChild(card)})})}
 /* AloBD মেয়াদ: দিনে একবার দেখে, শেষের দিন সন্ধ্যা ৬টায় কাজ যোগ করে */
 function mhAloCheck(force){
 try{var x=mhExtra();if(!x.aloU||!x.aloP)return;
-var today=mhToday();if(!force&&x.aloDay===today)return;
+var today=mhToday();if(!force&&x.aloDay&&(new Date(today)-new Date(x.aloDay))<10*864e5)return;
 fetch("/api/alo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u:x.aloU,p:x.aloP})})
 .then(function(r){return r.json()}).then(function(j){
 if(!j||!j.ok){if(force)toast(j&&j.error?j.error:"AloBD থেকে ডাটা আসেনি");return}
