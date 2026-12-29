@@ -4,7 +4,7 @@ function paint(){
 if(cur==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",cur);
 seg.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===cur)});
 }
-seg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=b.dataset.t;paint();save()});
+seg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=b.dataset.t;paint();try{localStorage.setItem("amarKajTheme",JSON.stringify({t:cur}))}catch(e){}save()});
 var db=null,loaded=false,saveT;setTimeout(function(){document.body.classList.remove("loading")},3000);
 function idb(cb){try{var r=indexedDB.open("amar-kaj",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){logErr("ডাটাবেস খোলা",r.error);cb(null)}}catch(e){logErr("ডাটাবেস খোলা",e);cb(null)}}
 var outbox=[],snap={},sync={send:null},syncing=false;
