@@ -50,7 +50,6 @@ var amt=mhEl("span","mh-wal-amt"+((bal[x.id]||0)<0?" mh-neg":"")+(w.hide?" mh-bl
 t.onclick=function(){amt.classList.remove("mh-blur");setTimeout(function(){if(w.hide)amt.classList.add("mh-blur")},5000)};
 grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
-R.appendChild(mhReconCard(w,bal));
 if(typeof mhSmsBox==="function")mhSmsBox(R);
 mhUnified(R,w,kh);
 R.appendChild(mhWalForm(w));
@@ -102,11 +101,15 @@ c.appendChild(acts);return c;
 }
 
 /* ব্যালেন্স মিলানো: আসল ব্যালেন্স লিখলেই পার্থক্য "হিসাব মিলানো" এন্ট্রি হয়ে বসে */
-function mhReconCard(w,bal){
+/* ব্যালেন্স মিলান + ওয়ালেট সাজান — এক কার্ডে, ভাঁজ করা থাকে */
+function mhWalManage(w,bal){
 var x=mhExtra(),last=x.reconDay||"",days=last?mhDaysBetween(last,mhToday()):null;
-var c=mhCard("ব্যালেন্স মিলান",last?("শেষ মিলিয়েছেন "+mhDateBn(last)+" ("+mhBn(days)+" দিন আগে)"):"আসল ব্যালেন্স লিখে দিন, গরমিল নিজে মিলে যাবে");
-w.wal.filter(function(y){return!y.h}).forEach(function(y){
-var row=mhRow(y.n,mhMoney(bal[y.id]||0));row.classList.add("mh-wal-row");
+var c=mhEl("details","card mh-fold");
+var sum=mhEl("summary",null,"⚙️ ব্যালেন্স মিলান ও ওয়ালেট সাজান");
+c.appendChild(sum);
+c.appendChild(mhEl("small",null,last?("শেষ ব্যালেন্স মিলিয়েছেন "+mhDateBn(last)+" ("+mhBn(days)+" দিন আগে)"):"আসল ব্যালেন্স লিখে মিলান চাপলেই গরমিল মিলে যাবে"));
+w.wal.forEach(function(y){
+var row=mhRow(y.n,mhMoney(bal[y.id]||0),y.h?"লুকানো":"");row.classList.add("mh-wal-row");
 var inp=mhInput("text","আসলে কত আছে");inp.inputMode="decimal";inp.className="mh-mini";
 row.appendChild(inp);
 row.appendChild(mhBtn("মিলান","rs",function(){
@@ -117,31 +120,18 @@ if(Math.abs(diff)<0.01){toast(y.n+"-এর ব্যালেন্স ঠিক
 w.fin.push({t:diff>0?"in":"out",c:"recon",cn:"হিসাব মিলানো",a:Math.abs(diff),
 n:y.n+" ব্যালেন্স মিলানো ("+mhMoney(bal[y.id]||0)+" → "+mhMoney(real)+")",d:mhToday(),w:y.id});
 if(mhSet("wallet",w)){toast(y.n+" মিলে গেছে ✓");mhWalletDraw()}}));
-c.appendChild(row)});
-return c;
-}
-function mhWalManage(w,bal){
-var c=mhCard("ওয়ালেট সাজান","ব্যালেন্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
-w.wal.forEach(function(x){
-var row=mhRow(x.n,mhMoney(bal[x.id]||0),x.h?"লুকানো":"");row.classList.add("mh-wal-row");
-var set=mhInput("text","এখন কত আছে");set.inputMode="decimal";set.className="mh-mini";
-row.appendChild(set);
-row.appendChild(mhBtn("ঠিক করুন","rs",function(){
-if(set.value.trim()===""){toast("এখন কত আছে লিখুন");return}
-x.o=(x.o||0)+(mhNum(set.value)-(bal[x.id]||0));
-if(mhSet("wallet",w)){toast(x.n+"-এর ব্যালেন্স ঠিক হয়েছে");mhWalletDraw()}}));
-row.appendChild(mhBtn(x.h?"দেখান":"লুকান","rs",function(){
-if(!x.h&&w.wal.filter(function(y){return!y.h}).length<=1){toast("অন্তত একটা ওয়ালেট দেখাতে হবে");return}
-x.h=x.h?0:1;mhSet("wallet",w);mhWalletDraw()}));
-if(x.id!=="cash")row.appendChild(mhBtn("মুছুন","rs",function(){
-if(!confirm(x.n+" ওয়ালেট মুছে ফেলবেন?"))return;
-w.wal=w.wal.filter(function(y){return y.id!==x.id});mhSet("wallet",w);mhWalletDraw()}));
+row.appendChild(mhBtn(y.h?"দেখান":"লুকান","rs",function(){
+if(!y.h&&w.wal.filter(function(z){return!z.h}).length<=1){toast("অন্তত একটা ওয়ালেট দেখাতে হবে");return}
+y.h=y.h?0:1;mhSet("wallet",w);mhWalletDraw()}));
+if(y.id!=="cash")row.appendChild(mhBtn("মুছুন","rs",function(){
+if(!confirm(y.n+" ওয়ালেট মুছে ফেলবেন?"))return;
+w.wal=w.wal.filter(function(z){return z.id!==y.id});mhSet("wallet",w);mhWalletDraw()}));
 c.appendChild(row)});
 var nn=mhInput("text","নাম (যেমন: ব্যাংক)"),nb=mhInput("text","এখন কত আছে");nb.inputMode="decimal";
 c.appendChild(mhField("নতুন ওয়ালেট",nn));c.appendChild(mhField("শুরুর ব্যালেন্স",nb));
 c.appendChild(mhBtn("ওয়ালেট যোগ করুন","primary",function(){
 var name=nn.value.trim();if(!name){toast("ওয়ালেটের নাম লিখুন");return}
-if(w.wal.some(function(x){return x.n===name})){toast("এই নামের ওয়ালেট আগেই আছে");return}
+if(w.wal.some(function(y){return y.n===name})){toast("এই নামের ওয়ালেট আগেই আছে");return}
 w.wal.push({id:"w"+Date.now().toString(36),n:name.slice(0,20),k:"bank",c:"hsl("+(name.length*47%360)+" 52% 46%)",o:mhNum(nb.value)});
 if(mhSet("wallet",w)){toast("ওয়ালেট যোগ হয়েছে");mhWalletDraw()}}));
 return c;
