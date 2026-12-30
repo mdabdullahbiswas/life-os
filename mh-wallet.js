@@ -350,7 +350,7 @@ return '<svg '+s+'><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 
 var mhUniTab="daily";
 function mhUnified(R,w,kh){
 var card=mhCard("এক হিসাব","এক এন্ট্রিতেই ব্যালেন্স আর মাসের হিসাব");
-card.appendChild(mhSeg([["daily","দৈনন্দিন"],["debts","দেনা-পাওনা"],["khat","খাত"]],mhUniTab,function(v){mhUniTab=v;mhWalletDraw()}));
+card.appendChild(mhSeg([["daily","দৈনন্দিন"],["debts","দেনা-পাওনা"],["khat","খাত"]],mhUniTab,function(v){mhUniTab=v;window._uniLim=10;mhWalletDraw()}));
 var month=mhToday().slice(0,7);
 if(mhUniTab==="daily"){
 var months=[];w.fin.forEach(function(f){var m=(f.d||"").slice(0,7);if(m&&months.indexOf(m)<0)months.push(m)});months.sort();
@@ -366,10 +366,11 @@ var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.cn||"")+"|"+(f.n||"");
 if(_seen[k])return;_seen[k]=1;rows.push(f)});
 if(!rows.length)card.appendChild(mhEl("small",null,"এই মাসে কোনো হিসাব নেই"));
 var byDay={};rows.forEach(function(f){(byDay[f.d]=byDay[f.d]||[]).push(f)});
+var _lim=window._uniLim||10,_shown=0;
 Object.keys(byDay).sort().reverse().slice(0,31).forEach(function(d){
 var dayOut=byDay[d].filter(function(f){return f.t==="out"}).reduce(function(s,f){return s+(+f.a||0)},0);
 card.appendChild(mhEl("div","gh",mhDateBn(d)+(dayOut?" · খরচ "+mhMoney(dayOut):"")));
-byDay[d].forEach(function(f){
+byDay[d].forEach(function(f){if(_shown>=_lim)return;_shown++;
 var wal=w.wal.find(function(x){return x.id===(f.w||"cash")});
 var row=mhRow((f.cn||"হিসাব")+(f.n?" · "+f.n:""),(f.t==="in"?"+":"−")+mhMoney(f.a),(wal?wal.n:"")+(f.p==="edu"?" · পড়াশোনা":f.p==="job"?" · চাকরি":""));
 var _y=new Date();_y.setDate(_y.getDate()-1);var _yd=_y.getFullYear()+"-"+String(_y.getMonth()+1).padStart(2,"0")+"-"+String(_y.getDate()).padStart(2,"0");
@@ -380,6 +381,7 @@ var db=mhBtn("","rs mh-icbtn",function(){if(!confirm("এই হিসাব ম
 db.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';db.title="মুছুন";row.appendChild(db);}
 row.classList.add(f.t==="in"?"mh-pos-row":"mh-neg-row");card.appendChild(row);
 });});
+if(rows.length>_lim){var mb=mhBtn("আরও দেখুন ("+mhBn(rows.length-_lim)+"টি বাকি)","ghost",function(){window._uniLim=_lim+10;mhWalletDraw()});mb.style.width="100%";card.appendChild(mb)}
 }else if(mhUniTab==="debts"){
 var ppl={};(kh.led||[]).forEach(function(e){ppl[e.p]=(ppl[e.p]||0)+((e.t==="give"||e.t==="repay")?1:-1)*(+e.a||0)});
 var names=Object.keys(ppl).filter(function(n){return Math.abs(ppl[n])>0.004});
