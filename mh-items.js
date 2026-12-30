@@ -31,6 +31,7 @@ mhHead(R,"সব জিনিস "+mhBn(list.length)+"টি");
 if(!list.length)R.appendChild(mhEmpty("কোনো জিনিস নেই"));
 list.forEach(function(it){R.appendChild(mhItemCard(data,it))});
 if(typeof mhMedSection==="function")mhMedSection(R);
+if(typeof mhUseSection==="function")mhUseSection(R);
 }
 function mhItemForm(data){
 var it=mhItemEdit||{},isNew=!it.id;

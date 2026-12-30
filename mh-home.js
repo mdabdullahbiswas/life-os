@@ -440,6 +440,33 @@ mhExtraSave(y);mhItemsDraw();toast("যোগ হয়েছে")}));
 c4.appendChild(a4);R.appendChild(c4);
 }
 
+
+/* ব্যবহারের হিসাব: কতদিন ব্যবহার হলো, কবে বদলাতে হবে (যেমন এয়ার ফ্রেশনার) */
+function mhUseSection(R){
+var x=mhExtra(),today=mhToday();
+mhHead(R,"ব্যবহারের হিসাব");
+var c=mhCard("কতদিন ব্যবহার হলো","শুরু করার তারিখ দিলে কতদিন হলো দেখাবে; বদলানোর দিন আর নোটিফিকেশন চাইলে তাও দেওয়া যাবে");
+(x.useTrack||[]).forEach(function(m,i){
+var used=mhDaysBetween(m.start,today),row=mhEl("div","mh-row"),txt=m.name+" · "+mhBn(used)+" দিন ব্যবহার হলো";
+if(m.days){var due=mhAddDays(m.start,m.days),left=mhDaysBetween(today,due);
+txt+=" · "+(left>0?"বদলাতে "+mhBn(left)+" দিন বাকি ("+mhDateBn(due)+")":left===0?"আজ বদলানোর দিন":"⚠️ বদলানোর সময় "+mhBn(-left)+" দিন পেরিয়ে গেছে")}
+row.appendChild(mhEl("span",null,txt));
+row.appendChild(mhBtn("আজ বদলেছি","primary",function(){var y=mhExtra();y.useTrack[i].start=today;mhExtraSave(y);mhItemsDraw();toast("নতুন করে হিসাব শুরু")}));
+row.appendChild(mhBtn("মুছুন","ghost",function(){var y=mhExtra();y.useTrack.splice(i,1);mhExtraSave(y);mhItemsDraw()}));
+c.appendChild(row)});
+if(!(x.useTrack||[]).length)c.appendChild(mhEl("small",null,"কিছু যোগ করা নেই"));
+var un=mhInput("text","","জিনিসের নাম (যেমন: এয়ার ফ্রেশনার)"),us=mhInput("date","",today),ud=mhInput("number","","কত দিন পর বদলাতে হয় (না দিলেও চলবে)");
+var ul=mhEl("label","mh-check");var uc=document.createElement("input");uc.type="checkbox";
+ul.appendChild(uc);ul.appendChild(document.createTextNode(" বদলানোর দিনে নোটিফিকেশন দেবে"));
+c.appendChild(un);c.appendChild(mhField("ব্যবহার শুরুর তারিখ",us));c.appendChild(ud);c.appendChild(ul);
+var a=mhEl("div","acts");a.appendChild(mhBtn("যোগ করুন","primary",function(){
+if(!un.value.trim()){toast("জিনিসের নাম লিখুন");return}
+var y=mhExtra();y.useTrack=y.useTrack||[];
+y.useTrack.push({name:un.value.trim(),start:us.value||today,days:parseInt(ud.value,10)||0,notify:uc.checked?1:0});
+mhExtraSave(y);mhItemsDraw();toast("যোগ হয়েছে")}));
+c.appendChild(a);R.appendChild(c);
+}
+
 /* ওষুধের হোম কার্ড + সময়ে মনে করানো */
 function mhMedCard(){try{var x=mhExtra();var hasInt=(x.medInt||[]).some(function(m){return mhDaysBetween(mhToday(),mhAddDays(m.last,m.days))<=0});var hasExp=(x.medExp||[]).some(function(m){return mhDaysBetween(mhToday(),m.exp)<0});if((!x.meds||!x.meds.length)&&!hasInt&&!hasExp)return null;
 var today=mhToday();x.medDone=x.medDone||{};var done=x.medDone[today]||{};
@@ -472,4 +499,8 @@ if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার স
 [30,15,10,5].forEach(function(st){var k="exp-"+m.name+"-"+m.exp+"-"+st;
 if(d===st&&!x.medFired[k]){x.medFired[k]=1;changed=true;
 if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ শেষ হতে "+mhBn(st)+" দিন বাকি",m.name+" · মেয়াদ "+mhDateBn(m.exp))}})});
+(x.useTrack||[]).forEach(function(m){if(!m.days||!m.notify)return;
+var due=mhAddDays(m.start,m.days),k="use-"+m.name+"-"+due;
+if(mhDaysBetween(today,due)<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
+if(typeof mhNotify==="function")mhNotify("বদলানোর সময় হয়েছে",m.name+" বদলানোর তারিখ "+mhDateBn(due)+" ছিল")}});
 if(changed)mhExtraSave(x)}catch(e){}},30000);
