@@ -34,13 +34,14 @@ getToken().then(function(tok){
 if(!tok){mhSmsList=[];cb&&cb();return}
 sbCall("/rest/v1/rpc/sms_list",{},tok).then(function(r){
 mhSmsList=(r.ok&&Array.isArray(r.j))?r.j:[];
+mhSmsBadge();
 cb&&cb();
 }).catch(function(){mhSmsList=[];cb&&cb()});
 });
 }
 function mhSmsDone(id){
 getToken().then(function(tok){if(tok)sbCall("/rest/v1/rpc/sms_done",{p_id:id},tok)});
-mhSmsList=(mhSmsList||[]).filter(function(x){return x.id!==id});
+mhSmsList=(mhSmsList||[]).filter(function(x){return x.id!==id});mhSmsBadge();
 }
 function mhSmsApprove(item,p){
 var w=mhWalletData();
@@ -96,5 +97,16 @@ row.appendChild(acts);
 body.appendChild(row);
 });
 }
-if(mhSmsList===null)mhSmsFetch(draw);else draw();
+draw();mhSmsFetch(draw);
 }
+
+/* হিসাব বাটনে নতুন SMS-এর সংখ্যা; অ্যাপ খোলা থাকলে প্রতি মিনিটে খোঁজে */
+function mhSmsBadge(){
+var a=document.querySelector('nav a[data-v="money"]');if(!a)return;
+var b=a.querySelector(".bd");if(!b){b=document.createElement("span");b.className="bd";a.appendChild(b)}
+var n=(mhSmsList||[]).length;
+b.textContent=typeof Bn==="function"?Bn(n):n;b.hidden=!n;
+}
+setTimeout(function(){mhSmsFetch()},3000);
+setInterval(function(){if(!document.hidden)mhSmsFetch()},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)mhSmsFetch()});
