@@ -8,7 +8,7 @@ var o=mhGet("study",{});
 if(!Array.isArray(o.subj))o.subj=[];
 if(!o.log)o.log={};if(!o.ses)o.ses={};if(!Array.isArray(o.exams))o.exams=[];
 if(!Array.isArray(o.rt))o.rt=[];if(!o.rd)o.rd={};
-if(!o.goal)o.goal=120;if(!o.pre)o.pre={f:25,b:5};if(!o.mode)o.mode="f";
+if(!(+o.goal>0))o.goal=120;if(!o.pre||!(+o.pre.f>0)||!(+o.pre.b>0))o.pre={f:25,b:5};o.pre={f:+o.pre.f,b:+o.pre.b};if(!o.mode)o.mode="f";
 return o;
 }
 function mhStudySave(o){return mhSet("study",o)}
@@ -29,7 +29,7 @@ if(!mhStudyDay(o,day))day=mhAddDays(day,-1);
 while(mhStudyDay(o,day)>0){n++;day=mhAddDays(day,-1);if(n>400)break}
 return n;
 }
-function mhFmtMin(m){m=Math.round(m);if(m<60)return mhBn(m)+" মিনিট";return mhBn(Math.floor(m/60))+" ঘণ্টা"+(m%60?" "+mhBn(m%60)+" মিনিট":"")}
+function mhFmtMin(m){m=Math.max(0,Math.round(+m||0));if(m<60)return mhBn(m)+" মিনিট";return mhBn(Math.floor(m/60))+" ঘণ্টা"+(m%60?" "+mhBn(m%60)+" মিনিট":"")}
 function mhStudyOpen(){mhStudyDraw()}
 var mhStudyTab="study";
 function mhStudyDraw(){
@@ -70,7 +70,7 @@ function paint(){
 var left;
 if(o.run&&o.run.endAt)left=Math.max(0,Math.round((o.run.endAt-Date.now())/1000));
 else if(o.run&&o.run.left!=null)left=o.run.left;
-else left=totalMins()*60;
+else left=(+totalMins()||0)*60;if(!(left>=0))left=0;
 big.textContent=mhBn(String(Math.floor(left/60)).padStart(2,"0"))+":"+mhBn(String(left%60).padStart(2,"0"));
 return left;
 }

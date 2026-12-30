@@ -68,7 +68,7 @@ var sub=[it.cat,it.start?"শুরু "+mhDateBn(it.start):"",it.end?"মেয
 var c=mhCard(it.name,sub);
 var st=mhEl("p","mh-status "+s.cls,s.t);c.appendChild(st);
 if(it.start&&it.end&&it.end>it.start){var pct=Math.max(0,Math.min(100,Math.round(used/Math.max(1,mhDaysBetween(it.start,it.end))*100)));
-var bar=mhEl("div","bar");var bi=document.createElement("i");bi.style.width=pct+"%";bar.appendChild(bi);c.appendChild(bar);
+var bar=mhEl("div","bar");var bi=document.createElement("i");bi.style.width=pct+"%";if(s.d!=null&&s.d<0)bi.style.background="#d33";else if(s.d!=null&&s.d<=30)bi.style.background="#e07b00";bar.appendChild(bi);c.appendChild(bar);
 c.appendChild(mhEl("small",null,"মেয়াদের "+mhBn(pct)+"% পার হয়েছে"))}
 if(it.shop||it.price)c.appendChild(mhRow(it.shop||"দাম",it.price?mhMoney(mhNum(it.price)):""));
 if(it.web){var a=mhEl("a","rs mh-link","ওয়েবসাইট খুলুন");a.href=/^https?:\/\//.test(it.web)?it.web:"https://"+it.web;a.target="_blank";a.rel="noopener";c.appendChild(a)}

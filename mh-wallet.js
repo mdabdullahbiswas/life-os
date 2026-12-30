@@ -46,7 +46,7 @@ w.wal.filter(function(x){return!x.h}).forEach(function(x){
 var t=mhEl("button","mh-wal-tile");t.type="button";
 var dot=mhEl("span","mh-wal-dot");dot.style.background=x.c||"var(--accent)";dot.innerHTML=mhWalIcon(x.id);
 t.appendChild(dot);t.appendChild(mhEl("b",null,x.n));
-var amt=mhEl("span","mh-wal-amt"+(w.hide?" mh-blur":""),mhMoney(bal[x.id]||0));t.appendChild(amt);
+var amt=mhEl("span","mh-wal-amt"+((bal[x.id]||0)<0?" mh-neg":"")+(w.hide?" mh-blur":""),mhMoney(bal[x.id]||0));t.appendChild(amt);
 t.onclick=function(){amt.classList.remove("mh-blur");setTimeout(function(){if(w.hide)amt.classList.add("mh-blur")},5000)};
 grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
@@ -335,7 +335,7 @@ var mi=months.indexOf(window._uniMon);
 var nav=mhEl("div","mnav");
 var pv=mhBtn("‹","ghost",function(){window._uniMon=months[mi-1];mhWalletDraw()});pv.disabled=mi<=0;
 var nx=mhBtn("›","ghost",function(){window._uniMon=months[mi+1];mhWalletDraw()});nx.disabled=mi>=months.length-1;
-nav.appendChild(pv);nav.appendChild(mhEl("b",null,window._uniMon));nav.appendChild(nx);card.appendChild(nav);
+nav.appendChild(pv);nav.appendChild(mhEl("b",null,new Date(window._uniMon+"-01T00:00").toLocaleDateString("bn-BD",{month:"long",year:"numeric"})));nav.appendChild(nx);card.appendChild(nav);
 var _seen={},rows=[];
 w.fin.filter(function(f){return (f.d||"").slice(0,7)===window._uniMon}).sort(function(a,b){return (a.hist?1:0)-(b.hist?1:0)}).forEach(function(f){
 var k=(f.d||"")+"|"+f.t+"|"+(+f.a||0)+"|"+(f.cn||"")+"|"+(f.n||"");
@@ -354,14 +354,14 @@ var eb=mhBtn("","rs mh-icbtn",function(){mhWalEdit=idx;mhWalType=f.t;mhWalletDra
 eb.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';eb.title="এডিট";row.appendChild(eb);
 var db=mhBtn("","rs mh-icbtn",function(){if(!confirm("এই হিসাব মুছে ফেলবেন?"))return;w.fin.splice(idx,1);mhSet("wallet",w);mhWalletDraw()});
 db.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';db.title="মুছুন";row.appendChild(db);}
-card.appendChild(row);
+row.classList.add(f.t==="in"?"mh-pos-row":"mh-neg-row");card.appendChild(row);
 });});
 }else if(mhUniTab==="debts"){
 var ppl={};(kh.led||[]).forEach(function(e){ppl[e.p]=(ppl[e.p]||0)+((e.t==="give"||e.t==="repay")?1:-1)*(+e.a||0)});
 var names=Object.keys(ppl).filter(function(n){return Math.abs(ppl[n])>0.004});
 if(!names.length)card.appendChild(mhEl("small",null,"দেনা-পাওনা নেই"));
 names.sort(function(a,b){return Math.abs(ppl[b])-Math.abs(ppl[a])}).forEach(function(n){
-card.appendChild(mhRow(n,(ppl[n]>0?"আমি পাব ":"আমি দেব ")+mhMoney(Math.abs(ppl[n]))));
+var dr=mhRow(n,(ppl[n]>0?"আমি পাব ":"আমি দেব ")+mhMoney(Math.abs(ppl[n])));dr.classList.add(ppl[n]>0?"mh-pos-row":"mh-neg-row");card.appendChild(dr);
 });
 var a=mhEl("a","mh-more-link","খাতায় যান ›");a.href="#khata";card.appendChild(a);
 }else{
