@@ -41,13 +41,22 @@ a.appendChild(top);
 var tod=L.filter(function(k){return k.d===td&&!k.done});
 if(!tod.length){a.appendChild(el("small",null,"আজকে কোন কাজ নাই"))}
 tod.forEach(function(k){
+var wrap=el("div","hm-twrap");
 var row=el("div","mh-row");
-row.appendChild(el("span",null,k.t+(k.tm?" · "+new Date(k.d+"T"+k.tm).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}):"")));
-var tb=el("button","primary","✓");tb.type="button";tb.setAttribute("aria-label","সম্পন্ন করুন");
-tb.onclick=function(ev){ev.stopPropagation();var src=k.src;
+var nm=el("span",null,k.t+(k.tm?" · "+new Date(k.d+"T"+k.tm).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}):""));
+nm.style.cursor="pointer";
+var sub=el("div","hm-subs");sub.hidden=true;
+((k.src&&k.src.st)||[]).forEach(function(x){sub.appendChild(el("small",null,(x.charAt(0)==="1"?"✓ ":"○ ")+x.slice(1)))});
+if(!((k.src&&k.src.st)||[]).length)sub.appendChild(el("small",null,"উপকাজ নেই"));
+nm.onclick=function(ev){ev.stopPropagation();sub.hidden=!sub.hidden};
+row.appendChild(nm);
+var tb=el("button","hm-tick");tb.type="button";tb.setAttribute("aria-label","সম্পন্ন করুন");
+tb.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+tb.onclick=function(ev){ev.stopPropagation();if(tb.classList.contains("on"))return;tb.classList.add("on");
+setTimeout(function(){var src=k.src;
 if(src.rep&&src.rep!=="once"){src.dd=src.dd||{};src.dd[k.od]=td}else{src.done=true;src.dn=td}
-render();homeDraw()};
-row.appendChild(tb);a.appendChild(row)});
+render();homeDraw()},650)};
+row.appendChild(tb);wrap.appendChild(row);wrap.appendChild(sub);a.appendChild(wrap)});
 root.appendChild(a);
 if(late){var l=el("a","hm-late","আগের "+Bn(late)+"টি কাজ জমে আছে");l.href="#pending";root.appendChild(l)}
 }
