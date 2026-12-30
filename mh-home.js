@@ -506,4 +506,6 @@ if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ 
 var due=mhAddDays(m.start,m.days),k="use-"+m.name+"-"+due;
 if(mhDaysBetween(today,due)<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
 if(typeof mhNotify==="function")mhNotify("বদলানোর সময় হয়েছে",m.name+" বদলানোর তারিখ "+mhDateBn(due)+" ছিল")}});
+if(x.reconDay&&mhDaysBetween(x.reconDay,today)>=7&&x.reconRm!==today){x.reconRm=today;changed=true;
+if(typeof mhNotify==="function")mhNotify("ব্যালেন্স মিলিয়ে নিন","এক সপ্তাহ হলো ব্যালেন্স মিলানো হয়নি — হিসাব পেজে গিয়ে মিলিয়ে নিন")}
 if(changed)mhExtraSave(x)}catch(e){}},30000);

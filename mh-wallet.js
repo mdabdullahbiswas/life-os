@@ -50,6 +50,7 @@ var amt=mhEl("span","mh-wal-amt"+((bal[x.id]||0)<0?" mh-neg":"")+(w.hide?" mh-bl
 t.onclick=function(){amt.classList.remove("mh-blur");setTimeout(function(){if(w.hide)amt.classList.add("mh-blur")},5000)};
 grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
+R.appendChild(mhReconCard(w,bal));
 if(typeof mhSmsBox==="function")mhSmsBox(R);
 R.appendChild(mhWalForm(w));
 R.appendChild(mhWalManage(w,bal));
@@ -98,6 +99,26 @@ if(editing)w.fin[mhWalEdit]=out;else w.fin.push(out);
 mhWalEdit=null;
 if(mhSet("wallet",w)){toast("সংরক্ষণ হয়েছে");mhWalletDraw()}}));
 c.appendChild(acts);return c;
+}
+
+/* ব্যালেন্স মিলানো: আসল ব্যালেন্স লিখলেই পার্থক্য "হিসাব মিলানো" এন্ট্রি হয়ে বসে */
+function mhReconCard(w,bal){
+var x=mhExtra(),last=x.reconDay||"",days=last?mhDaysBetween(last,mhToday()):null;
+var c=mhCard("ব্যালেন্স মিলান",last?("শেষ মিলিয়েছেন "+mhDateBn(last)+" ("+mhBn(days)+" দিন আগে)"):"আসল ব্যালেন্স লিখে দিন, গরমিল নিজে মিলে যাবে");
+w.wal.filter(function(y){return!y.h}).forEach(function(y){
+var row=mhRow(y.n,mhMoney(bal[y.id]||0));row.classList.add("mh-wal-row");
+var inp=mhInput("text","আসলে কত আছে");inp.inputMode="decimal";inp.className="mh-mini";
+row.appendChild(inp);
+row.appendChild(mhBtn("মিলান","rs",function(){
+if(inp.value.trim()===""){toast("আসলে কত আছে লিখুন");return}
+var real=mhNum(inp.value),diff=Math.round((real-(bal[y.id]||0))*100)/100;
+var e=mhExtra();e.reconDay=mhToday();mhExtraSave(e);
+if(Math.abs(diff)<0.01){toast(y.n+"-এর ব্যালেন্স ঠিকই আছে ✓");mhWalletDraw();return}
+w.fin.push({t:diff>0?"in":"out",c:"recon",cn:"হিসাব মিলানো",a:Math.abs(diff),
+n:y.n+" ব্যালেন্স মিলানো ("+mhMoney(bal[y.id]||0)+" → "+mhMoney(real)+")",d:mhToday(),w:y.id});
+if(mhSet("wallet",w)){toast(y.n+" মিলে গেছে ✓");mhWalletDraw()}}));
+c.appendChild(row)});
+return c;
 }
 function mhWalManage(w,bal){
 var c=mhCard("ওয়ালেট সাজান","ব্যালেন্স ঠিক করা, নতুন ওয়ালেট, কোনটা দেখাবেন।");
