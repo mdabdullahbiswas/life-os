@@ -649,3 +649,4 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .hm-work .hm-tick.on path{stroke-dashoffset:0;transition:stroke-dashoffset .45s ease .05s}
 .hm-work .hm-subs{padding:6px 14px 2px}
 .hm-work .hm-subs small{display:block;opacity:.92;padding:2px 0}
+.hm-work .hm-subs small{color:#fff!important;opacity:1;font-size:14px}
