@@ -190,8 +190,11 @@ if(needle&&n.toLowerCase().indexOf(needle)<0&&String((kh.ppl[n]||{}).ph||"").ind
 return true}).sort(function(a,b){return Math.abs(mhKhataBal(kh,b))-Math.abs(mhKhataBal(kh,a))});
 if(!people.length){list.appendChild(mhEmpty("কেউ নেই"));return}
 people.forEach(function(n){var b=mhKhataBal(kh,n);
-var c=mhCard(n,(kh.ppl[n]&&kh.ppl[n].ph?kh.ppl[n].ph+" · ":"")+(Math.abs(b)<0.005?"হিসাব মিটেছে":b>0?"আমি পাব "+mhMoney(b):"আমি দেব "+mhMoney(-b)));
-c.appendChild(mhBtn("বিবরণী দেখুন","rs",function(){mhKhataSel=n;mhKhataDraw();window.scrollTo(0,document.body.scrollHeight)}));
+var c=mhEl("button","card mh-person");c.type="button";
+var tx=mhEl("span","mh-person-tx");tx.appendChild(mhEl("b",null,n));
+tx.appendChild(mhEl("small",null,(kh.ppl[n]&&kh.ppl[n].ph?kh.ppl[n].ph+" · ":"")+(Math.abs(b)<0.005?"হিসাব মিটেছে":b>0?"আমি পাব "+mhMoney(b):"আমি দেব "+mhMoney(-b))));
+c.appendChild(tx);c.appendChild(mhEl("span","mh-person-go","বিবরণী ›"));
+c.onclick=function(){mhKhataSel=n;mhKhataDraw();window.scrollTo(0,document.body.scrollHeight)};
 list.appendChild(c)});
 }
 q.oninput=drawList;drawList();

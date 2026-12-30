@@ -695,3 +695,18 @@ body{background:radial-gradient(900px 600px at 20% 0%,#e9e2ff,transparent),radia
 .app{max-width:430px;margin:22px auto;border-radius:34px;box-shadow:0 24px 70px rgba(60,40,120,.28),0 0 0 1px rgba(107,79,216,.14);overflow:hidden;background:var(--bg);min-height:calc(100vh - 44px)}
 nav{left:50%;right:auto;transform:translateX(-50%);width:430px;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(60,40,120,.16)}
 }
+
+/* কমপ্যাক্ট মোবাইল: কম স্ক্রল */
+main{padding:12px 12px 110px}
+.card{padding:14px 16px;margin:0 0 10px;border-radius:18px}
+.mh-row{padding:8px 2px;gap:8px}
+.btn{padding:9px 16px;font-size:14px;border-radius:12px}
+.acts{gap:8px;margin-top:8px}
+h2,.mh-head{margin:14px 2px 8px;font-size:19px}
+input,select,textarea{padding:10px 12px}
+.mh-sms-row{padding:10px 0}
+.seg{padding:3px}.seg button{padding:7px 10px;font-size:13.5px}
+.chips{gap:6px}.chip{padding:6px 12px;font-size:13px}
+.mh-person{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mh-person-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mh-person-go{color:var(--accent);font-weight:700;white-space:nowrap;font-size:14px}
