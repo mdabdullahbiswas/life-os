@@ -68,6 +68,29 @@ if(k.nt){var n=document.createElement("div");n.className="dt-note";n.textContent
 if(Array.isArray(k.st)&&k.st.length){var h=document.createElement("div");h.className="lbl";h.textContent="উপকাজ";B.appendChild(h);
 k.st.forEach(function(x,i){var dn=x.charAt(0)==="1",r=document.createElement("button");r.type="button";r.className="dt-sub"+(dn?" dn":"");r.textContent=(dn?"✓ ":"○ ")+x.slice(1);
 r.onclick=function(){k.st[i]=(dn?"0":"1")+x.slice(1);if(typeof render==="function")render();openDetail(k)};B.appendChild(r)})}
+if(k.rep&&k.rep!=="once"&&typeof occOn==="function"){
+var td0=ymd(new Date()),nx=null;
+for(var i0=0;i0<400;i0++){var ds0=ymd(new Date(new Date(td0+"T00:00").getTime()+i0*864e5));
+if(occOn(k,ds0)&&!(k.dd&&k.dd[ds0])){nx=ds0;break}}
+if(nx){
+var h2=document.createElement("div");h2.className="lbl";h2.textContent="পরের বার / তারিখ বদল";B.appendChild(h2);
+B.appendChild(dtRow("এবারের তারিখ",new Date(nx+"T00:00").toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long"})));
+var nd=document.createElement("input");nd.type="date";nd.value=nx;nd.className="dt-in";B.appendChild(nd);
+var ntm=document.createElement("input");ntm.type="time";ntm.value=k.tm||"";ntm.className="dt-in";B.appendChild(ntm);
+var acts=document.createElement("div");acts.className="acts";
+function dtBtn(lbl,cls,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=lbl;b.onclick=fn;acts.appendChild(b)}
+dtBtn("পরের বার","primary",function(){k.sk=k.sk||{};k.sk[nx]=1;render();closeDetail();toast("এবার বাদ, পরের বারে যাবে")});
+dtBtn("শুধু এবার","ghost",function(){if(!nd.value)return;k.sk=k.sk||{};k.sk[nx]=1;
+tasks.push({id:Date.now().toString(36),t:k.t,s:k.s,d:nd.value,tm:ntm.value||k.tm||"",rm:k.rm,rep:"once",wd:[],nt:k.nt,st:(k.st||[]).slice(),c:ymd(new Date())});
+render();closeDetail();toast("শুধু এবারের তারিখ বদলেছে, নিয়ম একই")});
+dtBtn("সবসময়ের জন্য","ghost",function(){if(!nd.value)return;
+var diff=Math.round((new Date(nd.value+"T00:00")-new Date(nx+"T00:00"))/864e5);
+var kd=new Date(k.d+"T00:00");kd.setDate(kd.getDate()+diff);k.d=ymd(kd);
+if(ntm.value)k.tm=ntm.value;
+if(k.rep==="weekly")k.wd=[new Date(nd.value+"T00:00").getDay()];
+if(k.rep==="monthly")k.md=new Date(nd.value+"T00:00").getDate();
+render();closeDetail();toast("নিয়মটাই নতুন তারিখে সরেছে")});
+B.appendChild(acts)}}
 document.getElementById("dtSheet").classList.add("on");scrim.classList.add("on")}
 function closeDetail(){document.getElementById("dtSheet").classList.remove("on");if(!sheet.classList.contains("on"))scrim.classList.remove("on")}
 document.getElementById("dtClose").onclick=closeDetail;
