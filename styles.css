@@ -638,3 +638,7 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .nz-rk small{color:var(--muted)}
 
 .mh-pw{display:flex;gap:8px;align-items:stretch}.mh-pw input{flex:1;min-width:0}
+.hm-work .mh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.16);border-radius:14px}
+.hm-work .mh-row span{font-weight:600}
+.hm-work .mh-row button{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.hm-work .mh-row button:active{background:#fff;color:#7b3fd4}
