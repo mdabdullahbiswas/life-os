@@ -52,9 +52,9 @@ grid.appendChild(t)});
 hero.appendChild(grid);R.appendChild(hero);
 R.appendChild(mhReconCard(w,bal));
 if(typeof mhSmsBox==="function")mhSmsBox(R);
+mhUnified(R,w,kh);
 R.appendChild(mhWalForm(w));
 R.appendChild(mhWalManage(w,bal));
-mhUnified(R,w,kh);
 if(w.tf.length){mhHead(R,"ট্রান্সফার");
 w.tf.slice().reverse().slice(0,10).forEach(function(t){
 var from=w.wal.find(function(x){return x.id===t.from}),to=w.wal.find(function(x){return x.id===t.to});
