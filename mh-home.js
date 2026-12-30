@@ -240,22 +240,6 @@ var aloActs=mhEl("div","acts");
 aloActs.appendChild(mhBtn("সংরক্ষণ ও মেয়াদ দেখুন","primary",function(){
 x.aloU=aloU.value.trim();x.aloP=aloP.value;mhExtraSave(x);mhAloCheck(true)}));
 work.appendChild(aloActs);
-/* ওষুধ/ভিটামিনের সময়সূচি */
-work.appendChild(mhEl("small",null,"ওষুধ / ভিটামিন"));
-var medList=mhEl("div");
-function medDraw(){medList.textContent="";var xx=mhExtra();(xx.meds||[]).forEach(function(m,i){
-var row=mhEl("div","mh-row");row.appendChild(mhEl("span",null,m.name+" · "+m.time));
-row.appendChild(mhBtn("মুছুন","ghost",function(){var y=mhExtra();y.meds.splice(i,1);mhExtraSave(y);medDraw()}));
-medList.appendChild(row)});if(!(xx.meds||[]).length)medList.appendChild(mhEl("small",null,"কোনো ওষুধ যোগ করা নেই"))}
-medDraw();work.appendChild(medList);
-var medName=mhInput("text","","ওষুধের নাম");work.appendChild(medName);
-var medTime=mhInput("time","08:00");work.appendChild(medTime);
-var medActs=mhEl("div","acts");
-medActs.appendChild(mhBtn("ওষুধ যোগ করুন","primary",function(){
-if(!medName.value.trim()){toast("ওষুধের নাম লিখুন");return}
-var y=mhExtra();y.meds=y.meds||[];y.meds.push({name:medName.value.trim(),time:medTime.value||"08:00"});
-y.meds.sort(function(a,b){return a.time<b.time?-1:1});mhExtraSave(y);medName.value="";medDraw();toast("যোগ হয়েছে")}));
-work.appendChild(medActs);
 /* অ্যাকাউন্ট ও সিঙ্ক: MyHayat থেকে ডাটা আনা */
 account.appendChild(mhEl("small",null,"MyHayat-এর ব্যাকআপ ফাইল দিন — সব ডাটা চলে আসবে।"));
 var file=document.createElement("input");file.type="file";file.accept="application/json,.json";
@@ -394,17 +378,84 @@ if(force)toast("মেয়াদ শেষ: "+exp+" · সন্ধ্যা �
 .catch(function(){if(force)toast("ইন্টারনেট দেখুন")})}catch(e){}}
 setTimeout(function(){mhAloCheck(false)},4000);
 
+
+/* ওষুধ বিভাগ (জিনিস পেজে): প্রতিদিনের, নির্দিষ্ট দিন পর পর, রক্তদান, মেয়াদ */
+function mhMedSection(R){
+var x=mhExtra(),today=mhToday();
+mhHead(R,"ওষুধ");
+var c1=mhCard("প্রতিদিনের ওষুধ / ভিটামিন");
+(x.meds||[]).forEach(function(m,i){var row=mhEl("div","mh-row");
+row.appendChild(mhEl("span",null,m.name+" · "+m.time));
+row.appendChild(mhBtn("মুছুন","ghost",function(){var y=mhExtra();y.meds.splice(i,1);mhExtraSave(y);mhItemsDraw()}));
+c1.appendChild(row)});
+if(!(x.meds||[]).length)c1.appendChild(mhEl("small",null,"কোনো ওষুধ যোগ করা নেই"));
+var mn=mhInput("text","","ওষুধের নাম"),mt=mhInput("time","08:00");
+c1.appendChild(mn);c1.appendChild(mt);
+var a1=mhEl("div","acts");a1.appendChild(mhBtn("যোগ করুন","primary",function(){
+if(!mn.value.trim()){toast("ওষুধের নাম লিখুন");return}
+var y=mhExtra();y.meds=y.meds||[];y.meds.push({name:mn.value.trim(),time:mt.value||"08:00"});
+y.meds.sort(function(a,b){return a.time<b.time?-1:1});mhExtraSave(y);mhItemsDraw();toast("যোগ হয়েছে")}));
+c1.appendChild(a1);R.appendChild(c1);
+var c2=mhCard("নির্দিষ্ট দিন পর পর খাওয়ার ওষুধ","যেমন কৃমির ওষুধ — শেষ কবে খেয়েছেন আর কত দিন পর পর, দিলেই পরের তারিখ মনে করিয়ে দেবে");
+(x.medInt||[]).forEach(function(m,i){
+var due=mhAddDays(m.last,m.days),left=mhDaysBetween(today,due);
+var row=mhEl("div","mh-row");
+row.appendChild(mhEl("span",null,m.name+" · শেষ "+mhDateBn(m.last)+" · প্রতি "+mhBn(m.days)+" দিনে · "+
+(left>0?mhBn(left)+" দিন বাকি ("+mhDateBn(due)+")":left===0?"আজ খাওয়ার দিন":"⚠️ "+mhBn(-left)+" দিন পেরিয়ে গেছে")));
+row.appendChild(mhBtn("আজ খেয়েছি","primary",function(){var y=mhExtra();y.medInt[i].last=today;mhExtraSave(y);mhItemsDraw();toast("লিখে রাখা হলো")}));
+row.appendChild(mhBtn("মুছুন","ghost",function(){var y=mhExtra();y.medInt.splice(i,1);mhExtraSave(y);mhItemsDraw()}));
+c2.appendChild(row)});
+var in1=mhInput("text","","ওষুধের নাম (যেমন: কৃমির ওষুধ)"),in2=mhInput("number","","কত দিন পর পর (যেমন: ৯০)"),in3=mhInput("date","",today);
+c2.appendChild(in1);c2.appendChild(in2);c2.appendChild(mhField("শেষ খাওয়ার তারিখ",in3));
+var a2=mhEl("div","acts");a2.appendChild(mhBtn("যোগ করুন","primary",function(){
+var d=parseInt(in2.value,10);
+if(!in1.value.trim()||!d||d<1){toast("নাম আর কত দিন পর পর লিখুন");return}
+var y=mhExtra();y.medInt=y.medInt||[];y.medInt.push({name:in1.value.trim(),days:d,last:in3.value||today});
+mhExtraSave(y);mhItemsDraw();toast("যোগ হয়েছে")}));
+c2.appendChild(a2);R.appendChild(c2);
+var c3=mhCard("রক্তদান");
+if(x.blood&&x.blood.last){var bd=mhDaysBetween(x.blood.last,today);
+c3.appendChild(mhEl("p",null,"শেষ রক্ত দিয়েছেন "+mhDateBn(x.blood.last)+" — "+mhBn(bd)+" দিন হলো"+(bd>=90?"। আবার দেওয়ার সময় হয়েছে (সাধারণত ৩ মাস পর)":"")))}
+else c3.appendChild(mhEl("small",null,"শেষ রক্ত দেওয়ার তারিখ দিন, প্রতিদিন হিসাব দেখাবে"));
+var bl=mhInput("date","",(x.blood&&x.blood.last)||today);c3.appendChild(mhField("শেষ রক্তদানের তারিখ",bl));
+var a3=mhEl("div","acts");a3.appendChild(mhBtn("সংরক্ষণ করুন","primary",function(){
+var y=mhExtra();y.blood={last:bl.value||today};mhExtraSave(y);mhItemsDraw();toast("সংরক্ষণ হয়েছে")}));
+c3.appendChild(a3);R.appendChild(c3);
+var c4=mhCard("বাসায় থাকা ওষুধের মেয়াদ","মেয়াদ শেষের ৩০, ১৫, ১০ ও ৫ দিন আগে মনে করিয়ে দেবে");
+(x.medExp||[]).slice().sort(function(a,b){return a.exp<b.exp?-1:1}).forEach(function(m){
+var d=mhDaysBetween(today,m.exp),row=mhEl("div","mh-row");
+var sp=mhEl("span",null,m.name+" · মেয়াদ "+mhDateBn(m.exp)+" · "+
+(d<0?"⛔ মেয়াদ শেষ — এই ওষুধ খাওয়া উচিত নয়":d===0?"আজই মেয়াদ শেষ":mhBn(d)+" দিন বাকি"));
+if(d<0)sp.style.color="#d33";else if(d<=30)sp.style.color="#e07b00";
+row.appendChild(sp);
+row.appendChild(mhBtn("মুছুন","ghost",function(){var y=mhExtra();y.medExp=y.medExp.filter(function(z){return z!==m&&!(z.name===m.name&&z.exp===m.exp)});mhExtraSave(y);mhItemsDraw()}));
+c4.appendChild(row)});
+if(!(x.medExp||[]).length)c4.appendChild(mhEl("small",null,"কোনো ওষুধের মেয়াদ লেখা নেই"));
+var en=mhInput("text","","ওষুধের নাম"),ee=mhInput("date","",today);
+c4.appendChild(en);c4.appendChild(mhField("মেয়াদ শেষের তারিখ",ee));
+var a4=mhEl("div","acts");a4.appendChild(mhBtn("যোগ করুন","primary",function(){
+if(!en.value.trim()||!ee.value){toast("নাম আর মেয়াদের তারিখ দিন");return}
+var y=mhExtra();y.medExp=y.medExp||[];y.medExp.push({name:en.value.trim(),exp:ee.value});
+mhExtraSave(y);mhItemsDraw();toast("যোগ হয়েছে")}));
+c4.appendChild(a4);R.appendChild(c4);
+}
+
 /* ওষুধের হোম কার্ড + সময়ে মনে করানো */
-function mhMedCard(){try{var x=mhExtra();if(!x.meds||!x.meds.length)return null;
+function mhMedCard(){try{var x=mhExtra();var hasInt=(x.medInt||[]).some(function(m){return mhDaysBetween(mhToday(),mhAddDays(m.last,m.days))<=0});var hasExp=(x.medExp||[]).some(function(m){return mhDaysBetween(mhToday(),m.exp)<0});if((!x.meds||!x.meds.length)&&!hasInt&&!hasExp)return null;
 var today=mhToday();x.medDone=x.medDone||{};var done=x.medDone[today]||{};
 var c=mhCard("আজকের ওষুধ");var any=false;
-x.meds.forEach(function(m){any=true;var row=mhEl("div","mh-row");
+(x.meds||[]).forEach(function(m){any=true;var row=mhEl("div","mh-row");
 row.appendChild(mhEl("span",null,m.name+" · "+m.time));
 var b=mhBtn(done[m.name+m.time]?"খেয়েছি ✓":"খেয়েছি",done[m.name+m.time]?"ghost":"primary",function(){
 var y=mhExtra();y.medDone=y.medDone||{};y.medDone[today]=y.medDone[today]||{};
 y.medDone[today][m.name+m.time]=y.medDone[today][m.name+m.time]?0:1;mhExtraSave(y);
 if(typeof homeDraw==="function")homeDraw()});
 row.appendChild(b);c.appendChild(row)});
+(x.medInt||[]).forEach(function(m){var due=mhAddDays(m.last,m.days);
+if(mhDaysBetween(today,due)<=0){any=true;var r=mhEl("div","mh-row");
+r.appendChild(mhEl("span",null,"⚠️ "+m.name+" খাওয়ার সময় হয়েছে"));c.appendChild(r)}});
+(x.medExp||[]).forEach(function(m){if(mhDaysBetween(today,m.exp)<0){any=true;var r=mhEl("div","mh-row");
+var sp=mhEl("span",null,"⛔ "+m.name+" — মেয়াদ শেষ, খাওয়া উচিত নয়");sp.style.color="#d33";r.appendChild(sp);c.appendChild(r)}});
 return any?c:null}catch(e){return null}}
 setInterval(function(){try{var x=mhExtra();if(!x.meds)return;
 var now=new Date(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -413,4 +464,12 @@ x.meds.forEach(function(m){var k=today+"-"+m.name+m.time;
 if(m.time===hm&&!x.medFired[k]&&!(x.medDone&&x.medDone[today]&&x.medDone[today][m.name+m.time])){
 x.medFired[k]=1;changed=true;
 if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময়",m.name+" খেয়ে নিন")}});
+x.medFired=x.medFired||{};
+(x.medInt||[]).forEach(function(m){var due=mhAddDays(m.last,m.days),left=mhDaysBetween(today,due),k="int-"+m.name+"-"+due;
+if(left<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
+if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময় হয়েছে",m.name+" খাওয়ার তারিখ "+mhDateBn(due)+" ছিল")}});
+(x.medExp||[]).forEach(function(m){var d=mhDaysBetween(today,m.exp);
+[30,15,10,5].forEach(function(st){var k="exp-"+m.name+"-"+m.exp+"-"+st;
+if(d===st&&!x.medFired[k]){x.medFired[k]=1;changed=true;
+if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ শেষ হতে "+mhBn(st)+" দিন বাকি",m.name+" · মেয়াদ "+mhDateBn(m.exp))}})});
 if(changed)mhExtraSave(x)}catch(e){}},30000);

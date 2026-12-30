@@ -30,6 +30,7 @@ var list=data.items.filter(function(it){return!mhItemFilter||it.cat===mhItemFilt
 mhHead(R,"সব জিনিস "+mhBn(list.length)+"টি");
 if(!list.length)R.appendChild(mhEmpty("কোনো জিনিস নেই"));
 list.forEach(function(it){R.appendChild(mhItemCard(data,it))});
+if(typeof mhMedSection==="function")mhMedSection(R);
 }
 function mhItemForm(data){
 var it=mhItemEdit||{},isNew=!it.id;
