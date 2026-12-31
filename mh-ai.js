@@ -4,6 +4,8 @@
    নামাজের টিক, রোজা, জিকির, বইয়ের পৃষ্ঠা, ওষুধ খাওয়া, তথ্যভান্ডারে নোট,
    পড়ার হিসাব ও পরীক্ষা যোগ (পড়াশোনার কোচ), গত ৭ দিনের নামাজ দেখে যত্নের
    পরামর্শ, বড় লক্ষ্য ছোট ধাপের কাজে ভেঙে দেওয়া (লক্ষ্য স্মৃতিতে থাকে)।
+   ছবি বোঝা (রসিদ→খরচ, নোট→কাজ), সকালের সারাংশ ও বৃষ্টির সতর্কতা,
+   কণ্ঠে উত্তর, স্মৃতি দেখা/মোছা, সাপ্তাহিক রিপোর্টও আছে।
    API key amarKajGemCfg-তে থাকে, আলাদা সিঙ্কে সব ডিভাইসে যায়। */
 function mhAiKey(){
 try{var c=JSON.parse(localStorage.getItem("amarKajGemCfg")||"{}");if(c.k)return c.k}catch(e){}
@@ -27,6 +29,9 @@ var key=mhInput("password","Gemini API key বসান","");
 if(saved){var kr=mhEl("div","acts");kr.appendChild(mhEl("small",null,"🔑 API key সংরক্ষিত আছে ✓ (সব ডিভাইসে সিঙ্ক হয়)"));
 kr.appendChild(mhBtn("বদলান","ghost",function(){kr.replaceWith(mhField("নতুন API key",key))}));
 box.appendChild(kr)}else box.appendChild(mhField("API key",key));
+var sumBox=mhEl("div","mh-ai-out");sumBox.textContent="🌅 আজকের সারাংশ বানাচ্ছি…";
+box.appendChild(sumBox);
+mhAiSummary(function(t){sumBox.textContent=t});
 var ta=document.createElement("textarea");ta.rows=3;ta.placeholder="এখানে লিখুন…";
 box.appendChild(ta);
 var out=mhEl("div","mh-ai-out");box.appendChild(out);
@@ -78,10 +83,44 @@ var k=getKey();if(!k)return;
 if(!ta.value.trim()){out.textContent="কিছু লিখুন বা বলুন";return}
 out.textContent="ভাবছি…";
 mhAiLastText=ta.value.trim();mhAiSend(k,[{text:mhAiPrompt(ta.value.trim())}],out);}));
+var imgIn=document.createElement("input");imgIn.type="file";imgIn.accept="image/*";
+imgIn.style.display="none";box.appendChild(imgIn);
+acts.appendChild(mhBtn("📷 ছবি","ghost",function(){imgIn.click()}));
+imgIn.onchange=function(){
+var f=imgIn.files&&imgIn.files[0];imgIn.value="";if(!f)return;
+var k=getKey();if(!k)return;
+out.textContent="ছবি দেখছি…";
+mhAiImgData(f,function(mime,b64){
+if(!b64){out.textContent="ছবিটা পড়া যায়নি, অন্য ছবি দিন";return}
+mhAiLastText="[ছবি] "+ta.value.trim();
+mhAiSend(k,[{text:mhAiPrompt(ta.value.trim()||null,"image")},
+{inlineData:{mimeType:mime,data:b64}}],out)})};
 acts.appendChild(mhBtn("বন্ধ","ghost",function(){
 if(mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop();
-sh.remove()}));
-box.appendChild(acts);sh.appendChild(box);document.body.appendChild(sh);
+mhAiSpeakStop();sh.remove()}));
+box.appendChild(acts);
+var acts2=mhEl("div","acts");
+acts2.appendChild(mhBtn("🌅 আজকের সারাংশ","ghost",function(){
+out.textContent="সারাংশ বানাচ্ছি…";
+mhAiSummary(function(t){out.textContent=t})}));
+acts2.appendChild(mhBtn("📊 সাপ্তাহিক রিপোর্ট","ghost",function(){
+var rep=mhAiWeeklyText();out.textContent=rep;
+var k=mhAiKey();
+if(k){var adv=mhEl("div","mh-ai-out");adv.textContent="AI পরামর্শ ভাবছি…";
+box.appendChild(adv);
+mhAiLastText="সাপ্তাহিক রিপোর্টের পরামর্শ";
+mhAiSend(k,[{text:mhAiPrompt("এই সাপ্তাহিক রিপোর্ট দেখে ছোট করে পরামর্শ দাও, কোনো action দিও না:\n"+rep)}],adv)}}));
+var memBox=mhEl("div");memBox.style.display="none";box.appendChild(memBox);
+acts2.appendChild(mhBtn("🧠 স্মৃতি","ghost",function(){
+if(memBox.style.display==="none"){memBox.style.display="";mhAiMemDraw(memBox)}
+else memBox.style.display="none"}));
+var vBtn=mhBtn("","ghost",function(){
+var x=mhExtra();x.aiVoice=x.aiVoice?0:1;mhExtraSave(x);
+if(!x.aiVoice)mhAiSpeakStop();vLabel()});
+function vLabel(){vBtn.textContent=mhExtra().aiVoice?"🔊 কণ্ঠে উত্তর: চালু":"🔇 কণ্ঠে উত্তর: বন্ধ"}
+vLabel();acts2.appendChild(vBtn);
+box.appendChild(acts2);
+sh.appendChild(box);document.body.appendChild(sh);
 sh.onclick=function(e){if(e.target===sh)sh.remove()};
 }
 function mhAiHist(){try{var c=JSON.parse(localStorage.getItem("amarKajAiChat")||"{}");return c.h||[]}catch(e){return[]}}
@@ -100,7 +139,7 @@ if(typeof dsReg==="function")dsReg({id:"mhm2",name:"AI স্মৃতি",ls:"a
 cfg:{ls:"amarKajAiMem",def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},
 merge:function(loc,rem){var a=(loc&&loc.m)||[],b=(rem&&rem.m)||[],o=b.slice();
 a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return{m:o}}}});
-function mhAiPrompt(text){
+function mhAiPrompt(text,kind){
 var today=mhToday(),ctx="";
 try{var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}):[];
 var td=occ.filter(function(o){return !o.done}).map(function(o){return o.t+(o.tm?" ("+o.tm+")":"")}).join(", ");
@@ -169,10 +208,17 @@ var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return x[1]+" "+p
 if(pl.length)ctx+="আজকের নামাজের সময়: "+pl.join(", ")+"। "}}catch(e){}
 var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
-var head=text==null?
-"তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"সঙ্গে দেওয়া অডিওতে ব্যবহারকারী বাংলায় বলেছে — মন দিয়ে শুনে ঠিক যা বলেছে তাই বোঝো, অনুমান করে বদলিও না।\n"+
-"শুধু JSON দাও, অন্য কিছু নয়। আকার: {\"heard\":\"যা শুনলে হুবহু বাংলায়\",\"reply\":\"বাংলায় ছোট উত্তর\",\"actions\":[...]}\n":
-"তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"ব্যবহারকারী বলেছে: \""+text+"\"\n"+
+var head;
+if(kind==="image")head="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+
+"সঙ্গে দেওয়া ছবিটা মন দিয়ে দেখো।"+(text?" ব্যবহারকারীর নির্দেশ: \""+text+"\"":"")+"\n"+
+"ছবি রসিদ/বিল হলে মোট টাকা, দোকান ও তারিখ পড়ে money action দাও (খরচ)। "+
+"ছবিতে হাতে লেখা নোট/কাজের তালিকা থাকলে প্রতিটি কাজ task action-এ দাও। "+
+"ওষুধের পাতা/প্রেসক্রিপশন হলে ওষুধের নাম ও মেয়াদ পড়ে জানাও, মেয়াদ থাকলে item action দাও। "+
+"অন্য ছবি হলে reply-তে ছবিতে যা আছে বাংলায় বর্ণনা দাও। সংখ্যা অনুমান করে বানিও না, পড়া না গেলে reply-তে বলো।\n"+
+"শুধু JSON দাও, অন্য কিছু নয়। আকার: {\"reply\":\"বাংলায় ছোট উত্তর\",\"actions\":[...]}\n";
+else if(text==null)head="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"সঙ্গে দেওয়া অডিওতে ব্যবহারকারী বাংলায় বলেছে — মন দিয়ে শুনে ঠিক যা বলেছে তাই বোঝো, অনুমান করে বদলিও না।\n"+
+"শুধু JSON দাও, অন্য কিছু নয়। আকার: {\"heard\":\"যা শুনলে হুবহু বাংলায়\",\"reply\":\"বাংলায় ছোট উত্তর\",\"actions\":[...]}\n";
+else head="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"ব্যবহারকারী বলেছে: \""+text+"\"\n"+
 "শুধু JSON দাও, অন্য কিছু নয়। আকার: {\"reply\":\"বাংলায় ছোট উত্তর\",\"actions\":[...]}\n";
 return head+
 "ব্যবহারকারী যা করতে বলেছে ঠিক সেটাই actions-এ দাও, একসঙ্গে অনেক কাজ বললে সবগুলো দাও। action হতে পারে:\n"+
@@ -213,6 +259,7 @@ var o;try{o=JSON.parse(raw)}catch(e){out.textContent=raw;return}
 var done=mhAiApply(o.actions||[]);
 mhAiMemAdd(o.memory);mhAiHistSave(o.heard||mhAiLastText||"",o.reply||"");
 out.textContent=(o.heard?"🎤 শুনেছি: “"+o.heard+"”\n":"")+(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
+mhAiSpeak(o.reply||"");
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
 }
 function mhAiFindTask(title){
@@ -364,7 +411,176 @@ done.push(okS?msgS:"⚠️ এই সেটিং বদলাতে পার�
 });
 if(done.length&&typeof dsKick==="function")dsKick();
 return done}
+
+/* ছবি ছোট করে base64 — বড় ছবি পাঠানোর আগে ১২৮০px-এ নামিয়ে আনা */
+function mhAiImgData(file,cb){
+var fr=new FileReader();
+fr.onerror=function(){cb(null,null)};
+fr.onload=function(){
+var url=String(fr.result||"");
+try{
+var img=new Image();
+img.onload=function(){
+try{
+var mx=1280,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+if(!w||!h)throw 0;
+var sc=Math.min(1,mx/Math.max(w,h));
+var cv=document.createElement("canvas");
+cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+var out=cv.toDataURL("image/jpeg",0.85);
+cb("image/jpeg",out.split(",")[1]||null);
+}catch(e){cb(file.type||"image/jpeg",url.split(",")[1]||null)}};
+img.onerror=function(){cb(file.type||"image/jpeg",url.split(",")[1]||null)};
+img.src=url;
+}catch(e){cb(file.type||"image/jpeg",url.split(",")[1]||null)}};
+fr.readAsDataURL(file);
+}
+/* কণ্ঠে উত্তর — সেটিং extra.aiVoice, বাংলা কণ্ঠ থাকলে সেটাই */
+function mhAiSpeak(text){
+try{
+if(!text||!mhExtra().aiVoice)return;
+if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return;
+var clean=String(text).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").trim();
+if(!clean)return;
+speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(clean.slice(0,600));
+u.lang="bn-BD";u.rate=0.95;
+var vs=speechSynthesis.getVoices()||[];
+for(var i=0;i<vs.length;i++)if(/^bn/i.test(vs[i].lang||"")){u.voice=vs[i];break}
+speechSynthesis.speak(u);
+}catch(e){}}
+function mhAiSpeakStop(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+/* স্মৃতি দেখা ও মোছা */
+function mhAiMemDel(i){
+var m=mhAiMem();if(i<0||i>=m.length)return;
+m.splice(i,1);
+try{localStorage.setItem("amarKajAiMem",JSON.stringify({m:m}))}catch(e){}
+if(typeof dsKick==="function")dsKick();}
+function mhAiMemDraw(box){
+box.textContent="";
+var m=mhAiMem();
+box.appendChild(mhEl("b",null,"🧠 AI যা মনে রেখেছে ("+mhBn(m.length)+"টি)"));
+if(!m.length){box.appendChild(mhEl("small",null,"এখনো কিছু মনে রাখেনি — কথা বললেই স্থায়ী তথ্য নিজে রেখে দেবে।"));return}
+m.forEach(function(x,i){
+var row=mhEl("div","acts");
+var t=mhEl("small",null,"• "+x);t.style.flex="1";row.appendChild(t);
+row.appendChild(mhBtn("🗑 মুছুন","ghost",function(){mhAiMemDel(i);mhAiMemDraw(box)}));
+box.appendChild(row)});
+}
+/* বৃষ্টির সতর্কতা — আবহাওয়ার সংরক্ষিত/লাইভ ডাটা থেকে */
+function mhAiRainLine(d){
+try{
+if(!d||!d.daily)return "";
+var code=(d.daily.weather_code||[])[0],prob=(d.daily.precipitation_probability_max||[])[0];
+var rainCodes=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+var isRain=rainCodes.indexOf(code)>=0||(+prob>=50);
+var tmax=(d.daily.temperature_2m_max||[])[0],tmin=(d.daily.temperature_2m_min||[])[0];
+var line="";
+if(tmax!=null)line+="🌡 আজ "+mhBn(Math.round(tmin))+"–"+mhBn(Math.round(tmax))+"°C";
+if(prob!=null)line+=(line?" · ":"🌧 ")+"বৃষ্টির সম্ভাবনা "+mhBn(Math.round(prob))+"%";
+if(isRain)line+="\n☔ আজ বৃষ্টি হতে পারে — বের হলে ছাতা নিন।";
+return line;
+}catch(e){return ""}}
+/* সকালের সারাংশ — লোকাল হিসাব, API লাগে না; আবহাওয়া এলে যোগ হয় */
+function mhAiSummary(cb){
+var today=mhToday(),L=[];
+try{
+var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}):[];
+var left=occ.filter(function(o){return !o.done}),doneN=occ.length-left.length;
+L.push("🌅 আজকের সারাংশ");
+L.push(left.length?"📌 বাকি কাজ "+mhBn(left.length)+"টি: "+
+left.slice(0,6).map(function(o){return o.t+(o.tm?" ("+o.tm+")":"")}).join(", ")+
+(left.length>6?"…":""):"📌 আজ কোনো কাজ বাকি নেই।");
+if(doneN)L.push("✅ শেষ হয়েছে "+mhBn(doneN)+"টি কাজ।");
+}catch(e){}
+try{
+if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
+var sal=trLoad(),wn={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
+var ticked=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]});
+L.push("🕌 নামাজ: "+mhBn(ticked.length)+"/৫ ওয়াক্তে টিক"+
+(ticked.length?" ("+ticked.map(function(k){return wn[k]}).join(", ")+")":"")+"।");
+if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
+var PT=prTimesSet(new Date()),now=Date.now(),next=null;
+TR_KEYS.forEach(function(k){if(!next&&PT[k]&&PT[k].getTime()>now)next=k});
+if(next)L.push("⏰ পরের ওয়াক্ত: "+wn[next]+" "+prFmt(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
+}}}catch(e){}
+try{
+if(typeof mhStudyData==="function"){
+var so=mhStudyData();
+L.push("📚 পড়া: আজ "+mhFmtMin(mhStudyDay(so,today))+" / লক্ষ্য "+mhFmtMin(so.goal)+"।");
+var nex=so.exams.filter(function(e){return!e.done&&e.d>=today})
+.sort(function(a,b){return a.d<b.d?-1:1})[0];
+if(nex)L.push("📝 পরের পরীক্ষা: "+nex.n+" — "+mhBn(Math.max(0,mhDaysBetween(today,nex.d)))+" দিন বাকি।");
+}}catch(e){}
+try{
+var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
+L.push("💰 ব্যালেন্স: "+w0.wal.filter(function(x){return !x.h})
+.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"।");
+}catch(e){}
+try{
+var bds=(mhExtra().bdays||[]).filter(function(b){
+return typeof mhBdayLeft==="function"&&mhBdayLeft(b.d)<=7});
+if(bds.length)L.push("🎂 জন্মদিন কাছাকাছি: "+bds.map(function(b){
+return b.n+" ("+mhBn(mhBdayLeft(b.d))+" দিন বাকি)"}).join(", ")+"।");
+}catch(e){}
+var base=L.join("\n");
+if(typeof mhWeatherLoad==="function"){
+var sent=false;
+var timer=setTimeout(function(){if(!sent){sent=true;cb(base)}},4000);
+try{mhWeatherLoad(null,function(d){
+if(sent)return;sent=true;clearTimeout(timer);
+var rl=mhAiRainLine(d);
+cb(rl?base+"\n"+rl:base)})}catch(e){if(!sent){sent=true;cb(base)}}
+}else cb(base);
+}
+/* সাপ্তাহিক রিপোর্ট — গত ৭ দিনের লোকাল হিসাব */
+function mhAiWeeklyText(){
+var today=mhToday(),from=mhAddDays(today,-6),L=["📊 সাপ্তাহিক রিপোর্ট (গত ৭ দিন)"];
+try{
+var cats={},tot=0,tin=0;
+(mhWalletData().fin||[]).forEach(function(f){
+if(f.hist||!f.d||f.d<from||f.d>today)return;
+if(f.t==="in"){tin+=+f.a||0;return}
+if(f.c==="recon")return;
+var cn=f.cn||f.c||"অন্যান্য";cats[cn]=(cats[cn]||0)+(+f.a||0);tot+=+f.a||0});
+var cl=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,5);
+L.push("💸 খরচ মোট "+mhMoney(tot)+(cl.length?" ("+cl.map(function(c){
+return c+" "+mhMoney(cats[c])}).join(", ")+")":"")+" · আয় "+mhMoney(tin)+"।");
+}catch(e){}
+try{
+if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
+var sal=trLoad(),n=0;
+for(var i=0;i<7;i++){var d=mhAddDays(today,-i);
+TR_KEYS.forEach(function(k){if(sal[d]&&sal[d][k])n++})}
+L.push("🕌 নামাজ: "+mhBn(n)+"/৩৫ ওয়াক্তে টিক।");
+}}catch(e){}
+try{
+if(typeof mhStudyData==="function"){
+var so=mhStudyData(),wk=0;
+for(var j=0;j<7;j++)wk+=mhStudyDay(so,mhAddDays(today,-j));
+L.push("📚 পড়া: মোট "+mhFmtMin(wk)+" (দৈনিক লক্ষ্য "+mhFmtMin(so.goal)+")।");
+}}catch(e){}
+try{
+var doneN=0;
+if(typeof tasks!=="undefined")tasks.forEach(function(k){
+if(k.dn&&k.dn>=from&&k.dn<=today)doneN++;
+if(k.dd)Object.keys(k.dd).forEach(function(d){if(d>=from&&d<=today)doneN++})});
+L.push("✅ শেষ করা কাজ: "+mhBn(doneN)+"টি।");
+}catch(e){}
+return L.join("\n");
+}
+/* দিনে একবার প্রথম খোলায় সারাংশের ডাক */
+function mhAiMorning(){
+try{
+var today=mhToday();
+if(localStorage.getItem("amarKajAiSumDay")===today)return;
+localStorage.setItem("amarKajAiSumDay",today);
+if(typeof toast==="function")
+toast("🌅 আজকের সারাংশ তৈরি","দেখুন",function(){mhAiOpen()});
+}catch(e){}}
 setTimeout(function(){
 var b=document.createElement("button");b.className="mh-ai-fab";b.textContent="🤖 AI";
 b.title="AI সহকারী";b.onclick=mhAiOpen;document.body.appendChild(b);
+mhAiMorning();
 },1500);
