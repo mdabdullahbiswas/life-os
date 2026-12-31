@@ -69,11 +69,19 @@ window.mhNativeExactSettings=function(){
 try{if(LN.changeExactNotificationSetting)
 LN.changeExactNotificationSetting()}catch(e){}};
 
+function micAsk(){
+try{if(localStorage.getItem("amarKajMicAsked"))return;
+localStorage.setItem("amarKajMicAsked","1");
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+st.getTracks().forEach(function(t){t.stop()})}).catch(function(){});
+}catch(e){}}
 function start(){
 channel();
 LN.requestPermissions().then(function(r){
 if(r&&r.display==="granted"){schedule();exactCheck()}
-}).catch(function(){});
+micAsk();
+}).catch(function(){micAsk()});
 }
 if(document.readyState==="loading")
 document.addEventListener("DOMContentLoaded",function(){setTimeout(start,1500)});
