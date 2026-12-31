@@ -736,3 +736,9 @@ input,select,textarea{padding:10px 12px}
 .mh-ai-msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
 .mh-ai-msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}
 .mh-ai-msg.mh-ai-wide{max-width:100%;align-self:stretch}
+
+/* শিট খোলা থাকলে পিছনের পাতা স্ক্রল বন্ধ */
+html.mh-lock,body.mh-lock{overflow:hidden!important;overscroll-behavior:none}
+body.mh-lock{position:fixed;left:0;right:0;width:100%}
+.mh-ai-sheet{overscroll-behavior:contain;touch-action:none}
+.mh-ai-body{touch-action:pan-y}

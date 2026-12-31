@@ -44,6 +44,41 @@ kr.appendChild(mhBtn("বদলান","ghost",function(){kr.replaceWith(saveRow
 root.appendChild(kr);
 }else root.appendChild(saveRow("API key"));
 }
+/* সময় বাংলায়: "20:00" নয়, "রাত ৮টা"; মিনিট থাকলে "রাত ৮টা ৩০" */
+function mhAiTime(v){
+if(v==null||v==="")return "";
+var h,mi;
+if(v instanceof Date){h=v.getHours();mi=v.getMinutes()}
+else{var t=String(v).replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c)});
+var m=t.match(/(\d{1,2})[:.](\d{2})/);if(!m)return String(v);
+h=+m[1];mi=+m[2];
+if(/PM/i.test(t)&&h<12)h+=12;if(/AM/i.test(t)&&h===12)h=0}
+if(h>23||mi>59)return String(v);
+var per=h<4?"রাত":h<6?"ভোর":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকাল":h<20?"সন্ধ্যা":"রাত";
+var h12=h%12;if(h12===0)h12=12;
+return per+" "+mhBn(h12)+"টা"+(mi?" "+mhBn(mi):"")}
+/* নামাজের Date (tz অনুযায়ী) → একই বাংলা স্টাইল */
+function mhAiTimeDate(dt,tz){
+if(!dt)return "";
+if(typeof tz!=="number")tz=(typeof PR_DEF!=="undefined")?PR_DEF.tz:6;
+var u=new Date(dt.getTime()+tz*3600000);
+return mhAiTime(u.getUTCHours()+":"+("0"+u.getUTCMinutes()).slice(-2))}
+
+/* শিট খোলা থাকলে পিছনের পাতা স্ক্রল বন্ধ (AI শিট + সব .sheet) */
+var mhLockY=0,mhLocked=false;
+function mhScrollLockCheck(){
+var open=!!document.querySelector(".mh-ai-sheet,.sheet.on");
+if(open&&!mhLocked){mhLocked=true;mhLockY=window.scrollY||0;
+document.documentElement.classList.add("mh-lock");
+document.body.classList.add("mh-lock");
+document.body.style.top=(-mhLockY)+"px"}
+else if(!open&&mhLocked){mhLocked=false;
+document.documentElement.classList.remove("mh-lock");
+document.body.classList.remove("mh-lock");
+document.body.style.top="";
+window.scrollTo(0,mhLockY)}}
+try{new MutationObserver(mhScrollLockCheck).observe(document.documentElement,
+{subtree:true,childList:true,attributes:true,attributeFilter:["class"]})}catch(e){}
 var mhAiRec=null,mhAiWave=null,mhAiChunks=[],mhAiStream=null,mhAiTimer=null;
 
 /* ভয়েস ওয়েভ — রেকর্ডের সময় কণ্ঠের ঢেউ ক্যানভাসে দেখায় */
@@ -111,7 +146,7 @@ var body=mhEl("div","mh-ai-body");box.appendChild(body);
 var foot=mhEl("div","mh-ai-foot");box.appendChild(foot);
 function closeSheet(){
 if(mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop();
-mhAiWaveStop();mhAiSpeakStop();sh.remove()}
+mhAiWaveStop();mhAiSpeakStop();sh.remove();mhScrollLockCheck()}
 var sumBox=mhEl("div","mh-ai-out mh-ai-msg ai mh-ai-wide");sumBox.textContent="🌅 আজকের সারাংশ বানাচ্ছি…";
 body.appendChild(sumBox);
 mhAiSummary(function(t){sumBox.textContent=t});
@@ -221,7 +256,7 @@ if(!x.aiVoice)mhAiSpeakStop();vLabel()});
 function vLabel(){vBtn.textContent=mhExtra().aiVoice?"🔊 কণ্ঠে উত্তর: চালু":"🔇 কণ্ঠে উত্তর: বন্ধ"}
 vLabel();acts2.appendChild(vBtn);
 foot.appendChild(acts2);
-sh.appendChild(box);document.body.appendChild(sh);
+sh.appendChild(box);document.body.appendChild(sh);mhScrollLockCheck();
 sh.onclick=function(e){if(e.target===sh)closeSheet()};
 scrollChat();
 }
@@ -244,7 +279,7 @@ a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return{m:o}}}});
 function mhAiPrompt(text,kind){
 var today=mhToday(),ctx="";
 try{var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}):[];
-var td=occ.filter(function(o){return !o.done}).map(function(o){return o.t+(o.tm?" ("+o.tm+")":"")}).join(", ");
+var td=occ.filter(function(o){return !o.done}).map(function(o){return o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join(", ");
 var tdDone=occ.filter(function(o){return o.done}).map(function(o){return o.t}).join(", ");
 var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
 ctx="আজকের বাকি কাজ (টিক দেওয়া বাদে): "+(td||"নেই")+"। আজ শেষ করা কাজ (টিক দেওয়া, বাকি নয়): "+(tdDone||"নেই")+"। "+
@@ -271,7 +306,7 @@ ctx+="পড়াশোনা: আজ "+mhFmtMin(smin)+" (দৈনিক ল�
 ", টানা "+mhBn(mhStudyStreak(so))+" দিন। বিষয়: "+
 mhStudySubjects(so).map(function(s){return s.name}).join(", ")+"। ";
 var nex=so.exams.filter(function(e){return!e.done&&e.d>=today}).sort(function(a,b){return a.d<b.d?-1:1})[0];
-if(nex)ctx+="পরের পরীক্ষা: "+nex.n+" "+nex.d+" তারিখে। "}}catch(e){}
+if(nex)ctx+="পরের পরীক্ষা: "+nex.n+" "+nex.d+" তারিখে"+(nex.t?", "+mhAiTime(nex.t):"")+"। "}}catch(e){}
 
 try{var kh=mhKhataData(),kn=Object.keys(kh.ppl||{});
 (kh.led||[]).forEach(function(e){if(e.p&&kn.indexOf(e.p)<0)kn.push(e.p)});
@@ -282,7 +317,7 @@ if(kb.length)ctx+="খাতা: "+kb.map(function(x){return x.n+" "+(x.b>0?"প
 try{if(typeof occs==="function"){var lim=mhAddDays(today,7);
 var nx=occs().filter(function(o){return !o.done&&o.d>today&&o.d<=lim})
 .sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).slice(0,20);
-if(nx.length)ctx+="সামনের ৭ দিনের কাজ: "+nx.map(function(o){return o.d+" "+o.t+(o.tm?" ("+o.tm+")":"")}).join("; ")+"। "}}catch(e){}
+if(nx.length)ctx+="সামনের ৭ দিনের কাজ: "+nx.map(function(o){return o.d+" "+o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join("; ")+"। "}}catch(e){}
 try{var mon=today.slice(0,7),cats={},mtot=0,mtin=0;
 (mhWalletData().fin||[]).forEach(function(f){
 if(f.hist||(f.d||"").slice(0,7)!==mon)return;
@@ -306,7 +341,7 @@ return b.n+" "+b.d+(typeof mhBdayLeft==="function"?" ("+mhBn(mhBdayLeft(b.d))+" 
 try{if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
 var PT=prTimesSet(new Date()),tz=typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined;
 var pw=[["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
-var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return x[1]+" "+prFmt(PT[x[0]],tz)});
+var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return x[1]+" "+mhAiTimeDate(PT[x[0]],tz)});
 if(pl.length)ctx+="আজকের নামাজের সময়: "+pl.join(", ")+"। "}}catch(e){}
 var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
@@ -346,6 +381,7 @@ return head+
 "নামাজের যত্ন: উপরের গত ৭ দিনের হিসাব দেখো — কোনো ওয়াক্ত বারবার বাদ গেলে নামাজ প্রসঙ্গ এলে বা জিজ্ঞেস করলে নরমভাবে সেটা ধরিয়ে দিয়ে বাস্তবসম্মত পরামর্শ দাও (যেমন আগের ওয়াক্তের সঙ্গে জুড়ে দেওয়া, রিমাইন্ডার), কাজা বাকি থাকলে আদায়ের কথা মনে করিয়ে দাও। কখনো বকা বা লজ্জা দিও না, উৎসাহ দাও।\n"+
 "লক্ষ্য: বড় লক্ষ্য বললে memory-তে \"লক্ষ্য: ...\" লিখে রাখো, সেটাকে ছোট ছোট ধাপে ভেঙে প্রথম ধাপগুলো task action-এ তারিখসহ যোগ করো, reply-তে ধাপগুলো বুঝিয়ে দাও। পরে অগ্রগতি জিজ্ঞেস করলে স্মৃতির লক্ষ্য আর আজকের কাজ/পড়া/নামাজের হিসাব মিলিয়ে কোথায় এগিয়েছেন বলো ও পরের ধাপ সাজেস্ট করো।\n"+
 "{\"type\":\"setting\",\"key\":\"...\",\"value\":...} — সেটিং বদলাতে বললে। key হতে পারে: accent (os/gold/emerald/navy/burgundy), lang (bn/en), nt_sound (1/0), prayer_reminder (মিনিট, বা \"fajr 10\"), azan/jamaat (\"fajr 05:10\"), jamaat_rm (মিনিট), study_goal (মিনিট), wallet_amount_hide (1/0), wallet_hide/wallet_show (ওয়ালেটের নাম)\n"+
+"সময় বলার নিয়ম: reply-তে সব সময় বাংলায় এই স্টাইলে বলবে — রাত ৮টা, সকাল ৯টা ৩০, দুপুর ১২টা, বিকাল ৪টা, সন্ধ্যা ৬টা ১৫, ভোর ৫টা। কখনো ২৪ ঘণ্টার ঘড়ির সংখ্যা বা PM/AM লিখবে না। তবে actions-এর time ঘরে আগের মতোই HH:MM (24 ঘণ্টা) দেবে।\n"+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
 }
 var mhAiLastText="";
@@ -490,7 +526,7 @@ else if((sk==="azan"||sk==="jamaat")){
 var parts=String(sv).trim().split(/\s+/),wk2=parts[0],tm2=parts[1]||"";
 if(["fajr","dhuhr","asr","maghrib","isha"].indexOf(wk2)>=0&&/^\d{1,2}:\d{2}$/.test(tm2)){
 xs[sk]=xs[sk]||{};xs[sk][wk2]=tm2;mhExtraSave(xs);okS=true;
-msgS=(sk==="azan"?"আজানের":"জামাতের")+" সময় বসানো হয়েছে: "+wk2+" "+tm2}}
+msgS=(sk==="azan"?"আজানের":"জামাতের")+" সময় বসানো হয়েছে: "+({fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"}[wk2]||wk2)+" "+mhAiTime(tm2)}}
 else if(sk==="prayer_reminder"&&typeof PRM!=="undefined"){
 var pp=String(sv).trim().split(/\s+/),mins2,wk3=null;
 if(pp.length>1){wk3=pp[0];mins2=+pp[1]}else mins2=+pp[0];
@@ -594,7 +630,7 @@ var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}
 var left=occ.filter(function(o){return !o.done}),doneN=occ.length-left.length;
 L.push("🌅 আজকের সারাংশ");
 L.push(left.length?"📌 বাকি কাজ "+mhBn(left.length)+"টি: "+
-left.slice(0,6).map(function(o){return o.t+(o.tm?" ("+o.tm+")":"")}).join(", ")+
+left.slice(0,6).map(function(o){return o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join(", ")+
 (left.length>6?"…":""):"📌 আজ কোনো কাজ বাকি নেই।");
 if(doneN)L.push("✅ শেষ হয়েছে "+mhBn(doneN)+"টি কাজ।");
 }catch(e){}
@@ -607,7 +643,7 @@ L.push("🕌 নামাজ: "+mhBn(ticked.length)+"/৫ ওয়াক্ত�
 if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
 var PT=prTimesSet(new Date()),now=Date.now(),next=null;
 TR_KEYS.forEach(function(k){if(!next&&PT[k]&&PT[k].getTime()>now)next=k});
-if(next)L.push("⏰ পরের ওয়াক্ত: "+wn[next]+" "+prFmt(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
+if(next)L.push("⏰ পরের ওয়াক্ত: "+wn[next]+" "+mhAiTimeDate(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
 }}}catch(e){}
 try{
 if(typeof mhStudyData==="function"){
@@ -615,7 +651,7 @@ var so=mhStudyData();
 L.push("📚 পড়া: আজ "+mhFmtMin(mhStudyDay(so,today))+" / লক্ষ্য "+mhFmtMin(so.goal)+"।");
 var nex=so.exams.filter(function(e){return!e.done&&e.d>=today})
 .sort(function(a,b){return a.d<b.d?-1:1})[0];
-if(nex)L.push("📝 পরের পরীক্ষা: "+nex.n+" — "+mhBn(Math.max(0,mhDaysBetween(today,nex.d)))+" দিন বাকি।");
+if(nex)L.push("📝 পরের পরীক্ষা: "+nex.n+(nex.t?" ("+mhAiTime(nex.t)+")":"")+" — "+mhBn(Math.max(0,mhDaysBetween(today,nex.d)))+" দিন বাকি।");
 }}catch(e){}
 try{
 var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
