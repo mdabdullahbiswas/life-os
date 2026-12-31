@@ -24,11 +24,11 @@ function collect(){
 var out=[],now=Date.now(),horizon=now+7*864e5;
 try{ /* কাজের রিমাইন্ডার — app.js remind()-এর একই নিয়ম */
 if(typeof occs==="function")occs().forEach(function(o){
-var k=o.src;if(o.done||!o.tm||k.rm==null||k.rm==="")return;
-var ev=new Date(o.d+"T"+o.tm).getTime(),f=ev-(+k.rm)*60000;
+var k=o.src;if(o.done||!o.tm)return;var rm=(k.rm==null||k.rm==="")?0:+k.rm;
+var ev=new Date(o.d+"T"+o.tm).getTime(),f=ev-rm*60000;
 if(isNaN(ev)||f<=now||f>horizon)return;
-out.push({id:idOf("rm-"+(k.id||k.t)+"-"+o.d+"-"+o.tm+"-"+k.rm),title:k.t,
-body:(+k.rm?Bn(+k.rm)+" মিনিট পরে":"এখন")+" — "+
+out.push({id:idOf("rm-"+(k.id||k.t)+"-"+o.d+"-"+o.tm+"-"+rm),title:k.t,
+body:(rm?Bn(rm)+" মিনিট পরে":"এখন")+" — "+
 new Date(ev).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}),
 at:f})})}catch(e){}
 try{ /* নামাজ/সেহরি/ইফতার/নফল — prayer-rm.js-এর নিজের তালিকা */
