@@ -1,8 +1,16 @@
 /* আমার কাজ · mh-ai.js — Gemini AI সহকারী।
    বললে/লিখলে কাজ যোগ, খরচ/আয় বসানো, প্রশ্নের উত্তর।
    API key শুধু এই ডিভাইসে থাকে (amarKajGemKey), সিঙ্ক হয় না। */
-function mhAiKey(){var x=mhExtra();if(x.gemKey)return x.gemKey;
-try{var k=localStorage.getItem("amarKajGemKey")||"";if(k){x.gemKey=k;mhExtraSave(x);if(typeof dsKick==="function")dsKick()}return k}catch(e){return""}}
+function mhAiKey(){
+try{var c=JSON.parse(localStorage.getItem("amarKajGemCfg")||"{}");if(c.k)return c.k}catch(e){}
+var x=mhExtra();if(x.gemKey){mhAiSaveKey(x.gemKey);return x.gemKey}
+try{var k=localStorage.getItem("amarKajGemKey")||"";if(k)mhAiSaveKey(k);return k}catch(e){return""}}
+function mhAiSaveKey(k){
+try{localStorage.setItem("amarKajGemCfg",JSON.stringify({k:k}))}catch(e){}
+if(typeof dsKick==="function")dsKick();}
+if(typeof dsReg==="function")dsReg({id:"mhg",name:"AI key",ls:"amarKajGemCfgDays",
+cfg:{ls:"amarKajGemCfg",def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},
+merge:function(loc,rem){return rem&&rem.k?rem:loc}}});
 function mhAiOpen(){
 var old=document.getElementById("mhAiSheet");if(old)old.remove();
 var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
@@ -26,7 +34,7 @@ r.onerror=function(){out.textContent="শোনা যায়নি, আবা
 acts.appendChild(mic);
 acts.appendChild(mhBtn("পাঠান","primary",function(){
 var k=key.value.trim()||mhAiKey();
-if(key.value.trim()){var e=mhExtra();e.gemKey=key.value.trim();mhExtraSave(e);if(typeof dsKick==="function")dsKick()}
+if(key.value.trim())mhAiSaveKey(key.value.trim())
 if(!k){out.textContent="আগে Gemini API key বসান (aistudio.google.com থেকে ফ্রি)";return}
 if(!ta.value.trim()){out.textContent="কিছু লিখুন বা বলুন";return}
 out.textContent="ভাবছি…";mhAiAsk(k,ta.value.trim(),out);}));
