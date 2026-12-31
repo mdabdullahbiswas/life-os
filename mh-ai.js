@@ -17,28 +17,130 @@ if(typeof dsKick==="function")dsKick();}
 if(typeof dsReg==="function")dsReg({id:"mhg",name:"AI key",ls:"amarKajGemCfgDays",
 cfg:{ls:"amarKajGemCfg",def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},
 merge:function(loc,rem){return rem&&rem.k?rem:loc}}});
-var mhAiRec=null,mhAiChunks=[],mhAiStream=null,mhAiTimer=null;
-function mhAiOpen(){
-var old=document.getElementById("mhAiSheet");if(old)old.remove();
-var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
-var box=mhEl("div","mh-ai-box card");
-box.appendChild(mhEl("b",null,"🤖 AI সহকারী"));
-box.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “যোহরের নামাজ পড়েছি”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”, “আজ ২ ঘণ্টা অর্থনীতি পড়েছি”"));
+
+/* API key সেটিংসে — AI শিটে নয়। সেটিং পাতার "🤖 AI (Gemini)" ভাগে বসে */
+function mhAiKeySettings(){
+var root=document.getElementById("mhSetAi");if(!root)return;
+root.textContent="";
+root.appendChild(mhEl("small",null,"Gemini API key এখানে বসান (aistudio.google.com থেকে ফ্রি)। সব ডিভাইসে সিঙ্ক হয়।"));
 var saved=mhAiKey();
 var key=mhInput("password","Gemini API key বসান","");
-if(saved){var kr=mhEl("div","acts");kr.appendChild(mhEl("small",null,"🔑 API key সংরক্ষিত আছে ✓ (সব ডিভাইসে সিঙ্ক হয়)"));
-kr.appendChild(mhBtn("বদলান","ghost",function(){kr.replaceWith(mhField("নতুন API key",key))}));
-box.appendChild(kr)}else box.appendChild(mhField("API key",key));
-var sumBox=mhEl("div","mh-ai-out");sumBox.textContent="🌅 আজকের সারাংশ বানাচ্ছি…";
-box.appendChild(sumBox);
+function saveRow(label){
+var wrap=mhEl("div");
+wrap.appendChild(mhField(label,key));
+var acts=mhEl("div","acts");
+acts.appendChild(mhBtn("সংরক্ষণ","primary",function(){
+var v=key.value.trim();
+if(!v){if(typeof toast==="function")toast("আগে API key বসান");return}
+mhAiSaveKey(v);
+if(typeof toast==="function")toast("API key সংরক্ষিত হয়েছে ✓");
+mhAiKeySettings()}));
+wrap.appendChild(acts);return wrap}
+if(saved){
+var kr=mhEl("div","acts");
+var note=mhEl("small",null,"🔑 API key সংরক্ষিত আছে ✓ (সব ডিভাইসে সিঙ্ক হয়)");
+note.style.flex="2";note.style.alignSelf="center";kr.appendChild(note);
+kr.appendChild(mhBtn("বদলান","ghost",function(){kr.replaceWith(saveRow("নতুন API key"))}));
+root.appendChild(kr);
+}else root.appendChild(saveRow("API key"));
+}
+var mhAiRec=null,mhAiWave=null,mhAiChunks=[],mhAiStream=null,mhAiTimer=null;
+
+/* ভয়েস ওয়েভ — রেকর্ডের সময় কণ্ঠের ঢেউ ক্যানভাসে দেখায় */
+function mhAiWaveStop(){
+if(!mhAiWave)return;
+var w=mhAiWave;mhAiWave=null;
+if(w.raf)cancelAnimationFrame(w.raf);
+try{if(w.src)w.src.disconnect()}catch(e){}
+try{if(w.ctx&&w.ctx.close)w.ctx.close()}catch(e){}
+if(w.wrap)w.wrap.style.display="none";
+if(w.cv){var g=w.cv.getContext("2d");if(g)g.clearRect(0,0,w.cv.width,w.cv.height)}}
+function mhAiWaveStart(stream,wrap,cv){
+mhAiWaveStop();
+try{
+var AC=window.AudioContext||window.webkitAudioContext;
+if(!AC||!cv)return;
+var ctx=new AC();
+if(ctx.resume)ctx.resume();
+var src=ctx.createMediaStreamSource(stream);
+var an=ctx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=0.75;
+src.connect(an);
+var data=new Uint8Array(an.frequencyBinCount);
+var w={ctx:ctx,src:src,an:an,wrap:wrap,cv:cv,raf:0};
+mhAiWave=w;
+if(wrap)wrap.style.display="";
+function draw(){
+if(mhAiWave!==w)return;
+w.raf=requestAnimationFrame(draw);
+var dpr=window.devicePixelRatio||1;
+var cw=cv.clientWidth||300,ch=cv.clientHeight||56;
+if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){
+cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
+var g=cv.getContext("2d");if(!g)return;
+g.setTransform(dpr,0,0,dpr,0,0);
+g.clearRect(0,0,cw,ch);
+an.getByteFrequencyData(data);
+var bars=36,gap=3,bw=(cw-gap*(bars-1))/bars,mid=ch/2;
+var col=getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#6b4fd8";
+g.fillStyle=col.trim()||"#6b4fd8";
+for(var i=0;i<bars;i++){
+/* নিচের ফ্রিকোয়েন্সিতে কণ্ঠ বেশি — বাম থেকে ডানে সাজানো, মাঝখানে উঁচু */
+/* কণ্ঠের ফ্রিকোয়েন্সি (৮০Hz–৬kHz) লগ স্কেলে সব বারে ছড়ানো */
+var hz=80*Math.pow(6000/80,bars>1?i/(bars-1):0);
+var idx=Math.min(data.length-1,Math.floor(hz/(ctx.sampleRate/2)*data.length));
+var v=Math.min(1,Math.pow(data[idx]/255,0.65)*1.7);
+var h=Math.max(4,Math.pow(v,1.2)*(ch-6));
+var x=i*(bw+gap),y=mid-h/2,r=Math.min(bw/2,h/2);
+g.beginPath();
+if(g.roundRect)g.roundRect(x,y,bw,h,r);else g.rect(x,y,bw,h);
+g.fill()}}
+draw();
+}catch(e){mhAiWave=null;if(wrap)wrap.style.display="none"}}
+function mhAiOpen(){
+var old=document.getElementById("mhAiSheet");if(old)old.remove();
+mhAiWaveStop();
+var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
+var box=mhEl("div","mh-ai-box card");
+/* শিট তিন ভাগে: মাথা ও নিচের ইনপুট আটকে থাকে, মাঝখান স্ক্রল হয় */
+var head=mhEl("div","mh-ai-head");
+head.appendChild(mhEl("b",null,"🤖 AI সহকারী"));
+head.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “যোহরের নামাজ পড়েছি”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”, “আজ ২ ঘণ্টা অর্থনীতি পড়েছি”"));
+if(!mhAiKey())head.appendChild(mhEl("small","mh-ai-nokey","🔑 সেটিংসে API key বসান"));
+box.appendChild(head);
+var body=mhEl("div","mh-ai-body");box.appendChild(body);
+var foot=mhEl("div","mh-ai-foot");box.appendChild(foot);
+function closeSheet(){
+if(mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop();
+mhAiWaveStop();mhAiSpeakStop();sh.remove()}
+var sumBox=mhEl("div","mh-ai-out mh-ai-msg ai mh-ai-wide");sumBox.textContent="🌅 আজকের সারাংশ বানাচ্ছি…";
+body.appendChild(sumBox);
 mhAiSummary(function(t){sumBox.textContent=t});
-var ta=document.createElement("textarea");ta.rows=3;ta.placeholder="এখানে লিখুন…";
-box.appendChild(ta);
-var out=mhEl("div","mh-ai-out");box.appendChild(out);
+/* আসল চ্যাট: নিজের বার্তা ডানে, AI-এর উত্তর বামে; আগের কথাবার্তা থাকে */
+var chat=mhEl("div","mh-ai-chat");body.appendChild(chat);
+function scrollChat(){requestAnimationFrame(function(){body.scrollTop=body.scrollHeight})}
+function bubble(side,text,before){
+var b=mhEl("div","mh-ai-msg "+side);b.textContent=text||"";
+if(before&&before.parentNode===chat)chat.insertBefore(b,before);else chat.appendChild(b);
+if(side==="me")statusB=null;
+scrollChat();return b}
+try{mhAiHist().forEach(function(h){
+if(h.u)bubble("me",h.u);
+if(h.a)bubble("ai",h.a)})}catch(e){}
+var out=null,statusB=null;
+function showOut(t){
+if(!statusB||!statusB.isConnected)statusB=bubble("ai","");
+statusB.textContent=t;scrollChat();return statusB}
+function newOut(t){statusB=null;out=bubble("ai",t||"");return out}
+var waveWrap=mhEl("div","mh-ai-wave");waveWrap.style.display="none";
+var waveCv=document.createElement("canvas");waveCv.setAttribute("aria-hidden","true");
+waveWrap.appendChild(waveCv);
+waveWrap.appendChild(mhEl("small",null,"🎤 শুনছি… বলা শেষ হলে থামুন চাপুন"));
+foot.appendChild(waveWrap);
+var ta=document.createElement("textarea");ta.rows=2;ta.placeholder="এখানে লিখুন…";
+foot.appendChild(ta);
 function getKey(){
-var k=key.value.trim()||mhAiKey();
-if(key.value.trim())mhAiSaveKey(key.value.trim());
-if(!k)out.textContent="আগে Gemini API key বসান (aistudio.google.com থেকে ফ্রি)";
+var k=mhAiKey();
+if(!k)showOut("🔑 সেটিংসে API key বসান");
 return k}
 var acts=mhEl("div","acts");
 var mic=mhBtn("🎤 বলুন","ghost",function(){
@@ -46,9 +148,9 @@ if(mhAiRec&&mhAiRec.state==="recording"){mhAiRec.stop();return}
 var k=getKey();if(!k)return;
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){out.textContent="এই ব্রাউজারে ভয়েস নেই, লিখে দিন";return}
+if(!SR){showOut("এই ব্রাউজারে ভয়েস নেই, লিখে দিন");return}
 var r=new SR();r.lang="bn-BD";r.onresult=function(e){ta.value=e.results[0][0].transcript};
-r.onerror=function(){out.textContent="শোনা যায়নি, আবার বলুন"};r.start();out.textContent="শুনছি…";return}
+r.onerror=function(){showOut("শোনা যায়নি, আবার বলুন")};r.start();showOut("শুনছি…");return}
 navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
 mhAiStream=stream;mhAiChunks=[];
 var mime="";
@@ -57,71 +159,71 @@ if(!mime&&MediaRecorder.isTypeSupported(m))mime=m});
 mhAiRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
 mhAiRec.ondataavailable=function(e){if(e.data&&e.data.size)mhAiChunks.push(e.data)};
 mhAiRec.onstop=function(){
-clearInterval(mhAiTimer);mic.textContent="🎤 বলুন";
+clearInterval(mhAiTimer);mic.textContent="🎤 বলুন";mhAiWaveStop();
 if(mhAiStream)mhAiStream.getTracks().forEach(function(t){t.stop()});
 mhAiStream=null;
 var type=(mhAiRec&&mhAiRec.mimeType)||mime||"audio/webm";
 mhAiRec=null;
 var blob=new Blob(mhAiChunks,{type:type});mhAiChunks=[];
-if(blob.size<1000){out.textContent="কিছু শোনা যায়নি, আবার বলুন";return}
-out.textContent="শুনছি বুঝছি…";
+if(blob.size<1000){showOut("কিছু শোনা যায়নি, আবার বলুন");return}
+showOut("শুনছি বুঝছি…");
 var fr=new FileReader();
 fr.onload=function(){
 var b64=String(fr.result).split(",")[1]||"";
-mhAiSend(k,[{text:mhAiPrompt(null)},{inlineData:{mimeType:type.split(";")[0],data:b64}}],out)};
-fr.onerror=function(){out.textContent="রেকর্ড পড়া যায়নি, আবার বলুন"};
+mhAiSend(k,[{text:mhAiPrompt(null)},{inlineData:{mimeType:type.split(";")[0],data:b64}}],newOut("ভাবছি…"),
+function(heard){bubble("me","🎤 "+heard,out)})};
+fr.onerror=function(){showOut("রেকর্ড পড়া যায়নি, আবার বলুন")};
 fr.readAsDataURL(blob)};
+mhAiWaveStart(stream,waveWrap,waveCv);
 mhAiRec.start();
 var sec=0;mic.textContent="⏹ থামুন (০)";
-out.textContent="রেকর্ড হচ্ছে… বলা শেষ হলে থামুন চাপুন";
+showOut("রেকর্ড হচ্ছে… বলা শেষ হলে থামুন চাপুন");
 mhAiTimer=setInterval(function(){sec++;mic.textContent="⏹ থামুন ("+mhBn(sec)+")";
 if(sec>=60&&mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop()},1000);
-}).catch(function(){out.textContent="মাইকের অনুমতি পাওয়া যায়নি — ব্রাউজারে মাইক চালু করে আবার চেষ্টা করুন, নয়তো লিখে দিন"})});
+}).catch(function(){mhAiWaveStop();showOut("মাইকের অনুমতি পাওয়া যায়নি — ব্রাউজারে মাইক চালু করে আবার চেষ্টা করুন, নয়তো লিখে দিন")})});
 acts.appendChild(mic);
 acts.appendChild(mhBtn("পাঠান","primary",function(){
 var k=getKey();if(!k)return;
-if(!ta.value.trim()){out.textContent="কিছু লিখুন বা বলুন";return}
-out.textContent="ভাবছি…";
-mhAiLastText=ta.value.trim();mhAiSend(k,[{text:mhAiPrompt(ta.value.trim())}],out);}));
+if(!ta.value.trim()){showOut("কিছু লিখুন বা বলুন");return}
+var msg=ta.value.trim();bubble("me",msg);ta.value="";
+mhAiLastText=msg;mhAiSend(k,[{text:mhAiPrompt(msg)}],newOut("ভাবছি…"));}));
 var imgIn=document.createElement("input");imgIn.type="file";imgIn.accept="image/*";
-imgIn.style.display="none";box.appendChild(imgIn);
+imgIn.style.display="none";foot.appendChild(imgIn);
 acts.appendChild(mhBtn("📷 ছবি","ghost",function(){imgIn.click()}));
 imgIn.onchange=function(){
 var f=imgIn.files&&imgIn.files[0];imgIn.value="";if(!f)return;
 var k=getKey();if(!k)return;
-out.textContent="ছবি দেখছি…";
 mhAiImgData(f,function(mime,b64){
-if(!b64){out.textContent="ছবিটা পড়া যায়নি, অন্য ছবি দিন";return}
+if(!b64){showOut("ছবিটা পড়া যায়নি, অন্য ছবি দিন");return}
+bubble("me","📷 ছবি"+(ta.value.trim()?" — "+ta.value.trim():""));
 mhAiLastText="[ছবি] "+ta.value.trim();
 mhAiSend(k,[{text:mhAiPrompt(ta.value.trim()||null,"image")},
-{inlineData:{mimeType:mime,data:b64}}],out)})};
-acts.appendChild(mhBtn("বন্ধ","ghost",function(){
-if(mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop();
-mhAiSpeakStop();sh.remove()}));
-box.appendChild(acts);
+{inlineData:{mimeType:mime,data:b64}}],newOut("ছবি দেখছি…"))})};
+acts.appendChild(mhBtn("বন্ধ","ghost",closeSheet));
+foot.appendChild(acts);
 var acts2=mhEl("div","acts");
 acts2.appendChild(mhBtn("🌅 আজকের সারাংশ","ghost",function(){
-out.textContent="সারাংশ বানাচ্ছি…";
-mhAiSummary(function(t){out.textContent=t})}));
+var sb=newOut("সারাংশ বানাচ্ছি…");
+mhAiSummary(function(t){sb.textContent=t;scrollChat()})}));
 acts2.appendChild(mhBtn("📊 সাপ্তাহিক রিপোর্ট","ghost",function(){
-var rep=mhAiWeeklyText();out.textContent=rep;
+var rep=mhAiWeeklyText();newOut(rep);
 var k=mhAiKey();
-if(k){var adv=mhEl("div","mh-ai-out");adv.textContent="AI পরামর্শ ভাবছি…";
-box.appendChild(adv);
+if(k){var adv=bubble("ai","AI পরামর্শ ভাবছি…");
 mhAiLastText="সাপ্তাহিক রিপোর্টের পরামর্শ";
 mhAiSend(k,[{text:mhAiPrompt("এই সাপ্তাহিক রিপোর্ট দেখে ছোট করে পরামর্শ দাও, কোনো action দিও না:\n"+rep)}],adv)}}));
-var memBox=mhEl("div");memBox.style.display="none";box.appendChild(memBox);
+var memBox=mhEl("div");memBox.style.display="none";body.appendChild(memBox);
 acts2.appendChild(mhBtn("🧠 স্মৃতি","ghost",function(){
-if(memBox.style.display==="none"){memBox.style.display="";mhAiMemDraw(memBox)}
+if(memBox.style.display==="none"){memBox.style.display="";mhAiMemDraw(memBox);scrollChat()}
 else memBox.style.display="none"}));
 var vBtn=mhBtn("","ghost",function(){
 var x=mhExtra();x.aiVoice=x.aiVoice?0:1;mhExtraSave(x);
 if(!x.aiVoice)mhAiSpeakStop();vLabel()});
 function vLabel(){vBtn.textContent=mhExtra().aiVoice?"🔊 কণ্ঠে উত্তর: চালু":"🔇 কণ্ঠে উত্তর: বন্ধ"}
 vLabel();acts2.appendChild(vBtn);
-box.appendChild(acts2);
+foot.appendChild(acts2);
 sh.appendChild(box);document.body.appendChild(sh);
-sh.onclick=function(e){if(e.target===sh)sh.remove()};
+sh.onclick=function(e){if(e.target===sh)closeSheet()};
+scrollChat();
 }
 function mhAiHist(){try{var c=JSON.parse(localStorage.getItem("amarKajAiChat")||"{}");return c.h||[]}catch(e){return[]}}
 function mhAiHistSave(u,a){var h=mhAiHist();h.push({u:u,a:a});if(h.length>30)h=h.slice(-30);
@@ -247,7 +349,7 @@ return head+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
 }
 var mhAiLastText="";
-function mhAiSend(key,parts,out){
+function mhAiSend(key,parts,out,onHeard){
 fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{
 method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({contents:[{parts:parts}],
@@ -258,7 +360,9 @@ if(!raw){out.textContent="AI উত্তর দেয়নি: "+((j.error&&j.
 var o;try{o=JSON.parse(raw)}catch(e){out.textContent=raw;return}
 var done=mhAiApply(o.actions||[]);
 mhAiMemAdd(o.memory);mhAiHistSave(o.heard||mhAiLastText||"",o.reply||"");
-out.textContent=(o.heard?"🎤 শুনেছি: “"+o.heard+"”\n":"")+(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
+if(o.heard&&onHeard)onHeard(o.heard);
+out.textContent=(o.heard&&!onHeard?"🎤 শুনেছি: “"+o.heard+"”\n":"")+(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
+try{out.scrollIntoView({block:"end"})}catch(e){}
 mhAiSpeak(o.reply||"");
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
 }
@@ -582,5 +686,6 @@ toast("🌅 আজকের সারাংশ তৈরি","দেখুন",f
 setTimeout(function(){
 var b=document.createElement("button");b.className="mh-ai-fab";b.textContent="🤖 AI";
 b.title="AI সহকারী";b.onclick=mhAiOpen;document.body.appendChild(b);
-mhAiMorning();
+mhAiMorning();mhAiKeySettings();
 },1500);
+mhAiKeySettings();
