@@ -1,7 +1,9 @@
 /* আমার কাজ · mh-ai.js — Gemini AI সহকারী।
    বললে (ভয়েস রেকর্ড সরাসরি Gemini শোনে) বা লিখলে অ্যাপের কাজ করে দেয়:
    কাজ যোগ/সম্পন্ন/মোছা, খরচ-আয়, খাতা, জিনিসের মেয়াদ, জন্মদিন,
-   নামাজের টিক, রোজা, জিকির, বইয়ের পৃষ্ঠা, ওষুধ খাওয়া, তথ্যভান্ডারে নোট।
+   নামাজের টিক, রোজা, জিকির, বইয়ের পৃষ্ঠা, ওষুধ খাওয়া, তথ্যভান্ডারে নোট,
+   পড়ার হিসাব ও পরীক্ষা যোগ (পড়াশোনার কোচ), গত ৭ দিনের নামাজ দেখে যত্নের
+   পরামর্শ, বড় লক্ষ্য ছোট ধাপের কাজে ভেঙে দেওয়া (লক্ষ্য স্মৃতিতে থাকে)।
    API key amarKajGemCfg-তে থাকে, আলাদা সিঙ্কে সব ডিভাইসে যায়। */
 function mhAiKey(){
 try{var c=JSON.parse(localStorage.getItem("amarKajGemCfg")||"{}");if(c.k)return c.k}catch(e){}
@@ -19,7 +21,7 @@ var old=document.getElementById("mhAiSheet");if(old)old.remove();
 var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
 var box=mhEl("div","mh-ai-box card");
 box.appendChild(mhEl("b",null,"🤖 AI সহকারী"));
-box.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “যোহরের নামাজ পড়েছি”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”"));
+box.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “যোহরের নামাজ পড়েছি”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”, “আজ ২ ঘণ্টা অর্থনীতি পড়েছি”"));
 var saved=mhAiKey();
 var key=mhInput("password","Gemini API key বসান","");
 if(saved){var kr=mhEl("div","acts");kr.appendChild(mhEl("small",null,"🔑 API key সংরক্ষিত আছে ✓ (সব ডিভাইসে সিঙ্ক হয়)"));
@@ -107,6 +109,25 @@ var meds=(mhExtra().meds||[]).map(function(m){return m.name}).join(", ");
 if(meds)ctx+="ওষুধ: "+meds+"। ";
 if(typeof kbLoad==="function"){var bk=kbLoad().filter(function(b){return b.st==="now"}).map(function(b){return b.n}).join(", ");
 if(bk)ctx+="পড়ছেন: "+bk+"। "}}catch(e){}
+try{if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
+var sal=trLoad(),wn2={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"},per=[];
+TR_KEYS.forEach(function(k){var n=0;
+for(var i=1;i<=7;i++){var d=mhAddDays(today,-i);if(sal[d]&&sal[d][k])n++}
+per.push(wn2[k]+" "+mhBn(n)+"/৭")});
+var tcnt=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]}).length;
+ctx+="নামাজ: গত ৭ দিনে (আজ বাদে) "+per.join(", ")+"। আজ এখন পর্যন্ত "+mhBn(tcnt)+"/৫ ওয়াক্তে টিক। ";
+if(typeof trStreak==="function")ctx+="টানা পাঁচ ওয়াক্ত পড়ার ধারা "+mhBn(trStreak().cur)+" দিন। ";
+if(typeof trQazaList==="function"){var pend=0;
+trQazaList().forEach(function(g){g.items.forEach(function(x){if(!x.done)pend++})});
+ctx+="কাজা বাকি "+mhBn(pend)+" ওয়াক্ত (গত ৩০ দিনের হিসাব)। "}}}catch(e){}
+try{if(typeof mhStudyData==="function"){
+var so=mhStudyData(),smin=mhStudyDay(so,today),swk=0;
+for(var j=0;j<7;j++)swk+=mhStudyDay(so,mhAddDays(today,-j));
+ctx+="পড়াশোনা: আজ "+mhFmtMin(smin)+" (দৈনিক লক্ষ্য "+mhFmtMin(so.goal)+"), সপ্তাহে "+mhFmtMin(swk)+
+", টানা "+mhBn(mhStudyStreak(so))+" দিন। বিষয়: "+
+mhStudySubjects(so).map(function(s){return s.name}).join(", ")+"। ";
+var nex=so.exams.filter(function(e){return!e.done&&e.d>=today}).sort(function(a,b){return a.d<b.d?-1:1})[0];
+if(nex)ctx+="পরের পরীক্ষা: "+nex.n+" "+nex.d+" তারিখে। "}}catch(e){}
 var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
 var head=text==null?
@@ -129,9 +150,14 @@ return head+
 "{\"type\":\"book\",\"title\":\"বইয়ের নামের অংশ\",\"page\":কত পৃষ্ঠা পর্যন্ত পড়া} অথবা {\"type\":\"book\",\"title\":\"...\",\"add\":আজ কত পৃষ্ঠা পড়া}\n"+
 "{\"type\":\"medicine\",\"name\":\"ওষুধের নামের অংশ\"} — ওষুধ খেয়েছি বললে\n"+
 "{\"type\":\"note\",\"person\":\"নাম\",\"text\":\"নোট\"} — কারো তথ্য/নোট রাখতে বললে\n"+
+"{\"type\":\"study\",\"minutes\":সংখ্যা,\"subject\":\"বিষয়ের নাম বা খালি\"} — পড়েছি বললে (ঘণ্টা বললে মিনিটে বদলে দাও)\n"+
+"{\"type\":\"exam\",\"name\":\"পরীক্ষার নাম\",\"date\":\"YYYY-MM-DD\",\"time\":\"HH:MM বা খালি\"} — পরীক্ষার তারিখ জানালে\n"+
 "JSON-এ \"memory\":[]-ও দাও — ব্যবহারকারীর সম্পর্কে নতুন স্থায়ী তথ্য (পছন্দ, নিয়ম, তারিখ, মানুষ, সিদ্ধান্ত) থাকলে ছোট বাক্যে লেখো, না থাকলে খালি।\n"+
 "আগের কথা/স্মৃতির সঙ্গে এখনকার নির্দেশ মিল না খেলে বা ভুল মনে হলে কাজ করার আগে reply-তে জিজ্ঞেস করো: আগে এভাবে বলেছিলেন, এখন এভাবে বলছেন — কোনটা করব? তখন actions খালি রাখো।\n"+
 "পরিকল্পনা/পরামর্শ চাইলে মানুষের মতো প্রফেশনালভাবে বিস্তারিত পরিকল্পনা দাও reply-তে: ধাপে ধাপে, সময়, খরচ, ঝুঁকি ও বিকল্পসহ; স্মৃতি ও আগের কথা মিলিয়ে। পরিকল্পনার কাজগুলো চাইলে task action-এও যোগ করো।\n"+
+"পড়াশোনার কোচ হিসেবে: পরীক্ষা সামনে বললে বিষয় অনুযায়ী দিন ধরে পড়ার রুটিন বানিয়ে reply-তে দাও এবং প্রতিটি পড়ার সেশন task action-এ তারিখ-সময়সহ যোগ করো (নামাজ ও ঘুমের সময় বাদ রেখে, একদিনে অতিরিক্ত চাপ নয়); পরীক্ষার তারিখ জানা গেলে exam action-ও দাও। পড়ার হিসাব এলে আজকের লক্ষ্যের সঙ্গে মিলিয়ে ছোট উৎসাহ বা পরামর্শ দাও।\n"+
+"নামাজের যত্ন: উপরের গত ৭ দিনের হিসাব দেখো — কোনো ওয়াক্ত বারবার বাদ গেলে নামাজ প্রসঙ্গ এলে বা জিজ্ঞেস করলে নরমভাবে সেটা ধরিয়ে দিয়ে বাস্তবসম্মত পরামর্শ দাও (যেমন আগের ওয়াক্তের সঙ্গে জুড়ে দেওয়া, রিমাইন্ডার), কাজা বাকি থাকলে আদায়ের কথা মনে করিয়ে দাও। কখনো বকা বা লজ্জা দিও না, উৎসাহ দাও।\n"+
+"লক্ষ্য: বড় লক্ষ্য বললে memory-তে \"লক্ষ্য: ...\" লিখে রাখো, সেটাকে ছোট ছোট ধাপে ভেঙে প্রথম ধাপগুলো task action-এ তারিখসহ যোগ করো, reply-তে ধাপগুলো বুঝিয়ে দাও। পরে অগ্রগতি জিজ্ঞেস করলে স্মৃতির লক্ষ্য আর আজকের কাজ/পড়া/নামাজের হিসাব মিলিয়ে কোথায় এগিয়েছেন বলো ও পরের ধাপ সাজেস্ট করো।\n"+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
 }
 var mhAiLastText="";
@@ -241,6 +267,23 @@ v.p.forEach(function(p){if(!pr&&p.name&&p.name.indexOf(a.person)>=0)pr=p});
 if(!pr){pr={id:"vp_"+Date.now().toString(36),name:a.person};v.p.push(pr)}
 pr.note=(pr.note?pr.note+"\n":"")+a.text;
 mhSet("vault",v);done.push("নোট রাখা: "+a.person);}
+if(a.type==="study"&&+a.minutes>0&&typeof mhStudyData==="function"){
+var so2=mhStudyData(),mins=Math.max(1,Math.min(600,Math.round(+a.minutes))),sid=0,sname="সাধারণ",made=false;
+if(a.subject){
+var q3=String(a.subject).toLowerCase(),hit=null;
+mhStudySubjects(so2).forEach(function(s){if(!hit&&s.name.toLowerCase().indexOf(q3)>=0)hit=s});
+if(hit){sid=hit.id;sname=hit.name}
+else{var cols=["#6b4fd8","#ec4899","#3b82f6","#22a55b","#0f9f7a","#e5484d","#f08a24","#a8741a"];
+sid=Date.now();sname=String(a.subject);
+so2.subj.push({id:sid,name:sname,c:cols[so2.subj.length%cols.length]});made=true}}
+mhStudyCredit(so2,today,sid,mins);mhStudySave(so2);
+done.push("পড়া যোগ: "+sname+" "+mhFmtMin(mins)+(made?" (নতুন বিষয়)":"")+
+" — আজ মোট "+mhFmtMin(mhStudyDay(so2,today))+" / লক্ষ্য "+mhFmtMin(so2.goal));}
+if(a.type==="exam"&&a.name&&a.date&&typeof mhStudyData==="function"){
+var so3=mhStudyData(),dup=so3.exams.some(function(e){return e.n===a.name&&e.d===a.date});
+if(dup)done.push("পরীক্ষা আগেই আছে: "+a.name);
+else{so3.exams.push({id:mhId("ex"),n:a.name,d:a.date,t:a.time||"",r:"",done:0});
+mhStudySave(so3);done.push("পরীক্ষা যোগ: "+a.name+" ("+mhDateBn(a.date)+")");}}
 });
 if(done.length&&typeof dsKick==="function")dsKick();
 return done}
