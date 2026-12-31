@@ -44,11 +44,18 @@ sh.onclick=function(e){if(e.target===sh)sh.remove()};
 }
 function mhAiAsk(key,text,out){
 var today=mhToday();
-var prompt="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। ব্যবহারকারী বলেছে: \""+text+"\"\n"+
+var ctx="";
+try{var td=(typeof tasks!=="undefined"?tasks:[]).filter(function(t){return t.d===today}).map(function(t){return t.t}).join(", ");
+var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
+ctx="আজকের কাজ: "+(td||"নেই")+"। ব্যালেন্স: "+w0.wal.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"। "}catch(e){}
+var prompt="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"ব্যবহারকারী বলেছে: \""+text+"\"\n"+
 "শুধু JSON দাও, অন্য কিছু নয়। আকার: {\"reply\":\"বাংলায় ছোট উত্তর\",\"actions\":[...]}\n"+
 "action হতে পারে:\n"+
 "{\"type\":\"task\",\"title\":\"কাজের নাম\",\"date\":\"YYYY-MM-DD\",\"time\":\"HH:MM বা খালি\"}\n"+
 "{\"type\":\"money\",\"dir\":\"out বা in\",\"amount\":সংখ্যা,\"note\":\"বিবরণ\",\"wallet\":\"cash/bkash/nagad/rocket\"}\n"+
+"{\"type\":\"khata\",\"person\":\"নাম\",\"dir\":\"give বা recv\",\"amount\":সংখ্যা}\n"+
+"{\"type\":\"item\",\"name\":\"জিনিস\",\"end\":\"YYYY-MM-DD\"}\n"+
+"{\"type\":\"birthday\",\"name\":\"নাম\",\"date\":\"MM-DD\"}\n"+
 "কাজ যোগ/খরচের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো।";
 fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{
 method:"POST",headers:{"Content-Type":"application/json"},
@@ -70,6 +77,17 @@ var w=mhWalletData();
 w.fin.push({t:a.dir==="in"?"in":"out",c:"ai",cn:a.dir==="in"?"AI আয়":"AI খরচ",
 a:+a.amount,n:a.note||"AI এন্ট্রি",d:today,w:a.wallet||"cash"});
 mhSet("wallet",w);done.push((a.dir==="in"?"আয় ":"খরচ ")+mhMoney(a.amount));}
+if(a.type==="khata"&&a.person&&+a.amount>0){
+var kh=mhKhataData();kh.led=kh.led||[];kh.ppl=kh.ppl||{};
+kh.led.push({id:Date.now().toString(36),p:a.person,t:a.dir==="recv"?"recv":"give",a:+a.amount,d:today,n:"AI এন্ট্রি"});
+if(!kh.ppl[a.person])kh.ppl[a.person]={};
+mhSet("khata",kh);done.push("খাতা: "+a.person+" "+mhMoney(a.amount));}
+if(a.type==="item"&&a.name){
+var it=mhItemsData();it.items.push({id:Date.now().toString(36),name:a.name,cat:"অন্যান্য",start:today,end:a.end||"",note:"AI এন্ট্রি"});
+mhSet("items",it);done.push("জিনিস যোগ: "+a.name);}
+if(a.type==="birthday"&&a.name&&a.date){
+var e=mhExtra();e.bdays=e.bdays||[];e.bdays.push({n:a.name,d:a.date,g:""});mhExtraSave(e);
+done.push("জন্মদিন যোগ: "+a.name);}
 });
 out.textContent=(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
