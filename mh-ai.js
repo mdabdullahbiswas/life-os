@@ -2,7 +2,7 @@
    বললে/লিখলে কাজ যোগ, খরচ/আয় বসানো, প্রশ্নের উত্তর।
    API key শুধু এই ডিভাইসে থাকে (amarKajGemKey), সিঙ্ক হয় না। */
 function mhAiKey(){var x=mhExtra();if(x.gemKey)return x.gemKey;
-try{var k=localStorage.getItem("amarKajGemKey")||"";if(k){x.gemKey=k;mhExtraSave(x)}return k}catch(e){return""}}
+try{var k=localStorage.getItem("amarKajGemKey")||"";if(k){x.gemKey=k;mhExtraSave(x);if(typeof dsKick==="function")dsKick()}return k}catch(e){return""}}
 function mhAiOpen(){
 var old=document.getElementById("mhAiSheet");if(old)old.remove();
 var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
@@ -26,7 +26,7 @@ r.onerror=function(){out.textContent="শোনা যায়নি, আবা
 acts.appendChild(mic);
 acts.appendChild(mhBtn("পাঠান","primary",function(){
 var k=key.value.trim()||mhAiKey();
-if(key.value.trim()){var e=mhExtra();e.gemKey=key.value.trim();mhExtraSave(e)}
+if(key.value.trim()){var e=mhExtra();e.gemKey=key.value.trim();mhExtraSave(e);if(typeof dsKick==="function")dsKick()}
 if(!k){out.textContent="আগে Gemini API key বসান (aistudio.google.com থেকে ফ্রি)";return}
 if(!ta.value.trim()){out.textContent="কিছু লিখুন বা বলুন";return}
 out.textContent="ভাবছি…";mhAiAsk(k,ta.value.trim(),out);}));
