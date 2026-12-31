@@ -47,7 +47,7 @@ var out=[],b=new Date(),o,day,ds;
 for(o=-1;o<=2;o++){
 day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+o);ds=ymd(day);
 prmEvents(day).forEach(function(e){
-out.push({id:e.id,at:e.at,until:e.until,title:e.title,body:e.body,tag:"prm-"+ds+"|"+e.id})})}
+out.push({id:e.id,at:e.at,until:e.until,title:e.title,body:e.body,tag:"prm-"+ds+"|"+e.id+"|"+e.at})})}
 if(typeof mhPushEvents==="function")try{out=out.concat(mhPushEvents())}catch(e){}
 return out}
 

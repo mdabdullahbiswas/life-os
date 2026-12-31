@@ -124,7 +124,7 @@ Object.keys(x.jamaat).forEach(function(k){
 var p=String(x.jamaat[k]).split(":");if(p.length<2)return;
 var jt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1]);
 var diff=(jt-now)/60000;
-var key="jm-"+td+"-"+k;
+var key="jm-"+td+"-"+k+"-"+x.jamaat[k]+"-"+rm;
 if(diff<=rm&&diff>rm-1.2&&!(x.fired&&x.fired[key])){
 x.fired=x.fired||{};x.fired[key]=1;mhExtraSave(x);
 showNt((names[k]||k)+" জামাত "+rm+" মিনিটে","জামাত শুরু "+x.jamaat[k],key)}});

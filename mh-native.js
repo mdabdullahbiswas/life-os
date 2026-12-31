@@ -27,7 +27,7 @@ if(typeof occs==="function")occs().forEach(function(o){
 var k=o.src;if(o.done||!o.tm||k.rm==null||k.rm==="")return;
 var ev=new Date(o.d+"T"+o.tm).getTime(),f=ev-(+k.rm)*60000;
 if(isNaN(ev)||f<=now||f>horizon)return;
-out.push({id:idOf("rm-"+(k.id||k.t)+"-"+o.d),title:k.t,
+out.push({id:idOf("rm-"+(k.id||k.t)+"-"+o.d+"-"+o.tm+"-"+k.rm),title:k.t,
 body:(+k.rm?Bn(+k.rm)+" মিনিট পরে":"এখন")+" — "+
 new Date(ev).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}),
 at:f})})}catch(e){}
@@ -35,28 +35,46 @@ try{ /* নামাজ/সেহরি/ইফতার/নফল — prayer-rm.
 if(typeof prmEvents==="function")for(var d=0;d<7;d++){
 prmEvents(new Date(now+d*864e5)).forEach(function(e){
 var f=+e.at;if(!f||f<=now||f>horizon)return;
-out.push({id:idOf("pr-"+e.id),title:e.title,body:e.body||"",at:f})})}}catch(e){}
+out.push({id:idOf("pr-"+e.id+"-"+e.at),title:e.title,body:e.body||"",at:f})})}}catch(e){}
 var seen={},uniq=[];
 out.forEach(function(n){if(!seen[n.id]){seen[n.id]=1;uniq.push(n)}});
 return uniq.slice(0,450); /* Android-এর সীমার ভিতরে */
 }
 
-var busy=false;
+var busy=false,again=false,lastSig="",debT=null;
 function schedule(){
-if(busy)return;busy=true;
+if(busy){again=true;return}
+var list=collect();
+var sig=JSON.stringify(list.map(function(n){return[n.id,n.at,n.title,n.body]}));
+if(sig===lastSig)return; /* কিছু বদলায়নি — পুরনো বাতিল/নতুন বসানোর দরকার নেই */
+busy=true;
 LN.getPending().then(function(p){
 var old=(p.notifications||[]).filter(function(n){
 return n.id>=ID_BASE&&n.id<=ID_MAX});
+/* সব পুরনো বাতিল করে নতুন তালিকা বসানো: মুছে ফেলা/বদলানো কাজের
+   পুরনো অ্যালার্ম থাকবে না, বদলানো সময়ে নতুন অ্যালার্ম বসবে */
 var cancel=old.length?LN.cancel({notifications:old.map(function(n){
 return{id:n.id}})}):Promise.resolve();
 return cancel.then(function(){
-var list=collect();if(!list.length)return;
+if(!list.length){lastSig=sig;return}
 return LN.schedule({notifications:list.map(function(n){
 return{id:n.id,title:n.title,body:n.body,channelId:"lifeos-alarm",
 schedule:{at:new Date(n.at),allowWhileIdle:true},
-extra:{src:"lifeos"}}})})});
-}).catch(function(){}).then(function(){busy=false});
+extra:{src:"lifeos"}}})}).then(function(){lastSig=sig})});
+}).catch(function(){lastSig=""}).then(function(){
+busy=false;
+if(again){again=false;schedule()}});
 }
+/* কাজ/সেটিং বদলালেই সঙ্গে সঙ্গে আবার সাজানো (অল্প দেরি দিয়ে একসঙ্গে) */
+function reschedule(){clearTimeout(debT);debT=setTimeout(schedule,600)}
+window.mhNativeReschedule=reschedule;
+function hook(name){
+var fn=window[name];
+if(typeof fn!=="function"||fn._mhNative)return;
+var w=function(){var r=fn.apply(this,arguments);reschedule();return r};
+w._mhNative=true;window[name]=w}
+function hookAll(){
+["save","render","prmSave","mhExtraSave"].forEach(hook)}
 
 function exactCheck(){
 try{if(LN.checkExactNotificationSetting)
@@ -77,7 +95,7 @@ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
 st.getTracks().forEach(function(t){t.stop()})}).catch(function(){});
 }catch(e){}}
 function start(){
-channel();
+hookAll();channel();
 LN.requestPermissions().then(function(r){
 if(r&&r.display==="granted"){schedule();exactCheck()}
 micAsk();
@@ -87,6 +105,6 @@ if(document.readyState==="loading")
 document.addEventListener("DOMContentLoaded",function(){setTimeout(start,1500)});
 else setTimeout(start,1500);
 document.addEventListener("visibilitychange",function(){
-if(!document.hidden)setTimeout(schedule,800)});
-setInterval(schedule,30*60000);
+if(!document.hidden){hookAll();setTimeout(schedule,800)}});
+setInterval(function(){hookAll();schedule()},5*60000);
 })();

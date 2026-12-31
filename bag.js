@@ -558,11 +558,11 @@ var list=bgTripsTomorrow();
 var f=dsLs(BG_RM_FIRED),td=ymd(now),nf={},n=0;
 Object.keys(f).forEach(function(k){if(typeof f[k]==="string"&&f[k]>=td)nf[k]=f[k]});
 var send=[];
-list.forEach(function(t){var k=t.id+"_"+t.d;if(!nf[k]){nf[k]=t.d;send.push(t)}});
+list.forEach(function(t){var k=t.id+"_"+t.d+"_"+c.t;if(!nf[k]){nf[k]=t.d;send.push(t)}});
 if(!send.length)return 0;
 /* আগে চিহ্ন সংরক্ষণ, না পারলে পাঠানো নয় (নইলে প্রতি ৩০ সেকেন্ডে আবার আসত) */
 try{localStorage.setItem(BG_RM_FIRED,JSON.stringify(nf))}catch(e){return 0}
-send.forEach(function(t){var m=bgRmText(t);showNt(m.title,m.body,"bg-"+t.id+"-"+t.d);n++});
+send.forEach(function(t){var m=bgRmText(t);showNt(m.title,m.body,"bg-"+t.id+"-"+t.d+"-"+c.t);n++});
 return n
 }catch(e){if(typeof logErr==="function")logErr("সফরের রিমাইন্ডার",e);return 0}}
 setInterval(bgRemind,30000);

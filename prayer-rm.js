@@ -110,7 +110,7 @@ var now=Date.now(),f=prmFiredLoad(),ch=false,b=new Date();
 [-1,0].forEach(function(o){
 var day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+o);
 prmEvents(day).forEach(function(e){
-var key=ymd(day)+"|"+e.id;
+var key=ymd(day)+"|"+e.id+"|"+e.at;
 if(now<e.at||now>=e.until||f[key])return;
 f[key]=now;ch=true;
 showNt(e.title,e.body,"prm-"+key)})});

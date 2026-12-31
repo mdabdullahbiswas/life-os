@@ -528,26 +528,26 @@ var today=mhToday();x.medFired=x.medFired||{};var changed=false;
 x.meds.forEach(function(m){var k=today+"-"+m.name+m.time;
 if(m.time===hm&&!x.medFired[k]&&!(x.medDone&&x.medDone[today]&&x.medDone[today][m.name+m.time])){
 x.medFired[k]=1;changed=true;
-if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময়",m.name+" খেয়ে নিন")}});
+if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময়",m.name+" খেয়ে নিন","mh-med-"+k)}});
 x.medFired=x.medFired||{};
 (x.medInt||[]).forEach(function(m){var due=mhAddDays(m.last,m.days),left=mhDaysBetween(today,due),k="int-"+m.name+"-"+due;
 if(left<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
-if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময় হয়েছে",m.name+" খাওয়ার তারিখ "+mhDateBn(due)+" ছিল")}});
+if(typeof mhNotify==="function")mhNotify("ওষুধ খাওয়ার সময় হয়েছে",m.name+" খাওয়ার তারিখ "+mhDateBn(due)+" ছিল","mh-"+k)}});
 (x.medExp||[]).forEach(function(m){var d=mhDaysBetween(today,m.exp);
 [30,15,10,5].forEach(function(st){var k="exp-"+m.name+"-"+m.exp+"-"+st;
 if(d===st&&!x.medFired[k]){x.medFired[k]=1;changed=true;
-if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ শেষ হতে "+mhBn(st)+" দিন বাকি",m.name+" · মেয়াদ "+mhDateBn(m.exp))}})});
+if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ শেষ হতে "+mhBn(st)+" দিন বাকি",m.name+" · মেয়াদ "+mhDateBn(m.exp),"mh-"+k)}})});
 (x.useTrack||[]).forEach(function(m){if(!m.days||!m.notify)return;
 var due=mhAddDays(m.start,m.days),k="use-"+m.name+"-"+due;
 if(mhDaysBetween(today,due)<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
-if(typeof mhNotify==="function")mhNotify("বদলানোর সময় হয়েছে",m.name+" বদলানোর তারিখ "+mhDateBn(due)+" ছিল")}});
+if(typeof mhNotify==="function")mhNotify("বদলানোর সময় হয়েছে",m.name+" বদলানোর তারিখ "+mhDateBn(due)+" ছিল","mh-"+k)}});
 if(x.health){["teeth","eye"].forEach(function(k){var last=x.health[k];if(!last)return;
 var left=mhDaysBetween(today,mhAddDays(last,180));
 if(left<=0&&x["hl-"+k]!==today){x["hl-"+k]=today;changed=true;
-if(typeof mhNotify==="function")mhNotify(k==="teeth"?"দাঁতের চেকআপের সময়":"চোখের পরীক্ষার সময়","৬ মাস হয়ে গেছে, চেকআপ করে নিন")}})}
+if(typeof mhNotify==="function")mhNotify(k==="teeth"?"দাঁতের চেকআপের সময়":"চোখের পরীক্ষার সময়","৬ মাস হয়ে গেছে, চেকআপ করে নিন","mh-hl-"+k+"-"+last)}})}
 (x.bdays||[]).forEach(function(b){var left=mhBdayLeft(b.d);
-if((left===7||left===1||left===0)&&x["bd-"+b.n+"-"+left]!==today){x["bd-"+b.n+"-"+left]=today;changed=true;
-if(typeof mhNotify==="function")mhNotify(b.n+"-এর জন্মদিন "+(left===0?"আজই 🎉":left===1?"আগামীকাল":"৭ দিন পর"),b.g?("উপহার: "+b.g):"মনে করে শুভেচ্ছা জানান")}});
+if((left===7||left===1||left===0)&&x["bd-"+b.n+"-"+b.d+"-"+left]!==today){x["bd-"+b.n+"-"+b.d+"-"+left]=today;changed=true;
+if(typeof mhNotify==="function")mhNotify(b.n+"-এর জন্মদিন "+(left===0?"আজই 🎉":left===1?"আগামীকাল":"৭ দিন পর"),b.g?("উপহার: "+b.g):"মনে করে শুভেচ্ছা জানান","mh-bd-"+b.n+"-"+b.d+"-"+left)}});
 if(x.reconDay&&mhDaysBetween(x.reconDay,today)>=7&&x.reconRm!==today){x.reconRm=today;changed=true;
-if(typeof mhNotify==="function")mhNotify("ব্যালেন্স মিলিয়ে নিন","এক সপ্তাহ হলো ব্যালেন্স মিলানো হয়নি — হিসাব পেজে গিয়ে মিলিয়ে নিন")}
+if(typeof mhNotify==="function")mhNotify("ব্যালেন্স মিলিয়ে নিন","এক সপ্তাহ হলো ব্যালেন্স মিলানো হয়নি — হিসাব পেজে গিয়ে মিলিয়ে নিন","mh-recon-"+x.reconDay)}
 if(changed)mhExtraSave(x)}catch(e){}},30000);

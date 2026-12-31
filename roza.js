@@ -286,12 +286,12 @@ if(!("Notification" in window)||Notification.permission!=="granted"||typeof show
 var n=new Date(),hm=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
 if(hm<c.t)return;
 var tm=rzTomorrow();if(!tm)return;
-var f=dsLs(RZ_RM_FIRED);if(f[tm.ds])return;
+var f=dsLs(RZ_RM_FIRED),fk=tm.ds+"|"+c.t;if(f[fk])return;
 var td=rzTodayYmd(),k,nf={};
 Object.keys(f).forEach(function(d){if(d>=td)nf[d]=1});
-nf[tm.ds]=1;
+nf[fk]=1;
 try{localStorage.setItem(RZ_RM_FIRED,JSON.stringify(nf))}catch(e){return}
-showNt("কাল নফল রোজার দিন",tm.inf.rules.map(function(r){return r.bn}).join(" · ")+"। সেহরির প্রস্তুতি নিন।","rz-"+tm.ds)
+showNt("কাল নফল রোজার দিন",tm.inf.rules.map(function(r){return r.bn}).join(" · ")+"। সেহরির প্রস্তুতি নিন।","rz-"+fk)
 }catch(e){if(typeof logErr==="function")logErr("রোজার রিমাইন্ডার",e)}}
 setInterval(rzRemind,30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)rzRemind()});

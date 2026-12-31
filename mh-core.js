@@ -115,6 +115,7 @@ document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&Strin
    জিনিসের মেয়াদ, সাক্ষাৎ, পরীক্ষা — অ্যাপ খোলা থাকলে নোটিফিকেশন যায়।
    একই রিমাইন্ডার একদিনে একবারই (extra.fired)। */
 function mhNotify(title,body,tag){
+if(!tag)tag="mh-"+title+"|"+body;
 var x=mhExtra(),today=mhToday();
 if(x.fired[tag]===today)return false;
 if(typeof Notification!=="undefined"&&Notification.permission==="granted"&&typeof showNt==="function"){
@@ -142,25 +143,25 @@ function mhReminderTick(){
 try{
 var now=new Date(),hm=mhHm(now),today=mhToday(),x=mhExtra();
 if(x.digest.on){
-if(hm>=x.digest.am&&hm<x.digest.pm){var left=0,tot=0;if(typeof occs==="function")occs().forEach(function(k){if(k.d===today){tot++;if(!k.done)left++}});mhNotify("আজকের কাজ",tot?("আজ "+mhBn(tot)+"টি কাজ, বাকি "+mhBn(left)+"টি"):"আজ কোনো কাজ নেই","mh-dg-am")}
-if(hm>=x.digest.pm){var left2=0;if(typeof occs==="function")occs().forEach(function(k){if(k.d===today&&!k.done)left2++});if(left2)mhNotify("আজ এখনো বাকি",mhBn(left2)+"টি কাজ বাকি আছে","mh-dg-pm")}
+if(hm>=x.digest.am&&hm<x.digest.pm){var left=0,tot=0;if(typeof occs==="function")occs().forEach(function(k){if(k.d===today){tot++;if(!k.done)left++}});mhNotify("আজকের কাজ",tot?("আজ "+mhBn(tot)+"টি কাজ, বাকি "+mhBn(left)+"টি"):"আজ কোনো কাজ নেই","mh-dg-am|"+x.digest.am)}
+if(hm>=x.digest.pm){var left2=0;if(typeof occs==="function")occs().forEach(function(k){if(k.d===today&&!k.done)left2++});if(left2)mhNotify("আজ এখনো বাকি",mhBn(left2)+"টি কাজ বাকি আছে","mh-dg-pm|"+x.digest.pm)}
 }
 if(x.rozaRm.on&&typeof prTimesSet==="function"&&typeof pxHijri==="function"){
 var h=pxHijri(now,0),isRam=h.m===9,wd=now.getDay(),isWk=wd===1||wd===4;
 if(isRam||(x.rozaRm.wk&&isWk)){
 var T=prTimesSet(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
-if(T.sehriEnd){var sh=new Date(T.sehriEnd.getTime()-(+x.rozaRm.sh||0)*60000);if(now>=sh&&now<T.sehriEnd)mhNotify("সেহরির সময় শেষ হতে চলেছে","সেহরি শেষ "+(typeof prFmt==="function"?prFmt(T.sehriEnd):mhHm(T.sehriEnd)),"mh-sehri")}
+if(T.sehriEnd){var sh=new Date(T.sehriEnd.getTime()-(+x.rozaRm.sh||0)*60000);if(now>=sh&&now<T.sehriEnd)mhNotify("সেহরির সময় শেষ হতে চলেছে","সেহরি শেষ "+(typeof prFmt==="function"?prFmt(T.sehriEnd):mhHm(T.sehriEnd)),"mh-sehri|"+x.rozaRm.sh)}
 if(x.rozaRm.ift&&T.iftar&&now>=T.iftar&&now.getTime()-T.iftar.getTime()<3600000)mhNotify("ইফতারের সময় হয়েছে","আলহামদুলিল্লাহ","mh-iftar");
 }
-if(x.rozaRm.ni&&hm>=x.rozaRm.ni){var tm=pxHijri(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),0);if(tm.m===9)mhNotify("কাল রোজা","নিয়ত ও সেহরির কথা মনে রাখুন","mh-roza-night")}
+if(x.rozaRm.ni&&hm>=x.rozaRm.ni){var tm=pxHijri(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),0);if(tm.m===9)mhNotify("কাল রোজা","নিয়ত ও সেহরির কথা মনে রাখুন","mh-roza-night|"+x.rozaRm.ni)}
 }
-if(x.night.on&&hm>=x.night.time&&x.night.last!==today){x.night.last=today;mhExtraSave(x);mhNotify("খরচের হিসাব","আজ কোনো খরচের হিসাব আছে? হিসাব পাতায় যোগ করে নিন","mh-night")}
+if(x.night.on&&hm>=x.night.time&&x.night.last!==today+"|"+x.night.time){x.night.last=today+"|"+x.night.time;mhExtraSave(x);mhNotify("খরচের হিসাব","আজ কোনো খরচের হিসাব আছে? হিসাব পাতায় যোগ করে নিন","mh-night|"+x.night.time)}
 var items=(mhGet("items",{items:[]}).items||[]);
-items.forEach(function(it){if(!it.end)return;var d=mhDaysBetween(today,it.end);if(d===7||d===1||d===0)mhNotify("জিনিসের মেয়াদ",it.name+" — "+(d===0?"আজই মেয়াদ শেষ":mhBn(d)+" দিন বাকি"),"mh-item-"+it.id+"-"+d)});
+items.forEach(function(it){if(!it.end)return;var d=mhDaysBetween(today,it.end);if(d===7||d===1||d===0)mhNotify("জিনিসের মেয়াদ",it.name+" — "+(d===0?"আজই মেয়াদ শেষ":mhBn(d)+" দিন বাকি"),"mh-item-"+it.id+"-"+it.end+"-"+d)});
 var meets=(mhGet("meet",{meets:[]}).meets||[]);
-meets.forEach(function(m){if(m.fin||m.date!==today||!m.time)return;var p=m.time.split(":"),at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1]);var diff=at-now;if(diff>0&&diff<=3600000)mhNotify("সাক্ষাৎ আসছে",(m.name||"সাক্ষাৎ")+" "+m.time+"-এ"+(m.place?" · "+m.place:""),"mh-meet-"+m.id)});
+meets.forEach(function(m){if(m.fin||m.date!==today||!m.time)return;var p=m.time.split(":"),at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1]);var diff=at-now;if(diff>0&&diff<=3600000)mhNotify("সাক্ষাৎ আসছে",(m.name||"সাক্ষাৎ")+" "+m.time+"-এ"+(m.place?" · "+m.place:""),"mh-meet-"+m.id+"|"+m.date+"|"+m.time)});
 var exams=((mhGet("study",{}).exams)||[]);
-exams.forEach(function(ex){if(ex.d===today&&!ex.done)mhNotify("আজ পরীক্ষা",ex.n+(ex.t?" · "+ex.t:"")+(ex.r?" · রুম "+ex.r:""),"mh-exam-"+ex.id)});
+exams.forEach(function(ex){if(ex.d===today&&!ex.done)mhNotify("আজ পরীক্ষা",ex.n+(ex.t?" · "+ex.t:"")+(ex.r?" · রুম "+ex.r:""),"mh-exam-"+ex.id+"|"+ex.d+"|"+(ex.t||""))});
 }catch(e){if(typeof logErr==="function")logErr("বাড়তি রিমাইন্ডার",e)}
 }
 
@@ -171,32 +172,32 @@ function at(day,hm){var p=String(hm||"").split(":");return new Date(day.getFullY
 for(var o=0;o<=2;o++){
 var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),ds=(typeof ymd==="function"?ymd(day):day.toISOString().slice(0,10));
 if(x.digest.on){
-out.push({id:"mh-dg-am",at:at(day,x.digest.am),until:at(day,x.digest.am)+3600000,title:"আজকের কাজ",body:"আজকের কাজগুলো দেখে নিন",tag:"mh-dg-am|"+ds});
-out.push({id:"mh-dg-pm",at:at(day,x.digest.pm),until:at(day,x.digest.pm)+3600000,title:"আজ এখনো বাকি",body:"বাকি কাজগুলো দেখে নিন",tag:"mh-dg-pm|"+ds})}
-if(x.night.on)out.push({id:"mh-night",at:at(day,x.night.time),until:at(day,x.night.time)+3600000,title:"খরচের হিসাব",body:"আজ কোনো খরচের হিসাব আছে? হিসাব পাতায় যোগ করে নিন",tag:"mh-night|"+ds});
+out.push({id:"mh-dg-am",at:at(day,x.digest.am),until:at(day,x.digest.am)+3600000,title:"আজকের কাজ",body:"আজকের কাজগুলো দেখে নিন",tag:"mh-dg-am|"+ds+"|"+x.digest.am});
+out.push({id:"mh-dg-pm",at:at(day,x.digest.pm),until:at(day,x.digest.pm)+3600000,title:"আজ এখনো বাকি",body:"বাকি কাজগুলো দেখে নিন",tag:"mh-dg-pm|"+ds+"|"+x.digest.pm})}
+if(x.night.on)out.push({id:"mh-night",at:at(day,x.night.time),until:at(day,x.night.time)+3600000,title:"খরচের হিসাব",body:"আজ কোনো খরচের হিসাব আছে? হিসাব পাতায় যোগ করে নিন",tag:"mh-night|"+ds+"|"+x.night.time});
 if(x.rozaRm.on&&typeof prTimesSet==="function"&&typeof pxHijri==="function"){
 var h=pxHijri(day,0),wd=day.getDay();
 if(h.m===9||(x.rozaRm.wk&&(wd===1||wd===4))){
 var T=prTimesSet(day);
-if(T.sehriEnd)out.push({id:"mh-sehri",at:T.sehriEnd.getTime()-(+x.rozaRm.sh||0)*60000,until:T.sehriEnd.getTime(),title:"সেহরির সময় শেষ হতে চলেছে",body:"সেহরি শেষ "+(typeof prFmt==="function"?prFmt(T.sehriEnd):mhHm(T.sehriEnd)),tag:"mh-sehri|"+ds});
+if(T.sehriEnd)out.push({id:"mh-sehri",at:T.sehriEnd.getTime()-(+x.rozaRm.sh||0)*60000,until:T.sehriEnd.getTime(),title:"সেহরির সময় শেষ হতে চলেছে",body:"সেহরি শেষ "+(typeof prFmt==="function"?prFmt(T.sehriEnd):mhHm(T.sehriEnd)),tag:"mh-sehri|"+ds+"|"+x.rozaRm.sh});
 if(x.rozaRm.ift&&T.iftar)out.push({id:"mh-iftar",at:T.iftar.getTime(),until:T.iftar.getTime()+3600000,title:"ইফতারের সময় হয়েছে",body:"আলহামদুলিল্লাহ",tag:"mh-iftar|"+ds})}
 var tm=pxHijri(new Date(day.getFullYear(),day.getMonth(),day.getDate()+1),0);
-if(tm.m===9&&x.rozaRm.ni)out.push({id:"mh-roza-night",at:at(day,x.rozaRm.ni),until:at(day,x.rozaRm.ni)+3600000,title:"কাল রোজা",body:"নিয়ত ও সেহরির কথা মনে রাখুন",tag:"mh-roza-night|"+ds})}
+if(tm.m===9&&x.rozaRm.ni)out.push({id:"mh-roza-night",at:at(day,x.rozaRm.ni),until:at(day,x.rozaRm.ni)+3600000,title:"কাল রোজা",body:"নিয়ত ও সেহরির কথা মনে রাখুন",tag:"mh-roza-night|"+ds+"|"+x.rozaRm.ni})}
 if(typeof occs==="function")occs().forEach(function(k){
 if(k.d!==ds||k.done||!k.tm||!k.src||k.src.rm==null||k.src.rm==="")return;
 var ev=at(day,k.tm);
-out.push({id:"task-"+(k.src.id||k.t),at:ev-(+k.src.rm)*60000,until:ev+1800000,title:k.t,body:+k.src.rm?mhBn(+k.src.rm)+" মিনিট পরে":"এখন",tag:"rm-"+(k.src.id||k.t)+"-"+ds})});
+out.push({id:"task-"+(k.src.id||k.t),at:ev-(+k.src.rm)*60000,until:ev+1800000,title:k.t,body:+k.src.rm?mhBn(+k.src.rm)+" মিনিট পরে":"এখন",tag:"rm-"+(k.src.id||k.t)+"-"+ds+"|"+k.tm+"|"+k.src.rm})});
 (mhGet("meet",{meets:[]}).meets||[]).forEach(function(m){
 if(m.fin||m.date!==ds||!m.time)return;var t=at(day,m.time);
-out.push({id:"mh-meet-"+m.id,at:t-3600000,until:t,title:"সাক্ষাৎ আসছে",body:(m.name||"সাক্ষাৎ")+" "+m.time+"-এ"+(m.place?" · "+m.place:""),tag:"mh-meet-"+m.id+"|"+ds})});
+out.push({id:"mh-meet-"+m.id,at:t-3600000,until:t,title:"সাক্ষাৎ আসছে",body:(m.name||"সাক্ষাৎ")+" "+m.time+"-এ"+(m.place?" · "+m.place:""),tag:"mh-meet-"+m.id+"|"+ds+"|"+m.time})});
 ((mhGet("study",{}).exams)||[]).forEach(function(ex){
 if(ex.d!==ds||ex.done)return;var t=ex.t?at(day,ex.t):at(day,"07:00");
-out.push({id:"mh-exam-"+ex.id,at:t-3600000,until:t+3600000,title:"আজ পরীক্ষা",body:ex.n+(ex.t?" · "+ex.t:"")+(ex.r?" · রুম "+ex.r:""),tag:"mh-exam-"+ex.id+"|"+ds})});
+out.push({id:"mh-exam-"+ex.id,at:t-3600000,until:t+3600000,title:"আজ পরীক্ষা",body:ex.n+(ex.t?" · "+ex.t:"")+(ex.r?" · রুম "+ex.r:""),tag:"mh-exam-"+ex.id+"|"+ds+"|"+(ex.t||"")})});
 }
 (mhGet("items",{items:[]}).items||[]).forEach(function(it){
 if(!it.end)return;var d=mhDaysBetween(mhToday(),it.end);
 if(d===7||d===1||d===0){var t=at(now,"09:00");
-out.push({id:"mh-item-"+it.id,at:t,until:t+86400000,title:"জিনিসের মেয়াদ",body:it.name+" — "+(d===0?"আজই মেয়াদ শেষ":mhBn(d)+" দিন বাকি"),tag:"mh-item-"+it.id+"-"+d})}});
+out.push({id:"mh-item-"+it.id,at:t,until:t+86400000,title:"জিনিসের মেয়াদ",body:it.name+" — "+(d===0?"আজই মেয়াদ শেষ":mhBn(d)+" দিন বাকি"),tag:"mh-item-"+it.id+"-"+it.end+"-"+d})}});
 return out.filter(function(e){return e.until>Date.now()-60000});
 }
 mhApplyAccent();
