@@ -1,15 +1,19 @@
 /* আমার কাজ · mh-ai.js — Gemini AI সহকারী।
    বললে/লিখলে কাজ যোগ, খরচ/আয় বসানো, প্রশ্নের উত্তর।
    API key শুধু এই ডিভাইসে থাকে (amarKajGemKey), সিঙ্ক হয় না। */
-function mhAiKey(){try{return localStorage.getItem("amarKajGemKey")||""}catch(e){return""}}
+function mhAiKey(){var x=mhExtra();if(x.gemKey)return x.gemKey;
+try{var k=localStorage.getItem("amarKajGemKey")||"";if(k){x.gemKey=k;mhExtraSave(x)}return k}catch(e){return""}}
 function mhAiOpen(){
 var old=document.getElementById("mhAiSheet");if(old)old.remove();
 var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
 var box=mhEl("div","mh-ai-box card");
 box.appendChild(mhEl("b",null,"🤖 AI সহকারী"));
 box.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”"));
-var key=mhInput("password","Gemini API key (একবার বসালেই হবে)",mhAiKey());
-box.appendChild(mhField("API key",key));
+var saved=mhAiKey();
+var key=mhInput("password","Gemini API key বসান","");
+if(saved){var kr=mhEl("div","acts");kr.appendChild(mhEl("small",null,"🔑 API key সংরক্ষিত আছে ✓ (সব ডিভাইসে সিঙ্ক হয়)"));
+kr.appendChild(mhBtn("বদলান","ghost",function(){kr.replaceWith(mhField("নতুন API key",key))}));
+box.appendChild(kr)}else box.appendChild(mhField("API key",key));
 var ta=document.createElement("textarea");ta.rows=3;ta.placeholder="এখানে লিখুন…";
 box.appendChild(ta);
 var out=mhEl("div","mh-ai-out");box.appendChild(out);
@@ -21,7 +25,8 @@ var r=new SR();r.lang="bn-BD";r.onresult=function(e){ta.value=e.results[0][0].tr
 r.onerror=function(){out.textContent="শোনা যায়নি, আবার বলুন"};r.start();out.textContent="শুনছি…";});
 acts.appendChild(mic);
 acts.appendChild(mhBtn("পাঠান","primary",function(){
-var k=key.value.trim();if(k)try{localStorage.setItem("amarKajGemKey",k)}catch(e){}
+var k=key.value.trim()||mhAiKey();
+if(key.value.trim()){var e=mhExtra();e.gemKey=key.value.trim();mhExtraSave(e)}
 if(!k){out.textContent="আগে Gemini API key বসান (aistudio.google.com থেকে ফ্রি)";return}
 if(!ta.value.trim()){out.textContent="কিছু লিখুন বা বলুন";return}
 out.textContent="ভাবছি…";mhAiAsk(k,ta.value.trim(),out);}));
