@@ -445,6 +445,41 @@ c4.appendChild(a4);R.appendChild(c4);
 
 
 /* ব্যবহারের হিসাব: কতদিন ব্যবহার হলো, কবে বদলাতে হবে (যেমন এয়ার ফ্রেশনার) */
+
+/* দাঁত ও চোখের চেকআপ: ৬ মাস পর মনে করানো */
+function mhHealthSection(R){
+var x=mhExtra();x.health=x.health||{};
+var c=mhCard("দাঁত ও চোখের চেকআপ","৬ মাস পর পর মনে করিয়ে দেবে");
+[["teeth","🦷 দাঁতের চেকআপ"],["eye","👁️ চোখের পরীক্ষা"]].forEach(function(k){
+var last=x.health[k[0]]||"",next=last?mhAddDays(last,180):"",left=next?mhDaysBetween(mhToday(),next):null;
+var row=mhRow(k[1],last?(left>0?mhBn(left)+" দিন বাকি":"সময় হয়ে গেছে ⚠️"):"তারিখ দেওয়া নেই",
+last?("শেষ: "+mhDateBn(last)+" · পরের: "+mhDateBn(next)):"");
+row.appendChild(mhBtn("আজ করেছি","rs",function(){var e=mhExtra();e.health=e.health||{};e.health[k[0]]=mhToday();mhExtraSave(e);toast("লেখা হয়েছে ✓");mhItemsDraw()}));
+c.appendChild(row)});
+R.appendChild(c);
+}
+/* প্রিয়জনের জন্মদিন/বিশেষ দিন */
+function mhBdaySection(R){
+var x=mhExtra();x.bdays=x.bdays||[];
+var c=mhCard("জন্মদিন ও বিশেষ দিন","৭ দিন আগে ও আগের দিন মনে করিয়ে দেবে");
+x.bdays.slice().sort(function(a,b){return mhBdayLeft(a.d)-mhBdayLeft(b.d)}).forEach(function(b,i){
+var left=mhBdayLeft(b.d);
+var row=mhRow(b.n,left===0?"আজই 🎉":mhBn(left)+" দিন বাকি",mhDateBn(mhToday().slice(0,5)+b.d)+(b.g?" · উপহার: "+b.g:""));
+row.appendChild(mhBtn("মুছুন","rs",function(){var e=mhExtra();e.bdays.splice(e.bdays.indexOf(b),1);mhExtraSave(e);mhItemsDraw()}));
+c.appendChild(row)});
+var nn=mhInput("text","নাম"),dd=mhInput("date",""),gg=mhInput("text","উপহারের নোট (ঐচ্ছিক)");
+c.appendChild(mhField("নাম",nn));c.appendChild(mhField("জন্মদিন",dd));c.appendChild(mhField("উপহারের নোট",gg));
+c.appendChild(mhBtn("যোগ করুন","primary",function(){
+if(!nn.value.trim()||!dd.value){toast("নাম ও তারিখ দিন");return}
+var e=mhExtra();e.bdays=e.bdays||[];e.bdays.push({n:nn.value.trim(),d:dd.value.slice(5),g:gg.value.trim()});
+mhExtraSave(e);toast("যোগ হয়েছে ✓");mhItemsDraw()}));
+R.appendChild(c);
+}
+function mhBdayLeft(md){
+var t=mhToday(),y=+t.slice(0,4),cand=y+"-"+md;
+if(cand<t)cand=(y+1)+"-"+md;
+return mhDaysBetween(t,cand);
+}
 function mhUseSection(R){
 var x=mhExtra(),today=mhToday();
 mhHead(R,"ব্যবহারের হিসাব");
@@ -506,6 +541,13 @@ if(typeof mhNotify==="function")mhNotify("ওষুধের মেয়াদ 
 var due=mhAddDays(m.start,m.days),k="use-"+m.name+"-"+due;
 if(mhDaysBetween(today,due)<=0&&!x.medFired[k]){x.medFired[k]=1;changed=true;
 if(typeof mhNotify==="function")mhNotify("বদলানোর সময় হয়েছে",m.name+" বদলানোর তারিখ "+mhDateBn(due)+" ছিল")}});
+if(x.health){["teeth","eye"].forEach(function(k){var last=x.health[k];if(!last)return;
+var left=mhDaysBetween(today,mhAddDays(last,180));
+if(left<=0&&x["hl-"+k]!==today){x["hl-"+k]=today;changed=true;
+if(typeof mhNotify==="function")mhNotify(k==="teeth"?"দাঁতের চেকআপের সময়":"চোখের পরীক্ষার সময়","৬ মাস হয়ে গেছে, চেকআপ করে নিন")}})}
+(x.bdays||[]).forEach(function(b){var left=mhBdayLeft(b.d);
+if((left===7||left===1||left===0)&&x["bd-"+b.n+"-"+left]!==today){x["bd-"+b.n+"-"+left]=today;changed=true;
+if(typeof mhNotify==="function")mhNotify(b.n+"-এর জন্মদিন "+(left===0?"আজই 🎉":left===1?"আগামীকাল":"৭ দিন পর"),b.g?("উপহার: "+b.g):"মনে করে শুভেচ্ছা জানান")}});
 if(x.reconDay&&mhDaysBetween(x.reconDay,today)>=7&&x.reconRm!==today){x.reconRm=today;changed=true;
 if(typeof mhNotify==="function")mhNotify("ব্যালেন্স মিলিয়ে নিন","এক সপ্তাহ হলো ব্যালেন্স মিলানো হয়নি — হিসাব পেজে গিয়ে মিলিয়ে নিন")}
 if(changed)mhExtraSave(x)}catch(e){}},30000);
