@@ -89,6 +89,15 @@ if(typeof dsKick==="function")dsKick();}
 if(typeof dsReg==="function")dsReg({id:"mhc",name:"AI কথাবার্তা",ls:"amarKajAiChatDays",
 cfg:{ls:"amarKajAiChat",def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},
 merge:function(loc,rem){var a=(loc&&loc.h)||[],b=(rem&&rem.h)||[];return{h:b.length>=a.length?b:a}}}});
+function mhAiMem(){try{var c=JSON.parse(localStorage.getItem("amarKajAiMem")||"{}");return c.m||[]}catch(e){return[]}}
+function mhAiMemAdd(list){if(!list||!list.length)return;var m=mhAiMem();
+list.forEach(function(x){if(x&&m.indexOf(x)<0)m.push(x)});if(m.length>200)m=m.slice(-200);
+try{localStorage.setItem("amarKajAiMem",JSON.stringify({m:m}))}catch(e){}
+if(typeof dsKick==="function")dsKick();}
+if(typeof dsReg==="function")dsReg({id:"mhm2",name:"AI স্মৃতি",ls:"amarKajAiMemDays",
+cfg:{ls:"amarKajAiMem",def:{},clean:function(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}},
+merge:function(loc,rem){var a=(loc&&loc.m)||[],b=(rem&&rem.m)||[],o=b.slice();
+a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return{m:o}}}});
 function mhAiPrompt(text){
 var today=mhToday(),ctx="";
 try{var td=(typeof tasks!=="undefined"?tasks:[]).filter(function(t){return t.d===today}).map(function(t){return t.t}).join(", ");
@@ -98,6 +107,7 @@ var meds=(mhExtra().meds||[]).map(function(m){return m.name}).join(", ");
 if(meds)ctx+="ওষুধ: "+meds+"। ";
 if(typeof kbLoad==="function"){var bk=kbLoad().filter(function(b){return b.st==="now"}).map(function(b){return b.n}).join(", ");
 if(bk)ctx+="পড়ছেন: "+bk+"। "}}catch(e){}
+var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
 var head=text==null?
 "তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+"সঙ্গে দেওয়া অডিওতে ব্যবহারকারী বাংলায় বলেছে — মন দিয়ে শুনে ঠিক যা বলেছে তাই বোঝো, অনুমান করে বদলিও না।\n"+
@@ -119,6 +129,8 @@ return head+
 "{\"type\":\"book\",\"title\":\"বইয়ের নামের অংশ\",\"page\":কত পৃষ্ঠা পর্যন্ত পড়া} অথবা {\"type\":\"book\",\"title\":\"...\",\"add\":আজ কত পৃষ্ঠা পড়া}\n"+
 "{\"type\":\"medicine\",\"name\":\"ওষুধের নামের অংশ\"} — ওষুধ খেয়েছি বললে\n"+
 "{\"type\":\"note\",\"person\":\"নাম\",\"text\":\"নোট\"} — কারো তথ্য/নোট রাখতে বললে\n"+
+"JSON-এ \"memory\":[]-ও দাও — ব্যবহারকারীর সম্পর্কে নতুন স্থায়ী তথ্য (পছন্দ, নিয়ম, তারিখ, মানুষ, সিদ্ধান্ত) থাকলে ছোট বাক্যে লেখো, না থাকলে খালি।\n"+
+"আগের কথা/স্মৃতির সঙ্গে এখনকার নির্দেশ মিল না খেলে বা ভুল মনে হলে কাজ করার আগে reply-তে জিজ্ঞেস করো: আগে এভাবে বলেছিলেন, এখন এভাবে বলছেন — কোনটা করব? তখন actions খালি রাখো।\n"+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
 }
 var mhAiLastText="";
@@ -132,7 +144,7 @@ var t=((j.candidates||[])[0]||{}).content;var raw=t&&t.parts&&t.parts[0]&&t.part
 if(!raw){out.textContent="AI উত্তর দেয়নি: "+((j.error&&j.error.message)||"key ঠিক আছে কিনা দেখুন");return}
 var o;try{o=JSON.parse(raw)}catch(e){out.textContent=raw;return}
 var done=mhAiApply(o.actions||[]);
-mhAiHistSave(o.heard||mhAiLastText||"",o.reply||"");
+mhAiMemAdd(o.memory);mhAiHistSave(o.heard||mhAiLastText||"",o.reply||"");
 out.textContent=(o.heard?"🎤 শুনেছি: “"+o.heard+"”\n":"")+(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
 }
