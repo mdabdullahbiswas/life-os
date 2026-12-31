@@ -131,6 +131,42 @@ ctx+="পড়াশোনা: আজ "+mhFmtMin(smin)+" (দৈনিক ল�
 mhStudySubjects(so).map(function(s){return s.name}).join(", ")+"। ";
 var nex=so.exams.filter(function(e){return!e.done&&e.d>=today}).sort(function(a,b){return a.d<b.d?-1:1})[0];
 if(nex)ctx+="পরের পরীক্ষা: "+nex.n+" "+nex.d+" তারিখে। "}}catch(e){}
+
+try{var kh=mhKhataData(),kn=Object.keys(kh.ppl||{});
+(kh.led||[]).forEach(function(e){if(e.p&&kn.indexOf(e.p)<0)kn.push(e.p)});
+var kb=kn.map(function(n){return{n:n,b:typeof mhKhataBal==="function"?mhKhataBal(kh,n):0}})
+.filter(function(x){return Math.abs(x.b)>0.004})
+.sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b)}).slice(0,12);
+if(kb.length)ctx+="খাতা: "+kb.map(function(x){return x.n+" "+(x.b>0?"পাবেন ":"দেবেন ")+mhMoney(Math.abs(x.b))}).join(", ")+"। "}catch(e){}
+try{if(typeof occs==="function"){var lim=mhAddDays(today,7);
+var nx=occs().filter(function(o){return !o.done&&o.d>today&&o.d<=lim})
+.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).slice(0,20);
+if(nx.length)ctx+="সামনের ৭ দিনের কাজ: "+nx.map(function(o){return o.d+" "+o.t+(o.tm?" ("+o.tm+")":"")}).join("; ")+"। "}}catch(e){}
+try{var mon=today.slice(0,7),cats={},mtot=0,mtin=0;
+(mhWalletData().fin||[]).forEach(function(f){
+if(f.hist||(f.d||"").slice(0,7)!==mon)return;
+if(f.t==="in"){mtin+=+f.a||0;return}
+if(f.c==="recon")return;
+var cn=f.cn||f.c||"অন্যান্য";cats[cn]=(cats[cn]||0)+(+f.a||0);mtot+=+f.a||0});
+var cl=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,8);
+ctx+="এ মাসের খরচ মোট "+mhMoney(mtot)+(cl.length?" ("+cl.map(function(c){return c+" "+mhMoney(cats[c])}).join(", ")+")":"")+
+", আয় "+mhMoney(mtin)+"। "}catch(e){}
+try{var its=(mhItemsData().items||[]).filter(function(it){return it.end})
+.map(function(it){return{n:it.name,end:it.end,d:mhDaysBetween(today,it.end)}})
+.filter(function(x){return x.d<=60})
+.sort(function(a,b){return a.d-b.d}).slice(0,10);
+if(its.length)ctx+="জিনিসের মেয়াদ: "+its.map(function(x){
+return x.n+" "+x.end+(x.d<0?" (মেয়াদ শেষ "+mhBn(-x.d)+" দিন আগে)":x.d===0?" (আজই শেষ)":" ("+mhBn(x.d)+" দিন বাকি)")}).join(", ")+"। ";
+var bds=(mhExtra().bdays||[]).slice();
+if(typeof mhBdayLeft==="function")bds.sort(function(a,b){return mhBdayLeft(a.d)-mhBdayLeft(b.d)});
+bds=bds.slice(0,10);
+if(bds.length)ctx+="জন্মদিন: "+bds.map(function(b){
+return b.n+" "+b.d+(typeof mhBdayLeft==="function"?" ("+mhBn(mhBdayLeft(b.d))+" দিন বাকি)":"")+(b.g?" উপহার: "+b.g:"")}).join(", ")+"। "}catch(e){}
+try{if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
+var PT=prTimesSet(new Date()),tz=typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined;
+var pw=[["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
+var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return x[1]+" "+prFmt(PT[x[0]],tz)});
+if(pl.length)ctx+="আজকের নামাজের সময়: "+pl.join(", ")+"। "}}catch(e){}
 var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
 var head=text==null?
@@ -161,6 +197,7 @@ return head+
 "পড়াশোনার কোচ হিসেবে: পরীক্ষা সামনে বললে বিষয় অনুযায়ী দিন ধরে পড়ার রুটিন বানিয়ে reply-তে দাও এবং প্রতিটি পড়ার সেশন task action-এ তারিখ-সময়সহ যোগ করো (নামাজ ও ঘুমের সময় বাদ রেখে, একদিনে অতিরিক্ত চাপ নয়); পরীক্ষার তারিখ জানা গেলে exam action-ও দাও। পড়ার হিসাব এলে আজকের লক্ষ্যের সঙ্গে মিলিয়ে ছোট উৎসাহ বা পরামর্শ দাও।\n"+
 "নামাজের যত্ন: উপরের গত ৭ দিনের হিসাব দেখো — কোনো ওয়াক্ত বারবার বাদ গেলে নামাজ প্রসঙ্গ এলে বা জিজ্ঞেস করলে নরমভাবে সেটা ধরিয়ে দিয়ে বাস্তবসম্মত পরামর্শ দাও (যেমন আগের ওয়াক্তের সঙ্গে জুড়ে দেওয়া, রিমাইন্ডার), কাজা বাকি থাকলে আদায়ের কথা মনে করিয়ে দাও। কখনো বকা বা লজ্জা দিও না, উৎসাহ দাও।\n"+
 "লক্ষ্য: বড় লক্ষ্য বললে memory-তে \"লক্ষ্য: ...\" লিখে রাখো, সেটাকে ছোট ছোট ধাপে ভেঙে প্রথম ধাপগুলো task action-এ তারিখসহ যোগ করো, reply-তে ধাপগুলো বুঝিয়ে দাও। পরে অগ্রগতি জিজ্ঞেস করলে স্মৃতির লক্ষ্য আর আজকের কাজ/পড়া/নামাজের হিসাব মিলিয়ে কোথায় এগিয়েছেন বলো ও পরের ধাপ সাজেস্ট করো।\n"+
+"{\"type\":\"setting\",\"key\":\"...\",\"value\":...} — সেটিং বদলাতে বললে। key হতে পারে: accent (os/gold/emerald/navy/burgundy), lang (bn/en), nt_sound (1/0), prayer_reminder (মিনিট, বা \"fajr 10\"), azan/jamaat (\"fajr 05:10\"), jamaat_rm (মিনিট), study_goal (মিনিট), wallet_amount_hide (1/0), wallet_hide/wallet_show (ওয়ালেটের নাম)\n"+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
 }
 var mhAiLastText="";
@@ -287,6 +324,43 @@ var so3=mhStudyData(),dup=so3.exams.some(function(e){return e.n===a.name&&e.d===
 if(dup)done.push("পরীক্ষা আগেই আছে: "+a.name);
 else{so3.exams.push({id:mhId("ex"),n:a.name,d:a.date,t:a.time||"",r:"",done:0});
 mhStudySave(so3);done.push("পরীক্ষা যোগ: "+a.name+" ("+mhDateBn(a.date)+")");}}
+
+if(a.type==="setting"&&a.key){
+var sk=String(a.key),sv=a.value,xs=mhExtra(),okS=false,msgS="";
+try{
+if(sk==="accent"&&["os","gold","emerald","navy","burgundy"].indexOf(sv)>=0){
+xs.accent=sv;mhExtraSave(xs);if(typeof mhApplyAccent==="function")mhApplyAccent();okS=true;msgS="থিম বদলানো হয়েছে";}
+else if(sk==="lang"&&(sv==="bn"||sv==="en")){
+xs.lang=sv;mhExtraSave(xs);okS=true;msgS="ভাষা বদলানো হয়েছে (অ্যাপ আবার খুললে দেখা যাবে)";}
+else if(sk==="nt_sound"){xs.ntSound=(sv===0||sv==="0"||sv===false||sv==="off")?0:1;
+mhExtraSave(xs);okS=true;msgS=xs.ntSound?"নোটিফিকেশনের শব্দ চালু":"নোটিফিকেশনের শব্দ বন্ধ";}
+else if(sk==="jamaat_rm"&&+sv>=0){xs.jamaatRm=+sv;mhExtraSave(xs);okS=true;msgS="জামাত রিমাইন্ডার "+mhBn(+sv)+" মিনিট আগে";}
+else if((sk==="azan"||sk==="jamaat")){
+var parts=String(sv).trim().split(/\s+/),wk2=parts[0],tm2=parts[1]||"";
+if(["fajr","dhuhr","asr","maghrib","isha"].indexOf(wk2)>=0&&/^\d{1,2}:\d{2}$/.test(tm2)){
+xs[sk]=xs[sk]||{};xs[sk][wk2]=tm2;mhExtraSave(xs);okS=true;
+msgS=(sk==="azan"?"আজানের":"জামাতের")+" সময় বসানো হয়েছে: "+wk2+" "+tm2}}
+else if(sk==="prayer_reminder"&&typeof PRM!=="undefined"){
+var pp=String(sv).trim().split(/\s+/),mins2,wk3=null;
+if(pp.length>1){wk3=pp[0];mins2=+pp[1]}else mins2=+pp[0];
+if(mins2>=0){var targets=wk3?[wk3]:["fajr","dhuhr","asr","maghrib","isha"];
+targets.forEach(function(w){if(PRM.farz[w]){PRM.farz[w].on=true;PRM.farz[w].st=mins2}});
+if(typeof prmSave==="function")prmSave();okS=true;
+msgS="নামাজের রিমাইন্ডার "+mhBn(mins2)+" মিনিট আগে বসানো হয়েছে"}}
+else if(sk==="study_goal"&&+sv>0&&typeof mhStudyData==="function"){
+var so4=mhStudyData();so4.goal=Math.max(15,Math.min(720,Math.round(+sv)));
+mhStudySave(so4);okS=true;msgS="পড়ার দৈনিক লক্ষ্য "+mhFmtMin(so4.goal)}
+else if(sk==="wallet_amount_hide"){var w9=mhWalletData();
+w9.hide=(sv===0||sv==="0"||sv===false||sv==="off"||sv==="show")?0:1;
+mhSet("wallet",w9);if(typeof mhWalletDraw==="function")mhWalletDraw();okS=true;
+msgS=w9.hide?"ওয়ালেটের অঙ্ক লুকানো হয়েছে":"ওয়ালেটের অঙ্ক দেখানো হচ্ছে"}
+else if(sk==="wallet_hide"||sk==="wallet_show"){var w10=mhWalletData(),hitW=null;
+w10.wal.forEach(function(y){if(!hitW&&(y.id===sv||(y.n&&y.n.indexOf(String(sv))>=0)))hitW=y});
+if(hitW){hitW.h=sk==="wallet_hide"?1:0;mhSet("wallet",w10);
+if(typeof mhWalletDraw==="function")mhWalletDraw();okS=true;
+msgS=hitW.n+" ওয়ালেট "+(hitW.h?"লুকানো":"দেখানো")+" হয়েছে"}}
+}catch(e){}
+done.push(okS?msgS:"⚠️ এই সেটিং বদলাতে পারিনি: "+sk);}
 });
 if(done.length&&typeof dsKick==="function")dsKick();
 return done}
