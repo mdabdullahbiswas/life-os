@@ -1,6 +1,6 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v187";
+const V = "amar-kaj-v188";
 // অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest", "./logo-bkash.png", "./logo-nagad.png", "./logo-rocket.png",
@@ -48,6 +48,7 @@ const CODE = [
   "./mh-ibadat.js",
   "./mh-home.js",
   "./mh-lang.js",
+  "./mh-ai.js",
   "./app.js"
 ];
 const ASSETS = ["./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter-400.woff", "./inter-600.woff"];
