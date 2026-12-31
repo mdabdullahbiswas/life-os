@@ -1,0 +1,19 @@
+{
+  "appId": "bd.lifeos.app",
+  "appName": "Life OS",
+  "webDir": "www",
+  "server": {
+    "url": "https://amar-life.pages.dev",
+    "cleartext": false,
+    "allowNavigation": ["amar-life.pages.dev"]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#6b4fd8"
+    }
+  }
+}
