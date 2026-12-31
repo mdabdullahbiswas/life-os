@@ -37,13 +37,13 @@ var prompt="তুমি Life OS অ্যাপের সহকারী। আ
 "{\"type\":\"task\",\"title\":\"কাজের নাম\",\"date\":\"YYYY-MM-DD\",\"time\":\"HH:MM বা খালি\"}\n"+
 "{\"type\":\"money\",\"dir\":\"out বা in\",\"amount\":সংখ্যা,\"note\":\"বিবরণ\",\"wallet\":\"cash/bkash/nagad/rocket\"}\n"+
 "কাজ যোগ/খরচের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো।";
-fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(key),{
+fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{
 method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
 generationConfig:{responseMimeType:"application/json"}})})
 .then(function(r){return r.json()}).then(function(j){
 var t=((j.candidates||[])[0]||{}).content;var raw=t&&t.parts&&t.parts[0]&&t.parts[0].text;
-if(!raw){out.textContent="AI উত্তর দেয়নি — key ঠিক আছে কিনা দেখুন";return}
+if(!raw){out.textContent="AI উত্তর দেয়নি: "+((j.error&&j.error.message)||"key ঠিক আছে কিনা দেখুন");return}
 var o;try{o=JSON.parse(raw)}catch(e){out.textContent=raw;return}
 var done=[];
 (o.actions||[]).forEach(function(a){
