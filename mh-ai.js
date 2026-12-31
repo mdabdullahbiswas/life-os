@@ -102,9 +102,12 @@ merge:function(loc,rem){var a=(loc&&loc.m)||[],b=(rem&&rem.m)||[],o=b.slice();
 a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return{m:o}}}});
 function mhAiPrompt(text){
 var today=mhToday(),ctx="";
-try{var td=(typeof tasks!=="undefined"?tasks:[]).filter(function(t){return t.d===today}).map(function(t){return t.t}).join(", ");
+try{var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}):[];
+var td=occ.filter(function(o){return !o.done}).map(function(o){return o.t+(o.tm?" ("+o.tm+")":"")}).join(", ");
+var tdDone=occ.filter(function(o){return o.done}).map(function(o){return o.t}).join(", ");
 var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
-ctx="আজকের কাজ: "+(td||"নেই")+"। ব্যালেন্স: "+w0.wal.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"। ";
+ctx="আজকের বাকি কাজ (টিক দেওয়া বাদে): "+(td||"নেই")+"। আজ শেষ করা কাজ (টিক দেওয়া, বাকি নয়): "+(tdDone||"নেই")+"। "+
+"বাকি কাজ জিজ্ঞেস করলে শুধু বাকি তালিকার কাজ বলবে, শেষ করা কাজ বাকি হিসেবে বলবে না। "+"ব্যালেন্স: "+w0.wal.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"। ";
 var meds=(mhExtra().meds||[]).map(function(m){return m.name}).join(", ");
 if(meds)ctx+="ওষুধ: "+meds+"। ";
 if(typeof kbLoad==="function"){var bk=kbLoad().filter(function(b){return b.st==="now"}).map(function(b){return b.n}).join(", ");
