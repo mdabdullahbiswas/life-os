@@ -136,7 +136,7 @@ c.appendChild(el("div","tr-sub","গত ৭ দিন: "+prBn(tot)+"/"+prBn(7*TR
 c.appendChild(bars);
 
 var names={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"},pr=el("div","tr-per");
-TR_KEYS.forEach(function(x){pr.appendChild(el("span",null,names[x]+" "+prBn(per[x])+"/"+prBn(7)))});
+TR_KEYS.forEach(function(x){pr.appendChild(el("span",null,(typeof prName==="function"?prName(x,new Date()):names[x])+" "+prBn(per[x])+"/"+prBn(7)))});
 c.appendChild(pr)}
 
 /* ---- কাজা ----
@@ -203,9 +203,10 @@ var r=el("div","tr-qrow");
 r.appendChild(el("span","tr-qd",g.d.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"long"})));
 var ch=el("span","tr-qch");
 g.items.forEach(function(x){
-var b=el("button","tr-qk",TR_QNAMES[x.k]);b.type="button";
+var qn=typeof prName==="function"?prName(x.k,g.d):TR_QNAMES[x.k];
+var b=el("button","tr-qk",qn);b.type="button";
 b.setAttribute("aria-pressed",x.done?"true":"false");
-b.setAttribute("aria-label",TR_QNAMES[x.k]+" কাজা পড়েছি");
+b.setAttribute("aria-label",qn+" কাজা পড়েছি");
 b.onclick=function(){
 var q=trLoadK(TR_QZ),on;
 if(!q[g.ds])q[g.ds]={};

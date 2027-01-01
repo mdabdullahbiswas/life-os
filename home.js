@@ -131,6 +131,7 @@ x.appendChild(b)})}
 Array.prototype.forEach.call(x.querySelectorAll(".hm-wq"),function(b){
 var on=typeof trDone==="function"&&trDone(ymd(new Date()),b.dataset.k);
 b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",String(!!on));
+var _sp=b.querySelector("span");if(_sp&&typeof prName==="function")_sp.textContent=prName(b.dataset.k,now);
 var st=N.today&&N.today[b.dataset.k];
 var fut=st&&st.getTime()>now.getTime();
 b.disabled=!!fut;b.classList.toggle("fut",!!fut)});

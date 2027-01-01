@@ -66,9 +66,10 @@ R.appendChild(nzEl("h2",null,today?"আজকের নামাজের সম
 var list=nzEl("div","nz-list");list.id="nzList";
 NZ_FARZ.forEach(function(f){
 var p=P.filter(function(x){return x.key===f[0]})[0];
+var fname=typeof prName==="function"?prName(f[0],day):f[1];
 var r=nzEl("div","nz-row");r.dataset.k=f[0];
-if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],f[1],nzOff,p.start,p.end);
-var nb=nzEl("b");nb.appendChild(pzIcon(f[0]));nb.appendChild(document.createTextNode(f[1]));r.appendChild(nb);
+if(typeof trCheck==="function"&&p)trCheck(r,ymd(day),f[0],fname,nzOff,p.start,p.end);
+var nb=nzEl("b");nb.appendChild(pzIcon(f[0]));nb.appendChild(document.createTextNode(fname));r.appendChild(nb);
 var t=nzEl("span","nz-t");
 t.appendChild(nzEl("em",null,p?prFmt(p.start,tz):"—"));
 t.appendChild(nzEl("small",null,p?"শেষ "+prFmt(p.end,tz):""));
@@ -90,7 +91,7 @@ sel.value=x.jamaatRm==null?10:x.jamaatRm;
 var sv=nzEl("button","primary","সংরক্ষণ করুন");sv.type="button";
 sv.onclick=function(){if(ai.value)x.azan[f[0]]=ai.value;else delete x.azan[f[0]];
 if(ji.value)x.jamaat[f[0]]=ji.value;else delete x.jamaat[f[0]];
-x.jamaatRm=+sel.value;mhExtraSave(x);toast(f[1]+"র আজান ও জামাত সংরক্ষণ হয়েছে");nzDraw()};
+x.jamaatRm=+sel.value;mhExtraSave(x);toast(fname+"র আজান ও জামাত সংরক্ষণ হয়েছে");nzDraw()};
 [["আজান",ai],["জামাত",ji],["নোটিফিকেশন",sel]].forEach(function(fd){var lb=nzEl("label","nz-aj-f");lb.appendChild(nzEl("span",null,fd[0]));lb.appendChild(fd[1]);pn.appendChild(lb)});
 try{if(typeof PRM!=="undefined"&&PRM.farz[f[0]]){
 var rc=PRM.farz[f[0]];
@@ -108,7 +109,8 @@ on.onchange=apply;st.onchange=apply;en.onchange=apply}}catch(e){}
 pn.appendChild(sv);
 try{var g=(typeof NF_SUN!=="undefined"?NF_SUN:[]).filter(function(z){return z[0]===f[0]})[0];
 if(g){var rk=nzEl("div","nz-rk");rk.appendChild(nzEl("b",null,"রাকাতের ধারাবাহিকতা"));
-g[2].forEach(function(rr){var h=nzEl("div","nz-rk-row nf-k-"+rr[0]);
+var rrows=(f[0]==="dhuhr"&&day.getDay()===5)?[["s","সুন্নাত (মুয়াক্কাদা), ফরজের আগে",4],["f","ফরজ (খুতবাসহ)",2],["s","সুন্নাত (মুয়াক্কাদা), ফরজের পরে",4]]:g[2];
+rrows.forEach(function(rr){var h=nzEl("div","nz-rk-row nf-k-"+rr[0]);
 h.appendChild(nzEl("span",null,rr[1]));h.appendChild(nzEl("em",null,(typeof prBn==="function"?prBn(rr[2]):rr[2])+" রাকাত"));rk.appendChild(h)});
 rk.appendChild(nzEl("small",null,"হানাফি মাযহাব অনুযায়ী।"));pn.appendChild(rk)}}catch(e){}
 r.after(pn)};

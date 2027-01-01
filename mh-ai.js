@@ -329,7 +329,7 @@ try{if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
 var sal=trLoad(),wn2={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"},per=[];
 TR_KEYS.forEach(function(k){var n=0;
 for(var i=1;i<=7;i++){var d=mhAddDays(today,-i);if(sal[d]&&sal[d][k])n++}
-per.push(wn2[k]+" "+mhBn(n)+"/৭")});
+per.push((typeof prName==="function"?prName(k,new Date()):wn2[k])+" "+mhBn(n)+"/৭")});
 var tcnt=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]}).length;
 ctx+="নামাজ: গত ৭ দিনে (আজ বাদে) "+per.join(", ")+"। আজ এখন পর্যন্ত "+mhBn(tcnt)+"/৫ ওয়াক্তে টিক। ";
 if(typeof trStreak==="function")ctx+="টানা পাঁচ ওয়াক্ত পড়ার ধারা "+mhBn(trStreak().cur)+" দিন। ";
@@ -379,7 +379,7 @@ return b.n+" "+b.d+(typeof mhBdayLeft==="function"?" ("+mhBn(mhBdayLeft(b.d))+" 
 try{if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
 var PT=prTimesSet(new Date()),tz=typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined;
 var pw=[["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
-var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return x[1]+" "+mhAiTimeDate(PT[x[0]],tz)});
+var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return (typeof prName==="function"?prName(x[0],new Date()):x[1])+" "+mhAiTimeDate(PT[x[0]],tz)});
 if(pl.length)ctx+="আজকের নামাজের সময়: "+pl.join(", ")+"। "}}catch(e){}
 var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
 var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
@@ -404,7 +404,7 @@ return head+
 "{\"type\":\"khata\",\"person\":\"নাম\",\"dir\":\"give বা recv\",\"amount\":সংখ্যা}\n"+
 "{\"type\":\"item\",\"name\":\"জিনিস\",\"end\":\"YYYY-MM-DD\"}\n"+
 "{\"type\":\"birthday\",\"name\":\"নাম\",\"date\":\"MM-DD\"}\n"+
-"{\"type\":\"namaz\",\"waqt\":\"fajr/dhuhr/asr/maghrib/isha\"} — নামাজ পড়েছি বললে\n"+
+"{\"type\":\"namaz\",\"waqt\":\"fajr/dhuhr/asr/maghrib/isha\"} — নামাজ পড়েছি বললে (শুক্রবারে জুমা বললে waqt হবে dhuhr, reply-তে জুমা বলবে, যোহর নয়)\n"+
 "{\"type\":\"roza\"} — আজ রোজা রেখেছি বললে\n"+
 "{\"type\":\"zikr\",\"id\":\"subhanallah/alhamdulillah/allahuakbar/istighfar/durud\",\"count\":সংখ্যা}\n"+
 "{\"type\":\"book\",\"title\":\"বইয়ের নামের অংশ\",\"page\":কত পৃষ্ঠা পর্যন্ত পড়া} অথবা {\"type\":\"book\",\"title\":\"...\",\"add\":আজ কত পৃষ্ঠা পড়া}\n"+
@@ -489,7 +489,7 @@ if(a.type==="birthday"&&a.name&&a.date){
 var e=mhExtra();e.bdays=e.bdays||[];e.bdays.push({n:a.name,d:a.date,g:""});mhExtraSave(e);
 done.push("জন্মদিন যোগ: "+a.name);}
 if(a.type==="namaz"&&a.waqt){
-var wn={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"}[a.waqt];
+var wn=typeof prName==="function"?prName(a.waqt,new Date()):{fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"}[a.waqt];
 if(wn&&typeof trToggle==="function"){
 var fut=false;
 try{if(typeof prNowSet==="function"){var st=prNowSet(new Date()).today[a.waqt];
@@ -568,7 +568,7 @@ else if((sk==="azan"||sk==="jamaat")){
 var parts=String(sv).trim().split(/\s+/),wk2=parts[0],tm2=parts[1]||"";
 if(["fajr","dhuhr","asr","maghrib","isha"].indexOf(wk2)>=0&&/^\d{1,2}:\d{2}$/.test(tm2)){
 xs[sk]=xs[sk]||{};xs[sk][wk2]=tm2;mhExtraSave(xs);okS=true;
-msgS=(sk==="azan"?"আজানের":"জামাতের")+" সময় বসানো হয়েছে: "+({fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"}[wk2]||wk2)+" "+mhAiTime(tm2)}}
+msgS=(sk==="azan"?"আজানের":"জামাতের")+" সময় বসানো হয়েছে: "+(typeof prName==="function"?prName(wk2,new Date()):{fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"}[wk2]||wk2)+" "+mhAiTime(tm2)}}
 else if(sk==="prayer_reminder"&&typeof PRM!=="undefined"){
 var pp=String(sv).trim().split(/\s+/),mins2,wk3=null;
 if(pp.length>1){wk3=pp[0];mins2=+pp[1]}else mins2=+pp[0];
@@ -681,11 +681,11 @@ if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
 var sal=trLoad(),wn={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
 var ticked=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]});
 L.push("🕌 নামাজ: "+mhBn(ticked.length)+"/৫ ওয়াক্তে টিক"+
-(ticked.length?" ("+ticked.map(function(k){return wn[k]}).join(", ")+")":"")+"।");
+(ticked.length?" ("+ticked.map(function(k){return typeof prName==="function"?prName(k,new Date()):wn[k]}).join(", ")+")":"")+"।");
 if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
 var PT=prTimesSet(new Date()),now=Date.now(),next=null;
 TR_KEYS.forEach(function(k){if(!next&&PT[k]&&PT[k].getTime()>now)next=k});
-if(next)L.push("⏰ পরের ওয়াক্ত: "+wn[next]+" "+mhAiTimeDate(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
+if(next)L.push("⏰ পরের ওয়াক্ত: "+(typeof prName==="function"?prName(next,new Date()):wn[next])+" "+mhAiTimeDate(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
 else{var PT2=prTimesSet(new Date(now+86400000));
 if(PT2&&PT2.fajr)L.push("⏰ পরের ওয়াক্ত: ফজর (আগামীকাল) "+mhAiTimeDate(PT2.fajr,typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");}
 }}}catch(e){}

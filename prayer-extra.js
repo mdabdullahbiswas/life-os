@@ -105,7 +105,7 @@ var top=pxEl("div","hm-top");top.appendChild(pxEl("small",null,"শুক্র�
 c.appendChild(pxEl("b","pz-jt","জুমা মুবারক"));
 c.appendChild(pxEl("div","pz-cnt pz-num","")).dataset.px="jmcnt";
 c.appendChild(pxEl("small","pz-js","")).dataset.px="jmlab";
-c.appendChild(pxEl("small","pz-js","জুমার ওয়াক্ত: যোহরের ওয়াক্তে ("+prFmt(T.dhuhr,PR_DEF.tz)+" থেকে আসরের আগে)"));
+c.appendChild(pxEl("small","pz-js","জুমার ওয়াক্ত: ("+prFmt(T.dhuhr,PR_DEF.tz)+" থেকে আসরের আগে)"));
 if(home){
 var n=pxJmCount(key);
 c.appendChild(pxEl("div","pz-sum","জুমার সুন্নাত "+prBn(n)+"/"+prBn(PX_JM.length)+" · সব দেখুন"))}

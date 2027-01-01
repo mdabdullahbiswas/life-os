@@ -82,7 +82,7 @@ const D={
 /* হিজরি মাস */
 'মুহাররম':'Muharram','সফর':'Safar','রবিউল আউয়াল':'Rabi\u2019 al-Awwal','রবিউস সানি':'Rabi\u2019 al-Thani','জমাদিউল আউয়াল':'Jumada al-Awwal','জমাদিউস সানি':'Jumada al-Thani','রজব':'Rajab','শা’বান':'Sha\u2019ban','রমজান':'Ramadan','শাওয়াল':'Shawwal','জিলকদ':'Dhul Qa\u2019dah','জিলহজ':'Dhul Hijjah','হি.':'AH',
 /* নামাজ */
-'ফজর':'Fajr','যোহর':'Dhuhr','আসর':'Asr','মাগরিব':'Maghrib','এশা':'Isha','বিতর':'Witr','তাহাজ্জুদ':'Tahajjud','ইশরাক':'Ishraq','চাশত':'Duha','আওয়াবিন':'Awwabin','তারাবিহ':'Taraweeh',
+'ফজর':'Fajr','যোহর':'Dhuhr','জুমা':'Jumu’ah','আসর':'Asr','মাগরিব':'Maghrib','এশা':'Isha','বিতর':'Witr','তাহাজ্জুদ':'Tahajjud','ইশরাক':'Ishraq','চাশত':'Duha','আওয়াবিন':'Awwabin','তারাবিহ':'Taraweeh',
 'নফল নামাজ ও নিষিদ্ধ সময়':'Voluntary prayers & prohibited times','নফল নামাজের সময়':'Voluntary prayer times','নফল নামাজ':'Voluntary prayers','নিষিদ্ধ সময়':'Prohibited times','কাযা নামাজ':'Qaza prayers','আজকের নামাজ':'Today\u2019s prayers','পরবর্তী নামাজ':'Next prayer','নামাজের সময় হয়েছে':'prayer time has come','নামাজ':'Prayer',
 'ঢাকার সময় অনুযায়ী (আনুমানিক)':'Dhaka time (approximate)','ঢাকার সময় অনুযায়ী':'Dhaka time','ঢাকার নামাজের সময়':'Dhaka prayer times','আনুমানিক':'approximate',
 'ওয়াক্ত শেষ হতে বাকি':'prayer time left','শুরু হতে বাকি':'time left to start','এখন ফরজ নামাজের ওয়াক্ত নেই':'no obligatory prayer time right now','এখন নামাজ পড়া নিষিদ্ধ':'prayer is prohibited now',

@@ -8,6 +8,14 @@
    prFmt(Date) / prLeft(মিলিসেকেন্ড)             → "৫:০৫ PM" / "২ঘ ১৪মি ৩০সে" লেখা */
 
 var PR_NAME={fajr:"ফজর",sunrise:"সূর্যোদয়",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
+/* ওয়াক্তের দেখানো নাম: শুক্রবারে যোহরের বদলে জুমা (ডাটার কী dhuhr-ই থাকে)।
+   date = Date বা "YYYY-MM-DD"; না দিলে আজ। ভবিষ্যৎ/অতীত দিনের তালিকায় সেই দিনটাই দিতে হবে। */
+function prName(key,date){
+if(key!=="dhuhr")return PR_NAME[key]||key;
+var d=date;
+if(typeof d==="string"){var p=d.split("-");d=new Date(+p[0],+p[1]-1,+p[2])}
+if(!d||isNaN(d.getTime()))d=new Date();
+return d.getDay()===5?"জুমা":PR_NAME.dhuhr}
 
 /* গণনা পদ্ধতি: ফজর ও এশার সূর্য-কোণ (ডিগ্রি)। বাংলাদেশে সাধারণত করাচি পদ্ধতি */
 var PR_METHODS={
@@ -118,7 +126,7 @@ function prPeriods(T,Tnext){
 var P=[];
 if(!T.fajr||!T.sunrise||!T.dhuhr||!T.asr||!T.maghrib||!T.isha)return P;
 P.push({key:"fajr",name:PR_NAME.fajr,start:T.fajr,end:T.sunrise});
-P.push({key:"dhuhr",name:PR_NAME.dhuhr,start:T.dhuhr,end:T.asr});
+P.push({key:"dhuhr",name:prName("dhuhr",T.date),start:T.dhuhr,end:T.asr});
 P.push({key:"asr",name:PR_NAME.asr,start:T.asr,end:T.maghrib});
 P.push({key:"maghrib",name:PR_NAME.maghrib,start:T.maghrib,end:T.isha});
 P.push({key:"isha",name:PR_NAME.isha,start:T.isha,end:Tnext&&Tnext.fajr?Tnext.fajr:new Date(T.isha.getTime()+6*3600000)});

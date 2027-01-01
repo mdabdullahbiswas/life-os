@@ -78,13 +78,14 @@ PRM_FARZ.forEach(function(f){
 var c=PRM.farz[f[0]],p=P.filter(function(x){return x.key===f[0]})[0];
 if(!c.on||!p)return;
 if(typeof trDone==="function"&&trDone(ds,f[0]))return;
+var fname=typeof prName==="function"?prName(f[0],day):f[1];
 var span="শুরু "+prFmt(p.start,tz)+" · শেষ "+prFmt(p.end,tz);
 if(c.st!=null)out.push({id:"f-"+f[0]+"-s",
 at:p.start.getTime()-c.st*60000,until:p.start.getTime()+30*60000,
-title:c.st?f[1]+"-এর ওয়াক্ত শুরু হতে "+prBn(c.st)+" মিনিট বাকি":f[1]+"-এর ওয়াক্ত শুরু হয়েছে",body:span});
+title:c.st?fname+"-এর ওয়াক্ত শুরু হতে "+prBn(c.st)+" মিনিট বাকি":fname+"-এর ওয়াক্ত শুরু হয়েছে",body:span});
 if(c.en!=null)out.push({id:"f-"+f[0]+"-e",
 at:p.end.getTime()-c.en*60000,until:p.end.getTime(),
-title:f[1]+"-এর ওয়াক্ত শেষ হতে "+prBn(c.en)+" মিনিট বাকি",body:"শেষ "+prFmt(p.end,tz)+" · এখনও পড়েননি"})});
+title:fname+"-এর ওয়াক্ত শেষ হতে "+prBn(c.en)+" মিনিট বাকি",body:"শেষ "+prFmt(p.end,tz)+" · এখনও পড়েননি"})});
 
 if(PRM.sehri.on&&T.sehriEnd){
 var m=PRM.sehri.m;
@@ -160,7 +161,7 @@ if(typeof prsLine==="function")body.appendChild(prsLine());
 body.appendChild(prmEl("div","prm-h","ফরজ ওয়াক্ত"));
 PRM_FARZ.forEach(function(f){
 var c=PRM.farz[f[0]];
-prmRow(body,sub,f[1],c,function(o){
+prmRow(body,sub,typeof prName==="function"?prName(f[0],new Date()):f[1],c,function(o){
 o.appendChild(prmOpt("শুরুর",prmSel([["","বন্ধ"]].concat(PRM_ST.map(function(m){return[m,m?prBn(m)+" মিনিট আগে":"ঠিক সময়ে"]})),c.st==null?"":c.st,function(v){c.st=v===""?null:+v;prmSave()})));
 o.appendChild(prmOpt("শেষের",prmSel([["","বন্ধ"]].concat(PRM_EN.map(function(m){return[m,prBn(m)+" মিনিট আগে"]})),c.en==null?"":c.en,function(v){c.en=v===""?null:+v;prmSave()})))})});
 

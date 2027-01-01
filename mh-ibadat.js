@@ -127,7 +127,7 @@ var diff=(jt-now)/60000;
 var key="jm-"+td+"-"+k+"-"+x.jamaat[k]+"-"+rm;
 if(diff<=rm&&diff>rm-1.2&&!(x.fired&&x.fired[key])){
 x.fired=x.fired||{};x.fired[key]=1;mhExtraSave(x);
-showNt((names[k]||k)+" জামাত "+rm+" মিনিটে","জামাত শুরু "+x.jamaat[k],key)}});
+showNt((typeof prName==="function"&&names[k]?prName(k,now):names[k]||k)+" জামাত "+rm+" মিনিটে","জামাত শুরু "+x.jamaat[k],key)}});
 }catch(e){}},30000);
 
 /* ওয়াক্ত শেষের ৩০ ও ১৫ মিনিট আগে মনে করিয়ে দেওয়া (টিক না থাকলে) */
