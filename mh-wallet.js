@@ -264,7 +264,8 @@ var setCard=mhCard("বিবরণী সাজান");
 setCard.appendChild(mhField("আমার নাম",myName));
 setCard.appendChild(mhBtn("নাম সংরক্ষণ","ghost",function(){kh.myName=myName.value.trim();mhSet("khata",kh);mhKhataDraw()}));
 var acts=mhEl("div","acts");
-acts.appendChild(mhBtn("ছবি শেয়ার","primary",function(){mhKhataShareImage(kh,name,entries,bal)}));
+acts.appendChild(mhBtn("মেমো ছবি শেয়ার","primary",function(){mhKhataShareImage(kh,name,entries,bal,"share")}));
+acts.appendChild(mhBtn("মেমো ছবি নামান","ghost",function(){mhKhataShareImage(kh,name,entries,bal,"download")}));
 acts.appendChild(mhBtn("লেখা শেয়ার","ghost",function(){
 var txt="হিসাব বিবরণী — "+name+"\n"+entries.map(function(e){return mhDateBn(e.d)+" · "+(e.n||"—")+" · "+((e.t==="give"||e.t==="owe")?"আমি দিয়েছি ":"আপনি দিয়েছেন ")+mhMoney(e.a)}).join("\n")+"\n"+(Math.abs(bal)<0.005?"হিসাব মিটেছে":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal));
 if(navigator.share)navigator.share({title:"হিসাব বিবরণী",text:txt}).catch(function(){});
@@ -292,30 +293,64 @@ mhSet("khata",kh);mhKhataDraw()}));
 wrap.appendChild(danger);
 return wrap;
 }
-function mhKhataShareImage(kh,name,entries,bal){
+function mhKhataShareImage(kh,name,entries,bal,mode){
 try{
-var W=1080,lineH=54,H=Math.max(700,340+entries.length*lineH);
+var W=1080,pad=64,rowH=58,headH=300;
+var H=headH+120+entries.length*rowH+370;
 var cv=document.createElement("canvas");cv.width=W;cv.height=H;
 var x=cv.getContext("2d");
-x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
-x.fillStyle="#6b4fd8";x.fillRect(0,0,W,150);
-x.fillStyle="#ffffff";x.font="bold 52px sans-serif";x.fillText("হিসাব বিবরণী",60,85);
-x.font="34px sans-serif";x.fillText(name,60,130);
-x.fillStyle="#231f33";x.font="32px sans-serif";
-var y=230;
-entries.forEach(function(e){var give=e.t==="give"||e.t==="owe";
-x.fillText(mhDateBn(e.d)+"  "+(e.n||"—"),60,y);
-var amt=(give?"+":"−")+mhMoney(e.a);x.fillText(amt,W-60-x.measureText(amt).width,y);
-y+=lineH});
-y+=30;x.fillStyle="#6b4fd8";x.fillRect(60,y,W-120,3);y+=70;
-x.fillStyle="#231f33";x.font="bold 42px sans-serif";
-x.fillText(Math.abs(bal)<0.005?"হিসাব মিটেছে":bal>0?"আমি পাব "+mhMoney(bal):"আমি দেব "+mhMoney(-bal),60,y);
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
+x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function txt(t,px,py,font,color,align){x.font=font;x.fillStyle=color;
+x.textAlign=align||"left";x.fillText(t,px,py);x.textAlign="left"}
+var F='"Noto Serif Bengali","Hind Siliguri",sans-serif';
+x.fillStyle="#f6f3ff";x.fillRect(0,0,W,H);
+var g=x.createLinearGradient(0,0,W,headH);
+g.addColorStop(0,"#5b3fd6");g.addColorStop(0.6,"#6b4fd8");g.addColorStop(1,"#9a5fd0");
+x.fillStyle=g;x.fillRect(0,0,W,headH);
+x.fillStyle="rgba(255,215,130,.9)";x.fillRect(0,headH,W,6);
+txt("হিসাব বিবরণী",pad,105,"bold 64px "+F,"#ffffff");
+txt(name,pad,175,"bold 44px "+F,"#ffe9b8");
+var sub=(kh.myName?kh.myName+"  ·  ":"")+((kh.ppl[name]||{}).ph?(kh.ppl[name].ph+"  ·  "):"")+mhDateBn(mhToday());
+txt(sub,pad,232,"34px "+F,"rgba(255,255,255,.88)");
+txt("Life OS",W-pad,105,"bold 36px "+F,"rgba(255,255,255,.85)","right");
+var y=headH+78;
+txt("তারিখ",pad,y,"bold 30px "+F,"#7a7396");
+txt("বাবদ",pad+250,y,"bold 30px "+F,"#7a7396");
+txt("আমি দিয়েছি",W-pad-270,y,"bold 30px "+F,"#7a7396","right");
+txt("আপনি দিয়েছেন",W-pad,y,"bold 30px "+F,"#7a7396","right");
+y+=26;x.fillStyle="#ddd3f5";x.fillRect(pad,y,W-pad*2,3);y+=rowH-8;
+var totGive=0,totRecv=0;
+entries.forEach(function(e,i){var give=e.t==="give"||e.t==="owe";
+if(give)totGive+=+e.a||0;else totRecv+=+e.a||0;
+if(i%2===0){x.fillStyle="#ffffff";rr(pad-18,y-40,W-pad*2+36,rowH-6,16);x.fill()}
+txt(mhDateBn(e.d),pad,y,"32px "+F,"#4a4560");
+var note=e.n||"—";while(note.length>4&&x.measureText(note).width>330)note=note.slice(0,-2);
+txt(note,pad+250,y,"32px "+F,"#231f33");
+if(give)txt(mhMoney(e.a),W-pad-270,y,"bold 34px "+F,"#c0392b","right");
+else txt(mhMoney(e.a),W-pad,y,"bold 34px "+F,"#1e8e5a","right");
+y+=rowH});
+y+=14;x.fillStyle="#ddd3f5";x.fillRect(pad,y,W-pad*2,3);y+=62;
+txt("মোট আমি দিয়েছি",pad,y,"34px "+F,"#4a4560");
+txt(mhMoney(totGive),W-pad,y,"bold 36px "+F,"#c0392b","right");y+=56;
+txt("মোট আপনি দিয়েছেন",pad,y,"34px "+F,"#4a4560");
+txt(mhMoney(totRecv),W-pad,y,"bold 36px "+F,"#1e8e5a","right");y+=44;
+var balTxt=Math.abs(bal)<0.005?"হিসাব মিটেছে, জাযাকাল্লাহু খাইরান":
+bal>0?"আমি পাব  "+mhMoney(bal):"আমি দেব  "+mhMoney(-bal);
+var bg=x.createLinearGradient(pad,0,W-pad,0);
+bg.addColorStop(0,"#6b4fd8");bg.addColorStop(1,"#9a5fd0");
+x.fillStyle=bg;rr(pad,y,W-pad*2,104,26);x.fill();
+txt(balTxt,W/2,y+68,"bold 46px "+F,"#ffffff","center");
 cv.toBlob(function(blob){
 if(!blob){toast("ছবি বানানো যায়নি");return}
-var file=new File([blob],"Hisab_"+name+"_"+mhToday()+".png",{type:"image/png"});
-if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"হিসাব বিবরণী"}).catch(function(){});
-else{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);toast("ছবি নামানো হয়েছে")}
-},"image/png");
+var fname="Hisab_"+name+"_"+mhToday()+".jpg";
+var file=null;try{file=new File([blob],fname,{type:"image/jpeg"})}catch(e){}
+if(mode!=="download"&&file&&navigator.canShare&&navigator.canShare({files:[file]}))
+navigator.share({files:[file],title:"হিসাব বিবরণী — "+name}).catch(function(){});
+else{var u=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(u)},1500);toast("মেমো ছবি নামানো হয়েছে")}
+},"image/jpeg",0.92);
 }catch(e){if(typeof logErr==="function")logErr("খাতার ছবি",e);toast("ছবি বানানো যায়নি")}
 }
 

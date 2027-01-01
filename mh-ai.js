@@ -315,14 +315,25 @@ merge:function(loc,rem){var a=(loc&&loc.m)||[],b=(rem&&rem.m)||[],o=b.slice();
 a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return{m:o}}}});
 function mhAiPrompt(text,kind){
 var today=mhToday(),ctx="";
-try{var occ=(typeof occs==="function")?occs().filter(function(o){return o.d===today}):[];
-var td=occ.filter(function(o){return !o.done}).map(function(o){return o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join(", ");
-var tdDone=occ.filter(function(o){return o.done}).map(function(o){return o.t}).join(", ");
+var status="";
+try{var allOcc=(typeof occs==="function")?occs():[];
+var occ=allOcc.filter(function(o){return o.d===today});
+function subNote(o){var st=o.src&&o.src.st;if(!st||!st.length)return "";
+var dn=st.filter(function(x){return x.charAt(0)==="1"}).length;
+return " [উপকাজ "+mhBn(dn)+"/"+mhBn(st.length)+" শেষ"+(dn===st.length?", মূল কাজে টিক বাকি":"")+"]"}
+var td=occ.filter(function(o){return !o.done}).map(function(o){return "○ "+o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")+subNote(o)}).join(", ");
+var tdDone=occ.filter(function(o){return o.done}).map(function(o){return "✓ "+o.t}).join(", ");
+var overdue=allOcc.filter(function(o){return !o.done&&o.d<today})
+.sort(function(a,b){return a.d<b.d?-1:1}).slice(0,10);
+status+="আজ ("+today+") বাকি কাজ, শুধু এগুলোই বাকি: "+(td||"একটাও নেই")+"।\n"+
+"আজ শেষ করা কাজ (টিক দেওয়া, সম্পূর্ণ — কখনো বাকি বলবে না): "+(tdDone||"নেই")+"।\n"+
+(overdue.length?"আগের দিনের বাকি কাজ (তারিখসহ, আজকের নয়): "+overdue.map(function(o){return o.d+" ○ "+o.t}).join(", ")+"।\n":"আগের দিনের বাকি কাজ: নেই।\n");
 var w0=mhWalletData(),bal=mhWalBalances(w0,mhKhataData());
-ctx="আজকের বাকি কাজ (টিক দেওয়া বাদে): "+(td||"নেই")+"। আজ শেষ করা কাজ (টিক দেওয়া, বাকি নয়): "+(tdDone||"নেই")+"। "+
-"বাকি কাজ জিজ্ঞেস করলে শুধু বাকি তালিকার কাজ বলবে, শেষ করা কাজ বাকি হিসেবে বলবে না। "+"ব্যালেন্স: "+w0.wal.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"। ";
-var meds=(mhExtra().meds||[]).map(function(m){return m.name}).join(", ");
-if(meds)ctx+="ওষুধ: "+meds+"। ";
+ctx="ব্যালেন্স: "+w0.wal.map(function(x){return x.n+" "+mhMoney(bal[x.id]||0)}).join(", ")+"। ";
+var medDone=(mhExtra().medDone||{})[today]||{};
+var meds=(mhExtra().meds||[]).map(function(m){
+return (medDone[m.name+m.time]?"✓ খাওয়া হয়েছে: ":"○ এখনো খাওয়া হয়নি: ")+m.name+(m.time?" ("+mhAiTime(m.time)+")":"")}).join(", ");
+if(meds)status+="আজকের ওষুধ: "+meds+"।\n";
 if(typeof kbLoad==="function"){var bk=kbLoad().filter(function(b){return b.st==="now"}).map(function(b){return b.n}).join(", ");
 if(bk)ctx+="পড়ছেন: "+bk+"। "}}catch(e){}
 try{if(typeof trLoad==="function"&&typeof TR_KEYS!=="undefined"){
@@ -330,8 +341,12 @@ var sal=trLoad(),wn2={fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",magh
 TR_KEYS.forEach(function(k){var n=0;
 for(var i=1;i<=7;i++){var d=mhAddDays(today,-i);if(sal[d]&&sal[d][k])n++}
 per.push((typeof prName==="function"?prName(k,new Date()):wn2[k])+" "+mhBn(n)+"/৭")});
-var tcnt=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]}).length;
-ctx+="নামাজ: গত ৭ দিনে (আজ বাদে) "+per.join(", ")+"। আজ এখন পর্যন্ত "+mhBn(tcnt)+"/৫ ওয়াক্তে টিক। ";
+var ticked=TR_KEYS.filter(function(k){return sal[today]&&sal[today][k]});
+var notTicked=TR_KEYS.filter(function(k){return !(sal[today]&&sal[today][k])});
+function wn3(k){return typeof prName==="function"?prName(k,new Date()):wn2[k]}
+status+="আজকের নামাজ — টিক দেওয়া (পড়া হয়েছে, বাকি নয়): "+(ticked.map(function(k){return "✓ "+wn3(k)}).join(", ")||"নেই")+
+"; টিক নেই: "+(notTicked.map(function(k){return "○ "+wn3(k)}).join(", ")||"নেই")+"।\n";
+ctx+="নামাজ: গত ৭ দিনে (আজ বাদে) "+per.join(", ")+"। ";
 if(typeof trStreak==="function")ctx+="টানা পাঁচ ওয়াক্ত পড়ার ধারা "+mhBn(trStreak().cur)+" দিন। ";
 if(typeof trQazaList==="function"){var pend=0;
 trQazaList().forEach(function(g){g.items.forEach(function(x){if(!x.done)pend++})});
@@ -355,7 +370,7 @@ if(kb.length)ctx+="খাতা: "+kb.map(function(x){return x.n+" "+(x.b>0?"প
 try{if(typeof occs==="function"){var lim=mhAddDays(today,7);
 var nx=occs().filter(function(o){return !o.done&&o.d>today&&o.d<=lim})
 .sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).slice(0,20);
-if(nx.length)ctx+="সামনের ৭ দিনের কাজ: "+nx.map(function(o){return o.d+" "+o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join("; ")+"। "}}catch(e){}
+if(nx.length)status+="সামনের ৭ দিনের কাজ (আগামী দিনের, আজকের বাকি নয় — প্রতিদিনের কাজ আগামীকাল আবার থাকলেও আজকেরটা শেষ হলে আজ বাকি নয়): "+nx.map(function(o){return o.d+" ○ "+o.t+(o.tm?" ("+mhAiTime(o.tm)+")":"")}).join("; ")+"।\n"}}catch(e){}
 try{var mon=today.slice(0,7),cats={},mtot=0,mtin=0;
 (mhWalletData().fin||[]).forEach(function(f){
 if(f.hist||(f.d||"").slice(0,7)!==mon)return;
@@ -381,8 +396,10 @@ var PT=prTimesSet(new Date()),tz=typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined
 var pw=[["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
 var pl=pw.filter(function(x){return PT[x[0]]}).map(function(x){return (typeof prName==="function"?prName(x[0],new Date()):x[1])+" "+mhAiTimeDate(PT[x[0]],tz)});
 if(pl.length)ctx+="আজকের নামাজের সময়: "+pl.join(", ")+"। "}}catch(e){}
-var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য:\n- "+mm.join("\n- ")+"\n";
-var hh=mhAiHist();if(hh.length)ctx+="আগের কথাবার্তা (মনে রেখে উত্তর দাও):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
+var mm=mhAiMem();if(mm.length)ctx+="ব্যবহারকারীর সম্পর্কে মনে রাখা তথ্য (স্থায়ী তথ্য; কাজ/নামাজ/ওষুধের অবস্থা এখান থেকে নেবে না):\n- "+mm.join("\n- ")+"\n";
+var hh=mhAiHist().slice(-10);if(hh.length)ctx+="আগের কথাবার্তা (পুরনো — তখনকার অবস্থা এখন বদলে যেতে পারে; বাকি/শেষ কাজ, নামাজ, ওষুধের অবস্থা এখান থেকে কখনো নেবে না, আগের উত্তরে কোনো কাজ বাকি বলা থাকলেও তা এখন বাকি নাও থাকতে পারে):\n"+hh.map(function(x){return "ব্যবহারকারী: "+x.u+"\nAI: "+x.a}).join("\n")+"\n";
+ctx+="\n★★ এখনকার আসল অবস্থা (এই মুহূর্তের সবশেষ তথ্য — আগের কথা, স্মৃতি বা আগের উত্তরের সঙ্গে মিল না খেলে এটাই একমাত্র ঠিক; ✓ মানে শেষ, ○ মানে বাকি):\n"+status+
+"নিয়ম: বাকি কাজ জিজ্ঞেস করলে শুধু উপরের ○ তালিকার কাজ বলবে। ✓ তালিকার কাজ কখনো বাকি বলবে না, বাকি তালিকায় রাখবে না। আগের উত্তরে বাকি বলেছিলে বলে আবার বাকি বলবে না। অবস্থা বদলে যাওয়া কোনো বিরোধ নয়, জিজ্ঞেস না করে এখনকার অবস্থাই বলবে।\n";
 var head;
 if(kind==="image")head="তুমি Life OS অ্যাপের সহকারী। আজ "+today+"। "+ctx+
 "সঙ্গে দেওয়া ছবিটা মন দিয়ে দেখো।"+(text?" ব্যবহারকারীর নির্দেশ: \""+text+"\"":"")+"\n"+
@@ -412,8 +429,8 @@ return head+
 "{\"type\":\"note\",\"person\":\"নাম\",\"text\":\"নোট\"} — কারো তথ্য/নোট রাখতে বললে\n"+
 "{\"type\":\"study\",\"minutes\":সংখ্যা,\"subject\":\"বিষয়ের নাম বা খালি\"} — পড়েছি বললে (ঘণ্টা বললে মিনিটে বদলে দাও)\n"+
 "{\"type\":\"exam\",\"name\":\"পরীক্ষার নাম\",\"date\":\"YYYY-MM-DD\",\"time\":\"HH:MM বা খালি\"} — পরীক্ষার তারিখ জানালে\n"+
-"JSON-এ \"memory\":[]-ও দাও — ব্যবহারকারীর সম্পর্কে নতুন স্থায়ী তথ্য (পছন্দ, নিয়ম, তারিখ, মানুষ, সিদ্ধান্ত) থাকলে ছোট বাক্যে লেখো, না থাকলে খালি।\n"+
-"আগের কথা/স্মৃতির সঙ্গে এখনকার নির্দেশ মিল না খেলে বা ভুল মনে হলে কাজ করার আগে reply-তে জিজ্ঞেস করো: আগে এভাবে বলেছিলেন, এখন এভাবে বলছেন — কোনটা করব? তখন actions খালি রাখো।\n"+
+"JSON-এ \"memory\":[]-ও দাও — ব্যবহারকারীর সম্পর্কে নতুন স্থায়ী তথ্য (পছন্দ, নিয়ম, তারিখ, মানুষ, সিদ্ধান্ত) থাকলে ছোট বাক্যে লেখো, না থাকলে খালি। কাজ বাকি/শেষ, নামাজ পড়া, ওষুধ খাওয়ার মতো বদলে যাওয়া অবস্থা memory-তে কখনো লিখবে না।\n"+
+"আগের কথা/স্মৃতির সঙ্গে এখনকার নির্দেশ মিল না খেলে বা ভুল মনে হলে কাজ করার আগে reply-তে জিজ্ঞেস করো: আগে এভাবে বলেছিলেন, এখন এভাবে বলছেন — কোনটা করব? তখন actions খালি রাখো। তবে কাজ/নামাজ/ওষুধের অবস্থা বদলে যাওয়া বিরোধ নয় — এখনকার আসল অবস্থাই ধরবে, জিজ্ঞেস করবে না।\n"+
 "পরিকল্পনা/পরামর্শ চাইলে মানুষের মতো প্রফেশনালভাবে বিস্তারিত পরিকল্পনা দাও reply-তে: ধাপে ধাপে, সময়, খরচ, ঝুঁকি ও বিকল্পসহ; স্মৃতি ও আগের কথা মিলিয়ে। পরিকল্পনার কাজগুলো চাইলে task action-এও যোগ করো।\n"+
 "পড়াশোনার কোচ হিসেবে: পরীক্ষা সামনে বললে বিষয় অনুযায়ী দিন ধরে পড়ার রুটিন বানিয়ে reply-তে দাও এবং প্রতিটি পড়ার সেশন task action-এ তারিখ-সময়সহ যোগ করো (নামাজ ও ঘুমের সময় বাদ রেখে, একদিনে অতিরিক্ত চাপ নয়); পরীক্ষার তারিখ জানা গেলে exam action-ও দাও। পড়ার হিসাব এলে আজকের লক্ষ্যের সঙ্গে মিলিয়ে ছোট উৎসাহ বা পরামর্শ দাও।\n"+
 "নামাজের যত্ন: উপরের গত ৭ দিনের হিসাব দেখো — কোনো ওয়াক্ত বারবার বাদ গেলে নামাজ প্রসঙ্গ এলে বা জিজ্ঞেস করলে নরমভাবে সেটা ধরিয়ে দিয়ে বাস্তবসম্মত পরামর্শ দাও (যেমন আগের ওয়াক্তের সঙ্গে জুড়ে দেওয়া, রিমাইন্ডার), কাজা বাকি থাকলে আদায়ের কথা মনে করিয়ে দাও। কখনো বকা বা লজ্জা দিও না, উৎসাহ দাও।\n"+
