@@ -54,7 +54,7 @@ var tb=el("button","hm-tick");tb.type="button";tb.setAttribute("aria-label","স
 tb.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 tb.onclick=function(ev){ev.stopPropagation();if(tb.classList.contains("on"))return;tb.classList.add("on");
 setTimeout(function(){var src=k.src;
-if(src.rep&&src.rep!=="once"){src.dd=src.dd||{};src.dd[k.od]=td}else{src.done=true;src.dn=td}
+tickOcc(src,k.od,true)
 render();homeDraw()},650)};
 row.appendChild(tb);wrap.appendChild(row);wrap.appendChild(sub);a.appendChild(wrap)});
 root.appendChild(a);

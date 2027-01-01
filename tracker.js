@@ -68,7 +68,10 @@ ck.onclick=function(){
 var v=trToggle(ds,k);
 ck.setAttribute("aria-pressed",v?"true":"false");
 row.classList.toggle("nz-done",v);
-trSumDraw(ds,off===0);trStatDraw();trQazaDraw()};
+trSumDraw(ds,off===0);trStatDraw();trQazaDraw();
+if(typeof nzScan==="function")nzScan();
+/* শুক্রবার জুমা টিক দিলে জুমা কার্ড সরে যাবে, টিক তুললে ফিরবে */
+if(k==="dhuhr"&&new Date(ds+"T00:00").getDay()===5&&typeof pxReload==="function")pxReload()};
 row.appendChild(ck)}
 
 function trSum(R,ds,today){
@@ -195,9 +198,10 @@ head.appendChild(el("h3",null,"কাজা নামাজ"));head.appendChild(
 if(!days.length){
 c.appendChild(el("div","tr-sub","ট্র্যাকিং শুরুর পর থেকে গত "+prBn(TR_QDAYS)+" দিনে কোনো ওয়াক্ত বাদ পড়েনি।"))}
 else{
-var cnt=el("div","tr-sub","কাজা আদায় করলে ওয়াক্তের নামে ছুঁয়ে টিক দিন। এতে টানা দিন বদলায় না।");
+var cnt=el("div","tr-sub","কাজা আদায় করলে ওয়াক্তের নামে ছুঁন — তালিকা থেকে সরে যাবে। এতে টানা দিন বদলায় না।");
 c.appendChild(cnt);
-var shown=TR_QALL?days:days.slice(0,5);
+var vis=days.map(function(g){return{ds:g.ds,d:g.d,items:g.items.filter(function(x){return!x.done})}}).filter(function(g){return g.items.length});
+var shown=TR_QALL?vis:vis.slice(0,5);
 shown.forEach(function(g){
 var r=el("div","tr-qrow");
 r.appendChild(el("span","tr-qd",g.d.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"long"})));
@@ -208,19 +212,21 @@ var b=el("button","tr-qk",qn);b.type="button";
 b.setAttribute("aria-pressed",x.done?"true":"false");
 b.setAttribute("aria-label",qn+" কাজা পড়েছি");
 b.onclick=function(){
-var q=trLoadK(TR_QZ),on;
+var q=trLoadK(TR_QZ);
 if(!q[g.ds])q[g.ds]={};
-on=!q[g.ds][x.k];
-if(on)q[g.ds][x.k]=1;else{delete q[g.ds][x.k];if(!Object.keys(q[g.ds]).length)delete q[g.ds]}
-trSaveK(TR_QZ,q);
-x.done=on;b.setAttribute("aria-pressed",on?"true":"false");
-/* জায়গায় থেকেই বাকি সংখ্যা বদলায়, তালিকা থেকে সরে যায় পরের বার খুললে */
-var p=0;days.forEach(function(gg){gg.items.forEach(function(y){if(!y.done)p++})});
-big.firstChild.textContent=prBn(p);big.classList.toggle("tr-bad",p>0)};
+q[g.ds][x.k]=1;trSaveK(TR_QZ,q);
+if(typeof nzScan==="function")nzScan();
+trQazaDraw();
+toast(qn+" কাজা আদায় হয়েছে","পূর্বাবস্থায় ফেরান",function(){
+var q2=trLoadK(TR_QZ);
+if(q2[g.ds]){delete q2[g.ds][x.k];if(!Object.keys(q2[g.ds]).length)delete q2[g.ds]}
+trSaveK(TR_QZ,q2);
+if(typeof nzScan==="function")nzScan();
+trQazaDraw()})};
 ch.appendChild(b)});
 r.appendChild(ch);c.appendChild(r)});
-if(days.length>5){
-var more=el("button","rs tr-more",TR_QALL?"কম দেখান":"আরও "+prBn(days.length-5)+" দিন দেখুন");more.type="button";
+if(vis.length>5){
+var more=el("button","rs tr-more",TR_QALL?"কম দেখান":"আরও "+prBn(vis.length-5)+" দিন দেখুন");more.type="button";
 more.onclick=function(){TR_QALL=!TR_QALL;trQazaDraw()};c.appendChild(more)}}
 
 c.appendChild(el("small","tr-foot","গোনা শুরু "+trStart()+" থেকে, সর্বোচ্চ গত "+prBn(TR_QDAYS)+" দিন। যে ওয়াক্তে টিক দেননি সেটাই কাজা ধরা হয়। ভুল করে বাদ পড়ে থাকলে ওপরে সেই দিনের তারিখে গিয়ে টিক দিন।"))}

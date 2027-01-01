@@ -27,7 +27,7 @@ var c={};["gosl","pos","early","kahf","durud","sunnat"].forEach(function(k){if(o
 }catch(e){if(typeof logErr==="function")logErr("নামাজের অতিরিক্ত সেটিং পড়া",e)}}
 function pxSave(){
 try{var ks=Object.keys(PX.jm).sort();while(ks.length>120)delete PX.jm[ks.shift()];
-localStorage.setItem(PX_KEY,JSON.stringify(PX))}
+localStorage.setItem(PX_KEY,JSON.stringify(PX));if(typeof nzScan==="function")nzScan()}
 catch(e){if(typeof logErr==="function")logErr("নামাজের অতিরিক্ত সেটিং সংরক্ষণ",e)}}
 pxLoad();
 
@@ -98,7 +98,8 @@ var PX_JM=[["gosl","গোসল ও পরিচ্ছন্নতা"],["pos",
 function pxJmCount(k){var o=PX.jm[k]||{},n=0;PX_JM.forEach(function(x){if(o[x[0]])n++});return n}
 function pxJmCard(day,home){
 var T=prTimesSet(day);if(!T.dhuhr||!T.asr)return null;
-var key=ymd(day),c=pxEl(home?"a":"div","card pz-sky pz-jm"+(home?" hm":""));
+var key=ymd(day);
+if(typeof trDone==="function"&&trDone(key,"dhuhr"))return null; /* জুমা পড়া হলে কার্ড আর দেখাবে না */c=pxEl(home?"a":"div","card pz-sky pz-jm"+(home?" hm":""));
 if(home)c.href="#namaz";
 c.dataset.px="jm";c.dataset.wk="jm";c.dataset.ds=T.dhuhr.getTime();c.dataset.de=T.asr.getTime();c.dataset.key=key;
 var top=pxEl("div","hm-top");top.appendChild(pxEl("small",null,"শুক্রবার"));top.appendChild(pxEl("small",null,"জুমার দিন"));c.appendChild(top);
@@ -112,10 +113,12 @@ c.appendChild(pxEl("div","pz-sum","জুমার সুন্নাত "+prBn(
 else{
 var ul=pxEl("div","pz-jl");
 PX_JM.forEach(function(x){
-var b=pxEl("button","pz-jr");b.type="button";b.setAttribute("aria-pressed",String(!!(PX.jm[key]&&PX.jm[key][x[0]])));
+if(PX.jm[key]&&PX.jm[key][x[0]])return; /* করা হয়ে গেলে তালিকায় থাকে না */
+var b=pxEl("button","pz-jr");b.type="button";b.setAttribute("aria-pressed","false");
 b.appendChild(pxEl("i","pz-jck"));b.appendChild(pxEl("span",null,x[1]));
-b.onclick=function(){var o=PX.jm[key]||(PX.jm[key]={});if(o[x[0]])delete o[x[0]];else o[x[0]]=1;pxSave();
-b.setAttribute("aria-pressed",String(!!o[x[0]]));var s=c.querySelector(".pz-sum");if(s)s.textContent="জুমার সুন্নাত "+prBn(pxJmCount(key))+"/"+prBn(PX_JM.length)};
+b.onclick=function(){var o=PX.jm[key]||(PX.jm[key]={});o[x[0]]=1;pxSave();b.remove();
+var s=c.querySelector(".pz-sum");if(s)s.textContent="জুমার সুন্নাত "+prBn(pxJmCount(key))+"/"+prBn(PX_JM.length);
+if(typeof toast==="function")toast(x[1]+" হয়েছে","পূর্বাবস্থায় ফেরান",function(){if(PX.jm[key])delete PX.jm[key][x[0]];pxSave();if(typeof pxReload==="function")pxReload()})};
 ul.appendChild(b)});
 c.appendChild(ul);
 c.appendChild(pxEl("div","pz-sum","জুমার সুন্নাত "+prBn(pxJmCount(key))+"/"+prBn(PX_JM.length)));
