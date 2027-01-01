@@ -644,6 +644,8 @@ if(typeof prTimesSet==="function"&&typeof prFmt==="function"){
 var PT=prTimesSet(new Date()),now=Date.now(),next=null;
 TR_KEYS.forEach(function(k){if(!next&&PT[k]&&PT[k].getTime()>now)next=k});
 if(next)L.push("⏰ পরের ওয়াক্ত: "+wn[next]+" "+mhAiTimeDate(PT[next],typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");
+else{var PT2=prTimesSet(new Date(now+86400000));
+if(PT2&&PT2.fajr)L.push("⏰ পরের ওয়াক্ত: ফজর (আগামীকাল) "+mhAiTimeDate(PT2.fajr,typeof PR_DEF!=="undefined"?PR_DEF.tz:undefined)+"।");}
 }}}catch(e){}
 try{
 if(typeof mhStudyData==="function"){
