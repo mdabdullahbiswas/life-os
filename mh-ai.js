@@ -205,7 +205,7 @@ showOut("শুনছি বুঝছি…");
 var fr=new FileReader();
 fr.onload=function(){
 var b64=String(fr.result).split(",")[1]||"";
-mhAiSend(k,[{text:mhAiPrompt(null)},{inlineData:{mimeType:type.split(";")[0],data:b64}}],newOut("ভাবছি…"),
+mhAiSend(k,function(){return[{text:mhAiPrompt(null)},{inlineData:{mimeType:type.split(";")[0],data:b64}}]},newOut("ভাবছি…"),
 function(heard){bubble("me","🎤 "+heard,out)})};
 fr.onerror=function(){showOut("রেকর্ড পড়া যায়নি, আবার বলুন")};
 fr.readAsDataURL(blob)};
@@ -221,7 +221,7 @@ acts.appendChild(mhBtn("পাঠান","primary",function(){
 var k=getKey();if(!k)return;
 if(!ta.value.trim()){showOut("কিছু লিখুন বা বলুন");return}
 var msg=ta.value.trim();bubble("me",msg);ta.value="";
-mhAiLastText=msg;mhAiSend(k,[{text:mhAiPrompt(msg)}],newOut("ভাবছি…"));}));
+mhAiLastText=msg;mhAiSend(k,function(){return[{text:mhAiPrompt(msg)}]},newOut("ভাবছি…"));}));
 var imgIn=document.createElement("input");imgIn.type="file";imgIn.accept="image/*";
 imgIn.style.display="none";foot.appendChild(imgIn);
 acts.appendChild(mhBtn("📷 ছবি","ghost",function(){imgIn.click()}));
@@ -232,8 +232,8 @@ mhAiImgData(f,function(mime,b64){
 if(!b64){showOut("ছবিটা পড়া যায়নি, অন্য ছবি দিন");return}
 bubble("me","📷 ছবি"+(ta.value.trim()?" — "+ta.value.trim():""));
 mhAiLastText="[ছবি] "+ta.value.trim();
-mhAiSend(k,[{text:mhAiPrompt(ta.value.trim()||null,"image")},
-{inlineData:{mimeType:mime,data:b64}}],newOut("ছবি দেখছি…"))})};
+mhAiSend(k,function(){return[{text:mhAiPrompt(ta.value.trim()||null,"image")},
+{inlineData:{mimeType:mime,data:b64}}]},newOut("ছবি দেখছি…"))})};
 acts.appendChild(mhBtn("বন্ধ","ghost",closeSheet));
 foot.appendChild(acts);
 var acts2=mhEl("div","acts");
@@ -245,7 +245,7 @@ var rep=mhAiWeeklyText();newOut(rep);
 var k=mhAiKey();
 if(k){var adv=bubble("ai","AI পরামর্শ ভাবছি…");
 mhAiLastText="সাপ্তাহিক রিপোর্টের পরামর্শ";
-mhAiSend(k,[{text:mhAiPrompt("এই সাপ্তাহিক রিপোর্ট দেখে ছোট করে পরামর্শ দাও, কোনো action দিও না:\n"+rep)}],adv)}}));
+mhAiSend(k,function(){return[{text:mhAiPrompt("এই সাপ্তাহিক রিপোর্ট দেখে ছোট করে পরামর্শ দাও, কোনো action দিও না:\n"+rep)}]},adv)}}));
 var memBox=mhEl("div");memBox.style.display="none";body.appendChild(memBox);
 acts2.appendChild(mhBtn("🧠 স্মৃতি","ghost",function(){
 if(memBox.style.display==="none"){memBox.style.display="";mhAiMemDraw(memBox);scrollChat()}
@@ -386,6 +386,9 @@ return head+
 }
 var mhAiLastText="";
 function mhAiSend(key,parts,out,onHeard){
+var ready=(typeof mhLazyAll==="function")?mhLazyAll().catch(function(){}):Promise.resolve();
+ready.then(function(){
+if(typeof parts==="function")parts=parts();
 fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{
 method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({contents:[{parts:parts}],
@@ -401,6 +404,7 @@ out.textContent=(o.heard&&!onHeard?"🎤 শুনেছি: “"+o.heard+"”\n
 try{out.scrollIntoView({block:"end"})}catch(e){}
 mhAiSpeak(o.reply||"");
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
+});
 }
 function mhAiFindTask(title){
 if(typeof tasks==="undefined"||!title)return null;

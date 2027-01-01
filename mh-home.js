@@ -249,12 +249,14 @@ var file=document.createElement("input");file.type="file";file.accept="applicati
 file.onchange=function(){
 var f=file.files&&file.files[0];if(!f)return;
 var r=new FileReader();r.onload=function(){
+var doImport=function(){
 try{var dl=JSON.parse(r.result);var counts=mhImportMyHayat(dl);
 if(!counts){toast("ফাইলটি MyHayat ব্যাকআপ নয়");return}
 var parts=Object.keys(counts).map(function(k){return k+" "+mhBn(counts[k])+"টি"});
 toast(parts.length?"আনা হয়েছে: "+parts.join(", "):"আনার মতো ডাটা পাওয়া যায়নি");
 mhSettingsDraw();
 }catch(e){toast("ফাইল পড়া যায়নি")}};
+if(typeof mhLazyAll==="function")mhLazyAll().then(doImport,doImport);else doImport()};
 r.readAsText(f)};
 file.className="mh-file";var fw=mhEl("label","mh-file-wrap");fw.appendChild(mhEl("span",null,"📁 ব্যাকআপ ফাইল বেছে নিন"));fw.appendChild(file);account.appendChild(fw);
 /* অ্যাপ */

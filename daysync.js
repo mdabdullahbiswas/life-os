@@ -32,9 +32,14 @@ function dsSeedAll(){dsEach(function(E){E.seed()},"প্রথম পাঠা�
 function dsResetAll(){dsEach(function(E){E.reset()},"মোছা")}
 function dsOwns(id){return typeof id==="string"&&DS_ALL.some(function(E){return E.owns(id)})}
 /* সার্ভার থেকে আসা রো যে ইঞ্জিনের, তাকে দেওয়া। কারও না হলে (যেমন নতুন সংস্করণের অচেনা ধরন) চুপচাপ বাদ */
+var DS_PENDING=[];
 function dsRoute(r){
 if(!r||typeof r.id!=="string")return false;
 for(var i=0;i<DS_ALL.length;i++)if(DS_ALL[i].owns(r.id))return DS_ALL[i].remote(r);
+/* মডিউল lazy-load হয়নি বলে মালিক নেই: রো ফেলে না দিয়ে জমিয়ে রাখা,
+   মডিউল এসে dsMake-এ নাম লেখালে তখনই দেওয়া হয় (সিঙ্ক হারায় না) */
+DS_PENDING=DS_PENDING.filter(function(x){return x.id!==r.id});
+DS_PENDING.push(r);if(DS_PENDING.length>300)DS_PENDING.splice(0,DS_PENDING.length-300);
 return false}
 
 function dsDayOk(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
@@ -198,6 +203,8 @@ E.id=C.id;E.name=C.name;
 E.owns=function(id){return id===SID||id.indexOf(DID)===0};
 DS_ALL=DS_ALL.filter(function(o){return o.id!==C.id});DS_ALL.push(E);
 load();
+/* lazy মডিউল দেরিতে এলে তার জমিয়ে রাখা সার্ভার-রো এখন দেওয়া */
+try{var keep=[];DS_PENDING.forEach(function(r){if(E.owns(r.id)){try{E.remote(r)}catch(e){err("জমা রো",e)}}else keep.push(r)});DS_PENDING=keep}catch(e){}
 return E}
 
 /* ──────── নতুন ধরনের তথ্য নিবন্ধন: চাবির নাম আর রো-র নাম দিলেই সিঙ্ক চালু ────────

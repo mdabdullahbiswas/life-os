@@ -1,14 +1,15 @@
 // আমার কাজ: ইন্টারনেট ছাড়া খোলার জন্য Service Worker
 // নতুন সংস্করণ ছাড়লে V-এর সংখ্যা বাড়ান, পুরোনো ক্যাশ নিজে থেকে মুছে যাবে।
-const V = "amar-kaj-v209";
-// অ্যাপ চালানোর সব ফাইল। নতুন ফাইল যোগ করলে এখানে আর index.html-এ দুই জায়গাতেই লিখতে হবে।
+const V = "amar-kaj-v210";
+// শুরুতেই লাগা ফাইল (precache)। বড় পাতার মডিউল mh-lazy.js দরকারে আনে, এলে ক্যাশে জমে (অফলাইন)।
+// নতুন ফাইল যোগ করলে এখানে আর index.html/mh-lazy.js-এ লিখতে হবে।
 const CODE = [
   "./index.html", "./styles.css", "./manifest.webmanifest", "./logo-bkash.png", "./logo-nagad.png", "./logo-rocket.png",
   "./lock.js",
   "./errlog.js",
   "./core.js",
+  "./mh-lazy.js",
   "./schedule.js",
-  "./find-stats.js",
   "./calendar.js",
   "./sectors.js",
   "./task-form.js",
@@ -18,7 +19,6 @@ const CODE = [
   "./hisab.js",
   "./hisab-entry.js",
   "./hisab-search.js",
-  "./checklist.js",
   "./health.js",
   "./add-menu.js",
   "./prayer.js",
@@ -32,22 +32,11 @@ const CODE = [
   "./daysync.js",
   "./prayer-sync.js",
   "./namaz.js",
-  "./zikr.js",
-  "./roza.js",
-  "./books.js",
-  "./bag.js",
   "./home.js",
-  "./khatm.js",
   "./mh-core.js",
-  "./mh-vault.js",
-  "./mh-meet.js",
-  "./mh-items.js",
-  "./mh-study.js",
   "./mh-wallet.js",
   "./mh-sms.js",
-  "./mh-ibadat.js",
   "./mh-home.js",
-  "./mh-lang.js",
   "./mh-ai.js",
   "./mh-native.js",
   "./app.js"

@@ -641,7 +641,8 @@ function node(n){
  for(const a of ATTR){if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a),t=tr(v);if(t!==v)n.setAttribute(a,t)}}
  for(let c=n.firstChild;c;c=c.nextSibling)node(c)}
 new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)node(n);if(m.type==='characterData')node(m.target)}}).observe(document,{childList:true,subtree:true,characterData:true});
-document.addEventListener('DOMContentLoaded',()=>{document.documentElement.lang='en';node(document.documentElement)});
+const boot=()=>{document.documentElement.lang='en';node(document.documentElement)};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 ['alert','confirm'].forEach(f=>{const o=window[f];window[f]=m=>o.call(window,tr(String(m)))});
 if(window.Notification){const N=window.Notification;const W=function(t,o){return new N(tr(String(t)),o&&o.body?Object.assign({},o,{body:tr(o.body)}):o)};
  Object.defineProperty(W,'permission',{get:()=>N.permission});W.requestPermission=(...a)=>N.requestPermission(...a);window.Notification=W}
