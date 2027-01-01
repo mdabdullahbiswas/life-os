@@ -139,7 +139,6 @@ var box=mhEl("div","mh-ai-box card");
 /* শিট তিন ভাগে: মাথা ও নিচের ইনপুট আটকে থাকে, মাঝখান স্ক্রল হয় */
 var head=mhEl("div","mh-ai-head");
 head.appendChild(mhEl("b",null,"🤖 AI সহকারী"));
-head.appendChild(mhEl("small",null,"বলুন বা লিখুন — যেমন: “আগামীকাল সকাল ৯টায় বাজার”, “যোহরের নামাজ পড়েছি”, “আজ ২০০ টাকা খরচ বিকাশ থেকে”, “আজ ২ ঘণ্টা অর্থনীতি পড়েছি”"));
 if(!mhAiKey())head.appendChild(mhEl("small","mh-ai-nokey","🔑 সেটিংসে API key বসান"));
 box.appendChild(head);
 var body=mhEl("div","mh-ai-body");box.appendChild(body);
@@ -299,6 +298,7 @@ if(typeof trStreak==="function")ctx+="টানা পাঁচ ওয়াক�
 if(typeof trQazaList==="function"){var pend=0;
 trQazaList().forEach(function(g){g.items.forEach(function(x){if(!x.done)pend++})});
 ctx+="কাজা বাকি "+mhBn(pend)+" ওয়াক্ত (গত ৩০ দিনের হিসাব)। "}}}catch(e){}
+ctx+="ঢাকা সেন্ট্রাল ইউনিভার্সিটি অর্থনীতি অনার্স তৃতীয় বর্ষের বিষয়: 232201 মধ্যবর্তী সামষ্টিক অর্থনীতি (ছোট নাম: সামষ্টিক), 232203 অর্থনীতির জন্য পরিসংখ্যান (পরিসংখ্যান), 232205 বাংলাদেশের অর্থনীতি অধ্যয়ন (বাংলাদেশ অর্থনীতি), 232207 উন্নয়ন অর্থনীতি (উন্নয়ন), 232209 আন্তর্জাতিক অর্থনীতি-১ (আন্তর্জাতিক), 232211 সরকারি অর্থব্যবস্থা (সরকারি), 232213 নগর অর্থনীতি (নগর), 232215 কৃষি ও গ্রামীণ অর্থনীতি (কৃষি)। ছোট নাম বা কোড বললেই বুঝবে কোন বিষয়; study action-এ পুরো নামটাই subject হিসেবে দেবে। ";
 try{if(typeof mhStudyData==="function"){
 var so=mhStudyData(),smin=mhStudyDay(so,today),swk=0;
 for(var j=0;j<7;j++)swk+=mhStudyDay(so,mhAddDays(today,-j));
@@ -502,7 +502,7 @@ if(a.type==="study"&&+a.minutes>0&&typeof mhStudyData==="function"){
 var so2=mhStudyData(),mins=Math.max(1,Math.min(600,Math.round(+a.minutes))),sid=0,sname="সাধারণ",made=false;
 if(a.subject){
 var q3=String(a.subject).toLowerCase(),hit=null;
-mhStudySubjects(so2).forEach(function(s){if(!hit&&s.name.toLowerCase().indexOf(q3)>=0)hit=s});
+mhStudySubjects(so2).forEach(function(s){var sn=s.name.toLowerCase();if(!hit&&(sn.indexOf(q3)>=0||q3.indexOf(sn)>=0||(s.code&&q3.indexOf(String(s.code))>=0)))hit=s});
 if(hit){sid=hit.id;sname=hit.name}
 else{var cols=["#6b4fd8","#ec4899","#3b82f6","#22a55b","#0f9f7a","#e5484d","#f08a24","#a8741a"];
 sid=Date.now();sname=String(a.subject);

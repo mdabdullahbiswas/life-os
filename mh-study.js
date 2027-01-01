@@ -8,6 +8,9 @@ var o=mhGet("study",{});
 if(!Array.isArray(o.subj))o.subj=[];
 if(!o.log)o.log={};if(!o.ses)o.ses={};if(!Array.isArray(o.exams))o.exams=[];
 if(!Array.isArray(o.rt))o.rt=[];if(!o.rd)o.rd={};
+if(!o.hons3){o.hons3=1;var hs=[[232201,"মধ্যবর্তী সামষ্টিক অর্থনীতি"],[232203,"অর্থনীতির জন্য পরিসংখ্যান"],[232205,"বাংলাদেশের অর্থনীতি অধ্যয়ন"],[232207,"উন্নয়ন অর্থনীতি"],[232209,"আন্তর্জাতিক অর্থনীতি-১"],[232211,"সরকারি অর্থব্যবস্থা"],[232213,"নগর অর্থনীতি"],[232215,"কৃষি ও গ্রামীণ অর্থনীতি"]],hc=["#6b4fd8","#ec4899","#3b82f6","#22a55b","#0f9f7a","#e5484d","#f08a24","#a8741a"];
+hs.forEach(function(h,i){if(!o.subj.some(function(x){return x.code===h[0]||x.name===h[1]}))o.subj.push({id:h[0],code:h[0],name:h[1],c:hc[i]})});
+try{mhSet("study",o)}catch(e){}}
 if(!(+o.goal>0))o.goal=120;if(!o.pre||!(+o.pre.f>0)||!(+o.pre.b>0))o.pre={f:25,b:5};o.pre={f:+o.pre.f,b:+o.pre.b};if(!o.mode)o.mode="f";
 return o;
 }
