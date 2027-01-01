@@ -2,7 +2,8 @@
    বললে (ভয়েস রেকর্ড সরাসরি Gemini শোনে) বা লিখলে অ্যাপের কাজ করে দেয়:
    কাজ যোগ/সম্পন্ন/মোছা, খরচ-আয়, খাতা, জিনিসের মেয়াদ, জন্মদিন,
    নামাজের টিক, রোজা, জিকির, বইয়ের পৃষ্ঠা, ওষুধ খাওয়া, তথ্যভান্ডারে নোট,
-   পড়ার হিসাব ও পরীক্ষা যোগ (পড়াশোনার কোচ), গত ৭ দিনের নামাজ দেখে যত্নের
+   পড়ার হিসাব ও পরীক্ষা যোগ (পড়াশোনার কোচ), পাতা খুলে সেখানে নিয়ে যাওয়া,
+   গত ৭ দিনের নামাজ দেখে যত্নের
    পরামর্শ, বড় লক্ষ্য ছোট ধাপের কাজে ভেঙে দেওয়া (লক্ষ্য স্মৃতিতে থাকে)।
    ছবি বোঝা (রসিদ→খরচ, নোট→কাজ), সকালের সারাংশ ও বৃষ্টির সতর্কতা,
    কণ্ঠে উত্তর, স্মৃতি দেখা/মোছা, সাপ্তাহিক রিপোর্টও আছে।
@@ -178,6 +179,7 @@ var foot=mhEl("div","mh-ai-foot");box.appendChild(foot);
 function closeSheet(){
 if(mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop();
 mhAiWaveStop();mhAiSpeakStop();sh.remove();mhScrollLockCheck()}
+window.mhAiCloseSheet=closeSheet;
 var sumBox=mhEl("div","mh-ai-out mh-ai-msg ai mh-ai-wide");sumBox.textContent="🌅 আজকের সারাংশ বানাচ্ছি…";
 body.appendChild(sumBox);
 mhAiSummary(function(t){sumBox.textContent=t});
@@ -435,6 +437,7 @@ return head+
 "পড়াশোনার কোচ হিসেবে: পরীক্ষা সামনে বললে বিষয় অনুযায়ী দিন ধরে পড়ার রুটিন বানিয়ে reply-তে দাও এবং প্রতিটি পড়ার সেশন task action-এ তারিখ-সময়সহ যোগ করো (নামাজ ও ঘুমের সময় বাদ রেখে, একদিনে অতিরিক্ত চাপ নয়); পরীক্ষার তারিখ জানা গেলে exam action-ও দাও। পড়ার হিসাব এলে আজকের লক্ষ্যের সঙ্গে মিলিয়ে ছোট উৎসাহ বা পরামর্শ দাও।\n"+
 "নামাজের যত্ন: উপরের গত ৭ দিনের হিসাব দেখো — কোনো ওয়াক্ত বারবার বাদ গেলে নামাজ প্রসঙ্গ এলে বা জিজ্ঞেস করলে নরমভাবে সেটা ধরিয়ে দিয়ে বাস্তবসম্মত পরামর্শ দাও (যেমন আগের ওয়াক্তের সঙ্গে জুড়ে দেওয়া, রিমাইন্ডার), কাজা বাকি থাকলে আদায়ের কথা মনে করিয়ে দাও। কখনো বকা বা লজ্জা দিও না, উৎসাহ দাও।\n"+
 "লক্ষ্য: বড় লক্ষ্য বললে memory-তে \"লক্ষ্য: ...\" লিখে রাখো, সেটাকে ছোট ছোট ধাপে ভেঙে প্রথম ধাপগুলো task action-এ তারিখসহ যোগ করো, reply-তে ধাপগুলো বুঝিয়ে দাও। পরে অগ্রগতি জিজ্ঞেস করলে স্মৃতির লক্ষ্য আর আজকের কাজ/পড়া/নামাজের হিসাব মিলিয়ে কোথায় এগিয়েছেন বলো ও পরের ধাপ সাজেস্ট করো।\n"+
+"{\"type\":\"open\",\"page\":\"পাতার নাম\"} — কোনো পাতা/জিনিস খুলতে, দেখাতে বা সেখানে নিয়ে যেতে বললে (যেমন: খাতা খোলো, নামাজে নিয়ে যাও, ওষুধ দেখাও)। page হতে পারে: home(হোম), today(আজকের কাজ/ক্যালেন্ডার), pending(বাকি কাজ), more(আরও), money(হিসাব), wallet(ওয়ালেট), khata(খাতা), namaz(নামাজ), zikr(জিকির), roza(নফল রোজা), ramadan(রমজান/কাযা রোজা), khatm(কুরআন খতম), learn(নামাজ শেখা/জামাত), study(পড়াশোনা), books(বই), items(জিনিসের মেয়াদ/ওষুধ/জন্মদিন), bag(সফরের ব্যাগ), vault(তথ্যভান্ডার/নোট), meet(সাক্ষাৎ), pc(কম্পিউটারের কাজ), weather(আবহাওয়া), find(খুঁজুন), stats(পরিসংখ্যান), check(পরীক্ষার তালিকা), settings(সেটিংস)। reply-তে ছোট করে খুলছি জাতীয় উত্তর দাও, পাতার ভিতরের তথ্য বর্ণনা করার দরকার নেই।\n"+
 "{\"type\":\"setting\",\"key\":\"...\",\"value\":...} — সেটিং বদলাতে বললে। key হতে পারে: accent (os/gold/emerald/navy/burgundy), lang (bn/en), nt_sound (1/0), prayer_reminder (মিনিট, বা \"fajr 10\"), azan/jamaat (\"fajr 05:10\"), jamaat_rm (মিনিট), study_goal (মিনিট), wallet_amount_hide (1/0), wallet_hide/wallet_show (ওয়ালেটের নাম)\n"+
 "সময় বলার নিয়ম: reply-তে সব সময় বাংলায় এই স্টাইলে বলবে — রাত ৮টা, সকাল ৯টা ৩০, দুপুর ১২টা, বিকাল ৪টা, সন্ধ্যা ৬টা ১৫, ভোর ৫টা। কখনো ২৪ ঘণ্টার ঘড়ির সংখ্যা বা PM/AM লিখবে না। তবে actions-এর time ঘরে আগের মতোই HH:MM (24 ঘণ্টা) দেবে।\n"+
 "কোনো কাজের কথা না থাকলে actions খালি রাখো, reply-তে উত্তর দাও। তারিখ আপেক্ষিক হলে আজ থেকে হিসাব করো। সংখ্যা বাংলায় বললেও ঠিক সংখ্যা বসাও।";
@@ -458,6 +461,13 @@ if(o.heard&&onHeard)onHeard(o.heard);
 out.textContent=(o.heard&&!onHeard?"🎤 শুনেছি: “"+o.heard+"”\n":"")+(o.reply||"")+(done.length?"\n✓ "+done.join("\n✓ "):"");
 try{out.scrollIntoView({block:"end"})}catch(e){}
 mhAiSpeak(o.reply||"");
+if(mhAiPendingOpen){var goPg=mhAiPendingOpen;mhAiPendingOpen=null;
+setTimeout(function(){
+if(typeof window.mhAiCloseSheet==="function")window.mhAiCloseSheet();
+else{var sh2=document.getElementById("mhAiSheet");if(sh2)sh2.remove();mhScrollLockCheck()}
+mhAiGoPage(goPg);
+if(typeof toast==="function")toast(goPg[1]+" খোলা হয়েছে");
+},1100)}
 }).catch(function(){out.textContent="ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"});
 });
 }
@@ -466,6 +476,47 @@ if(typeof tasks==="undefined"||!title)return null;
 var q=String(title).toLowerCase(),hit=null;
 tasks.forEach(function(t){if(!hit&&t.t&&t.t.toLowerCase().indexOf(q)>=0)hit=t});
 return hit}
+/* পাতা খোলা: "খাতা খোলো" বললে উত্তর দেখিয়ে শিট বন্ধ করে সেখানে নিয়ে যায়।
+   নেভিগেশন হ্যাশ-ভিত্তিক (core.js show), lazy মডিউল show() নিজেই আনে। */
+var MH_AI_PAGES=[
+["home","হোম",["হোম","home","মূল পাতা"]],
+["today","আজকের কাজ",["আজ","আজকের কাজ","ক্যালেন্ডার","calendar","today","কাজের তালিকা"]],
+["pending","বাকি কাজ",["বাকি কাজ","বাকি","pending"]],
+["more","আরও",["আরও","more","সব অপশন","মেনু"]],
+["money","হিসাব",["হিসাব","খরচ","আয়","টাকা","money","hisab"]],
+["wallet","ওয়ালেট",["ওয়ালেট","wallet","ব্যালেন্স"]],
+["khata","খাতা",["খাতা","khata","দেনা","পাওনা","ধার"]],
+["namaz","নামাজ",["নামাজ","জুমা","ওয়াক্ত","namaz","prayer"]],
+["zikr","জিকির",["জিকির","তাসবিহ","zikr"]],
+["roza","নফল রোজা",["নফল রোজা","roza"]],
+["ramadan","রমজান",["রমজান","কাযা রোজা","ramadan"]],
+["khatm","কুরআন খতম",["খতম","কুরআন","khatm"]],
+["learn","নামাজ শেখা",["নামাজ শেখা","জামাত","আজান","learn"]],
+["study","পড়াশোনা",["পড়াশোনা","পড়া","পরীক্ষা","study"]],
+["books","বই",["বই","books"]],
+["items","জিনিসের মেয়াদ",["জিনিস","মেয়াদ","ওষুধ","জন্মদিন","items","medicine"]],
+["bag","সফরের ব্যাগ",["ব্যাগ","সফর","bag"]],
+["vault","তথ্যভান্ডার",["তথ্যভান্ডার","নোট","vault","note","তথ্য"]],
+["meet","সাক্ষাৎ",["সাক্ষাৎ","সাক্ষাত","meet","দেখা করা"]],
+["pc","কম্পিউটারের কাজ",["কম্পিউটার","pc","computer"]],
+["weather","আবহাওয়া",["আবহাওয়া","বৃষ্টি","weather"]],
+["find","খুঁজুন",["খুঁজুন","খোঁজা","find","search"]],
+["stats","পরিসংখ্যান",["পরিসংখ্যান","stats","রিপোর্ট"]],
+["check","পরীক্ষার তালিকা",["পরীক্ষার তালিকা","চেকলিস্ট","check"]],
+["grp-settings","সেটিংস",["সেটিংস","সেটিং","settings"]]];
+function mhAiPageFind(page){
+if(!page)return null;
+var q=String(page).toLowerCase().trim(),i,j;
+for(i=0;i<MH_AI_PAGES.length;i++)if(MH_AI_PAGES[i][0]===q)return MH_AI_PAGES[i];
+for(i=0;i<MH_AI_PAGES.length;i++)for(j=0;j<MH_AI_PAGES[i][2].length;j++)
+if(MH_AI_PAGES[i][2][j]===q)return MH_AI_PAGES[i];
+for(i=0;i<MH_AI_PAGES.length;i++)for(j=0;j<MH_AI_PAGES[i][2].length;j++)
+if(q.indexOf(MH_AI_PAGES[i][2][j])>=0||(q.length>=3&&MH_AI_PAGES[i][2][j].indexOf(q)>=0))return MH_AI_PAGES[i];
+return null}
+var mhAiPendingOpen=null;
+function mhAiGoPage(p){
+if(location.hash==="#"+p[0]){if(typeof show==="function")show()}
+else location.hash="#"+p[0]}
 function mhAiApply(actions){
 var today=mhToday(),done=[];
 actions.forEach(function(a){
@@ -571,6 +622,10 @@ if(dup)done.push("পরীক্ষা আগেই আছে: "+a.name);
 else{so3.exams.push({id:mhId("ex"),n:a.name,d:a.date,t:a.time||"",r:"",done:0});
 mhStudySave(so3);done.push("পরীক্ষা যোগ: "+a.name+" ("+mhDateBn(a.date)+")");}}
 
+if(a.type==="open"&&a.page){
+var pg=mhAiPageFind(a.page);
+if(pg){mhAiPendingOpen=pg;done.push(pg[1]+" খুলছি")}
+else done.push("⚠️ এই পাতা খুঁজে পাইনি: "+a.page);}
 if(a.type==="setting"&&a.key){
 var sk=String(a.key),sv=a.value,xs=mhExtra(),okS=false,msgS="";
 try{
