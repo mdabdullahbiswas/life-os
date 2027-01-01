@@ -131,10 +131,42 @@ if(g.roundRect)g.roundRect(x,y,bw,h,r);else g.rect(x,y,bw,h);
 g.fill()}}
 draw();
 }catch(e){mhAiWave=null;if(wrap)wrap.style.display="none"}}
+/* প্রিমিয়াম SVG আইকন (গ্রেডিয়েন্ট স্ট্রোক) — নিচের বাটনে লেখা নয়, শুধু আইকন */
+var MH_AI_ICONS={
+send:'<path d="M21.5 2.5 11 13"/><path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4z"/>',
+mic:'<path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/><path d="M8.5 22h7"/>',
+stop:'<rect x="7" y="7" width="10" height="10" rx="2.5"/>',
+camera:'<path d="M22.5 19a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.6l1.8-2.7a1 1 0 0 1 .8-.4h4.6a1 1 0 0 1 .8.4l1.8 2.7h3.6a2 2 0 0 1 2 2z"/><circle cx="12" cy="13.2" r="3.6"/>',
+sunrise:'<path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 3.5V7"/><path d="m5.4 7.4 2.1 2.1"/><path d="m18.6 7.4-2.1 2.1"/><path d="M2.5 18H5"/><path d="M19 18h2.5"/><path d="M3 21.5h18"/>',
+chart:'<path d="M3 21h18"/><path d="M7 21v-6"/><path d="M12 21V7"/><path d="M17 21V11"/>',
+memory:'<path d="M10.5 3.5 12 8l4.5 1.5L12 11l-1.5 4.5L9 11 4.5 9.5 9 8z"/><path d="M18 14.5l.9 2.6 2.6.9-2.6.9L18 21.5l-.9-2.6-2.6-.9 2.6-.9z"/><path d="M18.5 3v3.4M16.8 4.7h3.4"/>',
+volume:'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.3 6a8.6 8.6 0 0 1 0 12"/>',
+volumeX:'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>'};
+function mhAiIcon(n){
+return '<svg viewBox="0 0 24 24" fill="none" stroke="url(#mhAiGrad)" stroke-width="1.9" '+
+'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+
+MH_AI_ICONS[n]+'</svg>'}
+function mhAiIconBtn(icon,label,fn,cls){
+var b=mhEl("button","mh-ai-ico"+(cls?" "+cls:""));b.type="button";
+b.innerHTML=mhAiIcon(icon);b.setAttribute("aria-label",label);b.title=label;
+if(fn)b.onclick=fn;return b}
+function mhAiMicState(mic,on,sec){
+mic.classList.toggle("rec",!!on);
+mic.setAttribute("aria-label",on?"রেকর্ড থামান":"কথা বলুন");
+mic.title=on?"রেকর্ড থামান":"কথা বলুন";
+mic.innerHTML=mhAiIcon(on?"stop":"mic")+
+(on?'<span class="mh-ai-badge" aria-hidden="true">'+mhBn(sec||0)+'</span>':"")}
 function mhAiOpen(){
 var old=document.getElementById("mhAiSheet");if(old)old.remove();
 mhAiWaveStop();
 var sh=mhEl("div","mh-ai-sheet");sh.id="mhAiSheet";
+var gdefs=document.createElement("div");
+gdefs.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
+'<linearGradient id="mhAiGrad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">'+
+'<stop offset="0" class="mh-ai-g1"/><stop offset=".55" class="mh-ai-g2"/>'+
+'<stop offset="1" class="mh-ai-g3"/></linearGradient></defs></svg>';
+sh.appendChild(gdefs.firstChild);
 var box=mhEl("div","mh-ai-box card");
 /* শিট তিন ভাগে: মাথা ও নিচের ইনপুট আটকে থাকে, মাঝখান স্ক্রল হয় */
 var head=mhEl("div","mh-ai-head");
@@ -168,16 +200,21 @@ function newOut(t){statusB=null;out=bubble("ai",t||"");return out}
 var waveWrap=mhEl("div","mh-ai-wave");waveWrap.style.display="none";
 var waveCv=document.createElement("canvas");waveCv.setAttribute("aria-hidden","true");
 waveWrap.appendChild(waveCv);
-waveWrap.appendChild(mhEl("small",null,"🎤 শুনছি… বলা শেষ হলে থামুন চাপুন"));
 foot.appendChild(waveWrap);
-var ta=document.createElement("textarea");ta.rows=2;ta.placeholder="এখানে লিখুন…";
-foot.appendChild(ta);
+var inRow=mhEl("div","mh-ai-inrow");foot.appendChild(inRow);
+var ta=document.createElement("textarea");ta.rows=1;ta.placeholder="এখানে লিখুন…";
+ta.setAttribute("aria-label","AI-কে লিখুন");
+ta.oninput=function(){ta.style.height="auto";
+ta.style.height=Math.min(96,ta.scrollHeight)+"px"};
 function getKey(){
 var k=mhAiKey();
 if(!k)showOut("🔑 সেটিংসে API key বসান");
 return k}
-var acts=mhEl("div","acts");
-var mic=mhBtn("🎤 বলুন","ghost",function(){
+var imgIn=document.createElement("input");imgIn.type="file";imgIn.accept="image/*";
+imgIn.style.display="none";foot.appendChild(imgIn);
+inRow.appendChild(mhAiIconBtn("camera","ছবি পাঠান",function(){imgIn.click()}));
+inRow.appendChild(ta);
+var mic=mhAiIconBtn("mic","কথা বলুন",function(){
 if(mhAiRec&&mhAiRec.state==="recording"){mhAiRec.stop();return}
 var k=getKey();if(!k)return;
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){
@@ -193,7 +230,7 @@ if(!mime&&MediaRecorder.isTypeSupported(m))mime=m});
 mhAiRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
 mhAiRec.ondataavailable=function(e){if(e.data&&e.data.size)mhAiChunks.push(e.data)};
 mhAiRec.onstop=function(){
-clearInterval(mhAiTimer);mic.textContent="🎤 বলুন";mhAiWaveStop();
+clearInterval(mhAiTimer);mhAiMicState(mic,false);mhAiWaveStop();
 if(mhAiStream)mhAiStream.getTracks().forEach(function(t){t.stop()});
 mhAiStream=null;
 var type=(mhAiRec&&mhAiRec.mimeType)||mime||"audio/webm";
@@ -210,20 +247,18 @@ fr.onerror=function(){showOut("রেকর্ড পড়া যায়ন�
 fr.readAsDataURL(blob)};
 mhAiWaveStart(stream,waveWrap,waveCv);
 mhAiRec.start();
-var sec=0;mic.textContent="⏹ থামুন (০)";
+var sec=0;mhAiMicState(mic,true,0);
 showOut("রেকর্ড হচ্ছে… বলা শেষ হলে থামুন চাপুন");
-mhAiTimer=setInterval(function(){sec++;mic.textContent="⏹ থামুন ("+mhBn(sec)+")";
+mhAiTimer=setInterval(function(){sec++;mhAiMicState(mic,true,sec);
 if(sec>=60&&mhAiRec&&mhAiRec.state==="recording")mhAiRec.stop()},1000);
 }).catch(function(){mhAiWaveStop();showOut("মাইকের অনুমতি পাওয়া যায়নি — ব্রাউজারে মাইক চালু করে আবার চেষ্টা করুন, নয়তো লিখে দিন")})});
-acts.appendChild(mic);
-acts.appendChild(mhBtn("পাঠান","primary",function(){
+inRow.appendChild(mic);
+inRow.appendChild(mhAiIconBtn("send","পাঠান",function(){
 var k=getKey();if(!k)return;
 if(!ta.value.trim()){showOut("কিছু লিখুন বা বলুন");return}
 var msg=ta.value.trim();bubble("me",msg);ta.value="";
-mhAiLastText=msg;mhAiSend(k,function(){return[{text:mhAiPrompt(msg)}]},newOut("ভাবছি…"));}));
-var imgIn=document.createElement("input");imgIn.type="file";imgIn.accept="image/*";
-imgIn.style.display="none";foot.appendChild(imgIn);
-acts.appendChild(mhBtn("📷 ছবি","ghost",function(){imgIn.click()}));
+mhAiLastText=msg;ta.style.height="auto";
+mhAiSend(k,function(){return[{text:mhAiPrompt(msg)}]},newOut("ভাবছি…"));},"mh-ai-send"));
 imgIn.onchange=function(){
 var f=imgIn.files&&imgIn.files[0];imgIn.value="";if(!f)return;
 var k=getKey();if(!k)return;
@@ -233,27 +268,30 @@ bubble("me","📷 ছবি"+(ta.value.trim()?" — "+ta.value.trim():""));
 mhAiLastText="[ছবি] "+ta.value.trim();
 mhAiSend(k,function(){return[{text:mhAiPrompt(ta.value.trim()||null,"image")},
 {inlineData:{mimeType:mime,data:b64}}]},newOut("ছবি দেখছি…"))})};
-acts.appendChild(mhBtn("বন্ধ","ghost",closeSheet));
-foot.appendChild(acts);
-var acts2=mhEl("div","acts");
-acts2.appendChild(mhBtn("🌅 আজকের সারাংশ","ghost",function(){
+var acts2=mhEl("div","mh-ai-tools");
+acts2.appendChild(mhAiIconBtn("sunrise","আজকের সারাংশ",function(){
 var sb=newOut("সারাংশ বানাচ্ছি…");
 mhAiSummary(function(t){sb.textContent=t;scrollChat()})}));
-acts2.appendChild(mhBtn("📊 সাপ্তাহিক রিপোর্ট","ghost",function(){
+acts2.appendChild(mhAiIconBtn("chart","সাপ্তাহিক রিপোর্ট",function(){
 var rep=mhAiWeeklyText();newOut(rep);
 var k=mhAiKey();
 if(k){var adv=bubble("ai","AI পরামর্শ ভাবছি…");
 mhAiLastText="সাপ্তাহিক রিপোর্টের পরামর্শ";
 mhAiSend(k,function(){return[{text:mhAiPrompt("এই সাপ্তাহিক রিপোর্ট দেখে ছোট করে পরামর্শ দাও, কোনো action দিও না:\n"+rep)}]},adv)}}));
 var memBox=mhEl("div");memBox.style.display="none";body.appendChild(memBox);
-acts2.appendChild(mhBtn("🧠 স্মৃতি","ghost",function(){
+acts2.appendChild(mhAiIconBtn("memory","স্মৃতি",function(){
 if(memBox.style.display==="none"){memBox.style.display="";mhAiMemDraw(memBox);scrollChat()}
 else memBox.style.display="none"}));
-var vBtn=mhBtn("","ghost",function(){
+var vBtn=mhAiIconBtn("volumeX","কণ্ঠে উত্তর চালু করুন",function(){
 var x=mhExtra();x.aiVoice=x.aiVoice?0:1;mhExtraSave(x);
 if(!x.aiVoice)mhAiSpeakStop();vLabel()});
-function vLabel(){vBtn.textContent=mhExtra().aiVoice?"🔊 কণ্ঠে উত্তর: চালু":"🔇 কণ্ঠে উত্তর: বন্ধ"}
+function vLabel(){var on=!!mhExtra().aiVoice;
+vBtn.innerHTML=mhAiIcon(on?"volume":"volumeX");
+vBtn.classList.toggle("on",on);vBtn.setAttribute("aria-pressed",on?"true":"false");
+var lb=on?"কণ্ঠে উত্তর বন্ধ করুন":"কণ্ঠে উত্তর চালু করুন";
+vBtn.setAttribute("aria-label",lb);vBtn.title=lb}
 vLabel();acts2.appendChild(vBtn);
+acts2.appendChild(mhAiIconBtn("close","বন্ধ করুন",closeSheet,"mh-ai-close"));
 foot.appendChild(acts2);
 sh.appendChild(box);document.body.appendChild(sh);mhScrollLockCheck();
 sh.onclick=function(e){if(e.target===sh)closeSheet()};
